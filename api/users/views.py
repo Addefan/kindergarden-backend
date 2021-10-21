@@ -1,0 +1,87 @@
+import http
+
+import rest_framework.views
+from django.contrib.auth import authenticate, get_user_model
+from django.shortcuts import render
+
+# Create your views here.
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
+from rest_framework import viewsets
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.authtoken.models import Token
+from rest_framework.decorators import action
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.response import Response
+from core.defaults.pagination import DefaultPagination
+from users.permissions import UsersPermissions
+from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer
+
+
+class UsersViewSet(viewsets.ModelViewSet):
+    queryset = get_user_model().objects
+    serializer_class = UserSerializer
+
+    permission_classes = (UsersPermissions,)
+    authentication_classes = (TokenAuthentication,)
+
+    filter_backends = (OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+    search_fields = ('=id', 'email', 'first_name', 'last_name', 'patronymic')
+    ordering_fields = ('id', 'email', 'first_name', 'last_name', 'patronymic', 'date_joined')
+    ordering = ('id',)
+
+    @swagger_auto_schema(
+        operation_description='User creating',
+        responses={
+            200: openapi.Response('Successful creation response', CreateUserSerializer),
+            400: 'Unsuccessful creation response. Returns json with fields and array of errors corresponding to them'
+        }
+    )
+    def create(self, request, *args, **kwargs):
+        serializer = CreateUserSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+
+        serializer = self.get_serializer(user)
+        return Response(serializer.data, status=http.HTTPStatus.CREATED)
+
+    @swagger_auto_schema(
+        operation_description='User AAA. Add received token to header [Authorization: Token TOKEN]',
+        responses={200: openapi.Response('Successful authentication response', TokenSerializer),
+                   401: 'Unsuccessful authentication response'}
+    )
+    @action(
+        methods=['post'],
+        detail=False,
+        url_path='login',
+        url_name='login',
+        serializer_class=LoginSerializer,
+    )
+    def login(self, request, *args, **kwargs):
+        """AAA.
+
+        Add received token to header:
+        Authorization: Token <TOKEN>
+
+        Raises:
+            AuthenticationFailed: email or password invalid
+        """
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
+
+        if not user:
+            raise AuthenticationFailed()
+
+        user_token, created = Token.objects.get_or_create(user=user)
+
+        serializer = TokenSerializer(data={
+            'token': user_token.key,
+            'user_id': user_token.user.pk,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+        })
+        serializer.is_valid(raise_exception=True)
+        return Response(serializer.data)
