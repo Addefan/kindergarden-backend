@@ -3,7 +3,7 @@
 import os
 import sys
 
-import env_file
+# import env_file
 
 
 def main():
