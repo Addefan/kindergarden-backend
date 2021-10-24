@@ -3,13 +3,13 @@
 import os
 import sys
 
-import env_file
+# import env_file
 
 
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
-    env_file.load("env/.env")
+    # env_file.load("env/.env")
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
