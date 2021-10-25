@@ -21,5 +21,5 @@ class BaseUser(AbstractUser):
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.last_name} {self.first_name} {self.patronymic}"

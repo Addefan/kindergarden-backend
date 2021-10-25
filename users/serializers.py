@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
+from users.models import BaseUser
+
 
 class CreateUserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(max_length=128, write_only=True)
@@ -10,7 +12,7 @@ class CreateUserSerializer(serializers.ModelSerializer):
         model = get_user_model()
         fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'is_staff')
 
-    def create(self, validated_data):
+    def create(self, validated_data: dict) -> get_user_model():
         user = super().create(validated_data)
         user.set_password(validated_data['password'])
         user.save(update_fields=('password',))
@@ -29,8 +31,8 @@ class UserSerializer(CreateUserSerializer):
         model = get_user_model()
         fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'is_staff',)
 
-    def update(self, instance, validated_data):
-        user = super().update(instance, validated_data)
+    def update(self, instance, validated_data) -> get_user_model():
+        user: get_user_model() = super().update(instance, validated_data)
         if 'password' in validated_data:
             user.set_password(validated_data.get('password'))
             user.save(update_fields=('password',))

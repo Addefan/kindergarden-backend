@@ -13,6 +13,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.request import Request
 from rest_framework.response import Response
 from core.defaults.pagination import DefaultPagination
 from users.permissions import UsersPermissions
@@ -39,7 +40,7 @@ class UsersViewSet(viewsets.ModelViewSet):
             400: 'Unsuccessful creation response. Returns json with fields and array of errors corresponding to them'
         }
     )
-    def create(self, request, *args, **kwargs):
+    def create(self, request: Request, *args, **kwargs) -> Response:
         serializer = CreateUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
@@ -59,7 +60,7 @@ class UsersViewSet(viewsets.ModelViewSet):
         url_name='login',
         serializer_class=LoginSerializer,
     )
-    def login(self, request, *args, **kwargs):
+    def login(self, request: Request, *args, **kwargs) -> Response:
         """AAA.
 
         Add received token to header:
