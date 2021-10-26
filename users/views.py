@@ -44,7 +44,6 @@ class UsersViewSet(viewsets.ModelViewSet):
         serializer = CreateUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-
         serializer = self.get_serializer(user)
         return Response(serializer.data, status=http.HTTPStatus.CREATED)
 
@@ -86,3 +85,15 @@ class UsersViewSet(viewsets.ModelViewSet):
         })
         serializer.is_valid(raise_exception=True)
         return Response(serializer.data)
+
+    @action(
+        methods=['post'],
+        detail=False,
+        url_path='roles',
+        url_name='roles',
+        authentication_classes=(TokenAuthentication,),
+        permission_classes=(UsersPermissions,)
+    )
+    def delegate_role(self, request: Request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)

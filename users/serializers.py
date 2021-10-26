@@ -6,11 +6,11 @@ from users.models import BaseUser
 
 class CreateUserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(max_length=128, write_only=True)
-    is_staff = serializers.BooleanField(read_only=True)
+    role = serializers.CharField(read_only=True)
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'is_staff')
+        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role')
 
     def create(self, validated_data: dict) -> get_user_model():
         user = super().create(validated_data)
@@ -25,11 +25,10 @@ class UserSerializer(CreateUserSerializer):
     patronymic = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(required=False)
     password = serializers.CharField(max_length=128, write_only=True, required=False)
-    is_staff = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'is_staff',)
+        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role',)
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
@@ -37,6 +36,12 @@ class UserSerializer(CreateUserSerializer):
             user.set_password(validated_data.get('password'))
             user.save(update_fields=('password',))
         return user
+
+
+class UserRoleSerializer(serializers.Serializer):
+    class Meta:
+        model = get_user_model()
+        fields = ('id', 'role',)
 
 
 class LoginSerializer(serializers.Serializer):
