@@ -38,7 +38,7 @@ class UserSerializer(CreateUserSerializer):
         return user
 
 
-class UserRoleSerializer(serializers.Serializer):
+class UserRoleSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ('id', 'role',)
