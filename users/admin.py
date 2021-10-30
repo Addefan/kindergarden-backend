@@ -6,4 +6,5 @@ from users.models import BaseUser
 
 @admin.register(BaseUser)
 class UserAdmin(admin.ModelAdmin):
-    ...
+    exclude = ('password', 'last_login', 'groups', 'user_permissions', 'date_joined')
+    list_display = ('last_name', 'first_name', 'patronymic', 'role',)
