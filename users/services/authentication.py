@@ -18,7 +18,6 @@ class EmailAuthBackend(ModelBackend):
             get_kwargs['username'] = username
 
         try:
-            print(kwargs)
             user = self.user_class.objects.get(**get_kwargs)
         except self.user_class.DoesNotExist:
             return None
