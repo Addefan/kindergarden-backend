@@ -20,11 +20,11 @@ class CreateUserSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(CreateUserSerializer):
-    first_name = serializers.CharField(max_length=30, required=False)
-    last_name = serializers.CharField(max_length=150, required=False)
+    first_name = serializers.CharField(max_length=30, required=True)
+    last_name = serializers.CharField(max_length=150, required=True)
     patronymic = serializers.CharField(max_length=150, required=False)
-    email = serializers.EmailField(required=False)
-    password = serializers.CharField(max_length=128, write_only=True, required=False)
+    email = serializers.EmailField(required=True)
+    password = serializers.CharField(max_length=128, write_only=True, required=True)
 
     class Meta:
         model = get_user_model()

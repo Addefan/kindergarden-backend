@@ -23,6 +23,9 @@ from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerial
 
 
 class UsersViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet with user model
+    """
     queryset = get_user_model().objects
     serializer_class = UserSerializer
 
@@ -65,13 +68,15 @@ class UsersViewSet(viewsets.ModelViewSet):
         serializer_class=LoginSerializer,
     )
     def login(self, request: Request, *args, **kwargs) -> Response:
-        """AAA.
+        """
+        AAA. Add received token to header:
+            Authorization: Token <TOKEN>
 
-        Add received token to header:
-        Authorization: Token <TOKEN>
-
-        Raises:
-            AuthenticationFailed: email or password invalid
+        :param request: Http Request sent by user
+        :type request: Request
+        :raises AuthenticationFailed: Incorrect credentials:
+        :return: returns Http Response with token and user info
+        :rtype: Response
         """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -107,10 +112,15 @@ class UsersViewSet(viewsets.ModelViewSet):
         permission_classes=(UsersRolePermissions,),
         serializer_class=UserRoleSerializer
     )
-    def delegate_role(self, request: Request, *args, **kwargs):
+    def delegate_role(self, request: Request, *args, **kwargs) -> Response:
         """
         Changes role of user by pk
         Uses UserRolePermissions class to ensure secure update of roles
+
+        :param request: Http Request sent by user
+        :type request: Request
+        :return: returns Http Response with user info
+        :rtype: Response
         """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -140,9 +150,14 @@ class UsersViewSet(viewsets.ModelViewSet):
         permission_classes=(UsersPermissions,),
         serializer_class=UserRoleSerializer
     )
-    def logout(self, request: Request, *args, **kwargs):
+    def logout(self, request: Request, *args, **kwargs) -> Response:
         """
         Token deleting to logout user
+
+        :param request: Http Request sent by user
+        :type request: Request
+        :return: returns Http Response with user info
+        :rtype: Response
         """
         Token.objects.get(user=request.user).delete()
         return Response(UserSerializer(instance=request.user).data)
