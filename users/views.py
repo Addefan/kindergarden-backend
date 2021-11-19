@@ -142,7 +142,7 @@ class UsersViewSet(viewsets.ModelViewSet):
         }
     )
     @action(
-        methods=['get'],
+        methods=['post'],
         detail=False,
         url_path='logout',
         url_name='logout',
