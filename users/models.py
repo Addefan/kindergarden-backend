@@ -7,6 +7,7 @@ from django.db import models
 
 class BaseUser(AbstractUser):
     roles = [
+        ('superuser', 'Суперпользователь'),
         ('admin', 'Администратор'),
         ('supervisor', 'Руководитель'),
         ('parent', 'Родитель'),
@@ -22,6 +23,14 @@ class BaseUser(AbstractUser):
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
+
+    @property
+    def is_staff(self):
+        return self.role in ['admin', 'supervisor', 'superuser']
+
+    @property
+    def is_superuser(self):
+        return self.role == 'superuser'
 
     def __str__(self) -> str:
         return f"{self.last_name} {self.first_name} {self.patronymic}"
