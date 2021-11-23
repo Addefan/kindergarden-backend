@@ -7,6 +7,7 @@ from django.db import models
 
 class BaseUser(AbstractUser):
     roles = [
+        ('superuser', 'Суперпользователь'),
         ('admin', 'Администратор'),
         ('supervisor', 'Руководитель'),
         ('parent', 'Родитель'),
@@ -15,11 +16,28 @@ class BaseUser(AbstractUser):
 
     email = models.EmailField(unique=True, verbose_name="E-mail")
     username = models.CharField(max_length=150, null=True, blank=True, default=None)
+    first_name = models.CharField(max_length=255, null=False, blank=False)
+    last_name = models.CharField(max_length=255, null=False, blank=False)
+    is_email_confirmed = models.BooleanField(default=False)
     patronymic = models.CharField(max_length=255, null=True, blank=True)  # if has no patronymic
-    role = models.CharField(choices=roles, max_length=15, default='parent')
+    role = models.CharField(choices=roles, max_length=15)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
+    @property
+    def is_staff(self):
+        return self.role in ['admin', 'supervisor', 'superuser']
+
+    @property
+    def is_superuser(self):
+        return self.role == 'superuser'
+
     def __str__(self) -> str:
         return f"{self.last_name} {self.first_name} {self.patronymic}"
+
+
+class RegistrationCode(models.Model):
+    code = models.CharField(unique=True, max_length=32)
+    used = models.BooleanField(default=False)
+
