@@ -10,11 +10,7 @@ class Parent(models.Model):
     work_company = models.TextField()
     work_position = models.CharField(max_length=255)
     phone = PhoneNumberField()
-    is_adapted_study = models.BooleanField()
-    is_special_environ = models.BooleanField()
-    medcomission_scan = models.FileField(upload_to="parents/medcomission_scans")
-    disability_scan = models.FileField(upload_to="parents/disability_scans")
-    start_study_at = models.DateField()
+    is_confirmed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

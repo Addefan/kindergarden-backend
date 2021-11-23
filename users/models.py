@@ -18,6 +18,7 @@ class BaseUser(AbstractUser):
     username = models.CharField(max_length=150, null=True, blank=True, default=None)
     first_name = models.CharField(max_length=255, null=False, blank=False)
     last_name = models.CharField(max_length=255, null=False, blank=False)
+    is_email_confirmed = models.BooleanField(default=False)
     patronymic = models.CharField(max_length=255, null=True, blank=True)  # if has no patronymic
     role = models.CharField(choices=roles, max_length=15)
 
@@ -34,3 +35,9 @@ class BaseUser(AbstractUser):
 
     def __str__(self) -> str:
         return f"{self.last_name} {self.first_name} {self.patronymic}"
+
+
+class RegistrationCode(models.Model):
+    code = models.CharField(unique=True, max_length=32)
+    used = models.BooleanField(default=False)
+

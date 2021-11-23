@@ -17,6 +17,8 @@ class Child(models.Model):
     patronymic = models.CharField(max_length=255, null=True, blank=True)
     birthdate = models.DateField()
     birt_certificate_scan = models.FileField(upload_to='children/birth_certificate_scans')
+    medcomission_scan = models.FileField(upload_to="children/medcomission_scans")
+    disability_scan = models.FileField(upload_to="children/disability_scans")
     address_official = models.TextField()
     address_real = models.TextField()
     registration_scan = models.FileField(upload_to='children/registration_scans')
@@ -46,3 +48,11 @@ class MedicalData(models.Model):
     vaccinations = models.TextField()
     mantoux = models.TextField()
     recommendations = models.TextField()
+
+
+class Application(models.Model):
+    child = models.ForeignKey("Child", on_delete=models.CASCADE)
+    is_adapted_study = models.BooleanField()
+    is_special_environ = models.BooleanField()
+    start_study_at = models.DateField()
+    approved = models.BooleanField(default=False)

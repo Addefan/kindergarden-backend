@@ -2,6 +2,7 @@ import http
 
 import rest_framework.views
 from django.contrib.auth import authenticate, get_user_model
+from django.core.exceptions import ObjectDoesNotExist, BadRequest
 from django.shortcuts import render
 
 # Create your views here.
@@ -17,7 +18,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
-from users.models import BaseUser
+from users.models import BaseUser, RegistrationCode
 from users.permissions import UsersPermissions, UsersRolePermissions
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, UserRoleSerializer
 
