@@ -20,7 +20,7 @@ class BaseUser(AbstractUser):
     last_name = models.CharField(max_length=255, null=False, blank=False)
     is_email_confirmed = models.BooleanField(default=False)
     patronymic = models.CharField(max_length=255, null=True, blank=True)  # if has no patronymic
-    role = models.CharField(choices=roles, max_length=15)
+    role = models.CharField(choices=roles, max_length=15, default="parent")
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
