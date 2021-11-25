@@ -1,22 +1,32 @@
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
-from users.models import BaseUser
+from users.models import BaseUser, RegistrationCode
 
 
 class CreateUserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(max_length=128, write_only=True)
     role = serializers.CharField(read_only=True)
+    code = serializers.CharField(write_only=True, max_length=32, required=False)
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role')
+        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'code')
 
     def create(self, validated_data: dict) -> get_user_model():
         user = super().create(validated_data)
         user.set_password(validated_data['password'])
         user.save(update_fields=('password',))
         return user
+
+    def validate(self, data):
+        if data.get('code') is not None:
+            try:
+                RegistrationCode.objects.get(code=data['code'], used=False)
+            except ObjectDoesNotExist as e:
+                raise serializers.ValidationError({'code': 'Incorrect code'})
+        return data
 
 
 class UserSerializer(CreateUserSerializer):
@@ -25,11 +35,10 @@ class UserSerializer(CreateUserSerializer):
     patronymic = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(required=True)
     password = serializers.CharField(max_length=128, write_only=True, required=True)
-    code = serializers.CharField(write_only=True, max_length=32, required=True)
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'code')
+        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role')
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
@@ -37,6 +46,7 @@ class UserSerializer(CreateUserSerializer):
             user.set_password(validated_data.get('password'))
             user.save(update_fields=('password',))
         return user
+
 
 
 class UserRoleSerializer(serializers.ModelSerializer):
