@@ -59,7 +59,7 @@ class UsersViewSet(viewsets.ModelViewSet):
             registration_code.used = True
             registration_code.save()
         else:
-            serializer.validated_data['role'] = "superuser"
+            serializer.validated_data['role'] = "parent"
             user = serializer.save()
 
         account_confirm = AccountConfirm.objects.create(user=user)
