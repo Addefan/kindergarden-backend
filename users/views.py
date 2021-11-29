@@ -52,7 +52,7 @@ class UsersViewSet(viewsets.ModelViewSet):
         serializer = CreateUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         if serializer.validated_data.get('code') is not None:
-            serializer.validated_data['role'] = "specialist"
+            serializer.validated_data['role'] = "superuser"
             code = serializer.validated_data.pop('code')
             user = serializer.save()
             registration_code = RegistrationCode.objects.get(code=code)
