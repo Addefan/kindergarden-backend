@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
-from users.models import BaseUser, RegistrationCode
+from users.models import BaseUser, RegistrationCode, AccountConfirm
 
 
 class CreateUserSerializer(serializers.ModelSerializer):
@@ -48,13 +48,6 @@ class UserSerializer(CreateUserSerializer):
         return user
 
 
-
-class UserRoleSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = get_user_model()
-        fields = ('id', 'role',)
-
-
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(max_length=128)
@@ -65,3 +58,17 @@ class TokenSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(min_value=0)
     first_name = serializers.CharField()
     last_name = serializers.CharField()
+
+
+class ConfirmCodeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AccountConfirm
+        fields = ('confirm_code',)
+
+    def validate(self, data):
+        if data.get('confirm_code') is not None:
+            try:
+                AccountConfirm.objects.get(confirm_code=data['confirm_code'])
+            except ObjectDoesNotExist as e:
+                raise serializers.ValidationError({"confirm_code": "Incorrect code"})
+        return data

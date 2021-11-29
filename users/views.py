@@ -19,8 +19,9 @@ from rest_framework.response import Response
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from users.models import BaseUser, RegistrationCode, AccountConfirm
-from users.permissions import UsersPermissions, UsersRolePermissions
-from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, UserRoleSerializer
+from users.permissions import UsersPermissions
+from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
+    ConfirmCodeSerializer
 from users.tasks import send_smtp
 
 
@@ -127,7 +128,6 @@ class UsersViewSet(viewsets.ModelViewSet):
         url_name='logout',
         authentication_classes=(TokenAuthentication,),
         permission_classes=(UsersPermissions,),
-        serializer_class=UserRoleSerializer
     )
     def logout(self, request: Request, *args, **kwargs) -> Response:
         """
@@ -140,3 +140,20 @@ class UsersViewSet(viewsets.ModelViewSet):
         """
         Token.objects.get(user=request.user).delete()
         return Response(UserSerializer(instance=request.user).data)
+
+    @action(
+        methods=['post'],
+        detail=False,
+        url_path='confirm',
+        url_name='confirm',
+        authentication_classes=(),
+        permission_classes=(),
+        serializer_class=ConfirmCodeSerializer
+    )
+    def confirm(self, request: Request, *args, **kwargs) -> Response:
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = BaseUser.objects.get(accountconfirm__confirm_code=serializer.validated_data['confirm_code'])
+        user.is_email_confirmed = True
+        user.save()
+        return Response(status=http.HTTPStatus.OK)
