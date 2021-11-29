@@ -1,8 +1,10 @@
+from uuid import uuid4
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-
 # Create your models here.
+from users.utils import get_tomorrow
 
 
 class BaseUser(AbstractUser):
@@ -41,3 +43,8 @@ class RegistrationCode(models.Model):
     code = models.CharField(unique=True, max_length=32)
     used = models.BooleanField(default=False)
 
+
+class AccountConfirm(models.Model):
+    user = models.ForeignKey('BaseUser', on_delete=models.CASCADE)
+    expires = models.DateTimeField(default=get_tomorrow)
+    confirm_code = models.CharField(default=uuid4, max_length=50)
