@@ -64,7 +64,7 @@ class UsersViewSet(viewsets.ModelViewSet):
 
         account_confirm = AccountConfirm.objects.create(user=user)
         account_confirm.refresh_from_db()
-        send_smtp.delay(serializer.data['email'], account_confirm.confirm_code)
+        send_smtp(serializer.data['email'], account_confirm.confirm_code)
 
         serializer = self.get_serializer(user)
         return Response(serializer.data, status=http.HTTPStatus.CREATED)
