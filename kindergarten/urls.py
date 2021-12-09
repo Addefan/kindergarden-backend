@@ -1,0 +1,15 @@
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from kindergarten import views
+
+router = DefaultRouter(trailing_slash=True)
+
+router.register('vbmapps', views.VBMappViewSet, basename='vbmapps')
+router.register('vbmapps/levels/1', views.VBMappFirstLevelViewSet, basename='vbmapps-levels-1')
+router.register('vbmapps/levels/2', views.VBMappSecondLevelViewSet, basename='vbmapps-levels-2')
+router.register('vbmapps/levels/3', views.VBMappThirdLevelViewSet, basename='vbmapps-levels-3')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]
