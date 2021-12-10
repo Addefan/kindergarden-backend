@@ -2,14 +2,21 @@ from rest_framework import permissions
 
 
 class VBMAPPPermissions(permissions.BasePermission):
-    authorized_actions = ('retrieve',)
-    specialist_actions = ('partial_update', 'update')
+    authorized_actions = ('retrieve', 'list')
+    specialist_actions = ('create', 'partial_update', 'update', 'delete')
 
     def has_permission(self, request, view):
         return any((
             view.action in self.authorized_actions and self._is_authenticated(request),
-            view.action in self.specialist_actions and self._is_authenticated(request) and request.user.role == 'specialist',
-            self._is_admin(request) or self._is_superuser(request),
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+        ))
+
+    def has_object_permission(self, request, view, obj):
+        return any((
+            view.action in self.authorized_actions and self._is_authenticated(request),
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
         ))
 
     @classmethod

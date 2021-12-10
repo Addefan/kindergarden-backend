@@ -3,20 +3,14 @@ from django.db import models
 
 # Create your models here.
 
-class Parentship(models.Model):
-    user = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE)
-    child = models.ForeignKey("Child", on_delete=models.CASCADE)
-    role = models.CharField(max_length=32)
-
-
 class Child(models.Model):
-    parent_user = models.ManyToManyField("users.BaseUser", through="Parentship")
-    group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE)
+    user = models.ForeignKey("users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True)
+    group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True )
     first_name = models.CharField(max_length=255)
     last_name = models.CharField(max_length=255)
     patronymic = models.CharField(max_length=255, null=True, blank=True)
     birthdate = models.DateField()
-    birt_certificate_scan = models.FileField(upload_to='children/birth_certificate_scans', null=True, blank=True)
+    birth_certificate_scan = models.FileField(upload_to='children/birth_certificate_scans', null=True, blank=True)
     medcomission_scan = models.FileField(upload_to="children/medcomission_scans", null=True, blank=True)
     disability_scan = models.FileField(upload_to="children/disability_scans", null=True, blank=True)
     address_official = models.TextField()

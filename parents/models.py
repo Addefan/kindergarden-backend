@@ -6,6 +6,7 @@ from phonenumber_field.modelfields import PhoneNumberField
 
 class Parent(models.Model):
     user = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE)
+    role = models.CharField(max_length=64)
     work_company = models.TextField()
     work_position = models.CharField(max_length=255)
     phone = PhoneNumberField()

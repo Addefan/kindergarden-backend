@@ -2,23 +2,19 @@ from rest_framework import permissions
 
 
 class ParentPermissions(permissions.BasePermission):
-    authorized_action = ('create', 'retrieve', 'update', 'partial_update', 'delete', 'list')
-    specialist_action = ('retrieve', 'list')
-    self_actions = ('update', 'partial_update', 'retrieve', 'list')
-    admin_actions = ('update', 'partial_update', 'delete', 'list', 'retrieve')
+    authorized_action = ('create', 'retrieve', 'list')
+    self_actions = ('update', 'partial_update',)
 
     def has_permission(self, request, view):
         return any((
             view.action in self.authorized_action and self._is_authenticated(request),
-            view.action in self.specialist_action and self._is_authenticated(request) and request.user.role == 'specialist',
-            view.action in self.admin_actions and any((self._is_admin(request), self._is_superuser(request))),
+            view.action in self.self_actions and self._is_authenticated,
         ))
 
     def has_object_permission(self, request, view, obj):
         return any((
+            view.action in self.authorized_action and self._is_authenticated(request),
             view.action in self.self_actions and obj.user == request.user,
-            view.action in self.specialist_action and self._is_authenticated(request) and request.user.role == 'specialist',
-            view.action in self.admin_actions and any((self._is_admin(request), self._is_superuser(request))),
         ))
 
     @classmethod

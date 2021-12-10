@@ -11,22 +11,17 @@ class UsersPermissions(permissions.BasePermission):
     """
 
     anonymous_actions = ('login', 'create', )
-    authorized_actions = ('logout', 'retrieve',)
-    self_actions = ('retrieve', )  # maybe update ???
-    admin_actions = ('list', 'retrieve', 'update', 'partial_update', 'logout',)
+    authorized_actions = ('logout', 'retrieve', 'list')
 
     def has_permission(self, request, view) -> bool:
         return any((
             view.action in self.anonymous_actions,
             view.action in self.authorized_actions and self._is_authenticated(request),
-            view.action in self.admin_actions and any((self._is_admin(request), self._is_superuser(request))),
         ))
 
     def has_object_permission(self, request, view, obj) -> bool:
-        return any((
-            view.action in self.self_actions and obj == request.user,
-            view.action in self.admin_actions and any((self._is_admin(request), self._is_superuser(request)))
-        ))
+        return view.action in self.authorized_actions
+
 
     @classmethod
     def _is_authenticated(cls, request) -> bool:

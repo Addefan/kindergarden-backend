@@ -11,6 +11,7 @@ from parents.serializers import ParentSerializer, PassportSerializer
 
 
 class ParentsViewSet(viewsets.ModelViewSet):
+    queryset = Parent.objects
     serializer_class = ParentSerializer
 
     permission_classes = (ParentPermissions,)
@@ -18,13 +19,11 @@ class ParentsViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'user__id', 'created_at', 'updated_at')
-    ordering_fields = ('id', 'user__id', 'created_at', 'updated_at')
+    search_fields = ('=id', 'created_at', 'updated_at')
+    ordering_fields = ('id', 'created_at', 'updated_at')
     filterset_fields = ['id', 'user', 'created_at', 'updated_at']
     ordering = ('id',)
 
-    def get_queryset(self):
-        return Parent.objects.filter(user=self.request.user)
 
 
 class PassportsViewSet(viewsets.ModelViewSet):
@@ -33,7 +32,7 @@ class PassportsViewSet(viewsets.ModelViewSet):
 
     permission_classes = (ParentPassportPermissions,)
     authentication_classes = (TokenAuthentication,)
-    filter_backends = (OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
     search_fields = ('=id', 'parent')
