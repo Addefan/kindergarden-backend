@@ -2,9 +2,9 @@ from rest_framework import permissions
 
 
 class ParentPermissions(permissions.BasePermission):
-    authorized_action = ('create')
+    authorized_action = ('create', 'retrieve', 'update', 'partial_update', 'delete', 'list')
     specialist_action = ('retrieve', 'list')
-    self_actions = ('update', 'partial_update', 'retrieve')
+    self_actions = ('update', 'partial_update', 'retrieve', 'list')
     admin_actions = ('update', 'partial_update', 'delete', 'list', 'retrieve')
 
     def has_permission(self, request, view):
@@ -35,7 +35,7 @@ class ParentPermissions(permissions.BasePermission):
 
 
 class ParentPassportPermissions(permissions.BasePermission):
-    authorized_action = ('create')
+    authorized_action = ('create', 'update', 'partial_update', 'retrieve')
     self_actions = ('update', 'partial_update', 'retrieve')
     admin_actions = ('update', 'partial_update', 'delete', 'list', 'retrieve')
 
@@ -47,7 +47,7 @@ class ParentPassportPermissions(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return any((
-            view.action in self.self_actions and obj.user == request.user,
+            view.action in self.self_actions and obj.parent == request.user.parent,
             view.action in self.admin_actions and any((self._is_admin(request), self._is_superuser(request))),
         ))
 

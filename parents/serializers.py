@@ -9,8 +9,7 @@ class PassportSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def validate(self, data):
-        parent_id = data['parent']
-        parent = Parent.objects.get(id=parent_id)
+        parent = data['parent']
         if parent.user != self.context['request'].user:
             raise serializers.ValidationError({"parent": "Invalid parent id"})
         return data
@@ -18,6 +17,7 @@ class PassportSerializer(serializers.ModelSerializer):
 
 class ParentSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
+    is_confirmed = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Parent

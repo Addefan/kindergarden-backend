@@ -5,7 +5,7 @@ from phonenumber_field.modelfields import PhoneNumberField
 # Create your models here.
 
 class Parent(models.Model):
-    user = models.OneToOneField("users.BaseUser", on_delete=models.CASCADE)
+    user = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE)
     work_company = models.TextField()
     work_position = models.CharField(max_length=255)
     phone = PhoneNumberField()
