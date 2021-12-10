@@ -209,9 +209,6 @@ EMAIL_USE_TLS = True
 CELERY_BROKER_URL = env('BROKER_URL')
 CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND')
 CELERY_ACCEPT_CONTENT = ['application/json']
-CELERY_TIMEZONE = 'Africa/Nairobi'
-# CRONTAB
-CRONJOBS = [
-    ('* * * * *', 'core.cron.check'),
-]
+CELERY_TIMEZONE = 'Europe/Moscow'
+
 
