@@ -1,10 +1,6 @@
 import http
 
-import rest_framework.views
 from django.contrib.auth import authenticate, get_user_model
-from django.core.exceptions import ObjectDoesNotExist, BadRequest
-from django.shortcuts import render
-
 # Create your views here.
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
@@ -12,10 +8,11 @@ from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
-from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
+
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from users.models import BaseUser, RegistrationCode, AccountConfirm
@@ -64,7 +61,7 @@ class UsersViewSet(viewsets.ModelViewSet):
 
         account_confirm = AccountConfirm.objects.create(user=user)
         account_confirm.refresh_from_db()
-        send_smtp(serializer.data['email'], account_confirm.confirm_code)
+        send_smtp.delay(serializer.data['email'], account_confirm.confirm_code)
 
         serializer = self.get_serializer(user)
         return Response(serializer.data, status=http.HTTPStatus.CREATED)

@@ -1,3 +1,14 @@
 from django.contrib import admin
+from children import models
 
-# Register your models here.
+
+@admin.register(
+    models.Child,
+    models.Anamnesis,
+    models.Application,
+    models.MedicalData,
+    models.BirthCertificate,
+    models.Parentship,
+)
+class ChildrenAdmin(admin.ModelAdmin):
+    pass

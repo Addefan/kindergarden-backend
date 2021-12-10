@@ -16,12 +16,12 @@ class Child(models.Model):
     last_name = models.CharField(max_length=255)
     patronymic = models.CharField(max_length=255, null=True, blank=True)
     birthdate = models.DateField()
-    birt_certificate_scan = models.FileField(upload_to='children/birth_certificate_scans', null=True)
-    medcomission_scan = models.FileField(upload_to="children/medcomission_scans", null=True)
-    disability_scan = models.FileField(upload_to="children/disability_scans", null=True)
+    birt_certificate_scan = models.FileField(upload_to='children/birth_certificate_scans', null=True, blank=True)
+    medcomission_scan = models.FileField(upload_to="children/medcomission_scans", null=True, blank=True)
+    disability_scan = models.FileField(upload_to="children/disability_scans", null=True, blank=True)
     address_official = models.TextField()
     address_real = models.TextField()
-    registration_scan = models.FileField(upload_to='children/registration_scans')
+    registration_scan = models.FileField(upload_to='children/registration_scans', null=True, blank=True)
 
 
 class Anamnesis(models.Model):

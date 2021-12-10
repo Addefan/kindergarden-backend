@@ -1,3 +1,7 @@
 from django.contrib import admin
+from staff import models
 
-# Register your models here.
+
+@admin.register(models.Specialist, models.Supervisor)
+class StaffAdmin(admin.ModelAdmin):
+    pass

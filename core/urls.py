@@ -35,6 +35,7 @@ schema_view = get_schema_view(
 
 api_v1_urls = [
     path('', include('users.urls')),
+    path('', include('kindergarten.urls'))
 ]
 
 urlpatterns = [
