@@ -6,7 +6,6 @@ from phonenumber_field.modelfields import PhoneNumberField
 
 class Parent(models.Model):
     user = models.OneToOneField("users.BaseUser", on_delete=models.CASCADE)
-    passport = models.OneToOneField("Passport", on_delete=models.SET_NULL, null=True)
     work_company = models.TextField()
     work_position = models.CharField(max_length=255)
     phone = PhoneNumberField()
@@ -17,9 +16,10 @@ class Parent(models.Model):
 
 # Only RF Passport ???
 class Passport(models.Model):
+    parent = models.OneToOneField('Parent', on_delete=models.CASCADE)
     series = models.CharField(max_length=4)  # CharField is used to ensure leading zeros are in their places
     number = models.CharField(max_length=6)
-    recieved_at = models.DateField()
+    received_at = models.DateField()
     emitter = models.TextField()
     emitter_unit_code = models.CharField(max_length=7)
 

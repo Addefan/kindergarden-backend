@@ -4,13 +4,13 @@ from django.db import models
 # Create your models here.
 
 class Parentship(models.Model):
-    parent = models.ForeignKey("parents.Parent", on_delete=models.CASCADE)
+    user = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE)
     child = models.ForeignKey("Child", on_delete=models.CASCADE)
     role = models.CharField(max_length=32)
 
 
 class Child(models.Model):
-    parent = models.ManyToManyField("parents.Parent", through="Parentship")
+    parent_user = models.ManyToManyField("users.BaseUser", through="Parentship")
     group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE)
     first_name = models.CharField(max_length=255)
     last_name = models.CharField(max_length=255)

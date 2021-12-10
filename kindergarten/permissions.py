@@ -8,7 +8,7 @@ class VBMAPPPermissions(permissions.BasePermission):
     def has_permission(self, request, view):
         return any((
             view.action in self.authorized_actions and self._is_authenticated(request),
-            view.action in self.specialist_actions and request.user.role == 'specialist',
+            view.action in self.specialist_actions and self._is_authenticated(request) and request.user.role == 'specialist',
             self._is_admin(request) or self._is_superuser(request),
         ))
 

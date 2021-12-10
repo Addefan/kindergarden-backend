@@ -35,7 +35,7 @@ class UsersPermissions(permissions.BasePermission):
 
     @classmethod
     def _is_admin(cls, request):
-        return cls._is_authenticated(request) and request.user.role == 'admin'
+        return cls._is_authenticated(request) and request.user.is_staff
 
     @classmethod
     def _is_superuser(cls, request) -> bool:
