@@ -37,6 +37,7 @@ api_v1_urls = [
     path('', include('users.urls')),
     path('', include('kindergarten.urls')),
     path('', include('parents.urls')),
+    path('', include('children.urls')),
 ]
 
 urlpatterns = [

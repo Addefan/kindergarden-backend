@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from children.models import Child
+from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
 from parents.models import Parent
 
 
@@ -15,3 +15,53 @@ class ChildSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user
         return super(ChildSerializer, self).create(validated_data)
+
+
+class AnamnesisSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Anamnesis
+        fields = '__all__'
+
+    def validate(self, data):
+        user = self.context['request'].user
+        if data['child'].user != user:
+            raise serializers.ValidationError({'user': "Invalid user"})
+        return data
+
+
+class BirthCertificateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BirthCertificate
+        fields = '__all__'
+
+    def validate(self, data):
+        user = self.context['request'].user
+        if data['child'].user != user:
+            raise serializers.ValidationError({'user': "Invalid user"})
+        return data
+
+
+class MedicalDataSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MedicalData
+        fields = '__all__'
+
+    def validate(self, data):
+        user = self.context['request'].user
+        if data['child'].user != user:
+            raise serializers.ValidationError({'user': "Invalid user"})
+        return data
+
+
+class ApplicationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Application
+        fields = '__all__'
+
+    def validate(self, data):
+        user = self.context['request'].user
+        if data['child'].user != user:
+            raise serializers.ValidationError({'child': "Invalid child"})
+        if Application.objects.filter(child=data['child'], approved=Application.Statuses.ON_APPROVAL).count() > 0:
+            raise serializers.ValidationError({'child': 'Child already has an application assigned for approvement'})
+        return data

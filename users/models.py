@@ -16,6 +16,13 @@ class BaseUser(AbstractUser):
         ('specialist', 'Специалист'),
     ]
 
+    class BaseUserRole(models.TextChoices):
+        SUPERUSER = 'superuser', 'Суперпользователь'
+        ADMIN = 'admin', 'Администратор'
+        SUPERVISOR = 'supervisor', 'Руководитель'
+        PARENT = 'parent', 'Родитель'
+        SPECIALIST = 'specialist', 'Специалист'
+
     email = models.EmailField(unique=True, verbose_name="E-mail")
     username = models.CharField(max_length=150, null=True, blank=True, default=None)
     first_name = models.CharField(max_length=255, null=False, blank=False)
@@ -29,11 +36,11 @@ class BaseUser(AbstractUser):
 
     @property
     def is_staff(self):
-        return self.role in ['admin', 'supervisor', 'superuser']
+        return self.role in [self.BaseUserRole.ADMIN, self.BaseUserRole.SUPERVISOR, self.BaseUserRole.SUPERUSER]
 
     @property
     def is_superuser(self):
-        return self.role == 'superuser'
+        return self.role == self.BaseUserRole.SUPERUSER
 
     def __str__(self) -> str:
         return f"{self.last_name} {self.first_name} {self.patronymic}"

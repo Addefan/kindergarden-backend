@@ -1,7 +1,8 @@
-from rest_framework import permissions
+from core.defaults import permissions
+from users.models import BaseUser
 
 
-class ChildPermissions(permissions.BasePermission):
+class ChildPermissions(permissions.NoPermissions):
     authorized_actions = ('list', 'create', 'retrieve')
 
     def has_permission(self, request, view):
@@ -14,14 +15,34 @@ class ChildPermissions(permissions.BasePermission):
             view.action in self.authorized_actions and self._is_authenticated(request),
         ))
 
-    @classmethod
-    def _is_authenticated(cls, request) -> bool:
-        return request.user and request.user.is_authenticated
 
-    @classmethod
-    def _is_admin(cls, request):
-        return cls._is_authenticated(request) and request.user.is_staff
+class ChildInfoPermissions(permissions.NoPermissions):
+    authorized_actions = ('create', 'retrieve')
+    self_actions = ('update', 'partial_update', 'delete')
 
-    @classmethod
-    def _is_superuser(cls, request) -> bool:
-        return cls._is_authenticated(request) and request.user.is_superuser
+    def has_permission(self, request, view) -> bool:
+        return any((
+            self._is_authenticated(request),
+        ))
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any((
+            view.action in self.authorized_actions and self._is_authenticated(request),
+            view.action in self.self_actions and obj.child.user == request.user
+        ))
+
+
+class ApplicationPermissions(permissions.NoPermissions):
+    authorized_actions = ('create', 'retrieve',)
+    self_actions = ('update', 'partial_update', 'delete',)
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            self._is_authenticated(request),
+        ))
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any((
+            view.action in self.authorized_actions and self._is_authenticated(request),
+            view.action in self.self_actions and obj.child.user == request.user
+        ))

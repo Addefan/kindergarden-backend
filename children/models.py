@@ -45,8 +45,13 @@ class MedicalData(models.Model):
 
 
 class Application(models.Model):
+    class Statuses(models.TextChoices):
+        APPROVED = 'approved', "Approved"
+        DECLINED = 'declined', "Declined"
+        ON_APPROVAL = 'on_approval', "On approval"
+
     child = models.ForeignKey("Child", on_delete=models.CASCADE)
     is_adapted_study = models.BooleanField()
     is_special_environ = models.BooleanField()
     start_study_at = models.DateField()
-    approved = models.BooleanField(default=False)
+    status = models.CharField(max_length=15, choices=Statuses.choices)
