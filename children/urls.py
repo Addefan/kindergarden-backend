@@ -9,7 +9,7 @@ router.register('children', views.ChildViewSet, basename='children')
 router.register('children/anamnesis', views.AnamnesisViewSet, basename='anamnesis')
 router.register('children/birthCertificate', views.BirthCertificateViewSet, basename='birth-certificate')
 router.register('children/medicalData', views.MedicalDataViewSet, basename='medical-data',)
-router.register('children/application', views.Application, basename='application')
+router.register('children/application', views.ApplicationViewSet, basename='application')
 
 urlpatterns = [
     path('', include(router.urls)),
