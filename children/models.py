@@ -54,4 +54,4 @@ class Application(models.Model):
     is_adapted_study = models.BooleanField()
     is_special_environ = models.BooleanField()
     start_study_at = models.DateField()
-    status = models.CharField(max_length=15, choices=Statuses.choices)
+    status = models.CharField(max_length=15, choices=Statuses.choices, default=Statuses.ON_APPROVAL)
