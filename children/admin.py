@@ -8,7 +8,6 @@ from children import models
     models.Application,
     models.MedicalData,
     models.BirthCertificate,
-    models.Parentship,
 )
 class ChildrenAdmin(admin.ModelAdmin):
     pass
