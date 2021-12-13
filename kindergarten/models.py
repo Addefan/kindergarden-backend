@@ -41,6 +41,7 @@ class Course(models.Model):
 
 
 class VbmappFirstLevel(models.Model):
+    vbmapp = models.OneToOneField('VBMAPP', on_delete=models.CASCADE)
     min_max = [MinValueValidator(0), MaxValueValidator(2048)]
     mand = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Манд")
     tact = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Такт")
@@ -56,6 +57,7 @@ class VbmappFirstLevel(models.Model):
 
 
 class VbmappSecondLevel(models.Model):
+    vbmapp = models.OneToOneField('VBMAPP', on_delete=models.CASCADE)
     min_max = [MinValueValidator(0), MaxValueValidator(2048)]
     mand = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Манд")
     tact = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Такт")
@@ -73,6 +75,7 @@ class VbmappSecondLevel(models.Model):
 
 
 class VbmappThirdLevel(models.Model):
+    vbmapp = models.OneToOneField('VBMAPP', on_delete=models.CASCADE)
     min_max = [MinValueValidator(0), MaxValueValidator(2048)]
     mand = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Манд")
     tact = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Такт")
@@ -97,9 +100,6 @@ class VBMAPP(models.Model):
     test_date = models.DateField()
     color = models.CharField(max_length=7)  # e.g. #000000
     tester = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE)
-    first_level = models.OneToOneField("VbmappFirstLevel", null=True, blank=True, on_delete=models.SET_NULL)
-    second_level = models.OneToOneField("VbmappSecondLevel", null=True, blank=True, on_delete=models.SET_NULL)
-    third_level = models.OneToOneField("VbmappThirdLevel", null=True, blank=True, on_delete=models.SET_NULL)
 
     @property
     def balls(self):

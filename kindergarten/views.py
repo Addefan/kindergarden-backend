@@ -8,9 +8,9 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated
 
 from core.defaults.pagination import DefaultPagination
+from kindergarten import filters
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
-from kindergarten.permissions import VBMAPPPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, GroupSerializer, CourseSerializer, IndividualVisitSerializer, GroupVisitSerializer
 
@@ -19,7 +19,7 @@ class VBMappViewSet(viewsets.ModelViewSet):
     queryset = VBMAPP.objects
     serializer_class = VBMAPPSerializer
 
-    permission_classes = (VBMAPPPermissions,)
+    permission_classes = (IsAuthenticated,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -34,42 +34,45 @@ class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappFirstLevel.objects
     serializer_class = VBMAPPFirstLevelSerializer
 
-    permission_classes = (VBMAPPPermissions,)
+    permission_classes = (IsAuthenticated,)
     authentication_classes = (TokenAuthentication,)
-    filter_backends = (OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
     search_fields = ('id',)
-    ordering_fields = ('id',)
-    ordering = ('id',)
+    ordering_fields = ('id', 'vbmapp')
+    filterset_fields = ('id', 'vbmapp',)
+    ordering = ('id', 'vbmapp',)
 
 
 class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappSecondLevel.objects
     serializer_class = VBMAPPSecondLevelSerializer
 
-    permission_classes = (VBMAPPPermissions,)
+    permission_classes = (IsAuthenticated,)
     authentication_classes = (TokenAuthentication,)
-    filter_backends = (OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
     search_fields = ('id',)
-    ordering_fields = ('id',)
-    ordering = ('id',)
+    ordering_fields = ('id', 'vbmapp')
+    filterset_fields = ('id', 'vbmapp',)
+    ordering = ('id', 'vbmapp',)
 
 
 class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappThirdLevel.objects
     serializer_class = VBMAPPThirdLevelSerializer
 
-    permission_classes = (VBMAPPPermissions,)
+    permission_classes = (IsAuthenticated,)
     authentication_classes = (TokenAuthentication,)
-    filter_backends = (OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
     search_fields = ('id',)
-    ordering_fields = ('id',)
-    ordering = ('id',)
+    ordering_fields = ('id', 'vbmapp')
+    filterset_fields = ('id', 'vbmapp',)
+    ordering = ('id', 'vbmapp',)
 
 
 class GroupViewSet(viewsets.ModelViewSet):
@@ -81,10 +84,10 @@ class GroupViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'name',)
-    ordering_fields = ('id', 'name', 'created_at', 'graduated_at')
-    filterset_fields = ('id', 'name',)
-    ordering = ('id',)
+    search_fields = ('id',)
+    ordering_fields = ('id', 'vbmapp')
+    filterset_fields = ('id', 'vbmapp',)
+    ordering = ('id', 'vbmapp',)
 
 
 class CousreViewSet(viewsets.ModelViewSet):
@@ -113,7 +116,7 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
 
     search_fields = ('=id', 'course', 'child', 'date', 'status')
     ordering_fields = ('id', 'course', 'child', 'date',)
-    filterset_fields = ('id', 'course', 'child', 'date',)
+    filterset_class = filters.IndividualVisitFilterSet
     ordering = ('id',)
 
 
@@ -128,8 +131,5 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
 
     search_fields = ('=id', 'child', 'date', 'status')
     ordering_fields = ('id', 'child', 'date',)
-    filterset_fields = ('id', 'child', 'date',)
+    filterset_class = filters.GroupVisitFilterSet
     ordering = ('id',)
-
-
-

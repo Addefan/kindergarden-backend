@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     'phonenumber_field',
     'rest_framework',
     'rest_framework.authtoken',
+    'django_filters',
     'users',
     'parents',
     'children',
@@ -196,7 +197,6 @@ if DEBUG:
 else:
     CORS_ORIGIN_WHITELIST = ()
 
-
 # smtp
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = os.environ.get('EMAIL_HOST')
@@ -210,5 +210,3 @@ CELERY_BROKER_URL = env('BROKER_URL')
 CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND')
 CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_TIMEZONE = 'Europe/Moscow'
-
-
