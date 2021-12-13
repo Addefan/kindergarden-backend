@@ -24,7 +24,7 @@ class ChildViewSet(viewsets.ModelViewSet):
 
     search_fields = ('=id', 'first_name', 'last_name', 'patronymic',)
     ordering_fields = ('id', 'user', 'group', 'first_name', 'last_name', 'patronymic')
-    filterset_fields = ['id', 'user', 'group', ]
+    filterset_fields = ['id', 'user', 'group', 'first_name', 'last_name', 'patronymic']
     ordering = ('id',)
 
 
