@@ -1,5 +1,4 @@
 from core.defaults import permissions
-from users.models import BaseUser
 
 
 class ChildPermissions(permissions.NoPermissions):

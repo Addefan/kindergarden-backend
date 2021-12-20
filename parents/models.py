@@ -23,5 +23,3 @@ class Passport(models.Model):
     received_at = models.DateField()
     emitter = models.TextField()
     emitter_unit_code = models.CharField(max_length=7)
-
-

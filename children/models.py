@@ -5,7 +5,7 @@ from django.db import models
 
 class Child(models.Model):
     user = models.ForeignKey("users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True)
-    group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True )
+    group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True)
     first_name = models.CharField(max_length=255)
     last_name = models.CharField(max_length=255)
     patronymic = models.CharField(max_length=255, null=True, blank=True)

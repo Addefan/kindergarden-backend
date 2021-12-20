@@ -20,5 +20,3 @@ class VBMAPPPermissions(permissions.NoPermissions):
             view.action in self.specialist_actions and self._is_authenticated(
                 request) and request.user.role == BaseUser.BaseUserRole.SPECIALIST,
         ))
-
-

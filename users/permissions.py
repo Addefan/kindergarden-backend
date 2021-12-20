@@ -1,7 +1,3 @@
-from django.views import View
-
-from rest_framework.request import Request
-
 from core.defaults import permissions
 
 
@@ -12,7 +8,7 @@ class UsersPermissions(permissions.NoPermissions):
     Unsafe actions are only available to admins
     """
 
-    anonymous_actions = ('login', 'create', )
+    anonymous_actions = ('login', 'create',)
     authorized_actions = ('logout', 'retrieve', 'list')
 
     def has_permission(self, request, view) -> bool:
@@ -23,5 +19,3 @@ class UsersPermissions(permissions.NoPermissions):
 
     def has_object_permission(self, request, view, obj) -> bool:
         return view.action in self.authorized_actions
-
-
