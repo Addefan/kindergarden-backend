@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
-from users.models import BaseUser, RegistrationCode, AccountConfirm
+from users.models import RegistrationCode, AccountConfirm
 
 
 class CreateUserSerializer(serializers.ModelSerializer):
@@ -24,7 +24,7 @@ class CreateUserSerializer(serializers.ModelSerializer):
         if data.get('code') is not None:
             try:
                 RegistrationCode.objects.get(code=data['code'], used=False)
-            except ObjectDoesNotExist as e:
+            except ObjectDoesNotExist:
                 raise serializers.ValidationError({'code': 'Incorrect code'})
         return data
 
@@ -69,6 +69,6 @@ class ConfirmCodeSerializer(serializers.ModelSerializer):
         if data.get('confirm_code') is not None:
             try:
                 AccountConfirm.objects.get(confirm_code=data['confirm_code'])
-            except ObjectDoesNotExist as e:
+            except ObjectDoesNotExist:
                 raise serializers.ValidationError({"confirm_code": "Incorrect code"})
         return data

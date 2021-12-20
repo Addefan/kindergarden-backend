@@ -1,4 +1,3 @@
-from django.shortcuts import render
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
@@ -23,7 +22,6 @@ class ParentsViewSet(viewsets.ModelViewSet):
     ordering_fields = ('id', 'created_at', 'updated_at')
     filterset_fields = ['id', 'user', 'created_at', 'updated_at']
     ordering = ('id',)
-
 
 
 class PassportsViewSet(viewsets.ModelViewSet):

@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
-from parents.models import Parent
 
 
 class ChildSerializer(serializers.ModelSerializer):

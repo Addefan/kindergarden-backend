@@ -10,6 +10,7 @@ class VisitStatus(models.TextChoices):
     UNKNOWN_REASON = 'НП', 'Not attended with unknown reason'
     KNOWN_REASON = 'УП', 'Not attended with known reason'
 
+
 class Group(models.Model):
     #  to be extended
     logo = models.ImageField(upload_to="kindergarten/group_logos")
