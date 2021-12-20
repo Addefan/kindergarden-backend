@@ -1,6 +1,35 @@
-<h1>Ссылка на подтверждение аккаунта:</h1>
-<div>
-    <img src="https://kpfu.ru//portal/docs/F_1313344075/02_logotip_3_stroki_cvetnoj.png" alt="" height="50px"
-         width="50px">
-    <h2><a href="https://${base_host}/users/confirm/${confirm_code}">Пройдите по ссылке</a></h2>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+</head>
+<body>
+<div style="background-color: #f0f0f0; border-radius: 5px; padding-bottom: 2px">
+    <div style="background-color: #005590; border-radius: 5px; color: #fff">
+        <div style="padding: 5px 5px; display: flex; position: relative; width: fit-content; margin-right: auto; margin-left: auto">
+            <div style="border-right: white ridge; border-width: thin; margin-right: 5px; padding-right: 5px">
+                <img src="${BACKEND_HOST}${KPFU_LOGO}">
+            </div>
+            <span>Детский сад КФУ <br>для детей с РАС <br><b>"МЫ&nbsp;ВМЕСТЕ"</b></span>
+        </div>
+    </div>
+    <div style="background-color: #fff; border-radius: 5px; margin: 5px;">
+        <div style="padding: 5px 5px;display: block; position: relative; width: fit-content;">
+            <h3>Здравствуйте, ${first_name}</h3>
+            <p style="margin-bottom: 5px">
+                Для того чтобы пользоваться сайтом, необходимо подтвердить почту
+                <br>
+                Для этого нажмите кнопку:
+            </p>
+            <form action="${FRONTEND_HOST}/confirm/${CONFIRM_CODE}">
+                <input type="submit" style="background: white; border: ridge 1px blue; padding: 10px; color: #005590"
+                       value="Подтвердить">
+            </form>
+        </div>
+    </div>
 </div>
+</body>
