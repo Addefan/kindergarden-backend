@@ -17,12 +17,11 @@ def send_smtp(email: str, confirm_code: str):
     subject = 'Подтвердите ваш аккаунт'
     user = BaseUser.objects.get(email=email)
     html = SMTP_EMAIL_HTML \
-        .replace('${KPFU_LOGO}', static('KPFU_LOGO.jpg')) \
+        .replace('${KPFU_LOGO}', static('KPFU_LOGO.png')) \
         .replace('${CONFIRM_CODE}', confirm_code) \
         .replace('${BACKEND_HOST}', settings.BACKEND_HOST) \
         .replace('${FRONTEND_HOST}', settings.FRONTEND_HOST) \
         .replace('${first_name}', user.first_name)
-    print(html)
     email_from = settings.EMAIL_HOST_USER
     recipient = [email]
     send_mail(subject, "", email_from, recipient, html_message=html)
