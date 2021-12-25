@@ -12,7 +12,6 @@ class VisitStatus(models.TextChoices):
 
 
 class Group(models.Model):
-    #  to be extended
     logo = models.ImageField(upload_to="kindergarten/group_logos")
     name = models.CharField(max_length=255)
     created_at = models.DateField()

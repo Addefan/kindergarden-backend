@@ -84,10 +84,10 @@ class GroupViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('id',)
-    ordering_fields = ('id', 'vbmapp')
-    filterset_fields = ('id', 'vbmapp',)
-    ordering = ('id', 'vbmapp',)
+    search_fields = ('=id', 'name')
+    ordering_fields = ('id', 'name')
+    filterset_fields = ('id', 'name',)
+    ordering = ('id',)
 
 
 class CousreViewSet(viewsets.ModelViewSet):
