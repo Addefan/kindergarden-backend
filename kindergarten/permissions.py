@@ -52,7 +52,7 @@ class GroupVisitPermissions(permissions.NoPermissions):
         ))
 
 
-class CourseVisitPermissions(permissions.permissions):
+class CourseVisitPermissions(permissions.NoPermissions):
     authorized_actions = ('list', 'retrieve',)
     specialist_actions = ('create', 'update', 'partial_update', 'delete',)
 
