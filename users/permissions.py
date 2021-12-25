@@ -8,8 +8,8 @@ class UsersPermissions(permissions.NoPermissions):
     Unsafe actions are only available to admins
     """
 
-    anonymous_actions = ('login', 'create',)
-    authorized_actions = ('logout', 'retrieve', 'list')
+    anonymous_actions = ('login', 'create', 'confirm',)
+    authorized_actions = ('logout', 'retrieve', 'list',)
 
     def has_permission(self, request, view) -> bool:
         return any((

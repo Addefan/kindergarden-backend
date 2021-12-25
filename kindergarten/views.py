@@ -9,6 +9,8 @@ from core.defaults.pagination import DefaultPagination
 from kindergarten import filters
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
+from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermissions, GroupVisitPermissions, \
+    CourseVisitPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, GroupSerializer, CourseSerializer, IndividualVisitSerializer, GroupVisitSerializer
 
@@ -17,7 +19,7 @@ class VBMappViewSet(viewsets.ModelViewSet):
     queryset = VBMAPP.objects
     serializer_class = VBMAPPSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (VbmappPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -32,7 +34,7 @@ class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappFirstLevel.objects
     serializer_class = VBMAPPFirstLevelSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (VbmappPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -47,7 +49,7 @@ class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappSecondLevel.objects
     serializer_class = VBMAPPSecondLevelSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (VbmappPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -62,7 +64,7 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappThirdLevel.objects
     serializer_class = VBMAPPThirdLevelSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (VbmappPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -77,7 +79,7 @@ class GroupViewSet(viewsets.ModelViewSet):
     queryset = Group.objects
     serializer_class = GroupSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (GroupAndCoursePermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -92,7 +94,7 @@ class CousreViewSet(viewsets.ModelViewSet):
     queryset = Course.objects
     serializer_class = CourseSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (GroupAndCoursePermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -107,7 +109,7 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     queryset = IndividualVisit.objects
     serializer_class = IndividualVisitSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (CourseVisitPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -122,7 +124,7 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     queryset = GroupVisit.objects
     serializer_class = GroupVisitSerializer
 
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (GroupVisitPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination

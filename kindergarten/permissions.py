@@ -1,22 +1,71 @@
 from core.defaults import permissions
 
-from users.models import BaseUser
 
+class VbmappPermissions(permissions.NoPermissions):
+    anonymous_actions = ('list', 'retrieve',)
+    specialist_actions = ('create', 'update', 'partial_update', 'delete')
 
-class VBMAPPPermissions(permissions.NoPermissions):
-    authorized_actions = ('retrieve', 'list')
-    specialist_actions = ('create', 'partial_update', 'update', 'delete')
-
-    def has_permission(self, request, view):
+    def has_permission(self, request, view) -> bool:
         return any((
-            view.action in self.authorized_actions and self._is_authenticated(request),
+            view.action in self.anonymous_actions,
             view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == BaseUser.BaseUserRole.SPECIALIST,
+                request) and request.user.role == 'specialist',
         ))
 
-    def has_object_permission(self, request, view, obj):
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any((
+            view.action in self.specialist_actions and request.user.role == 'specialist',
+            view.action in self.anonymous_actions
+        ))
+
+
+class GroupAndCoursePermissions(permissions.NoPermissions):
+    anonymous_actions = ('list', 'retrieve',)
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.anonymous_actions,
+        ))
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any((
+            view.action in self.anonymous_actions,
+        ))
+
+
+class GroupVisitPermissions(permissions.NoPermissions):
+    authorized_actions = ('list', 'retrieve',)
+    specialist_actions = ('create', 'update', 'partial_update', 'delete',)
+
+    def has_permission(self, request, view) -> bool:
         return any((
             view.action in self.authorized_actions and self._is_authenticated(request),
             view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == BaseUser.BaseUserRole.SPECIALIST,
+                request) and request.user.role == 'specialist',
+        ))
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any((
+            view.action in self.authorized_actions and self._is_authenticated(request),
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+        ))
+
+
+class CourseVisitPermissions(permissions.NoPermissions):
+    authorized_actions = ('list', 'retrieve',)
+    specialist_actions = ('create', 'update', 'partial_update', 'delete',)
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.authorized_actions and self._is_authenticated(request),
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+        ))
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any((
+            view.action in self.authorized_actions and self._is_authenticated(request),
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist' and obj.course.specialist == request.user,
         ))
