@@ -38,7 +38,7 @@ class UserSerializer(CreateUserSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role')
+        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'is_email_confirmed')
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)

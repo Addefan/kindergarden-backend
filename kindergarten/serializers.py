@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
+from users.models import BaseUser
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):

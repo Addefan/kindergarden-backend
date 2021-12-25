@@ -1,7 +1,7 @@
 # Create your views here.
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
-from rest_framework.authentication import TokenAuthentication
+from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.filters import OrderingFilter, SearchFilter
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
@@ -16,7 +16,7 @@ class ChildViewSet(viewsets.ModelViewSet):
     serializer_class = ChildSerializer
 
     permission_classes = (ChildPermissions,)
-    authentication_classes = (TokenAuthentication,)
+    authentication_classes = (TokenAuthentication, SessionAuthentication)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
@@ -82,4 +82,5 @@ class ApplicationViewSet(viewsets.ModelViewSet):
 
     search_fields = ('=id', '=child',)
     ordering_fields = ('id', 'child', 'approved')
+    filterset_fields = ('id', 'child',)
     ordering = ('id',)

@@ -19,7 +19,7 @@ class ParentPermissions(permissions.NoPermissions):
 
 
 class ParentPassportPermissions(permissions.NoPermissions):
-    authorized_action = ('create',)
+    authorized_action = ('create', 'list')
     self_actions = ('update', 'partial_update', 'retrieve')
 
     def has_permission(self, request, view):
@@ -30,5 +30,5 @@ class ParentPassportPermissions(permissions.NoPermissions):
 
     def has_object_permission(self, request, view, obj):
         return any((
-            view.action in self.self_actions and obj.parent == request.user.parent,
+            view.action in self.self_actions and obj.parent in request.user.parent_set.all(),
         ))

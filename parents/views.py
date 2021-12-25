@@ -25,7 +25,6 @@ class ParentsViewSet(viewsets.ModelViewSet):
 
 
 class PassportsViewSet(viewsets.ModelViewSet):
-    queryset = Passport.objects
     serializer_class = PassportSerializer
 
     permission_classes = (ParentPassportPermissions,)
@@ -37,3 +36,6 @@ class PassportsViewSet(viewsets.ModelViewSet):
     ordering_fields = ('id', 'parent')
     filterset_fields = ['id', 'parent']
     ordering = ('id',)
+
+    def get_queryset(self):
+        return Passport.objects.filter(parent__user=self.request.user)
