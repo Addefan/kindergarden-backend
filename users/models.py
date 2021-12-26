@@ -1,5 +1,6 @@
 from uuid import uuid4
 
+from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -7,9 +8,25 @@ from django.db import models
 from users.utils import get_tomorrow
 
 
+class UserManager(BaseUserManager):
+    def create_superuser(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError("User must have an email")
+        if not password:
+            raise ValueError("User must have a password")
+
+        user = self.model(
+            email=self.normalize_email(email)
+        )
+        user.set_password(password)
+        user.role = 'superuser'
+        user.save(using=self._db)
+        return user
+
+
 class BaseUser(AbstractUser):
     roles = [
-        ('superuser', 'Суперпользователь'),
+        ('superuser', 'Суперпольhttps://translate.google.com/translate?hl=ru&sl=en&u=https://stackoverflow.com/questions/49474632/typeerror-create-superuser-missing-1-required-positional-argument-profile-p&prev=search&pto=aueзователь'),
         ('admin', 'Администратор'),
         ('supervisor', 'Руководитель'),
         ('parent', 'Родитель'),
@@ -30,6 +47,7 @@ class BaseUser(AbstractUser):
     is_email_confirmed = models.BooleanField(default=False)
     patronymic = models.CharField(max_length=255, null=True, blank=True)  # if has no patronymic
     role = models.CharField(choices=roles, max_length=15, default="parent")
+    objects = UserManager()
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
