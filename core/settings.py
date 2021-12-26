@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     'children',
     'kindergarten',
     'staff',
+    'yandexforms'
 ]
 
 MIDDLEWARE = [
