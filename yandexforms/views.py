@@ -3,11 +3,10 @@ import json
 
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
-from django_filters import OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
-from rest_framework.filters import SearchFilter
+from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.permissions import IsAuthenticated
 
 from core.defaults.pagination import DefaultPagination
@@ -58,5 +57,5 @@ class AnswerViewSet(viewsets.ReadOnlyModelViewSet):
 
     search_fields = ('=id', '=form_id', 'question', 'answer')
     ordering_fields = ('id', 'form_id', 'question')
-    filterset_fields = ('id', 'title', 'question', 'answer')
+    filterset_fields = ('id', 'form_id', 'question', 'answer')
     ordering = ('id',)
