@@ -1,9 +1,9 @@
 from django.contrib import admin
 
 # Register your models here.
-from yandexforms.models import JsonAnswerModel
+from yandexforms.models import Form, Answer
 
 
-@admin.register(JsonAnswerModel)
+@admin.register(Form, Answer)
 class JsonAnswerAdmin(admin.ModelAdmin):
     pass
