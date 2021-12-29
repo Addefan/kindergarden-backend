@@ -194,6 +194,9 @@ Authorization: Token TOKEN
 Content-Type: application/json
 
 {
+  "first_name": "Имя",
+  "last_name": "Фамилия",
+  "patronymic": "Отчество (?)"
   "role": "Отец",
   "work_company": "Садик КФУ Мы вместе",
   "work_position": "Директор",
