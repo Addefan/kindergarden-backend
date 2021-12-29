@@ -18,9 +18,9 @@ class ParentsViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'created_at', 'updated_at')
-    ordering_fields = ('id', 'created_at', 'updated_at')
-    filterset_fields = ['id', 'user', 'created_at', 'updated_at']
+    search_fields = ('=id', 'created_at', 'updated_at', 'first_name', 'last_name', 'patronymic')
+    ordering_fields = ('id', 'created_at', 'updated_at', 'first_name', 'last_name', 'patronymic')
+    filterset_fields = ['id', 'user', 'created_at', 'updated_at', 'first_name', 'last_name', 'patronymic']
     ordering = ('id',)
 
 
