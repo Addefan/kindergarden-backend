@@ -25,14 +25,6 @@ class UserManager(BaseUserManager):
 
 
 class BaseUser(AbstractUser):
-    roles = [
-        ('superuser', 'Суперпольhttps://translate.google.com/translate?hl=ru&sl=en&u=https://stackoverflow.com/questions/49474632/typeerror-create-superuser-missing-1-required-positional-argument-profile-p&prev=search&pto=aueзователь'),
-        ('admin', 'Администратор'),
-        ('supervisor', 'Руководитель'),
-        ('parent', 'Родитель'),
-        ('specialist', 'Специалист'),
-    ]
-
     class BaseUserRole(models.TextChoices):
         SUPERUSER = 'superuser', 'Суперпользователь'
         ADMIN = 'admin', 'Администратор'
@@ -45,8 +37,8 @@ class BaseUser(AbstractUser):
     first_name = models.CharField(max_length=255, null=False, blank=False)
     last_name = models.CharField(max_length=255, null=False, blank=False)
     is_email_confirmed = models.BooleanField(default=False)
-    patronymic = models.CharField(max_length=255, null=True, blank=True)  # if has no patronymic
-    role = models.CharField(choices=roles, max_length=15, default="parent")
+    patronymic = models.CharField(max_length=255, null=True, blank=True)
+    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent")
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
