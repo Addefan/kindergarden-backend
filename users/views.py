@@ -2,6 +2,7 @@ import http
 
 from django.contrib.auth import authenticate, get_user_model
 # Create your views here.
+from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets
@@ -150,7 +151,9 @@ class UsersViewSet(viewsets.ModelViewSet):
     def confirm(self, request: Request, *args, **kwargs) -> Response:
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = BaseUser.objects.get(accountconfirm__confirm_code=serializer.validated_data['confirm_code'])
+        ac = AccountConfirm.objects.filter(confirm_code=serializer.validated_data['confirm_code'], expires__gt=timezone.now())[0]
+        user = ac.user
         user.is_email_confirmed = True
         user.save()
         return Response(status=http.HTTPStatus.OK)
+
