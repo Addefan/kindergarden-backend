@@ -1,3 +1,4 @@
+import django_filters
 from django_filters import rest_framework as filters
 
 from kindergarten.models import IndividualVisit, GroupVisit
@@ -19,6 +20,7 @@ class GroupVisitFilterSet(filters.FilterSet):
     class Meta:
         model = GroupVisit
         fields = {
+            'child__group': ['exact'],
             'id': ['exact'],
             'child': ['exact'],
             'date': ['exact', 'year__exact', 'month__exact', 'year__gt', 'year__lt', 'month__gte', 'month__lte'],
