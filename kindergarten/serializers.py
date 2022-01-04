@@ -1,8 +1,8 @@
 from rest_framework import serializers
 
+from children.serializers import ChildSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
-from users.models import BaseUser
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):
@@ -36,6 +36,8 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
 
 
 class GroupSerializer(serializers.ModelSerializer):
+    child_setz = ChildSerializer(many=True, read_only=True)
+
     class Meta:
         model = Group
         fields = '__all__'
@@ -60,7 +62,8 @@ class IndividualVisitSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
-        IndividualVisit.objects.filter(child=validated_data['child'], course=validated_data['course'], date=validated_data['date']).delete()
+        IndividualVisit.objects.filter(child=validated_data['child'], course=validated_data['course'],
+                                       date=validated_data['date']).delete()
         return super(IndividualVisitSerializer, self).create(validated_data)
 
 
