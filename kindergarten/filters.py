@@ -10,7 +10,7 @@ class IndividualVisitFilterSet(filters.FilterSet):
             'id': ['exact'],
             'course': ['exact'],
             'child': ['exact'],
-            'date': ['exact', 'year__exact', 'month__exact', ],
+            'date': ['exact', 'year__exact', 'month__exact', 'year__gt', 'year__lt', 'month__gte', 'month__lte'],
             'status': ['exact'],
         }
 
@@ -21,6 +21,6 @@ class GroupVisitFilterSet(filters.FilterSet):
         fields = {
             'id': ['exact'],
             'child': ['exact'],
-            'date': ['exact', 'year__exact', 'month__exact', ],
+            'date': ['exact', 'year__exact', 'month__exact', 'year__gt', 'year__lt', 'month__gte', 'month__lte'],
             'status': ['exact'],
         }

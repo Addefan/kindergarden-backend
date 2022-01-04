@@ -75,3 +75,6 @@ class GroupVisitSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         GroupVisit.objects.filter(child=validated_data['child'], date=validated_data['date']).delete()
         return super(GroupVisitSerializer, self).create(validated_data)
+
+class CountSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
