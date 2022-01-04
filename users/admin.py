@@ -1,6 +1,7 @@
 from django.contrib import admin
+from django.contrib.auth.models import Group
+from rest_framework.authtoken.models import TokenProxy
 
-# Register your models here.
 from users.models import BaseUser, RegistrationCode
 
 
@@ -13,3 +14,7 @@ class UserAdmin(admin.ModelAdmin):
 @admin.register(RegistrationCode)
 class RegistrationCodeAdmin(admin.ModelAdmin):
     pass
+
+
+admin.site.unregister(Group)
+admin.site.unregister(TokenProxy)

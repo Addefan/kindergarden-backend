@@ -12,32 +12,60 @@ class VisitStatus(models.TextChoices):
 
 
 class Group(models.Model):
-    logo = models.ImageField(upload_to="kindergarten/group_logos")
-    name = models.CharField(max_length=255)
-    created_at = models.DateField()
-    graduated_at = models.DateField()
+    logo = models.ImageField(upload_to="kindergarten/group_logos", verbose_name="Логотип")
+    name = models.CharField(max_length=255, verbose_name="Название")
+    created_at = models.DateField(verbose_name="Дата создания")
+    graduated_at = models.DateField(verbose_name="Дата изменения")
+
+    class Meta:
+        verbose_name = "Группа"
+        verbose_name_plural = "Группы"
+
+    def __str__(self):
+        return f"Группа {self.name}"
 
 
 class GroupVisit(models.Model):
-    child = models.ForeignKey("children.Child", on_delete=models.CASCADE)
-    date = models.DateField()
-    status = models.CharField(max_length=2, choices=VisitStatus.choices)
+    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
+    date = models.DateField(verbose_name="Дата")
+    status = models.CharField(max_length=2, choices=VisitStatus.choices, verbose_name="Статус")
+
+    class Meta:
+        verbose_name = "Посещение"
+        verbose_name_plural = "Посещения"
+
+    def __str__(self):
+        return f"Посещение [{self.child}, {self.date}, {self.get_status_display()}]"
 
 
 class IndividualVisit(models.Model):
-    child = models.ForeignKey('children.Child', on_delete=models.CASCADE)
-    course = models.ForeignKey('Course', on_delete=models.CASCADE)
-    date = models.DateField()
-    status = models.CharField(max_length=2, choices=VisitStatus.choices)
+    child = models.ForeignKey('children.Child', on_delete=models.CASCADE, verbose_name="Ребенок")
+    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name="Курс")
+    date = models.DateField(verbose_name="Дата")
+    status = models.CharField(max_length=2, choices=VisitStatus.choices, verbose_name="Статус")
+
+    class Meta:
+        verbose_name = "Индивидуальное посещение"
+        verbose_name_plural = "Индивидуальные посещения"
+
+    def __str__(self):
+        return f"Индивидуальное посещение [{self.child}, {self.course}, {self.date}, {self.get_status_display()}]"
 
 
 class Course(models.Model):
-    title = models.CharField(max_length=255)
-    description = models.TextField()
-    specialist = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE)
-    attenders = models.ManyToManyField('children.Child')
-    start_date = models.DateField()
-    finish_date = models.DateField()
+    title = models.CharField(max_length=255, verbose_name="Название")
+    description = models.TextField(verbose_name="Описание")
+    specialist = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Преподаватель")
+    attenders = models.ManyToManyField('children.Child', verbose_name="Участники")
+    start_date = models.DateField(verbose_name="Дата начала")
+    finish_date = models.DateField(verbose_name="Дата завершения")
+
+    class Meta:
+        verbose_name = "Курс"
+        verbose_name_plural = "Курсы"
+
+    def __str__(self):
+        return f"Курс {self.title} от {self.specialist}"
 
 
 class VbmappFirstLevel(models.Model):
@@ -54,6 +82,13 @@ class VbmappFirstLevel(models.Model):
     echo = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Эхо")
     spontaneous_vocal_behavior = \
         models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Спонтанное вокальное поведение")
+
+    class Meta:
+        verbose_name = "Первый уровень VB-MAPP"
+        verbose_name_plural = "Первые уровни VB-MAPP"
+
+    def __str__(self):
+        return f"Первый уровень VB-MAPP[{self.vbmapp.id}]"
 
 
 class VbmappSecondLevel(models.Model):
@@ -72,6 +107,13 @@ class VbmappSecondLevel(models.Model):
     intra_verbal_skills = models.PositiveSmallIntegerField(default=0, validators=min_max,
                                                            verbose_name="Интра-вербальные навыки")
     linguistic = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Лингвистика")
+
+    class Meta:
+        verbose_name = "Второй уровень VB-MAPP"
+        verbose_name_plural = "Вторые уровни VB-MAPP"
+
+    def __str__(self):
+        return f"Второй уровень VB-MAPP[{self.vbmapp.id}]"
 
 
 class VbmappThirdLevel(models.Model):
@@ -93,15 +135,29 @@ class VbmappThirdLevel(models.Model):
         models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение в группе")
     linguistic = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Лингвистика")
 
+    class Meta:
+        verbose_name = "Третий уровень VB-MAPP"
+        verbose_name_plural = "Третьи уровни VB-MAPP"
+
+    def __str__(self):
+        return f"Третий уровень VB-MAPP[{self.vbmapp.id}]"
+
 
 class VBMAPP(models.Model):
-    child = models.ForeignKey("children.Child", on_delete=models.CASCADE)
-    child_age = models.PositiveSmallIntegerField()
-    test_date = models.DateField()
-    color = models.CharField(max_length=7)  # e.g. #000000
-    tester = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE)
+    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
+    child_age = models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании")
+    test_date = models.DateField(verbose_name="Дата проведения")
+    color = models.CharField(max_length=7, verbose_name="Цвет")  # e.g. #000000
+    tester = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Тестирующий")
 
     @property
     def balls(self):
         # TODO: implement balls measurement
         return 0
+
+    class Meta:
+        verbose_name = "VB-MAPP"
+        verbose_name_plural = "VB-MAPPs"
+
+    def __str__(self):
+        return f"VB-MAPP {self.child} [{self.color}]"

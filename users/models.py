@@ -32,13 +32,13 @@ class BaseUser(AbstractUser):
         PARENT = 'parent', 'Родитель'
         SPECIALIST = 'specialist', 'Специалист'
 
-    email = models.EmailField(unique=True, verbose_name="E-mail")
-    username = models.CharField(max_length=150, null=True, blank=True, default=None)
-    first_name = models.CharField(max_length=255, null=False, blank=False)
-    last_name = models.CharField(max_length=255, null=False, blank=False)
-    is_email_confirmed = models.BooleanField(default=False)
-    patronymic = models.CharField(max_length=255, null=True, blank=True)
-    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent")
+    email = models.EmailField(unique=True, verbose_name="Эл. почта")
+    username = models.CharField(max_length=150, null=True, blank=True, default=None, verbose_name="Имя пользователя")
+    first_name = models.CharField(max_length=255, null=False, blank=False, verbose_name="Имя")
+    last_name = models.CharField(max_length=255, null=False, blank=False, verbose_name="Фамилия")
+    is_email_confirmed = models.BooleanField(default=False, verbose_name="Почта подтверждена")
+    patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
+    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль")
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
@@ -53,15 +53,28 @@ class BaseUser(AbstractUser):
         return self.role == self.BaseUserRole.SUPERUSER
 
     def __str__(self) -> str:
-        return f"{self.last_name} {self.first_name} {self.patronymic}"
+        return f"Пользователь {self.get_role_display()} {self.last_name} {self.first_name} {self.patronymic}"
+
+    class Meta:
+        verbose_name_plural = "Пользователи"
+        verbose_name = "Пользователь"
 
 
 class RegistrationCode(models.Model):
-    code = models.CharField(unique=True, max_length=32)
-    used = models.BooleanField(default=False)
+    code = models.CharField(unique=True, max_length=32, verbose_name="Код")
+    used = models.BooleanField(default=False, verbose_name="Использован")
 
+    class Meta:
+        verbose_name = "Код регистрации"
+        verbose_name_plural = "Коды регистрации"
+
+    def __str__(self):
+        return f"Код регистрации {self.code}"
 
 class AccountConfirm(models.Model):
-    user = models.ForeignKey('BaseUser', on_delete=models.CASCADE)
-    expires = models.DateTimeField(default=get_tomorrow)
-    confirm_code = models.CharField(default=uuid4, max_length=50)
+    user = models.ForeignKey('BaseUser', on_delete=models.CASCADE, verbose_name="Пользователь")
+    expires = models.DateTimeField(default=get_tomorrow, verbose_name="Истекает")
+    confirm_code = models.CharField(default=uuid4, max_length=50, verbose_name="Код подтверждения")
+
+    def __str__(self):
+        return f"Код подтверждения аккаунта для {self.user}. Истекает {self.expires}"
