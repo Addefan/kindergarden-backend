@@ -36,7 +36,7 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
 
 
 class GroupSerializer(serializers.ModelSerializer):
-    child_setz = ChildSerializer(many=True, read_only=True)
+    child_set = ChildSerializer(many=True, read_only=True)
 
     class Meta:
         model = Group
