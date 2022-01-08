@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
-from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet
+from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
 from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermissions, GroupVisitPermissions, \
@@ -47,7 +47,7 @@ class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
 
     search_fields = ('id',)
     ordering_fields = ('id', 'vbmapp')
-    filterset_class = VbmappFirstLXXevelFilterSet
+    filterset_class = VbmappFirstLevelFilterSet
     ordering = ('id', 'vbmapp',)
 
 
