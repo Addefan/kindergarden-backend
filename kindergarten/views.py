@@ -1,11 +1,15 @@
 # Create your views here.
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
+from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from core.defaults.pagination import DefaultPagination
+from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
@@ -13,7 +17,8 @@ from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, Vbm
 from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
-    VBMAPPThirdLevelSerializer, GroupSerializer, CourseSerializer, IndividualVisitSerializer, GroupVisitSerializer
+    VBMAPPThirdLevelSerializer, GroupSerializer, CourseSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
+    CountSerializer
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -120,6 +125,29 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     filterset_class = filters.IndividualVisitFilterSet
     ordering = ('id',)
 
+    @swagger_auto_schema(
+        operation_description='User token deleting to logout',
+        responses={
+            200: openapi.Response('Successful authentication response', CountSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    @action(
+        methods=['get'],
+        detail=False,
+        url_path='count',
+        url_name='count',
+    )
+    def count(self, request, **kwargs):
+        count = self.filter_queryset(self.get_queryset()).count()
+        serializer = CountSerializer(data={
+            "total": count
+        })
+        serializer.is_valid(raise_exception=True)
+        return Response(data=serializer.data)
+
+
 
 class GroupVisitViewSet(viewsets.ModelViewSet):
     queryset = GroupVisit.objects
@@ -134,3 +162,25 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     ordering_fields = ('id', 'child', 'date',)
     filterset_class = filters.GroupVisitFilterSet
     ordering = ('id',)
+
+    @swagger_auto_schema(
+        operation_description='User token deleting to logout',
+        responses={
+            200: openapi.Response('Successful authentication response', CountSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    @action(
+        methods=['get'],
+        detail=False,
+        url_path='count',
+        url_name='count',
+    )
+    def count(self, request, **kwargs):
+        count = self.filter_queryset(self.get_queryset()).count()
+        serializer = CountSerializer(data={
+            "total": count
+        })
+        serializer.is_valid(raise_exception=True)
+        return Response(data=serializer.data)

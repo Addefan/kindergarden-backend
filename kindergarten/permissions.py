@@ -34,7 +34,7 @@ class GroupAndCoursePermissions(permissions.NoPermissions):
 
 
 class GroupVisitPermissions(permissions.NoPermissions):
-    authorized_actions = ('list', 'retrieve',)
+    authorized_actions = ('list', 'retrieve', 'count')
     specialist_actions = ('create', 'update', 'partial_update', 'delete',)
 
     def has_permission(self, request, view) -> bool:
@@ -53,7 +53,7 @@ class GroupVisitPermissions(permissions.NoPermissions):
 
 
 class CourseVisitPermissions(permissions.NoPermissions):
-    authorized_actions = ('list', 'retrieve',)
+    authorized_actions = ('list', 'retrieve', 'count')
     specialist_actions = ('create', 'update', 'partial_update', 'delete',)
 
     def has_permission(self, request, view) -> bool:
