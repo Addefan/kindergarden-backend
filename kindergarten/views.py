@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from core.defaults.pagination import DefaultPagination
 from kindergarten import filters
+from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
 from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermissions, GroupVisitPermissions, \
@@ -41,7 +42,7 @@ class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
 
     search_fields = ('id',)
     ordering_fields = ('id', 'vbmapp')
-    filterset_fields = ('id', 'vbmapp',)
+    filterset_class = VbmappFirstLevelFilterSet
     ordering = ('id', 'vbmapp',)
 
 
@@ -56,7 +57,7 @@ class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
 
     search_fields = ('id',)
     ordering_fields = ('id', 'vbmapp')
-    filterset_fields = ('id', 'vbmapp',)
+    filterset_class = VbmappSecondLevelFilterSet
     ordering = ('id', 'vbmapp',)
 
 
@@ -71,7 +72,7 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
 
     search_fields = ('id',)
     ordering_fields = ('id', 'vbmapp')
-    filterset_fields = ('id', 'vbmapp',)
+    filterset_class = VbmappThirdLevelFilterSet
     ordering = ('id', 'vbmapp',)
 
 
