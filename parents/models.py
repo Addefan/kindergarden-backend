@@ -13,6 +13,8 @@ class Parent(models.Model):
     work_company = models.TextField(verbose_name="Место работы")
     work_position = models.CharField(max_length=255, verbose_name="Должность")
     phone = PhoneNumberField(verbose_name="Номер телефона")
+    address_official = models.TextField(verbose_name="Адрес места регистрации")
+    address_real = models.TextField(verbose_name="Адрес фактического места пребывания")
     is_confirmed = models.BooleanField(default=False, verbose_name="Подтвержденный аккаунт")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата изменения")

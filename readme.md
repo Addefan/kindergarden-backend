@@ -200,10 +200,12 @@ Content-Type: application/json
   "role": "Отец",
   "work_company": "Садик КФУ Мы вместе",
   "work_position": "Директор",
+  "address_official": "Адрес пребывания",
+  "address_real": "Фактический адрес пребывания",
   "phone": "+79123456789"
 }
 
-### Cоздать пасспорт
+### Cоздать паспорт
 POST http://127.0.0.1:8000/api/v1/passports/
 Authorization: Token TOKEN
 Content-Type: application/json
