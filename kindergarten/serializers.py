@@ -3,10 +3,11 @@ from rest_framework import serializers
 from children.serializers import ChildSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
+from staff.serializers import SpecialistSerializer
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):
-    tester = serializers.PrimaryKeyRelatedField(read_only=True)
+    tester = SpecialistSerializer(read_only=True)
 
     class Meta:
         model = VBMAPP
