@@ -11,6 +11,7 @@ router.register('children/medicalData', views.MedicalDataViewSet, basename='medi
 router.register('children/application', views.ApplicationViewSet, basename='application')
 router.register('children', views.ChildViewSet, basename='children')
 
+
 urlpatterns = [
     path('', include(router.urls)),
 ]

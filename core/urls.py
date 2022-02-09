@@ -20,7 +20,7 @@ from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
 from rest_framework import permissions
 
-from core import settings
+from core import settings, views
 
 schema_view = get_schema_view(
     openapi.Info(
@@ -40,7 +40,8 @@ api_v1_urls = [
     path('', include('kindergarten.urls')),
     path('', include('parents.urls')),
     path('', include('children.urls')),
-    path('', include('yandexforms.api_urls'))
+    path('', include('yandexforms.api_urls')),
+    path('status/', views.StatusView.as_view()),
 ]
 
 urlpatterns = [
