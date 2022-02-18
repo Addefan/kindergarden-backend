@@ -17,8 +17,9 @@ from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, Vbm
 from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
-    VBMAPPThirdLevelSerializer, GroupSerializer, CourseSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
+    VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer
+from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer
 
 
 class VBMappViewSet(viewsets.ModelViewSet):

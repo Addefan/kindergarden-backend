@@ -1,15 +1,20 @@
 from rest_framework import serializers
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
+from kindergarten.serializers import GroupVisitSerializer, IndividualVisitSerializer
+from users.serializers import UserSerializer
 
 
 class ChildSerializer(serializers.ModelSerializer):
-    user = serializers.PrimaryKeyRelatedField(read_only=True)
+    user = UserSerializer(read_only=True)
     group = serializers.PrimaryKeyRelatedField(read_only=True)
+    group_visits = GroupVisitSerializer(read_only=True, many=True, source="groupvisit_set")
+    individual_visits = IndividualVisitSerializer(read_only=True, many=True, source="individualvisit_set")
 
     class Meta:
         model = Child
-        fields = "__all__"
+
+        fields = '__all__'
 
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user

@@ -71,6 +71,7 @@ class RegistrationCode(models.Model):
     def __str__(self):
         return f"Код регистрации {self.code}"
 
+
 class AccountConfirm(models.Model):
     user = models.ForeignKey('BaseUser', on_delete=models.CASCADE, verbose_name="Пользователь")
     expires = models.DateTimeField(default=get_tomorrow, verbose_name="Истекает")
