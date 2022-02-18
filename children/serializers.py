@@ -24,7 +24,7 @@ class AnamnesisSerializer(serializers.ModelSerializer):
     def validate(self, data):
         user = self.context['request'].user
         if data['child'].user != user:
-            raise serializers.ValidationError({'child': "Not your child"})
+            raise serializers.ValidationError({'child': "Не ваш ребенок"})
         return data
 
 
@@ -36,7 +36,7 @@ class BirthCertificateSerializer(serializers.ModelSerializer):
     def validate(self, data):
         user = self.context['request'].user
         if data['child'].user != user:
-            raise serializers.ValidationError({'child': "Not your child"})
+            raise serializers.ValidationError({'child': "Не ваш ребенок"})
         return data
 
 
@@ -48,7 +48,7 @@ class MedicalDataSerializer(serializers.ModelSerializer):
     def validate(self, data):
         user = self.context['request'].user
         if data['child'].user != user:
-            raise serializers.ValidationError({'child': "Not your child"})
+            raise serializers.ValidationError({'child': "Не ваш ребенок"})
         return data
 
 
@@ -62,7 +62,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
     def validate(self, data):
         user = self.context['request'].user
         if data['child'].user != user:
-            raise serializers.ValidationError({'child': "Not your child"})
+            raise serializers.ValidationError({'child': "Не ваш ребенок"})
         if Application.objects.filter(child=data['child'], status=Application.Statuses.ON_APPROVAL).count() > 0:
-            raise serializers.ValidationError({'child': 'Child already has an application assigned for approvement'})
+            raise serializers.ValidationError({'child': 'Ребенок уже имеет заявление в обработке'})
         return data
