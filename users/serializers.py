@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
+from parents.serializers import ParentSerializer
 from users.models import RegistrationCode, AccountConfirm
 
 
@@ -36,9 +37,11 @@ class UserSerializer(CreateUserSerializer):
     email = serializers.EmailField(required=True)
     password = serializers.CharField(max_length=128, write_only=True, required=True)
 
+    parent_set = ParentSerializer(read_only=True, many=True)
+
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'is_email_confirmed')
+        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set', 'is_email_confirmed')
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
