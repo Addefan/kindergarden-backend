@@ -16,4 +16,5 @@ router.register('individualVisits', views.IndividualVisitViewSet, basename='indi
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('dashboard/', views.DashboardView.as_view())
 ]
