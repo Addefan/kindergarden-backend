@@ -107,6 +107,7 @@ class UsersViewSet(viewsets.ModelViewSet):
             'user_id': user_token.user.pk,
             'first_name': user.first_name,
             'last_name': user.last_name,
+            'role': user.role
         })
         serializer.is_valid(raise_exception=True)
         return Response(serializer.data)

@@ -61,6 +61,7 @@ class TokenSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(min_value=0)
     first_name = serializers.CharField()
     last_name = serializers.CharField()
+    role = serializers.CharField()
 
 
 class ConfirmCodeSerializer(serializers.ModelSerializer):
