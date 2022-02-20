@@ -11,9 +11,9 @@ from users.utils import get_tomorrow
 class UserManager(BaseUserManager):
     def create_superuser(self, email, password=None, **extra_fields):
         if not email:
-            raise ValueError("User must have an email")
+            raise ValueError("Поле email должно быть не пустым")
         if not password:
-            raise ValueError("User must have a password")
+            raise ValueError("Поле password должно быть не пустым")
 
         user = self.model(
             email=self.normalize_email(email)

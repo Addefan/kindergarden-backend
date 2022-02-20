@@ -1,4 +1,3 @@
-# Create your views here.
 from collections import defaultdict
 from datetime import datetime
 
@@ -7,7 +6,7 @@ from django.db.models import Q
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets, views
+from rest_framework import views, status, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -131,6 +130,14 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     filterset_class = filters.IndividualVisitFilterSet
     ordering = ('id',)
 
+    def create(self, request, *args, **kwargs):
+        if request.data['status'] != '':
+            return super(IndividualVisitViewSet, self).create(request, *args, **kwargs)
+        else:
+            IndividualVisit.objects.filter(date=request.data['date'], child=request.data['child'],
+                                           course=request.data['course']).delete()
+            return Response({}, status=status.HTTP_200_OK)
+
     @swagger_auto_schema(
         operation_description='User token deleting to logout',
         responses={
@@ -167,6 +174,13 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     ordering_fields = ('id', 'child', 'date',)
     filterset_class = filters.GroupVisitFilterSet
     ordering = ('id',)
+
+    def create(self, request, *args, **kwargs):
+        if request.data['status'] != '':
+            return super(GroupVisitViewSet, self).create(request, *args, **kwargs)
+        else:
+            GroupVisit.objects.filter(date=request.data['date'], child=request.data['child']).delete()
+            return Response({}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
         operation_description='User token deleting to logout',

@@ -44,7 +44,7 @@ class IndividualVisitSerializer(serializers.ModelSerializer):
         course: Course = data['course']
         child = data['child']
         if child not in course.attenders.all():
-            raise serializers.ValidationError({'child': 'Child is not stated as attender of the given course'})
+            raise serializers.ValidationError({'child': 'Ребенок не является участником данного курса'})
         return data
 
     def create(self, validated_data):
