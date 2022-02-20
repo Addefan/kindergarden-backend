@@ -1,8 +1,13 @@
 # Create your views here.
+from collections import defaultdict
+from datetime import datetime
+
+from dateutil.relativedelta import relativedelta
+from django.db.models import Q
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets
+from rest_framework import viewsets, views
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -12,6 +17,7 @@ from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet
+from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
 from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermissions, GroupVisitPermissions, \
@@ -19,7 +25,6 @@ from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermission
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer
-from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -184,3 +189,63 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
         })
         serializer.is_valid(raise_exception=True)
         return Response(data=serializer.data)
+
+
+class DashboardView(views.APIView):
+
+    def get(self, request, format=None):
+        visits = defaultdict(dict)
+        truancies = defaultdict(dict)
+        total = defaultdict(lambda: defaultdict(int))
+        current_month = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        previous_month = current_month - relativedelta(months=1)
+        two_months_before = current_month - relativedelta(months=2)
+        groups = Group.objects.all()
+        for group in groups:
+            visits[group.id]['group'] = DashboardGroupSerializer(group).data
+            visits[group.id]['current'] = GroupVisit.objects.filter(
+                date__year=current_month.year,
+                date__month=current_month.month,
+                status="+"
+            ).count()
+            total['visits']['current'] += visits[group.id]['current']
+
+            visits[group.id]['prev'] = GroupVisit.objects.filter(
+                date__year=previous_month.year,
+                date__month=previous_month.month,
+                status="+"
+            ).count()
+            total['visits']['prev'] += visits[group.id]['prev']
+
+            visits[group.id]['two_months_before'] = GroupVisit.objects.filter(
+                date__year=two_months_before.year,
+                date__month=two_months_before.month,
+                status="+"
+            ).count()
+            total['visits']['two_months_before'] += visits[group.id]['two_months_before']
+
+            truancies[group.id]['group'] = DashboardGroupSerializer(group).data
+            truancies[group.id]['current'] = GroupVisit.objects.filter(
+                ~Q(status='+'),
+                date__year=current_month.year,
+                date__month=current_month.month,
+
+            ).count()
+            total['truancies']['current'] += truancies[group.id]['current']
+
+            truancies[group.id]['prev'] = GroupVisit.objects.filter(
+                ~Q(status='+'),
+                date__year=previous_month.year,
+                date__month=previous_month.month,
+
+            ).count()
+            total['truancies']['prev'] += truancies[group.id]['prev']
+
+            truancies[group.id]['two_months_before'] = GroupVisit.objects.filter(
+                ~Q(status='+'),
+                date__year=two_months_before.year,
+                date__month=two_months_before.month,
+            ).count()
+            total['truancies']['two_months_before'] += truancies[group.id]['two_months_before']
+
+        return Response(data={"visits": visits, "truancies": truancies, 'total': total})
