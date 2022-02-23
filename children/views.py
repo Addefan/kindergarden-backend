@@ -1,8 +1,10 @@
 # Create your views here.
+from django.db.models import Q
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.response import Response
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
 from children.permissions import ChildPermissions, ChildInfoPermissions, ApplicationPermissions
@@ -24,6 +26,16 @@ class ChildViewSet(viewsets.ModelViewSet):
     ordering_fields = ('id', 'user', 'group', 'first_name', 'last_name', 'patronymic')
     filterset_fields = ['id', 'user', 'group', 'first_name', 'last_name', 'patronymic']
     ordering = ('id',)
+
+    def retrieve(self, request, *args, **kwargs):
+        instance: Child = self.get_object()
+        serializer: ChildSerializer = self.get_serializer(instance)
+        data = {'group_visits': instance.groupvisit_set.filter(status='+').count(),
+                'group_truancies': instance.groupvisit_set.filter(~Q(status='+')).count(),
+                'individual_visits': instance.individualvisit_set.filter(status='+').count(),
+                'individual_truancies': instance.individualvisit_set.filter(~Q(status='+')).count()}
+        data.update(serializer.data)
+        return Response(data)
 
 
 class AnamnesisViewSet(viewsets.ModelViewSet):

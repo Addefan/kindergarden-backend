@@ -8,8 +8,6 @@ from users.serializers import UserSerializer
 class ChildSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     group = serializers.PrimaryKeyRelatedField(read_only=True)
-    group_visits = GroupVisitSerializer(read_only=True, many=True, source="groupvisit_set")
-    individual_visits = IndividualVisitSerializer(read_only=True, many=True, source="individualvisit_set")
 
     class Meta:
         model = Child
