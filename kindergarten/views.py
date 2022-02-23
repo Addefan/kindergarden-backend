@@ -16,7 +16,8 @@ from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet
-from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardGroupSerializer
+from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardGroupSerializer, \
+    DashboardSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit
 from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermissions, GroupVisitPermissions, \
@@ -139,7 +140,7 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
             return Response({}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
-        operation_description='User token deleting to logout',
+        operation_description='Count visits',
         responses={
             200: openapi.Response('Successful authentication response', CountSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
@@ -183,7 +184,7 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
             return Response({}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
-        operation_description='User token deleting to logout',
+        operation_description='Count visits',
         responses={
             200: openapi.Response('Successful authentication response', CountSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
@@ -207,59 +208,72 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
 
 class DashboardView(views.APIView):
 
+    @swagger_auto_schema(
+        operation_description='Dashboard analytics',
+        responses={
+            200: openapi.Response('Successful authentication response', DashboardSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
     def get(self, request, format=None):
-        visits = defaultdict(dict)
-        truancies = defaultdict(dict)
+        visits = list()
+        truancies = list()
         total = defaultdict(lambda: defaultdict(int))
         current_month = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         previous_month = current_month - relativedelta(months=1)
         two_months_before = current_month - relativedelta(months=2)
         groups = Group.objects.all()
         for group in groups:
-            visits[group.id]['group'] = DashboardGroupSerializer(group).data
-            visits[group.id]['current'] = GroupVisit.objects.filter(
+            visits_dict = dict()
+            truancies_dict = dict()
+            total_dict = dict()
+            visits_dict['group'] = DashboardGroupSerializer(group).data
+            visits_dict['current'] = GroupVisit.objects.filter(
                 date__year=current_month.year,
                 date__month=current_month.month,
                 status="+"
             ).count()
-            total['visits']['current'] += visits[group.id]['current']
+            total['visits']['current'] += visits_dict['current']
 
-            visits[group.id]['prev'] = GroupVisit.objects.filter(
+            visits_dict['prev'] = GroupVisit.objects.filter(
                 date__year=previous_month.year,
                 date__month=previous_month.month,
                 status="+"
             ).count()
-            total['visits']['prev'] += visits[group.id]['prev']
+            total['visits']['prev'] += visits_dict['prev']
 
-            visits[group.id]['two_months_before'] = GroupVisit.objects.filter(
+            visits_dict['two_months_before'] = GroupVisit.objects.filter(
                 date__year=two_months_before.year,
                 date__month=two_months_before.month,
                 status="+"
             ).count()
-            total['visits']['two_months_before'] += visits[group.id]['two_months_before']
+            total['visits']['two_months_before'] += visits_dict['two_months_before']
 
-            truancies[group.id]['group'] = DashboardGroupSerializer(group).data
-            truancies[group.id]['current'] = GroupVisit.objects.filter(
+            truancies_dict['group'] = DashboardGroupSerializer(group).data
+            truancies_dict['current'] = GroupVisit.objects.filter(
                 ~Q(status='+'),
                 date__year=current_month.year,
                 date__month=current_month.month,
 
             ).count()
-            total['truancies']['current'] += truancies[group.id]['current']
+            total['truancies']['current'] += truancies_dict['current']
 
-            truancies[group.id]['prev'] = GroupVisit.objects.filter(
+            truancies_dict['prev'] = GroupVisit.objects.filter(
                 ~Q(status='+'),
                 date__year=previous_month.year,
                 date__month=previous_month.month,
 
             ).count()
-            total['truancies']['prev'] += truancies[group.id]['prev']
+            total['truancies']['prev'] += truancies_dict['prev']
 
-            truancies[group.id]['two_months_before'] = GroupVisit.objects.filter(
+            truancies_dict['two_months_before'] = GroupVisit.objects.filter(
                 ~Q(status='+'),
                 date__year=two_months_before.year,
                 date__month=two_months_before.month,
             ).count()
-            total['truancies']['two_months_before'] += truancies[group.id]['two_months_before']
+            total['truancies']['two_months_before'] += truancies_dict['two_months_before']
+            visits.append(visits_dict)
+            truancies.append(truancies_dict)
 
         return Response(data={"visits": visits, "truancies": truancies, 'total': total})
