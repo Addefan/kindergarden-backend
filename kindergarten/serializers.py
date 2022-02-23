@@ -65,3 +65,6 @@ class GroupVisitSerializer(serializers.ModelSerializer):
 
 class CountSerializer(serializers.Serializer):
     total = serializers.IntegerField()
+
+
+
