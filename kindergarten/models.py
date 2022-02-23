@@ -14,8 +14,8 @@ class VisitStatus(models.TextChoices):
 class Group(models.Model):
     logo = models.ImageField(upload_to="kindergarten/group_logos", verbose_name="Логотип")
     name = models.CharField(max_length=255, verbose_name="Название")
-    created_at = models.DateField(verbose_name="Дата создания")
-    graduated_at = models.DateField(verbose_name="Дата изменения")
+    created_at = models.DateField(verbose_name="Дата начала обучения")
+    graduated_at = models.DateField(verbose_name="Дата выпуска")
 
     class Meta:
         verbose_name = "Группа"
