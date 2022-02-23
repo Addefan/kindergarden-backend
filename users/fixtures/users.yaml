@@ -7,7 +7,8 @@
     first_name: 'Админ'
     last_name: 'Тестов'
     patronymic: 'Тестович'
-    is_active: true
+    is_email_confirmed: true
+    position: Главный администратор
     date_joined: 2018-10-27 18:47:25.350275+00:00
     email: super@super.com
     username: super
@@ -23,7 +24,8 @@
     first_name: 'Юзер'
     last_name: 'Тестов'
     patronymic: 'Тестович'
-    is_active: true
+    is_email_confirmed: true
+    position: Тестовый пользователь
     date_joined: 2018-10-27 18:47:25.350275+00:00
     email: t.testov@gmail.com
     username: test
