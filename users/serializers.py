@@ -41,7 +41,9 @@ class UserSerializer(CreateUserSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set', 'is_email_confirmed')
+        fields = (
+            'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set',
+            'is_email_confirmed')
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
@@ -76,3 +78,16 @@ class ConfirmCodeSerializer(serializers.ModelSerializer):
             except ObjectDoesNotExist:
                 raise serializers.ValidationError({"confirm_code": "Incorrect code"})
         return data
+
+
+class ProfileSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+    patronymic = serializers.CharField(required=False, allow_blank=True)
+    role = serializers.CharField()
+    email = serializers.EmailField()
+
+
+class PasswordSerializer(serializers.Serializer):
+    password = serializers.CharField()

@@ -5,39 +5,31 @@ from django.contrib.auth import authenticate, get_user_model
 from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets
+from rest_framework import viewsets, status
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
-from rest_framework.exceptions import AuthenticationFailed
-from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.exceptions import AuthenticationFailed, APIException
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
-from users.models import BaseUser, RegistrationCode, AccountConfirm
-from users.permissions import UsersPermissions
+from users.models import RegistrationCode, AccountConfirm
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
-    ConfirmCodeSerializer
+    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer
 from users.tasks import send_smtp
 
 
-class UsersViewSet(viewsets.ModelViewSet):
+class AuthViewSet(viewsets.GenericViewSet):
     """
     ViewSet with user model
     """
     queryset = get_user_model().objects
     serializer_class = UserSerializer
 
-    permission_classes = (UsersPermissions,)
-    authentication_classes = (TokenAuthentication,)
-
-    filter_backends = (OrderingFilter, SearchFilter)
-    pagination_class = DefaultPagination
-    search_fields = ('=id', 'email', 'first_name', 'last_name', 'patronymic')
-    ordering_fields = ('id', 'email', 'first_name', 'last_name', 'patronymic', 'date_joined')
-    ordering = ('id',)
+    permission_classes = (AllowAny,)
 
     @swagger_auto_schema(
         operation_description='User creating',
@@ -46,7 +38,14 @@ class UsersViewSet(viewsets.ModelViewSet):
             400: openapi.Response('Bad request response', ExceptionSerializer),
         }
     )
-    def create(self, request: Request, *args, **kwargs) -> Response:
+    @action(
+        methods=['post'],
+        detail=False,
+        url_path='signup',
+        url_name='signup',
+        serializer_class=CreateUserSerializer,
+    )
+    def signup(self, request: Request, *args, **kwargs) -> Response:
         serializer = CreateUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         if serializer.validated_data.get('code') is not None:
@@ -115,7 +114,7 @@ class UsersViewSet(viewsets.ModelViewSet):
     @swagger_auto_schema(
         operation_description='User token deleting to logout',
         responses={
-            200: openapi.Response('Successful authentication response', UserSerializer),
+            200: openapi.Response('Successful logout response', UserSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
 
         }
@@ -126,7 +125,7 @@ class UsersViewSet(viewsets.ModelViewSet):
         url_path='logout',
         url_name='logout',
         authentication_classes=(TokenAuthentication,),
-        permission_classes=(UsersPermissions,),
+        permission_classes=(IsAuthenticated,),
     )
     def logout(self, request: Request, *args, **kwargs) -> Response:
         """
@@ -152,9 +151,46 @@ class UsersViewSet(viewsets.ModelViewSet):
     def confirm(self, request: Request, *args, **kwargs) -> Response:
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        ac = AccountConfirm.objects.filter(confirm_code=serializer.validated_data['confirm_code'], expires__gt=timezone.now())[0]
+        ac = AccountConfirm.objects.filter(confirm_code=serializer.validated_data['confirm_code'],
+                                           expires__gt=timezone.now())[0]
         user = ac.user
         user.is_email_confirmed = True
         user.save()
         return Response(status=http.HTTPStatus.OK)
 
+
+class ProfileAPIView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request: Request, format=None):
+        profile = ProfileSerializer(data={
+            "id": request.user.id,
+            "first_name": request.user.first_name,
+            "last_name": request.user.last_name,
+            "patronymic": "" if request.user.patronymic in [None, ""] else request.user.patronymic,
+            "role": request.user.role,
+            "email": request.user.email,
+        })
+        profile.is_valid(raise_exception=True)
+
+        return Response(data=profile.data)
+
+    @swagger_auto_schema(
+        operation_description='User token deleting to logout',
+        request_body=PasswordSerializer,
+        responses={
+            200: openapi.Response('Successful logout response', UserSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    def put(self, request: Request, format=None):
+        password_serializer = PasswordSerializer(data=request.data)
+        password_serializer.is_valid(raise_exception=True)
+        Token.objects.filter(user=request.user).delete()  # delete all existing tokens after password change
+        if request.user.check_password(password_serializer.validated_data['password']):
+            raise APIException(detail="Нельзя изменить пароль на текущий", code=400)
+        request.user.set_password(password_serializer.validated_data['password'])
+        request.user.save()
+        return Response({}, status=status.HTTP_200_OK)
