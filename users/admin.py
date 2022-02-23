@@ -2,13 +2,49 @@ from django.contrib import admin
 from django.contrib.auth.models import Group
 from rest_framework.authtoken.models import TokenProxy
 
+from children.models import Child
+from parents.models import Parent
 from users.models import BaseUser, RegistrationCode
 
 
-@admin.register(BaseUser)
+class ChildInline(admin.TabularInline):
+    model = Child
+    extra = 0
+    fields = ('first_name', 'last_name', 'patronymic')
+    show_change_link = True
+
+    def has_add_permission(self, request, obj):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+class ParentInline(admin.TabularInline):
+    model = Parent
+    extra = 0
+    fields = ('first_name', 'last_name', 'patronymic')
+    show_change_link = True
+
+    def has_add_permission(self, request, obj):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 class UserAdmin(admin.ModelAdmin):
     exclude = ('password', 'last_login', 'groups', 'user_permissions', 'date_joined')
-    list_display = ('last_name', 'first_name', 'patronymic', 'role',)
+    list_display = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'position')
+    inlines = [ChildInline, ParentInline]
+    list_filter = ('role',)
+    search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'position', 'role')
 
 
 @admin.register(RegistrationCode)
@@ -18,3 +54,4 @@ class RegistrationCodeAdmin(admin.ModelAdmin):
 
 admin.site.unregister(Group)
 admin.site.unregister(TokenProxy)
+admin.site.register(BaseUser, UserAdmin)
