@@ -52,6 +52,10 @@ class BaseUser(AbstractUser):
     def is_superuser(self):
         return self.role == self.BaseUserRole.SUPERUSER
 
+    @property
+    def is_active(self):
+        return self.is_email_confirmed
+
     def __str__(self) -> str:
         return f"Пользователь {self.get_role_display()} {self.last_name} {self.first_name} {self.patronymic}"
 

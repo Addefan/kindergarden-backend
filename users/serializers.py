@@ -42,7 +42,8 @@ class UserSerializer(CreateUserSerializer):
     class Meta:
         model = get_user_model()
         fields = (
-        'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set', 'is_email_confirmed')
+            'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set',
+            'is_email_confirmed')
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
@@ -86,3 +87,7 @@ class ProfileSerializer(serializers.Serializer):
     patronymic = serializers.CharField(required=False, allow_blank=True)
     role = serializers.CharField()
     email = serializers.EmailField()
+
+
+class PasswordSerializer(serializers.Serializer):
+    password = serializers.CharField()

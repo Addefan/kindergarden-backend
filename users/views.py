@@ -5,11 +5,11 @@ from django.contrib.auth import authenticate, get_user_model
 from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets
+from rest_framework import viewsets, status
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, APIException
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -18,7 +18,7 @@ from rest_framework.views import APIView
 from core.serializers import ExceptionSerializer
 from users.models import RegistrationCode, AccountConfirm
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
-    ConfirmCodeSerializer, ProfileSerializer
+    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer
 from users.tasks import send_smtp
 
 
@@ -164,7 +164,6 @@ class ProfileAPIView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request: Request, format=None):
-
         profile = ProfileSerializer(data={
             "id": request.user.id,
             "first_name": request.user.first_name,
@@ -177,3 +176,21 @@ class ProfileAPIView(APIView):
 
         return Response(data=profile.data)
 
+    @swagger_auto_schema(
+        operation_description='User token deleting to logout',
+        request_body=PasswordSerializer,
+        responses={
+            200: openapi.Response('Successful logout response', UserSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    def put(self, request: Request, format=None):
+        password_serializer = PasswordSerializer(data=request.data)
+        password_serializer.is_valid(raise_exception=True)
+        Token.objects.filter(user=request.user).delete()  # delete all existing tokens after password change
+        if request.user.check_password(password_serializer.validated_data['password']):
+            raise APIException(detail="Нельзя изменить пароль на текущий", code=400)
+        request.user.set_password(password_serializer.validated_data['password'])
+        request.user.save()
+        return Response({}, status=status.HTTP_200_OK)
