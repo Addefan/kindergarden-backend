@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group
 from rest_framework.authtoken.models import TokenProxy
 
@@ -39,8 +40,9 @@ class ParentInline(admin.TabularInline):
         return False
 
 
-class UserAdmin(admin.ModelAdmin):
-    exclude = ('password', 'last_login', 'groups', 'user_permissions', 'date_joined')
+class UserModelAdmin(UserAdmin):
+    fieldsets = None
+    fields = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'position', 'password')
     list_display = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'position')
     inlines = [ChildInline, ParentInline]
     list_filter = ('role',)
@@ -54,4 +56,4 @@ class RegistrationCodeAdmin(admin.ModelAdmin):
 
 admin.site.unregister(Group)
 admin.site.unregister(TokenProxy)
-admin.site.register(BaseUser, UserAdmin)
+admin.site.register(BaseUser, UserModelAdmin)

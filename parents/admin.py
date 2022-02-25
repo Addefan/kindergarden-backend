@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from core.utils.admin_utils import get_model_url
 from parents.models import Parent, Passport
 
 
@@ -9,6 +10,7 @@ class ParentAdmin(admin.ModelAdmin):
     list_display = ('get_credentials', 'is_confirmed', 'get_work', 'get_children')
     search_fields = ('first_name', 'last_name', 'patronymic', 'work_position', 'work_company')
     list_filter = ('is_confirmed',)
+    readonly_fields = ('get_children_links',)
 
     @admin.display(description="ФИО")
     def get_credentials(self, obj: Parent):
@@ -23,6 +25,12 @@ class ParentAdmin(admin.ModelAdmin):
     def get_children(self, obj: Parent):
         return format_html("</br>".join(
             [f"{child.first_name} {child.last_name} {child.patronymic if child.patronymic else ''}" for child in
+             obj.user.child_set.all()]))
+
+    @admin.display(description="Сслыки на детей")
+    def get_children_links(self, obj: Parent):
+        return format_html("</br>".join(
+            [f"<a href={get_model_url(child)}>{child.first_name} {child.last_name} {child.patronymic if child.patronymic else ''}</a>" for child in
              obj.user.child_set.all()]))
 
 
