@@ -42,7 +42,7 @@ class ParentInline(admin.TabularInline):
 
 class UserModelAdmin(UserAdmin):
     fieldsets = None
-    fields = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'position', 'password')
+    fields = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'position', 'password', 'is_email_confirmed')
     list_display = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'position')
     inlines = [ChildInline, ParentInline]
     list_filter = ('role',)

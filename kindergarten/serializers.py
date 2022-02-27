@@ -13,7 +13,7 @@ class VBMAPPSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def create(self, validated_data):
-        validated_data['tester'] = self.context['request'].user.specialist
+        validated_data['tester'] = self.context['request'].user
         return super(VBMAPPSerializer, self).create(validated_data)
 
 
