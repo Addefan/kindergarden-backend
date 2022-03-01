@@ -262,9 +262,9 @@ class DashboardView(views.APIView):
                          'status'] != '+'])
             }
             truancies.append(truancy_)
-            total["truancies"]["current"] += visit_['current']
-            total["truancies"]["prev"] += visit_['prev']
-            total["truancies"]["two_months_before"] += visit_['two_months_before']
+            total["truancies"]["current"] += truancy_['current']
+            total["truancies"]["prev"] += truancy_['prev']
+            total["truancies"]["two_months_before"] += truancy_['two_months_before']
 
         print(visits_list)
         print(truancies)
