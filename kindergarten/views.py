@@ -3,6 +3,7 @@ from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 from django.db.models import Count
+from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
@@ -162,6 +163,15 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
         return Response(data=serializer.data)
 
 
+@method_decorator(name='create', decorator=swagger_auto_schema(
+    operation_description="Create group visit. You can update created visits by passing same child with the same date"
+))
+@method_decorator(name='update', decorator=swagger_auto_schema(
+    operation_description="Use POST with same child and date to update"
+))
+@method_decorator(name='partial_update', decorator=swagger_auto_schema(
+    operation_description="Use POST with same child and date to update"
+))
 class GroupVisitViewSet(viewsets.ModelViewSet):
     queryset = GroupVisit.objects
     serializer_class = GroupVisitSerializer
