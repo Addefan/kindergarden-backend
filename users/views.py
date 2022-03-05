@@ -99,6 +99,9 @@ class AuthViewSet(viewsets.GenericViewSet):
         if not user:
             raise AuthenticationFailed()
 
+        if not user.is_active:
+            raise AuthenticationFailed(detail="На вашу почту отправлено письмо. Необходимо подтвердить почту, перейдя по ссылке в письме.")
+
         user_token, created = Token.objects.get_or_create(user=user)
 
         serializer = TokenSerializer(data={
