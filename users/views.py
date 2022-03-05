@@ -4,6 +4,7 @@ from django.contrib.auth import authenticate, get_user_model
 # Create your views here.
 from django.utils import timezone
 from drf_yasg import openapi
+from drf_yasg.openapi import Schema
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets, status
 from rest_framework.authentication import TokenAuthentication
@@ -32,9 +33,9 @@ class AuthViewSet(viewsets.GenericViewSet):
     permission_classes = (AllowAny,)
 
     @swagger_auto_schema(
-        operation_description='User creating',
+        operation_description='User signup',
         responses={
-            200: openapi.Response('Successful creation response', CreateUserSerializer),
+            200: openapi.Response('Successful signup response', CreateUserSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
         }
     )
@@ -67,7 +68,7 @@ class AuthViewSet(viewsets.GenericViewSet):
         return Response(serializer.data, status=http.HTTPStatus.CREATED)
 
     @swagger_auto_schema(
-        operation_description='User AAA. Add received token to header [Authorization: Token TOKEN]',
+        operation_description='User Authentication. Add received token to header [Authorization: Token TOKEN]',
         responses={
             200: openapi.Response('Successful authentication response', TokenSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
@@ -83,7 +84,7 @@ class AuthViewSet(viewsets.GenericViewSet):
     )
     def login(self, request: Request, *args, **kwargs) -> Response:
         """
-        AAA. Add received token to header:
+        Authentication. Add received token to header:
             Authorization: Token <TOKEN>
 
         :param request: Http Request sent by user
@@ -100,7 +101,8 @@ class AuthViewSet(viewsets.GenericViewSet):
             raise AuthenticationFailed()
 
         if not user.is_active:
-            raise AuthenticationFailed(detail="На вашу почту отправлено письмо. Необходимо подтвердить почту, перейдя по ссылке в письме.")
+            raise AuthenticationFailed(
+                detail="На вашу почту отправлено письмо. Необходимо подтвердить почту, перейдя по ссылке в письме.")
 
         user_token, created = Token.objects.get_or_create(user=user)
 
@@ -142,6 +144,14 @@ class AuthViewSet(viewsets.GenericViewSet):
         Token.objects.get(user=request.user).delete()
         return Response(UserSerializer(instance=request.user).data)
 
+    @swagger_auto_schema(
+        operation_description='User mail confirmation',
+        responses={
+            200: openapi.Response('Successful logout response', None),  # empty body returned
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
     @action(
         methods=['post'],
         detail=False,

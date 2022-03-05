@@ -38,7 +38,7 @@ class BaseUser(AbstractUser):
     last_name = models.CharField(max_length=255, null=False, blank=False, verbose_name="Фамилия")
     is_email_confirmed = models.BooleanField(default=False, verbose_name="Почта подтверждена")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
-    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль")
+    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль",)
     position = models.TextField(verbose_name="Должность", blank=True, null=True)
     objects = UserManager()
 

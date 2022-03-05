@@ -9,7 +9,7 @@ from users.models import RegistrationCode, AccountConfirm
 class CreateUserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(max_length=128, write_only=True)
     role = serializers.CharField(read_only=True)
-    code = serializers.CharField(write_only=True, max_length=32, required=False)
+    code = serializers.CharField(write_only=True, max_length=32, required=False, help_text="Код регистрации специалистов")
 
     class Meta:
         model = get_user_model()
