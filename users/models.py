@@ -20,6 +20,7 @@ class UserManager(BaseUserManager):
         )
         user.set_password(password)
         user.role = 'superuser'
+        user.is_email_confirmed = True  # is_active property will be responding with True
         user.save(using=self._db)
         return user
 
