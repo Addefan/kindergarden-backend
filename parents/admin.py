@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from core.utils.admin_utils import get_model_url
+from core.utils.admin_utils import get_model_change
 from parents.models import Parent, Passport
 
 
@@ -30,7 +30,7 @@ class ParentAdmin(admin.ModelAdmin):
     @admin.display(description="Сслыки на детей")
     def get_children_links(self, obj: Parent):
         return format_html("</br>".join(
-            [f"<a href={get_model_url(child)}>{child.first_name} {child.last_name} {child.patronymic if child.patronymic else ''}</a>" for child in
+            [f"<a href={get_model_change(child)}>{child.first_name} {child.last_name} {child.patronymic if child.patronymic else ''}</a>" for child in
              obj.user.child_set.all()]))
 
 

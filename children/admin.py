@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from children import models
-from core.utils.admin_utils import get_model_url
+from core.utils.admin_utils import get_model_change
 
 
 @admin.register(
@@ -34,7 +34,7 @@ class ChildAdmin(admin.ModelAdmin):
     def display_user(self, obj: models.Child):
         if obj.user is None:
             return '-'
-        return format_html('<a href="{}">{} {} {}</a>', get_model_url(obj.user), obj.user.last_name,
+        return format_html('<a href="{}">{} {} {}</a>', get_model_change(obj.user), obj.user.last_name,
                            obj.user.first_name, obj.user.patronymic if obj.user.patronymic else "-")
 
     display_user.allow_tags = True

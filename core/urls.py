@@ -13,6 +13,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+import object_tools
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include, re_path
@@ -51,6 +52,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include(api_v1_urls)),
     path('yandexforms/', include('yandexforms.urls')),
+    path('object-tools/', object_tools.tools.urls)
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

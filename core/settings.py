@@ -61,7 +61,7 @@ AUTHENTICATION_BACKENDS = (
 # Application definition
 
 INSTALLED_APPS = [
-
+    'object_tools',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -78,7 +78,8 @@ INSTALLED_APPS = [
     'children',
     'kindergarten',
     'staff',
-    'yandexforms'
+    'yandexforms',
+    'management'
 ]
 
 MIDDLEWARE = [

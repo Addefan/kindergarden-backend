@@ -5,10 +5,8 @@ from django.db import models
 # Create your models here.
 
 class VisitStatus(models.TextChoices):
-    ATTENDED = '+', "Attended"
-    HOLIDAY = 'В', "Holiday"
-    UNKNOWN_REASON = 'НП', 'Not attended with unknown reason'
-    KNOWN_REASON = 'УП', 'Not attended with known reason'
+    UNKNOWN_REASON = 'НУ', 'Not attended with unknown reason'
+    KNOWN_REASON = 'НЯ', 'Not attended with known reason'
 
 
 class Group(models.Model):
