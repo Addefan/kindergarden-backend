@@ -1,5 +1,6 @@
 # Create your views here.
-from django.db.models import Q
+import datetime
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
@@ -11,6 +12,7 @@ from children.permissions import ChildPermissions, ChildInfoPermissions, Applica
 from children.serializers import ChildSerializer, AnamnesisSerializer, BirthCertificateSerializer, \
     MedicalDataSerializer, ApplicationSerializer
 from core.defaults.pagination import DefaultPagination
+from management.models import Holiday
 
 
 class ChildViewSet(viewsets.ModelViewSet):
@@ -30,10 +32,18 @@ class ChildViewSet(viewsets.ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         instance: Child = self.get_object()
         serializer: ChildSerializer = self.get_serializer(instance)
-        data = {'group_visits': instance.groupvisit_set.filter(status='+').count(),
-                'group_truancies': instance.groupvisit_set.filter(~Q(status='+')).count(),
-                'individual_visits': instance.individualvisit_set.filter(status='+').count(),
-                'individual_truancies': instance.individualvisit_set.filter(~Q(status='+')).count()}
+        data = {'group_visits': 0,
+                'group_truancies': instance.groupvisit_set.count(),  # as far as visits only cover truancies
+                'individual_visits': 0,
+                'individual_truancies': instance.individualvisit_set.count()}
+
+        last_date = min(datetime.date.today(), instance.group.graduated_at)
+        data['group_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
+            days=data['group_truancies']) - datetime.timedelta(
+            days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
+        data['individual_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
+            days=data['individual_truancies']) - datetime.timedelta(
+            days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
         data.update(serializer.data)
         return Response(data)
 

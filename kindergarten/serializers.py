@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from children.models import Child
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit
 from users.serializers import UserSerializer
@@ -50,6 +51,10 @@ class IndividualVisitSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         IndividualVisit.objects.filter(child=validated_data['child'], course=validated_data['course'],
                                        date=validated_data['date']).delete()
+        course: Course = validated_data['course']
+        if not course.start_date <= validated_data['date'] <= course.finish_date:
+            raise serializers.ValidationError(
+                f"Дата посещения данного курса должна быть между {course.start_date} и {course.finish_date}")
         return super(IndividualVisitSerializer, self).create(validated_data)
 
 
@@ -60,6 +65,10 @@ class GroupVisitSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         GroupVisit.objects.filter(child=validated_data['child'], date=validated_data['date']).delete()
+        child: Child = validated_data['child']
+        if not child.group.created_at <= validated_data['date'] <= child.group.graduated_at:
+            raise serializers.ValidationError(
+                f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}")
         return super(GroupVisitSerializer, self).create(validated_data)
 
 
