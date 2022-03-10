@@ -6,6 +6,6 @@ from management.models import Holiday
 
 @admin.register(Holiday)
 class HolidayAdmin(admin.ModelAdmin):
-    list_display = ('type', 'date', 'group', 'course', 'description')
+    list_display = ('date', 'description')
     ordering = ('-date', )
     pass

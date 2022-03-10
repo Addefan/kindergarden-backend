@@ -19,6 +19,17 @@ class ChildSerializer(serializers.ModelSerializer):
         return super(ChildSerializer, self).create(validated_data)
 
 
+class ChildRetrieveSerializer(serializers.ModelSerializer):
+    group_visits = serializers.IntegerField()
+    group_truancies = serializers.IntegerField()
+    individual_visits = serializers.IntegerField()
+    individual_truancies = serializers.IntegerField()
+
+    class Meta:
+        model = Child
+        fields = '__all__'
+
+
 class AnamnesisSerializer(serializers.ModelSerializer):
     class Meta:
         model = Anamnesis

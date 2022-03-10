@@ -11,6 +11,7 @@ from rest_framework import views, status, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.request import Request
 from rest_framework.response import Response
 
 from core.defaults.pagination import DefaultPagination
@@ -25,7 +26,9 @@ from kindergarten.permissions import VbmappPermissions, GroupAndCoursePermission
     CourseVisitPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
-    CountSerializer
+    CountSerializer, GroupVisitListSerializer
+from management.models import Holiday
+from management.serializers import HolidaySerializer
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -196,7 +199,43 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     @swagger_auto_schema(
         operation_description='Count visits',
         responses={
-            200: openapi.Response('Successful authentication response', CountSerializer),
+            200: openapi.Response('Successful response', GroupVisitListSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    def list(self, request: Request, *args, **kwargs):
+        date_filters = dict((filter(lambda s: s[0].startswith('date'), request.query_params.items())))
+        holidays = Holiday.objects.filter(**date_filters)
+        results = self.filter_queryset(self.get_queryset())
+        serializer = GroupVisitListSerializer({
+            "holidays": holidays,
+            "results": results,
+        })
+        # serializer.is_valid(raise_exception=True)
+        return Response(data=serializer.data)
+
+    @swagger_auto_schema(
+        operation_description='Count visits',
+        responses={
+            200: openapi.Response('Successful response', HolidaySerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
+    @action(
+        methods=['get'],
+        detail=False,
+        url_path='holidays',
+        url_name='holidays',
+        filterset_class=None,
+    )
+    def holidays(self, request: Request, *args, **kwargs):
+        return Response(data=HolidaySerializer(Holiday.objects.all(), many=True).data)
+
+    @swagger_auto_schema(
+        operation_description='Count visits',
+        responses={
+            200: openapi.Response('Successful response', CountSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
 
         }
@@ -221,7 +260,7 @@ class DashboardView(views.APIView):
     @swagger_auto_schema(
         operation_description='Dashboard analytics',
         responses={
-            200: openapi.Response('Successful authentication response', DashboardSerializer),
+            200: openapi.Response('Successful response', DashboardSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
 
         }
@@ -276,7 +315,4 @@ class DashboardView(views.APIView):
             total["truancies"]["prev"] += truancy_['prev']
             total["truancies"]["two_months_before"] += truancy_['two_months_before']
 
-        print(visits_list)
-        print(truancies)
-        print(total)
         return Response(data={"visits": visits_list, "truancies": truancies, 'total': total})
