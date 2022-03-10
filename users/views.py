@@ -226,7 +226,14 @@ class ProfileSpecialistAPIView(APIView):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsSpecialist | IsSupervisor | IsSuperuser,)
 
+    @swagger_auto_schema(
+        operation_description='Current user specialist info',
+        responses={
+            200: openapi.Response('Successful response', SpecialistSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
 
+        }
+    )
     def get(self, request: Request, format=None):
         try:
             specialist = Specialist.objects.get(user=request.user)
@@ -236,6 +243,15 @@ class ProfileSpecialistAPIView(APIView):
         except ObjectDoesNotExist:
             raise Http404()
 
+    @swagger_auto_schema(
+        operation_description='Create specialist info for current user',
+        request_body=SpecialistSerializer,
+        responses={
+            200: openapi.Response('Successful response', SpecialistSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
     def post(self, request: Request, format=None):
         serializer = SpecialistSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
