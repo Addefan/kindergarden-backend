@@ -14,6 +14,7 @@ from children.permissions import ChildPermissions, ChildInfoPermissions, Applica
 from children.serializers import ChildSerializer, AnamnesisSerializer, BirthCertificateSerializer, \
     MedicalDataSerializer, ApplicationSerializer, ChildRetrieveSerializer
 from core.defaults.pagination import DefaultPagination
+from core.serializers import ExceptionSerializer
 from management.models import Holiday
 
 
