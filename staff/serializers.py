@@ -1,1 +1,62 @@
 from rest_framework import serializers
+
+from staff.models import Specialist, GovernmentAchievements, Results
+from users.serializers import UserSerializer
+
+
+class GovernmentAchievementsSerializer(serializers.ModelSerializer):
+    specialist = serializers.PrimaryKeyRelatedField(read_only=True)
+
+    class Meta:
+        model = GovernmentAchievements
+        fields = '__all__'
+
+    def validate(self, attrs):
+        data = super(GovernmentAchievementsSerializer, self).validate(attrs)
+        if self.context.get('specialist'):
+            data['specialist'] = self.context.get('specialist')
+        return data
+
+
+class ResultsSerializer(serializers.ModelSerializer):
+    specialist = serializers.PrimaryKeyRelatedField(read_only=True)
+
+    class Meta:
+        model = Results
+        fields = '__all__'
+
+    def validate(self, attrs):
+        data = super(ResultsSerializer, self).validate(attrs)
+        if self.context.get('specialist'):
+            data['specialist'] = self.context.get('specialist')
+        return data
+
+
+class SpecialistSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+    governmentachievements_set = GovernmentAchievementsSerializer(many=True)
+    results_set = ResultsSerializer(many=True)
+
+    def create(self, validated_data):
+        governmentachievements_set = validated_data.pop('governmentachievements_set')
+        results_set = validated_data.pop('results_set')
+
+        instance = super(SpecialistSerializer, self).create(validated_data)
+
+        ga_serializer = GovernmentAchievementsSerializer(data=governmentachievements_set, many=True,
+                                                         context={'specialist': instance})
+        results_serializer = ResultsSerializer(data=results_set, many=True, context={'specialist': instance})
+
+        ga_serializer.is_valid(raise_exception=True)
+        results_serializer.is_valid(raise_exception=True)
+
+        ga_serializer.save()
+        results_serializer.save()
+
+        instance.refresh_from_db()
+
+        return instance
+
+    class Meta:
+        model = Specialist
+        fields = '__all__'

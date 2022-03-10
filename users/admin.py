@@ -43,11 +43,11 @@ class ParentInline(admin.TabularInline):
 class UserModelAdmin(UserAdmin):
     fieldsets = None
     list_display_links = ('id', 'email', 'first_name', 'last_name')
-    fields = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'position', 'password', 'is_email_confirmed')
-    list_display = ('id', 'email', 'last_name', 'first_name', 'patronymic', 'role', 'position')
+    fields = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'password', 'is_email_confirmed')
+    list_display = ('id', 'email', 'last_name', 'first_name', 'patronymic', 'role')
     inlines = [ChildInline, ParentInline]
     list_filter = ('role',)
-    search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'position', 'role')
+    search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'role')
 
 
 @admin.register(RegistrationCode)

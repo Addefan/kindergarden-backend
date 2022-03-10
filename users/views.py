@@ -2,6 +2,8 @@ import http
 
 from django.contrib.auth import authenticate, get_user_model
 # Create your views here.
+from django.core.exceptions import ObjectDoesNotExist
+from django.http import Http404
 from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.openapi import Schema
@@ -11,13 +13,16 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed, APIException
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated, OR
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
-from users.models import RegistrationCode, AccountConfirm
+from staff.models import Specialist
+from staff.serializers import SpecialistSerializer
+from users.models import RegistrationCode, AccountConfirm, BaseUser
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
     ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer
 from users.tasks import send_smtp
@@ -176,6 +181,14 @@ class ProfileAPIView(APIView):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
 
+    @swagger_auto_schema(
+        operation_description='Get current user',
+        responses={
+            200: openapi.Response('Successful response', ProfileSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
     def get(self, request: Request, format=None):
         profile = ProfileSerializer(data={
             "id": request.user.id,
@@ -190,10 +203,10 @@ class ProfileAPIView(APIView):
         return Response(data=profile.data)
 
     @swagger_auto_schema(
-        operation_description='User token deleting to logout',
+        operation_description='Password change',
         request_body=PasswordSerializer,
         responses={
-            200: openapi.Response('Successful logout response', UserSerializer),
+            200: openapi.Response('Successful response', None),
             400: openapi.Response('Bad request response', ExceptionSerializer),
 
         }
@@ -207,3 +220,24 @@ class ProfileAPIView(APIView):
         request.user.set_password(password_serializer.validated_data['password'])
         request.user.save()
         return Response({}, status=status.HTTP_200_OK)
+
+
+class ProfileSpecialistAPIView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsSpecialist | IsSupervisor | IsSuperuser,)
+
+
+    def get(self, request: Request, format=None):
+        try:
+            specialist = Specialist.objects.get(user=request.user)
+            serializer = SpecialistSerializer(specialist)
+            serializer.is_valid(raise_exception=True)
+            return Response(data=serializer.data)
+        except ObjectDoesNotExist:
+            raise Http404()
+
+    def post(self, request: Request, format=None):
+        serializer = SpecialistSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(data=serializer.data)
