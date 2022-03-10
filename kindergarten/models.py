@@ -146,7 +146,7 @@ class VBMAPP(models.Model):
     child_age = models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании")
     test_date = models.DateField(verbose_name="Дата проведения")
     color = models.CharField(max_length=7, verbose_name="Цвет")  # e.g. #000000
-    tester = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE, verbose_name="Тестирующий")
+    tester = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Тестирующий")
 
     @property
     def balls(self):
