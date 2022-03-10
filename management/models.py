@@ -11,26 +11,10 @@ from kindergarten.models import Group, Course
 
 
 class Holiday(models.Model):
-    class Type(models.TextChoices):
-        GLOBAL = 'global', 'Весь садик'  # Sat, Sun or global reasons
-        GROUP_ONLY = 'group', 'Только у группы'  # isolation and others
-        COURSE_ONLY = 'course', 'Только у курса'  # if specialist got sick
 
     date = models.DateField(verbose_name='Дата выходного дня', unique=True)
-    type = models.CharField(max_length=6, choices=Type.choices, verbose_name='Тип выходного дня')
-    course = models.ForeignKey('kindergarten.Course', null=True, blank=True, on_delete=models.CASCADE,
-                               verbose_name='Курс')
-    group = models.ForeignKey('kindergarten.Group', null=True, blank=True, on_delete=models.CASCADE,
-                              verbose_name='Группа')
     description = models.TextField(null=True, blank=True, verbose_name='Описание')
 
-    @classmethod
-    def holidays_for_group(cls, group: Group):
-        return cls.objects.filter(Q(type=cls.Type.GLOBAL) | Q(type=cls.Type.GROUP_ONLY, group=group))
-
-    @classmethod
-    def holidays_for_course(cls, course: Course):
-        return cls.objects.filter(Q(type=cls.Type.GLOBAL) | Q(type=cls.Type.COURSE_ONLY, course=course))
 
     class Meta:
         verbose_name = "Выходной"
@@ -49,7 +33,6 @@ class Holiday(models.Model):
                     date = datetime.datetime(year=response['year'], month=month["month"], day=int(day))
                     holidays.append(
                         Holiday(
-                            type=cls.Type.GLOBAL,
                             date=date,
                             description='Суббота' if date.weekday() == 5
                             else 'Воскресенье' if date.weekday() == 6

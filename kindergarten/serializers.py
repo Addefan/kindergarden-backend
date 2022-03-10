@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit
+from management.serializers import HolidaySerializer
 from users.serializers import UserSerializer
 
 
@@ -63,8 +64,10 @@ class GroupVisitSerializer(serializers.ModelSerializer):
         return super(GroupVisitSerializer, self).create(validated_data)
 
 
+class GroupVisitListSerializer(serializers.Serializer):
+    holidays = HolidaySerializer(many=True, read_only=True)
+    results = GroupVisitSerializer(many=True, read_only=True)
+
+
 class CountSerializer(serializers.Serializer):
     total = serializers.IntegerField()
-
-
-
