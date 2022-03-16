@@ -4,6 +4,11 @@ from django.utils.html import format_html
 from core.utils.admin_utils import get_model_change
 from parents.models import Parent, Passport
 
+class PassportInline(admin.StackedInline):
+    model = Passport
+    extra = 0
+
+
 
 @admin.register(Parent)
 class ParentAdmin(admin.ModelAdmin):
@@ -11,6 +16,7 @@ class ParentAdmin(admin.ModelAdmin):
     search_fields = ('first_name', 'last_name', 'patronymic', 'work_position', 'work_company')
     list_filter = ('is_confirmed',)
     readonly_fields = ('get_children_links',)
+    inlines = [PassportInline,]
 
     @admin.display(description="ФИО")
     def get_credentials(self, obj: Parent):
@@ -32,8 +38,3 @@ class ParentAdmin(admin.ModelAdmin):
         return format_html("</br>".join(
             [f"<a href={get_model_change(child)}>{child.first_name} {child.last_name} {child.patronymic if child.patronymic else ''}</a>" for child in
              obj.user.child_set.all()]))
-
-
-@admin.register(Passport)
-class PassportAdmin(admin.ModelAdmin):
-    ...
