@@ -5,22 +5,51 @@ from children import models
 from core.utils.admin_utils import get_model_change
 
 
-@admin.register(
-    models.Anamnesis,
-    models.Application,
-    models.MedicalData,
-    models.BirthCertificate,
-)
-class ChildrenAdmin(admin.ModelAdmin):
-    pass
+@admin.register(models.Application)
+class ApplicationAdmin(admin.ModelAdmin):  # TODO: override admin change status to approved confirms all parents
+    list_display = ('child', 'colored_status', 'start_study_at', 'additional')
+    fields = ('child', 'is_special_environ', 'is_adapted_study', 'start_study_at')
+
+    @admin.display(description='Дополнительная информация')
+    def additional(self, obj: models.Application):
+        needs = [obj._meta.get_field(i).verbose_name for i in ['is_special_environ', 'is_adapted_study'] if
+                 getattr(obj, i)]
+        return format_html(f"<p>{'</br>'.join(needs)}</p>")
+
+    @admin.display(description='Дополнительная информация')
+    def colored_status(self, obj: models.Application):
+        colors = {
+            'on_approval': 'None',
+            'approved': 'green',
+            'declined': 'red',
+        }
+        return format_html(f"<p style='color: {colors[obj.status]}'>{obj.get_status_display()}</p>")
+
+
+class AnamnesisInline(admin.StackedInline):
+    model = models.Anamnesis
+    extra = 0
+
+
+class MedicalDataInline(admin.StackedInline):
+    model = models.MedicalData
+    extra = 0
+
+
+class BirthCertificateInline(admin.StackedInline):
+    model = models.BirthCertificate
+    extra = 0
 
 
 @admin.register(models.Child)
 class ChildAdmin(admin.ModelAdmin):
     list_display = ('display_credentials', 'display_user', 'display_group', 'birthdate')
     search_fields = (
-    'first_name', 'last_name', 'patronymic', 'user__first_name', 'user__last_name', 'user__patronymic', 'group__name',
-    'birthdate')
+        'first_name', 'last_name', 'patronymic', 'user__first_name', 'user__last_name', 'user__patronymic',
+        'group__name',
+        'birthdate')
+
+    inlines = [AnamnesisInline, MedicalDataInline, BirthCertificateInline]
 
     date_hierarchy = 'birthdate'
 
