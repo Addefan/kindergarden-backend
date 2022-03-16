@@ -81,9 +81,9 @@ class MedicalData(models.Model):
 
 class Application(models.Model):
     class Statuses(models.TextChoices):
-        APPROVED = 'approved', "Approved"
-        DECLINED = 'declined', "Declined"
-        ON_APPROVAL = 'on_approval', "On approval"
+        APPROVED = 'approved', "Принят"
+        DECLINED = 'declined', "Отказ"
+        ON_APPROVAL = 'on_approval', "На рассмотрении"
 
     child = models.ForeignKey("Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     is_adapted_study = models.BooleanField(
