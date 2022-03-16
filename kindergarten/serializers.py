@@ -4,11 +4,12 @@ from children.models import Child
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit
 from management.serializers import HolidaySerializer
+from staff.serializers import SpecialistSerializer
 from users.serializers import UserSerializer
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):
-    tester = UserSerializer(read_only=True)
+    tester = SpecialistSerializer(read_only=True)
 
     class Meta:
         model = VBMAPP
