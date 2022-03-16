@@ -238,7 +238,6 @@ class ProfileSpecialistAPIView(APIView):
         try:
             specialist = Specialist.objects.get(user=request.user)
             serializer = SpecialistSerializer(specialist)
-            serializer.is_valid(raise_exception=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()
