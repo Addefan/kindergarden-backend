@@ -79,7 +79,8 @@ INSTALLED_APPS = [
     'kindergarten',
     'staff',
     'yandexforms',
-    'management'
+    'management',
+    'import_export',
 ]
 
 MIDDLEWARE = [
@@ -209,5 +210,3 @@ CELERY_BROKER_URL = env('BROKER_URL')
 CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND')
 CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_TIMEZONE = 'Europe/Moscow'
-
-
