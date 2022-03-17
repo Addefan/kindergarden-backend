@@ -38,6 +38,7 @@ class SpecialistSerializer(serializers.ModelSerializer):
     results_set = ResultsSerializer(many=True)
 
     def create(self, validated_data):
+        validated_data['user'] = self.context['request'].user
         governmentachievements_set = validated_data.pop('governmentachievements_set')
         results_set = validated_data.pop('results_set')
 

@@ -1,8 +1,78 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from import_export import resources
+from import_export.admin import ImportExportModelAdmin
+from import_export.fields import Field
 
 from children import models
 from core.utils.admin_utils import get_model_change
+
+
+class ChildResource(resources.ModelResource):
+    parent_first_name = Field()
+    parent_last_name = Field()
+    parent_patronymic = Field()
+
+    class Meta:
+        model = models.Child
+        fields = (
+            'id',
+            'first_name',
+            'last_name',
+            'patronymic',
+            'birthdate',
+            'address_official',
+            'address_real',
+            'group__name',
+            'user__email',
+            'parent_phone',
+        )
+        import_id_fields = (
+            'first_name',
+            'last_name',
+            'patronymic',
+            # 'parent_first_name',
+            # 'parent_last_name',
+            # 'parent_patronymic',
+        )
+
+    def dehydrate_parent_first_name(self, child: models.Child):
+        try:
+            return child.user.parent_set.first().first_name
+        except Exception:
+            return ""
+
+    def dehydrate_parent_last_name(self, child: models.Child):
+        try:
+            return child.user.parent_set.first().last_name
+        except Exception:
+            return ""
+
+    def dehydrate_parent_patronymic(self, child: models.Child):
+        try:
+            return child.user.parent_set.first().patronymic
+        except Exception:
+            return ""
+
+    def dehydrate_parent_phone(self, child: models.Child):
+        try:
+            return child.user.parent_set.first().phone
+        except Exception:
+            return ""
+
+    def get_export_headers(self):
+        default_headers = super(ChildResource, self).get_export_headers()
+        headers_map = {header: self._meta.model._meta.get_field(header).verbose_name
+                       for header in default_headers if not ('__' in header or header.startswith('parent'))}
+        headers_map.update({
+            'parent_first_name': 'Имя родителя',
+            'parent_last_name': 'Фамилия родителя',
+            'parent_patronymic': 'Отчество родителя',
+            'parent_phone': "Телефон родителя",
+            'user__email': "Почта родителя",
+            'group__name': "Название группы",
+        })
+        return list(map(lambda s: headers_map.get(s, s), default_headers))
 
 
 @admin.register(models.Application)
@@ -42,7 +112,8 @@ class BirthCertificateInline(admin.StackedInline):
 
 
 @admin.register(models.Child)
-class ChildAdmin(admin.ModelAdmin):
+class ChildAdmin(ImportExportModelAdmin):
+    resource_class = ChildResource
     list_display = ('display_credentials', 'display_user', 'display_group', 'birthdate')
     search_fields = (
         'first_name', 'last_name', 'patronymic', 'user__first_name', 'user__last_name', 'user__patronymic',
