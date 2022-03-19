@@ -12,6 +12,7 @@ class VisitStatus(models.TextChoices):
 class Group(models.Model):
     logo = models.ImageField(upload_to="kindergarten/group_logos", verbose_name="Логотип")
     name = models.CharField(max_length=255, verbose_name="Название")
+    specialists = models.ManyToManyField('staff.Specialist', verbose_name='Специалисты')
     created_at = models.DateField(verbose_name="Дата начала обучения")
     graduated_at = models.DateField(verbose_name="Дата выпуска")
 
