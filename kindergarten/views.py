@@ -92,10 +92,9 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
 
 
 class GroupViewSet(viewsets.ModelViewSet):
-    queryset = Group.objects
     serializer_class = GroupSerializer
 
-    permission_classes = (CoursePermissions,)
+    permission_classes = (GroupPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -105,12 +104,17 @@ class GroupViewSet(viewsets.ModelViewSet):
     filterset_fields = ('id', 'name',)
     ordering = ('id',)
 
+    def get_queryset(self):
+        if self.request.user.role == 'specialist':
+            return Group.objects.filter(specialists=self.request.user.specialist)
+        else:
+            return Group.objects.none()  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
 
 class CousreViewSet(viewsets.ModelViewSet):
     queryset = Course.objects
     serializer_class = CourseSerializer
 
-    permission_classes = (GroupPermissions,)
+    permission_classes = (CoursePermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
