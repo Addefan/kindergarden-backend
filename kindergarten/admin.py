@@ -5,10 +5,6 @@ from kindergarten import models
 
 
 @admin.register(
-    models.VBMAPP,
-    models.VbmappFirstLevel,
-    models.VbmappSecondLevel,
-    models.VbmappThirdLevel,
     models.Course,
     models.IndividualVisit,
     models.GroupVisit,
