@@ -81,3 +81,7 @@ class GroupVisitListSerializer(serializers.Serializer):
 
 class CountSerializer(serializers.Serializer):
     total = serializers.IntegerField()
+
+
+class TestDateSerializer(serializers.Serializer):
+    test_date = serializers.DateField(format='%Y-%m-%d')

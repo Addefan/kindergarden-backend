@@ -1,7 +1,19 @@
-import django_filters
 from django_filters import rest_framework as filters
 
-from kindergarten.models import IndividualVisit, GroupVisit, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel
+from kindergarten.models import IndividualVisit, GroupVisit, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, \
+    VBMAPP
+
+
+class VBMAPPFilterSet(filters.FilterSet):
+    class Meta:
+        model = VBMAPP
+        fields = {
+            'id': ['exact'],
+            'child': ['exact'],
+            'child_age': ['exact'],
+            'test_date': ['year__exact', 'month__exact', 'day__exact'],
+            'tester': ['exact'],
+        }
 
 
 class IndividualVisitFilterSet(filters.FilterSet):
@@ -53,5 +65,3 @@ class VbmappThirdLevelFilterSet(filters.FilterSet):
             'id': ['exact'],
             'vbmapp__child': ['exact'],
         }
-
-
