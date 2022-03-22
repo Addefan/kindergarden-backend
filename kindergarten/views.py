@@ -18,7 +18,8 @@ from rest_framework.response import Response
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
-from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet
+from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
+    VBMAPPFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
@@ -43,7 +44,7 @@ class VBMappViewSet(viewsets.ModelViewSet):
 
     search_fields = ('id', 'child', 'child_age', 'test_date', 'tester', 'first_level', 'second_level', 'third_level',)
     ordering_fields = ('id', 'child', 'child_age', 'test_date', 'tester',)
-    filterset_fields = ('id', 'child', 'child_age', 'test_date', 'tester',)
+    filterset_class = VBMAPPFilterSet
     ordering = ('id',)
 
     @swagger_auto_schema(
