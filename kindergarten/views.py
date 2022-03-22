@@ -6,6 +6,7 @@ from django.db.models import Count
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
+from drf_yasg.openapi import Schema, TYPE_ARRAY, FORMAT_DATE
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import views, status, viewsets
 from rest_framework.authentication import TokenAuthentication
@@ -26,7 +27,7 @@ from kindergarten.permissions import VbmappPermissions, CoursePermissions, Group
     CourseVisitPermissions, GroupPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
-    CountSerializer, GroupVisitListSerializer
+    CountSerializer, GroupVisitListSerializer, TestDateSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -45,6 +46,22 @@ class VBMappViewSet(viewsets.ModelViewSet):
     filterset_fields = ('id', 'child', 'child_age', 'test_date', 'tester',)
     ordering = ('id',)
 
+    @swagger_auto_schema(
+        operation_description='Get dates of VBMAPP tests for child with {child_id}',
+        responses={
+            200: openapi.Response('Successful response', TestDateSerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+        }
+    )
+    @action(
+        methods=['get'],
+        url_path=r'(?P<child_id>[^/.]+)/dates',
+        url_name='dates-for-child',
+        detail=False,
+    )
+    def get_dates(self, request, child_id):
+        return Response(data=VBMAPP.objects.filter(child_id=child_id).values('test_date'))
 
 class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappFirstLevel.objects
@@ -109,6 +126,7 @@ class GroupViewSet(viewsets.ModelViewSet):
             return Group.objects.filter(specialists=self.request.user.specialist)
         else:
             return Group.objects.none()  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
+
 
 class CousreViewSet(viewsets.ModelViewSet):
     queryset = Course.objects

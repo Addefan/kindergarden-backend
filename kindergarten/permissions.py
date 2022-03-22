@@ -4,7 +4,7 @@ from kindergarten.models import Group, GroupVisit
 
 class VbmappPermissions(permissions.NoPermissions):
     anonymous_actions = ('list', 'retrieve',)
-    specialist_actions = ('create', 'update', 'partial_update', 'delete')
+    specialist_actions = ('create', 'update', 'partial_update', 'delete', 'get_dates')
 
     def has_permission(self, request, view) -> bool:
         return any((
