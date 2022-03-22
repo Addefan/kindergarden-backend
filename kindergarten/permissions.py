@@ -1,4 +1,5 @@
 from core.defaults import permissions
+from kindergarten.models import Group, GroupVisit
 
 
 class VbmappPermissions(permissions.NoPermissions):
@@ -19,7 +20,7 @@ class VbmappPermissions(permissions.NoPermissions):
         ))
 
 
-class GroupAndCoursePermissions(permissions.NoPermissions):
+class CoursePermissions(permissions.NoPermissions):
     anonymous_actions = ('list', 'retrieve',)
 
     def has_permission(self, request, view) -> bool:
@@ -33,23 +34,41 @@ class GroupAndCoursePermissions(permissions.NoPermissions):
         ))
 
 
-class GroupVisitPermissions(permissions.NoPermissions):
-    authorized_actions = ('list', 'retrieve', 'count', 'holidays',)
-    specialist_actions = ('create', 'update', 'partial_update', 'delete')
+class GroupPermissions(permissions.NoPermissions):
+    designated_actions = ('list', 'retrieve')
 
     def has_permission(self, request, view) -> bool:
         return any((
-            view.action in self.authorized_actions and self._is_authenticated(request),
-            view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist',
+            view.action in self.designated_actions and self._is_authenticated(request)
+            and request.user.role == 'specialist',
         ))
 
-    def has_object_permission(self, request, view, obj) -> bool:
+    def has_object_permission(self, request, view, obj: Group) -> bool:
         return any((
-            view.action in self.authorized_actions and self._is_authenticated(request),
-            view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist',
+            view.action in self.designated_actions and self._is_authenticated(request)
+            and request.user.role == 'specialist' and self.works_with_group(request, obj),
         ))
+
+    def works_with_group(self, request, obj: Group):
+        return request.user.specialist in obj.specialists.all()
+
+class GroupVisitPermissions(permissions.NoPermissions):
+    designated_actions = ('list', 'retrieve', 'count', 'holidays','create', 'update', 'partial_update', 'delete')
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.designated_actions and self._is_authenticated(request)
+            and request.user.role == 'specialist',
+        ))
+
+    def has_object_permission(self, request, view, obj: GroupVisit) -> bool:
+        return any((
+            view.action in self.designated_actions and self._is_authenticated(request)
+            and request.user.role == 'specialist' and self.works_with_group(request, obj),
+        ))
+
+    def works_with_group(self, request, obj: GroupVisit):
+        return request.user.specialist in obj.child.group.specialists.allI()
 
 
 class CourseVisitPermissions(permissions.NoPermissions):
