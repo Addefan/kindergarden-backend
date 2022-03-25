@@ -7,6 +7,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.parsers import MultiPartParser, JSONParser
 from rest_framework.response import Response
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
@@ -19,6 +20,10 @@ from management.models import Holiday
 
 
 class ChildViewSet(viewsets.ModelViewSet):
+    # setting this doesn't change anything.
+    # Setting only MultiPartParser breaks json data requests
+    # parser_classes = (JSONParser, MultiPartParser,)
+
     queryset = Child.objects
     serializer_class = ChildSerializer
 
