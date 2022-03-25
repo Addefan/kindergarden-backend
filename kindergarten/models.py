@@ -1,8 +1,9 @@
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.db import models
-
+from django.db import models, IntegrityError
 
 # Create your models here.
+from django.db.models import Q
+
 
 class VisitStatus(models.TextChoices):
     UNKNOWN_REASON = 'НУ', 'Not attended with unknown reason'
@@ -19,6 +20,20 @@ class Group(models.Model):
     class Meta:
         verbose_name = "Группа"
         verbose_name_plural = "Группы"
+
+    def save(self, force_insert=False, force_update=False, using=None,
+             update_fields=None):
+
+        if self.graduated_at <= self.created_at:
+            raise IntegrityError(f"Group must start at least 1 day before the graduation")
+
+        if Group.objects.filter(Q(created_at__lte=self.created_at, graduated_at__gt=self.created_at) |
+                                Q(created_at__lte=self.graduated_at, graduated_at__gt=self.graduated_at),
+                                name=self.name
+                                ).count() > 0:
+            raise IntegrityError(f"Group with name={self.name} already exists in ({self.created_at};{self.graduated_at}) timeline")
+        else:
+            return super(Group, self).save(force_insert, force_update, using, update_fields)
 
     def __str__(self):
         return f"Группа {self.name}"

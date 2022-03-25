@@ -18,10 +18,13 @@ class Child(models.Model):
                                          verbose_name="Скан медкомиссии")
     disability_scan = models.FileField(upload_to="children/disability_scans", null=True, blank=True,
                                        verbose_name="Скан документа об инвалидности")
-    address_official = models.TextField(verbose_name="Адрес места регистрации")
-    address_real = models.TextField(verbose_name="Адрес фактического места пребывания")
+    address_official = models.TextField(verbose_name="Адрес места регистрации", null=True, blank=True)
+    address_real = models.TextField(verbose_name="Адрес фактического места пребывания", null=True, blank=True)
     registration_scan = models.FileField(upload_to='children/registration_scans', null=True, blank=True,
                                          verbose_name="Скан регистрации")
+
+    def save(self, **kwargs):
+        return super(Child, self).save(**kwargs)
 
     class Meta:
         verbose_name = "Ребенок"
