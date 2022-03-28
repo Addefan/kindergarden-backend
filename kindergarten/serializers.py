@@ -108,10 +108,14 @@ class TaskFileSerializer(serializers.ModelSerializer):
         model = TaskFile
         exclude = ('task',)
 
+    def create(self, validated_data):
+        validated_data['task'] = self.context['task']
+        return super(TaskFileSerializer, self).create(validated_data)
+
 
 class GroupTaskSerializer(serializers.ModelSerializer):
-    taskfile_set = TaskFileSerializer(many=True)
-    grouptaskmark_set = GroupTaskMarkSerializer(many=True)
+    taskfile_set = TaskFileSerializer(many=True, read_only=True)
+    grouptaskmark_set = GroupTaskMarkSerializer(many=True, read_only=True)
 
     class Meta:
         model = GroupTask

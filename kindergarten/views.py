@@ -21,7 +21,7 @@ from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
-    VBMAPPFilterSet
+    VBMAPPFilterSet, GroupTaskFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
@@ -354,7 +354,7 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
 
     search_fields = ('=id', 'date',)
     ordering_fields = ('id', 'child', 'date',)
-    filterset_fields = ('id', 'date')
+    filterset_class = GroupTaskFilterSet
     ordering = ('id',)
 
     def get_queryset(self):

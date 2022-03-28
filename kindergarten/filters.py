@@ -1,7 +1,7 @@
 from django_filters import rest_framework as filters
 
 from kindergarten.models import IndividualVisit, GroupVisit, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, \
-    VBMAPP
+    VBMAPP, GroupTask
 
 
 class VBMAPPFilterSet(filters.FilterSet):
@@ -64,4 +64,12 @@ class VbmappThirdLevelFilterSet(filters.FilterSet):
         fields = {
             'id': ['exact'],
             'vbmapp__child': ['exact'],
+        }
+
+
+class GroupTaskFilterSet(filters.FilterSet):
+    class Meta:
+        model = GroupTask
+        fields = {
+            'date': ['year__exact', 'month__exact', 'day__exact']
         }
