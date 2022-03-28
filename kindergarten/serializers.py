@@ -2,10 +2,10 @@ from rest_framework import serializers
 
 from children.models import Child
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
-    IndividualVisit, GroupVisit
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile
 from management.serializers import HolidaySerializer
 from staff.serializers import SpecialistSerializer
-from users.serializers import UserSerializer
+from users.serializers import NotNestedUserSerializer
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):
@@ -85,3 +85,34 @@ class CountSerializer(serializers.Serializer):
 
 class TestDateSerializer(serializers.Serializer):
     test_date = serializers.DateField(format='%Y-%m-%d')
+
+class GroupTaskMarkSerializer(serializers.ModelSerializer):
+    assignee = NotNestedUserSerializer(read_only=True)
+    assigned_at = serializers.DateField(read_only=True)
+    updated_at = serializers.DateField(read_only=True)
+
+    def create(self, validated_data):
+        validated_data['assignee'] = self.context['request'].user
+        validated_data['task'] = self.context['task']
+        if validated_data['child'] not in self.context['request'].user.child_set.all():
+            raise serializers.ValidationError('Можно выставлять оценки только своим детям')
+        return super(GroupTaskMarkSerializer, self).create(validated_data)
+
+    class Meta:
+        model = GroupTaskMark
+        exclude = ('task',)
+
+
+class TaskFileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TaskFile
+        exclude = ('task',)
+
+
+class GroupTaskSerializer(serializers.ModelSerializer):
+    taskfile_set = TaskFileSerializer(many=True)
+    grouptaskmark_set = GroupTaskMarkSerializer(many=True)
+
+    class Meta:
+        model = GroupTask
+        fields = '__all__'

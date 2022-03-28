@@ -11,7 +11,9 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework import views, status, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -23,12 +25,12 @@ from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFil
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit
+    IndividualVisit, GroupVisit, GroupTask
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
-    CourseVisitPermissions, GroupPermissions
+    CourseVisitPermissions, GroupPermissions, GroupTaskPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
-    CountSerializer, GroupVisitListSerializer, TestDateSerializer
+    CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -63,6 +65,7 @@ class VBMappViewSet(viewsets.ModelViewSet):
     )
     def get_dates(self, request, child_id):
         return Response(data=VBMAPP.objects.filter(child_id=child_id).values('test_date'))
+
 
 class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappFirstLevel.objects
@@ -339,3 +342,44 @@ class DashboardView(views.APIView):
             total["truancies"]["two_months_before"] += truancy_['two_months_before']
 
         return Response(data={"visits": visits_list, "truancies": truancies, 'total': total})
+
+
+class GroupTaskViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (GroupTaskPermissions,)
+
+    serializer_class = GroupTaskSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', 'date',)
+    ordering_fields = ('id', 'child', 'date',)
+    filterset_fields = ('id', 'date')
+    ordering = ('id',)
+
+    def get_queryset(self):
+        if self.request.user.role == 'parent':
+            return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all())
+
+        if self.request.user.role == 'specialist':
+            return GroupTask.objects.filter(group__specialists=self.request.user.specialist)
+
+        if self.request.user.role == 'supervisor':
+            return GroupTask.objects.all()
+
+        else:
+            raise PermissionDenied()
+
+    @action(
+        methods=['POST'],
+        detail=True,
+        url_path='setMark',
+        url_name='set-mark',
+        serializer_class=GroupTaskMarkSerializer
+    )
+    def set_mark(self, request, pk=None):
+        group_task = self.get_object()
+        serializer = self.get_serializer(data=request.data, context={"request": request, 'task': group_task})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(data=serializer.data, status=status.HTTP_201_CREATED)

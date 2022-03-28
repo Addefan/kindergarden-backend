@@ -8,6 +8,9 @@ from kindergarten import models
     models.Course,
     models.IndividualVisit,
     models.GroupVisit,
+    models.GroupTask,
+    models.TaskFile,
+    models.GroupTaskMark,
 )
 class VbmappAdmin(admin.ModelAdmin):
     pass
@@ -35,3 +38,4 @@ class GroupAdmin(admin.ModelAdmin):
     inlines = [ChildInline, ]
     search_fields = ('name',)
     list_filter = ('created_at', 'graduated_at')
+

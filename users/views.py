@@ -259,10 +259,10 @@ class ProfileSpecialistAPIView(APIView):
     def patch(self, request: Request, format=None):
         try:
             instance = Specialist.objects.get(user=request.user)
+            serializer = SpecialistSerializer(instance, data=request.data, partial=True)
+            # TODO: release update for specialist
         except:
             pass
-
-
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)

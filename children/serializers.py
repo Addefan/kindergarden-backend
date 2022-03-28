@@ -18,7 +18,6 @@ class ChildSerializer(serializers.ModelSerializer):
         validated_data['user'] = self.context['request'].user
         return super(ChildSerializer, self).create(validated_data)
 
-
 class ChildRetrieveSerializer(serializers.ModelSerializer):
     group_visits = serializers.IntegerField()
     group_truancies = serializers.IntegerField()
