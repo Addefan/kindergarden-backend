@@ -209,6 +209,7 @@ class GroupTaskMark(models.Model):
     task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
     mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
                                             verbose_name='Оценка')
+    commentary = models.TextField(verbose_name='Комментарий к оценке')
     child = models.ForeignKey('children.Child', on_delete=models.SET_NULL, null=True, blank=True,
                               verbose_name='Ребенок')
     assignee = models.ForeignKey('users.BaseUser', on_delete=models.SET_NULL, null=True, blank=True,
