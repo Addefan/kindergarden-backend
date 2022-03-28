@@ -184,6 +184,7 @@ class VBMAPP(models.Model):
 class GroupTask(models.Model):
     group = models.ForeignKey('Group', on_delete=models.CASCADE, verbose_name='Группа')
     date = models.DateField(verbose_name='Дата задания')
+    title = models.CharField(max_length=255, verbose_name='Название')
     description = models.TextField(verbose_name='Содержание задания')
     assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
     updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
