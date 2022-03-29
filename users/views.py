@@ -6,14 +6,13 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
 from django.utils import timezone
 from drf_yasg import openapi
-from drf_yasg.openapi import Schema
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets, status
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed, APIException
-from rest_framework.permissions import AllowAny, IsAuthenticated, OR
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -21,8 +20,8 @@ from rest_framework.views import APIView
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from staff.models import Specialist
-from staff.serializers import SpecialistSerializer
-from users.models import RegistrationCode, AccountConfirm, BaseUser
+from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
+from users.models import RegistrationCode, AccountConfirm
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
     ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer
 from users.tasks import send_smtp
@@ -256,31 +255,18 @@ class ProfileSpecialistAPIView(APIView):
         serializer.save()
         return Response(data=serializer.data)
 
+    @swagger_auto_schema(
+        operation_description='Create specialist info for current user. Only changed fields need to be saved',
+        request_body=NotNestedSpecialistSerializer,
+        responses={
+            200: openapi.Response('Successful response', SpecialistSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
     def patch(self, request: Request, format=None):
-        try:
-            instance = Specialist.objects.get(user=request.user)
-        except:
-            pass
-
-
-
-    def update(self, request, *args, **kwargs):
-        partial = kwargs.pop('partial', False)
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        instance = Specialist.objects.get(user=request.user)
+        serializer = NotNestedSpecialistSerializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        self.perform_update(serializer)
-
-        if getattr(instance, '_prefetched_objects_cache', None):
-            # If 'prefetch_related' has been applied to a queryset, we need to
-            # forcibly invalidate the prefetch cache on the instance.
-            instance._prefetched_objects_cache = {}
-
-        return Response(serializer.data)
-
-    def perform_update(self, serializer):
         serializer.save()
-
-    def partial_update(self, request, *args, **kwargs):
-        kwargs['partial'] = True
-        return self.update(request, *args, **kwargs)
+        instance.refresh_from_db()
+        return Response(data=SpecialistSerializer(instance).data)
