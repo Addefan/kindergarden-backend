@@ -61,3 +61,9 @@ class SpecialistSerializer(serializers.ModelSerializer):
     class Meta:
         model = Specialist
         fields = '__all__'
+
+
+class NotNestedSpecialistSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Specialist
+        fields = '__all__'
