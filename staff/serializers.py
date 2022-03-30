@@ -39,6 +39,8 @@ class SpecialistSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user
+        if not Specialist.objects.filter(user=validated_data['user']).count() == 0:
+            raise serializers.ValidationError("Пользователь уже имеет информацию о специалисте")
         governmentachievements_set = validated_data.pop('governmentachievements_set')
         results_set = validated_data.pop('results_set')
 
@@ -58,6 +60,12 @@ class SpecialistSerializer(serializers.ModelSerializer):
 
         return instance
 
+    class Meta:
+        model = Specialist
+        fields = '__all__'
+
+
+class NotNestedSpecialistSerializer(serializers.ModelSerializer):
     class Meta:
         model = Specialist
         fields = '__all__'

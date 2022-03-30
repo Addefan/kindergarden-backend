@@ -4,10 +4,12 @@ from rest_framework import serializers
 
 from children.serializers import ChildSerializer
 from kindergarten.models import Group, Course
+from staff.serializers import NotNestedSpecialistSerializer
 
 
 class GroupSerializer(serializers.ModelSerializer):
     child_set = ChildSerializer(many=True, read_only=True)
+    specialists = NotNestedSpecialistSerializer(many=True)
 
     class Meta:
         model = Group
