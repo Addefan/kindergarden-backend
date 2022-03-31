@@ -86,6 +86,7 @@ class CountSerializer(serializers.Serializer):
 class TestDateSerializer(serializers.Serializer):
     test_date = serializers.DateField(format='%Y-%m-%d')
 
+
 class GroupTaskMarkSerializer(serializers.ModelSerializer):
     assignee = NotNestedUserSerializer(read_only=True)
     assigned_at = serializers.DateField(read_only=True)
@@ -109,11 +110,34 @@ class TaskFileSerializer(serializers.ModelSerializer):
         exclude = ('task',)
 
     def create(self, validated_data):
-        validated_data['task'] = self.context['task']
         return super(TaskFileSerializer, self).create(validated_data)
 
 
+class CreateTaskSerializer(serializers.ModelSerializer):
+    taskfile_set = serializers.PrimaryKeyRelatedField(many=True, queryset=TaskFile.objects)
+
+    class Meta:
+        model = GroupTask
+        fields = '__all__'
+
+    def create(self, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.task is not None:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+
+        validated_data['assignee'] = self.context['request'].user.specialist
+        instance = super(CreateTaskSerializer, self).create(validated_data)
+        return instance
+
+    def update(self, instance: GroupTask, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.task not in [None, instance]:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+        return super(CreateTaskSerializer, self).update(instance, validated_data)
+
+
 class GroupTaskSerializer(serializers.ModelSerializer):
+    assignee = SpecialistSerializer()
     taskfile_set = TaskFileSerializer(many=True, read_only=True)
     grouptaskmark_set = GroupTaskMarkSerializer(many=True, read_only=True)
 

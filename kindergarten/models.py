@@ -197,8 +197,9 @@ class GroupTask(models.Model):
 
 
 class TaskFile(models.Model):
-    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
+    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание', null=True, blank=True)
     file = models.FileField(upload_to='group_tasks/', verbose_name='Приложение')
+    added_at = models.DateField(auto_now_add=True)
 
     class Meta:
         verbose_name = 'Приложение к заданию для группы'
@@ -209,7 +210,7 @@ class GroupTaskMark(models.Model):
     task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
     mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
                                             verbose_name='Оценка')
-    commentary = models.TextField(verbose_name='Комментарий к оценке')
+    commentary = models.TextField(verbose_name='Комментарий к оценке', null=True, blank=True)
     child = models.ForeignKey('children.Child', on_delete=models.SET_NULL, null=True, blank=True,
                               verbose_name='Ребенок')
     assignee = models.ForeignKey('users.BaseUser', on_delete=models.SET_NULL, null=True, blank=True,

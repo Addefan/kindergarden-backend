@@ -13,7 +13,8 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import FileUploadParser
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -30,7 +31,8 @@ from kindergarten.permissions import VbmappPermissions, CoursePermissions, Group
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
-    CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer
+    CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
+    TaskFileSerializer, CreateTaskSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -357,6 +359,22 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
     filterset_class = GroupTaskFilterSet
     ordering = ('id',)
 
+
+    def create(self, request, *args, **kwargs):
+        serializer = CreateTaskSerializer(data=request.data,  context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        serializer = GroupTaskSerializer(instance)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def update(self, request, *args, **kwargs):
+        self.serializer_class = CreateTaskSerializer
+        serializer = self.get_serializer(self.get_object(), request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        serializer = GroupTaskSerializer(instance)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
     def get_queryset(self):
         if self.request.user.role == 'parent':
             return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all())
@@ -383,3 +401,14 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(data=serializer.data, status=status.HTTP_201_CREATED)
+
+
+class TaskFileViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (AllowAny,)
+
+    serializer_class = TaskFileSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    ordering = ('id',)
