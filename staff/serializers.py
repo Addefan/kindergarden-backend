@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from staff.models import Specialist, GovernmentAchievements, Results
-from users.serializers import UserSerializer
+from users.serializers import UserSerializer, NotNestedUserSerializer
 
 
 class GovernmentAchievementsSerializer(serializers.ModelSerializer):
@@ -66,6 +66,8 @@ class SpecialistSerializer(serializers.ModelSerializer):
 
 
 class NotNestedSpecialistSerializer(serializers.ModelSerializer):
+    user = NotNestedUserSerializer()
+
     class Meta:
         model = Specialist
         fields = '__all__'

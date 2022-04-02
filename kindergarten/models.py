@@ -175,3 +175,25 @@ class VBMAPP(models.Model):
 
     def __str__(self):
         return f"VB-MAPP {self.child} [{self.color}]"
+
+
+class GroupTask(models.Model):
+    group = models.ForeignKey('Group', on_delete=models.CASCADE, verbose_name='Группа')
+    date = models.DateField(verbose_name='Дата задания')
+    description = models.DateField(verbose_name='Содержание задания')
+    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
+    assignee = models.ForeignKey('staff.Specialist', null=True, blank=True, on_delete=models.SET_NULL, verbose_name='Кем задано')
+
+
+class TaskFile(models.Model):
+    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
+    file = models.FileField(upload_to='group_tasks/', verbose_name='Приложение')
+
+
+class GroupTaskMark(models.Model):
+    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
+    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name='Оценка')
+    assignee = models.ForeignKey('parents.Parent', on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Кем поставлено')
+    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
