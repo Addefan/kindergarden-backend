@@ -199,6 +199,7 @@ class GroupTask(models.Model):
 class TaskFile(models.Model):
     task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание', null=True, blank=True)
     file = models.FileField(upload_to='group_tasks/', verbose_name='Приложение')
+    created_by = models.ForeignKey('staff.Specialist', on_delete=models.SET_NULL, null=True, blank=True)
     added_at = models.DateField(auto_now_add=True)
 
     class Meta:
@@ -216,7 +217,6 @@ class GroupTaskMark(models.Model):
     assignee = models.ForeignKey('users.BaseUser', on_delete=models.SET_NULL, null=True, blank=True,
                                  verbose_name='Кем поставлено')
     assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
-    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
 
     class Meta:
         verbose_name = 'Оценка задания'

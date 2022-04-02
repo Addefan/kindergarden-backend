@@ -28,7 +28,7 @@ from kindergarten.group_and_course_serializers import GroupSerializer, CourseSer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
-    CourseVisitPermissions, GroupPermissions, GroupTaskPermissions
+    CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
@@ -405,10 +405,18 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
 
 class TaskFileViewSet(viewsets.ModelViewSet):
     authentication_classes = (TokenAuthentication,)
-    permission_classes = (AllowAny,)
+    permission_classes = (TaskFilePermissions,)
 
     serializer_class = TaskFileSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
     ordering = ('id',)
+
+
+class TaskMarkViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (TaskMarkPermissions,)
+
+    serializer_class = GroupTaskMarkSerializer
+    filter_backends = ...

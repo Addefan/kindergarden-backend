@@ -97,6 +97,7 @@ class GroupTaskMarkSerializer(serializers.ModelSerializer):
         validated_data['task'] = self.context['task']
         if validated_data['child'] not in self.context['request'].user.child_set.all():
             raise serializers.ValidationError('Можно выставлять оценки только своим детям')
+        GroupTaskMark.objects.filter(task=validated_data['task'], child=validated_data['child']).delete()
         return super(GroupTaskMarkSerializer, self).create(validated_data)
 
     class Meta:
@@ -110,6 +111,7 @@ class TaskFileSerializer(serializers.ModelSerializer):
         exclude = ('task',)
 
     def create(self, validated_data):
+        validated_data['created_by'] = self.context['request'].user.specialist
         return super(TaskFileSerializer, self).create(validated_data)
 
 

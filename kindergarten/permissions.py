@@ -1,7 +1,7 @@
 from rest_framework.request import Request
 
 from core.defaults import permissions
-from kindergarten.models import Group, GroupVisit, GroupTask
+from kindergarten.models import Group, GroupVisit, GroupTask, TaskFile, GroupTaskMark
 
 
 class VbmappPermissions(permissions.NoPermissions):
@@ -122,3 +122,50 @@ class GroupTaskPermissions(permissions.NoPermissions):
 
     def works_with_group(self, request: Request, obj: GroupTask):
         return request.user.specialist in obj.group.specialists.all()
+
+
+class TaskFilePermissions(permissions.NoPermissions):
+    parent_actions = ('retrieve', 'list')
+    specialist_safe_actions = ('retrieve', 'list')
+    specialist_unsafe_actions = ('create', 'delete')
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.specialist_safe_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+            view.action in self.specialist_unsafe_actions and self._is_authenticated(request)
+            and request.user.role == 'specialist'
+        ))
+
+    def has_object_permission(self, request, view, obj: TaskFile) -> bool:
+        return any((
+            view.action in self.specialist_safe_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+            view.action in self.specialist_unsafe_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist' and obj.created_by == request.user.specialist
+        ))
+
+
+class TaskMarkPermissions(permissions.NoPermissions):
+    parent_actions = ('retrieve', 'list',)
+    parent_unsafe_actions = ('delete',)
+    specialist_actions = ('retrieve', 'list',)
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.parent_unsafe_actions and self._is_authenticated(
+                request) and request.user.role == 'parent',
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist'
+        ))
+
+    def has_object_permission(self, request, view, obj: GroupTaskMark) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.parent_unsafe_actions and self._is_authenticated(
+                request) and request.user.role == 'parent' and obj.assignee == request.user,
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist'
+        ))
