@@ -53,6 +53,18 @@ class UserSerializer(CreateUserSerializer):
             user.save(update_fields=('password',))
         return user
 
+class NotNestedUserSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(max_length=30, required=True)
+    last_name = serializers.CharField(max_length=150, required=True)
+    patronymic = serializers.CharField(max_length=150, required=False)
+    email = serializers.EmailField(required=True)
+
+    class Meta:
+        model = get_user_model()
+        fields = (
+            'id', 'first_name', 'last_name', 'patronymic', 'email', 'role',
+            'is_email_confirmed')
+
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()

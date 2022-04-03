@@ -58,6 +58,10 @@ class Specialist(models.Model):
         verbose_name = 'Специалист'
         verbose_name_plural = "Специалисты"
 
+    def __str__(self):
+        return f"{self.user.first_name} {self.user.last_name} " \
+               f"{self.user.patronymic if self.user.patronymic is not None else ''}. {self.position}"
+
 
 class GovernmentAchievements(models.Model):
     specialist = models.ForeignKey('Specialist', on_delete=models.CASCADE, verbose_name='Специалист')
