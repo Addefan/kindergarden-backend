@@ -2,10 +2,10 @@ from rest_framework import serializers
 
 from children.models import Child
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
-    IndividualVisit, GroupVisit
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile
 from management.serializers import HolidaySerializer
 from staff.serializers import SpecialistSerializer
-from users.serializers import UserSerializer
+from users.serializers import NotNestedUserSerializer
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):
@@ -85,3 +85,67 @@ class CountSerializer(serializers.Serializer):
 
 class TestDateSerializer(serializers.Serializer):
     test_date = serializers.DateField(format='%Y-%m-%d')
+
+
+class GroupTaskMarkSerializer(serializers.ModelSerializer):
+    task = serializers.PrimaryKeyRelatedField(read_only=True)
+    assignee = NotNestedUserSerializer(read_only=True)
+    assigned_at = serializers.DateField(read_only=True)
+    updated_at = serializers.DateField(read_only=True)
+
+    def create(self, validated_data):
+        validated_data['assignee'] = self.context['request'].user
+        validated_data['task'] = self.context['task']
+        if validated_data['child'] not in self.context['request'].user.child_set.all():
+            raise serializers.ValidationError({'child': 'Можно выставлять оценки только своим детям'})
+        if validated_data['child'].group != validated_data['task'].group:
+            raise serializers.ValidationError({'child': 'Ребенок не состоит в группе для которой это задание'})
+        GroupTaskMark.objects.filter(task=validated_data['task'], child=validated_data['child']).delete()
+        return super(GroupTaskMarkSerializer, self).create(validated_data)
+
+    class Meta:
+        model = GroupTaskMark
+        fields = '__all__'
+
+
+class TaskFileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TaskFile
+        exclude = ('task',)
+
+    def create(self, validated_data):
+        validated_data['created_by'] = self.context['request'].user.specialist
+        return super(TaskFileSerializer, self).create(validated_data)
+
+
+class CreateTaskSerializer(serializers.ModelSerializer):
+    taskfile_set = serializers.PrimaryKeyRelatedField(many=True, queryset=TaskFile.objects)
+
+    class Meta:
+        model = GroupTask
+        fields = '__all__'
+
+    def create(self, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.task is not None:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+
+        validated_data['assignee'] = self.context['request'].user.specialist
+        instance = super(CreateTaskSerializer, self).create(validated_data)
+        return instance
+
+    def update(self, instance: GroupTask, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.task not in [None, instance]:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+        return super(CreateTaskSerializer, self).update(instance, validated_data)
+
+
+class GroupTaskSerializer(serializers.ModelSerializer):
+    assignee = SpecialistSerializer()
+    taskfile_set = TaskFileSerializer(many=True, read_only=True)
+    grouptaskmark_set = GroupTaskMarkSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = GroupTask
+        fields = '__all__'

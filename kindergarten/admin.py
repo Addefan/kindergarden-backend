@@ -13,6 +13,41 @@ class VbmappAdmin(admin.ModelAdmin):
     pass
 
 
+class GroupTaskMarkInline(admin.TabularInline):
+    model = models.GroupTaskMark
+    extra = 0
+    fields = ('child', 'mark', 'assignee')
+
+    def has_add_permission(self, request, obj):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+class TaskFileInline(admin.TabularInline):
+    model = models.TaskFile
+    extra = 0
+
+    def has_add_permission(self, request, obj):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(models.GroupTask)
+class GroupTaskAdmin(admin.ModelAdmin):
+    list_display = ('title', 'group', 'date', 'assignee')
+    inlines = [GroupTaskMarkInline, TaskFileInline]
+
+
+
 class ChildInline(admin.TabularInline):
     model = Child
     extra = 0

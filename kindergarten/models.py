@@ -23,6 +23,9 @@ class Group(models.Model):
 
     def save(self, force_insert=False, force_update=False, using=None,
              update_fields=None):
+        cnt = 0
+        if self.id is not None:
+            cnt = 1
 
         if self.graduated_at <= self.created_at:
             raise IntegrityError(f"Group must start at least 1 day before the graduation")
@@ -30,8 +33,9 @@ class Group(models.Model):
         if Group.objects.filter(Q(created_at__lte=self.created_at, graduated_at__gt=self.created_at) |
                                 Q(created_at__lte=self.graduated_at, graduated_at__gt=self.graduated_at),
                                 name=self.name
-                                ).count() > 0:
-            raise IntegrityError(f"Group with name={self.name} already exists in ({self.created_at};{self.graduated_at}) timeline")
+                                ).count() > cnt:
+            raise IntegrityError(
+                f"Group with name={self.name} already exists in ({self.created_at};{self.graduated_at}) timeline")
         else:
             return super(Group, self).save(force_insert, force_update, using, update_fields)
 
@@ -180,20 +184,44 @@ class VBMAPP(models.Model):
 class GroupTask(models.Model):
     group = models.ForeignKey('Group', on_delete=models.CASCADE, verbose_name='Группа')
     date = models.DateField(verbose_name='Дата задания')
-    description = models.DateField(verbose_name='Содержание задания')
+    title = models.CharField(max_length=255, verbose_name='Название')
+    description = models.TextField(verbose_name='Содержание задания')
     assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
     updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
-    assignee = models.ForeignKey('staff.Specialist', null=True, blank=True, on_delete=models.SET_NULL, verbose_name='Кем задано')
+    assignee = models.ForeignKey('staff.Specialist', null=True, blank=True, on_delete=models.SET_NULL,
+                                 verbose_name='Кем задано')
+
+    class Meta:
+        verbose_name = 'Задание для группы'
+        verbose_name_plural = 'Задания для групп'
+
+    def __str__(self):
+        return f"{self.title[:20] + ('...' if len(self.title) > 20 else '')}. Группа {self.group.name}. {self.date}"
 
 
 class TaskFile(models.Model):
-    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
+    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание', null=True, blank=True)
     file = models.FileField(upload_to='group_tasks/', verbose_name='Приложение')
+    created_by = models.ForeignKey('staff.Specialist', on_delete=models.SET_NULL, null=True, blank=True)
+    added_at = models.DateField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Приложение к заданию для группы'
+        verbose_name_plural = 'Приложения к заданиям групп'
 
 
 class GroupTaskMark(models.Model):
     task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
-    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name='Оценка')
-    assignee = models.ForeignKey('parents.Parent', on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Кем поставлено')
+    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
+                                            verbose_name='Оценка')
+    commentary = models.TextField(verbose_name='Комментарий к оценке', null=True, blank=True)
+    child = models.ForeignKey('children.Child', on_delete=models.SET_NULL, null=True, blank=True,
+                              verbose_name='Ребенок')
+    assignee = models.ForeignKey('users.BaseUser', on_delete=models.SET_NULL, null=True, blank=True,
+                                 verbose_name='Кем поставлено')
     assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
-    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
+
+    class Meta:
+        verbose_name = 'Оценка задания'
+        verbose_name_plural = 'Оценки заданий'
+        unique_together = ('task', 'child')

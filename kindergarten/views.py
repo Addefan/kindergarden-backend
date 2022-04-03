@@ -2,15 +2,17 @@ from collections import defaultdict
 from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
+from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Count
+from django.http import Http404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
-from drf_yasg.openapi import Schema, TYPE_ARRAY, FORMAT_DATE
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import views, status, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -19,16 +21,17 @@ from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
-    VBMAPPFilterSet
+    VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
-    CourseVisitPermissions, GroupPermissions
+    CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
-    CountSerializer, GroupVisitListSerializer, TestDateSerializer
+    CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
+    TaskFileSerializer, CreateTaskSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -63,6 +66,7 @@ class VBMappViewSet(viewsets.ModelViewSet):
     )
     def get_dates(self, request, child_id):
         return Response(data=VBMAPP.objects.filter(child_id=child_id).values('test_date'))
+
 
 class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     queryset = VbmappFirstLevel.objects
@@ -339,3 +343,86 @@ class DashboardView(views.APIView):
             total["truancies"]["two_months_before"] += truancy_['two_months_before']
 
         return Response(data={"visits": visits_list, "truancies": truancies, 'total': total})
+
+
+class GroupTaskViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (GroupTaskPermissions,)
+
+    serializer_class = GroupTaskSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', 'date',)
+    ordering_fields = ('id', 'child', 'date',)
+    filterset_class = GroupTaskFilterSet
+    ordering = ('id',)
+
+    def create(self, request, *args, **kwargs):
+        serializer = CreateTaskSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        serializer = GroupTaskSerializer(instance)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def update(self, request, *args, **kwargs):
+        self.serializer_class = CreateTaskSerializer
+        serializer = self.get_serializer(self.get_object(), request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        serializer = GroupTaskSerializer(instance)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def get_queryset(self):
+        if self.request.user.role == 'parent':
+            return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all())
+
+        if self.request.user.role == 'specialist':
+            return GroupTask.objects.filter(group__specialists=self.request.user.specialist)
+
+        if self.request.user.role == 'supervisor':
+            return GroupTask.objects.all()
+
+        else:
+            raise PermissionDenied()
+
+    @action(
+        methods=['POST'],
+        detail=True,
+        url_path='setMark',
+        url_name='set-mark',
+        serializer_class=GroupTaskMarkSerializer,
+
+    )
+    def set_mark(self, request, pk=None):
+        try:
+            group_task = GroupTask.objects.get(pk=pk)
+        except ObjectDoesNotExist:
+            raise Http404()
+        serializer = self.get_serializer(data=request.data, context={"request": request, 'task': group_task})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(data=serializer.data, status=status.HTTP_201_CREATED)
+
+
+class TaskFileViewSet(viewsets.ModelViewSet):
+    queryset = TaskFile.objects
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (TaskFilePermissions,)
+
+    serializer_class = TaskFileSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    ordering = ('id',)
+
+
+class GroupTaskMarkViewSet(viewsets.ModelViewSet):
+    queryset = GroupTaskMark.objects
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (TaskMarkPermissions,)
+    serializer_class = GroupTaskMarkSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    filterset_class = GroupTaskMarkFilterSet

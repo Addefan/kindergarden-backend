@@ -270,3 +270,4 @@ class ProfileSpecialistAPIView(APIView):
         serializer.save()
         instance.refresh_from_db()
         return Response(data=SpecialistSerializer(instance).data)
+

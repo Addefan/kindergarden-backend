@@ -13,6 +13,9 @@ router.register('courses', views.CousreViewSet, basename='courses')
 router.register('groups', views.GroupViewSet, basename='groups')
 router.register('groupVisits', views.GroupVisitViewSet, basename='group-visits')
 router.register('individualVisits', views.IndividualVisitViewSet, basename='individual-visits')
+router.register('groupTasks', views.GroupTaskViewSet, basename='group-tasks')
+router.register('taskFiles', views.TaskFileViewSet, basename='task-files')
+router.register('groupTaskMarks', views.GroupTaskMarkViewSet, basename='group-task-marks')
 
 urlpatterns = [
     path('', include(router.urls)),
