@@ -195,6 +195,9 @@ class GroupTask(models.Model):
         verbose_name = 'Задание для группы'
         verbose_name_plural = 'Задания для групп'
 
+    def __str__(self):
+        return f"{self.title[:20] + ('...' if len(self.title) > 20 else '')}. Группа {self.group.name}. {self.date}"
+
 
 class TaskFile(models.Model):
     task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание', null=True, blank=True)

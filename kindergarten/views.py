@@ -2,19 +2,18 @@ from collections import defaultdict
 from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
+from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Count
+from django.http import Http404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
-from drf_yasg.openapi import Schema, TYPE_ARRAY, FORMAT_DATE
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import views, status, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.parsers import FileUploadParser
-from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -22,11 +21,11 @@ from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
-    VBMAPPFilterSet, GroupTaskFilterSet
+    VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit, GroupTask
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
@@ -359,9 +358,8 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
     filterset_class = GroupTaskFilterSet
     ordering = ('id',)
 
-
     def create(self, request, *args, **kwargs):
-        serializer = CreateTaskSerializer(data=request.data,  context={"request": request})
+        serializer = CreateTaskSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         instance = serializer.save()
         serializer = GroupTaskSerializer(instance)
@@ -393,10 +391,14 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
         detail=True,
         url_path='setMark',
         url_name='set-mark',
-        serializer_class=GroupTaskMarkSerializer
+        serializer_class=GroupTaskMarkSerializer,
+
     )
     def set_mark(self, request, pk=None):
-        group_task = self.get_object()
+        try:
+            group_task = GroupTask.objects.get(pk=pk)
+        except ObjectDoesNotExist:
+            raise Http404()
         serializer = self.get_serializer(data=request.data, context={"request": request, 'task': group_task})
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -404,6 +406,8 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
 
 
 class TaskFileViewSet(viewsets.ModelViewSet):
+    queryset = TaskFile.objects
+
     authentication_classes = (TokenAuthentication,)
     permission_classes = (TaskFilePermissions,)
 
@@ -414,9 +418,11 @@ class TaskFileViewSet(viewsets.ModelViewSet):
     ordering = ('id',)
 
 
-class TaskMarkViewSet(viewsets.ModelViewSet):
+class GroupTaskMarkViewSet(viewsets.ModelViewSet):
+    queryset = GroupTaskMark.objects
+
     authentication_classes = (TokenAuthentication,)
     permission_classes = (TaskMarkPermissions,)
-
     serializer_class = GroupTaskMarkSerializer
-    filter_backends = ...
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    filterset_class = GroupTaskMarkFilterSet

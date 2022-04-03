@@ -88,6 +88,7 @@ class TestDateSerializer(serializers.Serializer):
 
 
 class GroupTaskMarkSerializer(serializers.ModelSerializer):
+    task = serializers.PrimaryKeyRelatedField(read_only=True)
     assignee = NotNestedUserSerializer(read_only=True)
     assigned_at = serializers.DateField(read_only=True)
     updated_at = serializers.DateField(read_only=True)
@@ -96,13 +97,15 @@ class GroupTaskMarkSerializer(serializers.ModelSerializer):
         validated_data['assignee'] = self.context['request'].user
         validated_data['task'] = self.context['task']
         if validated_data['child'] not in self.context['request'].user.child_set.all():
-            raise serializers.ValidationError('Можно выставлять оценки только своим детям')
+            raise serializers.ValidationError({'child': 'Можно выставлять оценки только своим детям'})
+        if validated_data['child'].group != validated_data['task'].group:
+            raise serializers.ValidationError({'child': 'Ребенок не состоит в группе для которой это задание'})
         GroupTaskMark.objects.filter(task=validated_data['task'], child=validated_data['child']).delete()
         return super(GroupTaskMarkSerializer, self).create(validated_data)
 
     class Meta:
         model = GroupTaskMark
-        exclude = ('task',)
+        fields = '__all__'
 
 
 class TaskFileSerializer(serializers.ModelSerializer):
