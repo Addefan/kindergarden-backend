@@ -123,7 +123,7 @@ class CreateTaskSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = GroupTask
-        fields = '__all__'
+        exclude = ('assignee',)
 
     def create(self, validated_data):
         for file in validated_data['taskfile_set']:
