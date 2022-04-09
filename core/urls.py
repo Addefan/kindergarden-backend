@@ -50,8 +50,6 @@ urlpatterns = [
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     re_path(r'^swagger/$', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     re_path(r'^redoc/$', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
-    path('admin/login/', LoginView.as_view(template_name='admin_custom_login.html'), name='admin-login'),  # autologin
-    path('admin/logout/', LogoutView.as_view(template_name='admin_custom_logout.html'), name='admin-logout'),
     path('admin/', admin.site.urls),
     path('api/v1/', include(api_v1_urls)),
     path('yandexforms/', include('yandexforms.urls')),
