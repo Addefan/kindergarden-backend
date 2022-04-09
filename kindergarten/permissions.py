@@ -42,13 +42,14 @@ class GroupPermissions(permissions.NoPermissions):
     def has_permission(self, request, view) -> bool:
         return any((
             view.action in self.designated_actions and self._is_authenticated(request)
-            and request.user.role == 'specialist',
+            and request.user.role in ['specialist', 'superuser'],
         ))
 
     def has_object_permission(self, request, view, obj: Group) -> bool:
         return any((
             view.action in self.designated_actions and self._is_authenticated(request)
             and request.user.role == 'specialist' and self.works_with_group(request, obj),
+            view.action in self.designated_actions and self._is_superuser(request)
         ))
 
     def works_with_group(self, request, obj: Group):
@@ -61,13 +62,14 @@ class GroupVisitPermissions(permissions.NoPermissions):
     def has_permission(self, request, view) -> bool:
         return any((
             view.action in self.designated_actions and self._is_authenticated(request)
-            and request.user.role == 'specialist',
+            and request.user.role in ['specialist', 'superuser'],
         ))
 
     def has_object_permission(self, request, view, obj: GroupVisit) -> bool:
         return any((
             view.action in self.designated_actions and self._is_authenticated(request)
             and request.user.role == 'specialist' and self.works_with_group(request, obj),
+            view.action in self.designated_actions and self._is_superuser(request)
         ))
 
     def works_with_group(self, request, obj: GroupVisit):
@@ -102,6 +104,7 @@ class GroupTaskPermissions(permissions.NoPermissions):
             view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
             view.action in self.specialist_actions and self._is_authenticated(
                 request) and request.user.role == 'specialist',
+            self._is_superuser(request)
         ))
 
     def has_object_permission(self, request, view, obj) -> bool:
@@ -109,7 +112,8 @@ class GroupTaskPermissions(permissions.NoPermissions):
             view.action in self.parent_actions and self._is_authenticated(request)
             and request.user.role == 'parent' and self.child_in_group(request, obj),
             view.action in self.specialist_actions and self._is_authenticated(request)
-            and request.user.role == 'specialist' and self.works_with_group(request, obj)
+            and request.user.role == 'specialist' and self.works_with_group(request, obj),
+            self._is_superuser(request)
         ))
 
     def child_in_group(self, request: Request, obj: GroupTask):
@@ -135,7 +139,8 @@ class TaskFilePermissions(permissions.NoPermissions):
             view.action in self.specialist_safe_actions and self._is_authenticated(
                 request) and request.user.role == 'specialist',
             view.action in self.specialist_unsafe_actions and self._is_authenticated(request)
-            and request.user.role == 'specialist'
+            and request.user.role == 'specialist',
+            self._is_superuser(request)
         ))
 
     def has_object_permission(self, request, view, obj: TaskFile) -> bool:
@@ -143,7 +148,8 @@ class TaskFilePermissions(permissions.NoPermissions):
             view.action in self.specialist_safe_actions and self._is_authenticated(
                 request) and request.user.role == 'specialist',
             view.action in self.specialist_unsafe_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist' and obj.created_by == request.user.specialist
+                request) and request.user.role == 'specialist' and obj.created_by == request.user.specialist,
+            self._is_superuser(request)
         ))
 
 
@@ -158,7 +164,8 @@ class TaskMarkPermissions(permissions.NoPermissions):
             view.action in self.parent_unsafe_actions and self._is_authenticated(
                 request) and request.user.role == 'parent',
             view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist'
+                request) and request.user.role == 'specialist',
+            self._is_superuser(request)
         ))
 
     def has_object_permission(self, request, view, obj: GroupTaskMark) -> bool:
@@ -167,5 +174,6 @@ class TaskMarkPermissions(permissions.NoPermissions):
             view.action in self.parent_unsafe_actions and self._is_authenticated(
                 request) and request.user.role == 'parent' and obj.assignee == request.user,
             view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist'
+                request) and request.user.role == 'specialist',
+            self._is_superuser(request)
         ))
