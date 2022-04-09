@@ -1,9 +1,11 @@
 import http
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login
 # Create your views here.
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
+from django.shortcuts import redirect
 from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
@@ -97,15 +99,26 @@ class AuthViewSet(viewsets.GenericViewSet):
         :return: returns Http Response with token and user info
         :rtype: Response
         """
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
+        token = request.data.get('token')
+        if token is None:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
+
+        else:
+            try:
+                user = Token.objects.get(key=token).user
+            except ObjectDoesNotExist as e:
+                user = None
 
         if not user:
             raise AuthenticationFailed()
 
         if user.is_staff or user.is_superuser:
-            login(request._request, user)
+            login(request._request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
+
+        if next := request.GET.get('next'):
+            return redirect(next)
 
         if not user.is_active:
             raise AuthenticationFailed(
@@ -273,4 +286,3 @@ class ProfileSpecialistAPIView(APIView):
         serializer.save()
         instance.refresh_from_db()
         return Response(data=SpecialistSerializer(instance).data)
-
