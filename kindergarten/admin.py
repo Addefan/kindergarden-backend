@@ -6,8 +6,6 @@ from kindergarten import models
 
 @admin.register(
     models.Course,
-    models.IndividualVisit,
-    models.GroupVisit,
 )
 class VbmappAdmin(admin.ModelAdmin):
     pass
