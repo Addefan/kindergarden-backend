@@ -105,9 +105,3 @@ class ProfileSerializer(serializers.Serializer):
 class PasswordSerializer(serializers.Serializer):
     password = serializers.CharField()
 
-
-class NotNestedUserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = get_user_model()
-        fields = (
-            'id', 'first_name', 'last_name', 'patronymic', 'email', 'role', 'is_email_confirmed',)
