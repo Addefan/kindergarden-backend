@@ -1,6 +1,6 @@
 import http
 
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import authenticate, get_user_model, login
 # Create your views here.
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
@@ -103,6 +103,9 @@ class AuthViewSet(viewsets.GenericViewSet):
 
         if not user:
             raise AuthenticationFailed()
+
+        if user.is_staff or user.is_superuser:
+            login(request._request, user)
 
         if not user.is_active:
             raise AuthenticationFailed(
