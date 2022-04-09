@@ -1,6 +1,6 @@
 import http
 
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import authenticate, get_user_model, login
 # Create your views here.
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
@@ -100,6 +100,7 @@ class AuthViewSet(viewsets.GenericViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
+        login(request._request, user)
 
         if not user:
             raise AuthenticationFailed()
