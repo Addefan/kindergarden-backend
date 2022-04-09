@@ -100,10 +100,12 @@ class AuthViewSet(viewsets.GenericViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
-        login(request._request, user)
 
         if not user:
             raise AuthenticationFailed()
+
+        if user.is_staff or user.is_superuser:
+            login(request._request, user)
 
         if not user.is_active:
             raise AuthenticationFailed(
