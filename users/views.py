@@ -99,23 +99,13 @@ class AuthViewSet(viewsets.GenericViewSet):
         :return: returns Http Response with token and user info
         :rtype: Response
         """
-        token = request.data.get('token')
-        if token is None:
-            serializer = self.get_serializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
-            user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
 
-        else:
-            try:
-                user = Token.objects.get(key=token).user
-            except ObjectDoesNotExist as e:
-                user = None
 
         if not user:
             raise AuthenticationFailed()
-
-        if user.is_staff or user.is_superuser:
-            login(request._request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
 
         if next := request.GET.get('next'):
             return redirect(next)
