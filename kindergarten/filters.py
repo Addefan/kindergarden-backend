@@ -71,7 +71,8 @@ class GroupTaskFilterSet(filters.FilterSet):
     class Meta:
         model = GroupTask
         fields = {
-            'date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte', 'month__gte']
+            'date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte', 'month__gte'],
+            'group': ['exact']
         }
 
 
@@ -79,5 +80,6 @@ class GroupTaskMarkFilterSet(filters.FilterSet):
     class Meta:
         model = GroupTaskMark
         fields = {
-            'task__date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte', 'month__gte']
+            'task__date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte', 'month__gte'],
+            'child__group': ['exact']
         }
