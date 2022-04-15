@@ -129,6 +129,8 @@ class GroupViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if self.request.user.role == 'specialist':
             return Group.objects.filter(specialists=self.request.user.specialist)
+        elif self.request.user.role in ['supervisor', 'superuser']:
+            return Group.objects.all()
         else:
             return Group.objects.none()  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
 
