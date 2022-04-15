@@ -5,11 +5,15 @@ from phonenumber_field.modelfields import PhoneNumberField
 # Create your models here.
 
 class Parent(models.Model):
+    class Role(models.TextChoices):
+        MOTHER = 'мать', 'Мать'
+        FATHER = 'отец', 'Отец'
+
     user = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE, verbose_name="Пользователь")
     first_name = models.CharField(max_length=255, verbose_name="Имя")
     last_name = models.CharField(max_length=255, verbose_name="Фамилия")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
-    role = models.CharField(max_length=64, verbose_name="Роль")
+    role = models.CharField(max_length=64, choices=Role.choices, verbose_name="Роль")
     work_company = models.TextField(verbose_name="Место работы")
     work_position = models.CharField(max_length=255, verbose_name="Должность")
     phone = PhoneNumberField(verbose_name="Номер телефона")
@@ -18,7 +22,6 @@ class Parent(models.Model):
     is_confirmed = models.BooleanField(default=False, verbose_name="Подтвержденный аккаунт")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата изменения")
-
 
     class Meta:
         verbose_name = "Родитель"

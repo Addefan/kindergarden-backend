@@ -2,19 +2,16 @@ from core.defaults import permissions
 
 
 class ParentPermissions(permissions.NoPermissions):
-    authorized_action = ('create', 'retrieve', 'list')
-    self_actions = ('update', 'partial_update',)
+    authorized_action = ('create_or_update', 'retrieve', 'list')
 
     def has_permission(self, request, view):
         return any((
             view.action in self.authorized_action and self._is_authenticated(request),
-            view.action in self.self_actions and self._is_authenticated,
         ))
 
     def has_object_permission(self, request, view, obj):
         return any((
             view.action in self.authorized_action and self._is_authenticated(request),
-            view.action in self.self_actions and obj.user == request.user,
         ))
 
 

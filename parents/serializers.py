@@ -21,8 +21,10 @@ class ParentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Parent
-        exclude = ('created_at', 'updated_at')
+        exclude = ('created_at', 'updated_at', 'role')
 
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user
+        validated_data['role'] = self.context['role']
         return super(ParentSerializer, self).create(validated_data)
+
