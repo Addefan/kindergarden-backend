@@ -17,6 +17,7 @@ import object_tools
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth.views import LoginView, LogoutView
+from django.shortcuts import redirect
 from django.urls import path, include, re_path
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
@@ -55,7 +56,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include(api_v1_urls)),
     path('yandexforms/', include('yandexforms.urls')),
-    path('object-tools/', object_tools.tools.urls)
+    path('object-tools/', object_tools.tools.urls),
+    path('', lambda request: redirect('admin:index'))
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
