@@ -4,7 +4,7 @@ from children.models import Child
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile
 from management.serializers import HolidaySerializer
-from staff.serializers import SpecialistSerializer
+from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.serializers import NotNestedUserSerializer
 
 
@@ -123,7 +123,7 @@ class CreateTaskSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = GroupTask
-        fields = '__all__'
+        exclude = ('assignee',)
 
     def create(self, validated_data):
         for file in validated_data['taskfile_set']:
@@ -142,7 +142,7 @@ class CreateTaskSerializer(serializers.ModelSerializer):
 
 
 class GroupTaskSerializer(serializers.ModelSerializer):
-    assignee = SpecialistSerializer()
+    assignee = NotNestedSpecialistSerializer()
     taskfile_set = TaskFileSerializer(many=True, read_only=True)
     grouptaskmark_set = GroupTaskMarkSerializer(many=True, read_only=True)
 
