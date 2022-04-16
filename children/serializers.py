@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
-from kindergarten.serializers import GroupVisitSerializer, IndividualVisitSerializer
 from users.serializers import UserSerializer
 
 
@@ -17,6 +16,7 @@ class ChildSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user
         return super(ChildSerializer, self).create(validated_data)
+
 
 class ChildRetrieveSerializer(serializers.ModelSerializer):
     group_visits = serializers.IntegerField()
@@ -35,9 +35,11 @@ class AnamnesisSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def validate(self, data):
-        user = self.context['request'].user
-        if data['child'].user != user:
-            raise serializers.ValidationError({'child': "Не ваш ребенок"})
+        # if not update
+        if not self.instance:
+            user = self.context['request'].user
+            if data['child'].user != user:
+                raise serializers.ValidationError({'child': "Не ваш ребенок"})
         return data
 
 
@@ -47,9 +49,10 @@ class BirthCertificateSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def validate(self, data):
-        user = self.context['request'].user
-        if data['child'].user != user:
-            raise serializers.ValidationError({'child': "Не ваш ребенок"})
+        if not self.instance:
+            user = self.context['request'].user
+            if data['child'].user != user:
+                raise serializers.ValidationError({'child': "Не ваш ребенок"})
         return data
 
 
@@ -59,9 +62,10 @@ class MedicalDataSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def validate(self, data):
-        user = self.context['request'].user
-        if data['child'].user != user:
-            raise serializers.ValidationError({'child': "Не ваш ребенок"})
+        if not self.instance:
+            user = self.context['request'].user
+            if data['child'].user != user:
+                raise serializers.ValidationError({'child': "Не ваш ребенок"})
         return data
 
 

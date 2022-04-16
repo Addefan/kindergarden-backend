@@ -6,8 +6,8 @@ from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
+from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.parsers import MultiPartParser, JSONParser
 from rest_framework.response import Response
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
@@ -20,10 +20,6 @@ from management.models import Holiday
 
 
 class ChildViewSet(viewsets.ModelViewSet):
-    # setting this doesn't change anything.
-    # Setting only MultiPartParser breaks json data requests
-    # parser_classes = (JSONParser, MultiPartParser,)
-
     queryset = Child.objects
     serializer_class = ChildSerializer
 
@@ -48,65 +44,98 @@ class ChildViewSet(viewsets.ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         instance: Child = self.get_object()
         serializer: ChildSerializer = self.get_serializer(instance)
+
+        # if group is None, this will return all zeros
         data = {'group_visits': 0,
                 'group_truancies': instance.groupvisit_set.count(),  # as far as visits only cover truancies
                 'individual_visits': 0,
                 'individual_truancies': instance.individualvisit_set.count()}
 
-        last_date = min(datetime.date.today(), instance.group.graduated_at)
-        data['group_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
-            days=data['group_truancies']) - datetime.timedelta(
-            days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
-        data['individual_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
-            days=data['individual_truancies']) - datetime.timedelta(
-            days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
+        if instance.group is not None:
+            last_date = min(datetime.date.today(), instance.group.graduated_at)
+            data['group_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
+                days=data['group_truancies']) - datetime.timedelta(
+                days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
+            data['individual_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
+                days=data['individual_truancies']) - datetime.timedelta(
+                days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
         data.update(serializer.data)
         return Response(data)
 
+    @swagger_auto_schema(method='PUT', request_body=AnamnesisSerializer, tags=['children'],
+                         operation_description='Create or update anamnesis',
+                         operation_summary='Anamnesis create/update')
+    @action(
+        methods=['PUT'],
+        detail=True,
+        url_path=r'anamnesis',
+        url_name='anamnesis',
+        serializer_class=AnamnesisSerializer,
+        permission_classes=(ChildInfoPermissions,),
+    )
+    def anamnesis(self, request, pk=None):
+        try:
+            instance = Anamnesis.objects.get(child=self.get_object())
+            serializer = self.get_serializer(instance, request.data, partial=True)
+        except Anamnesis.DoesNotExist as e:
+            data = request.data
+            data.update({'child': self.get_object().id})
+            serializer = self.get_serializer(data=data)
 
-class AnamnesisViewSet(viewsets.ModelViewSet):
-    queryset = Anamnesis.objects
-    serializer_class = AnamnesisSerializer
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
 
-    permission_classes = (ChildInfoPermissions,)
-    authentication_classes = (TokenAuthentication,)
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
-    pagination_class = DefaultPagination
+        return Response(serializer.data)
 
-    search_fields = ('=id', '=child', 'text',)
-    ordering_fields = ('id', 'child',)
-    filterset_fields = ('id', 'child',)
-    ordering = ('id',)
+    @swagger_auto_schema(method='PUT', request_body=AnamnesisSerializer, tags=['children'],
+                         operation_description='Create or update birth certificate',
+                         operation_summary='Birth certificate create/update')
+    @action(
+        methods=['PUT'],
+        detail=True,
+        url_path=r'birthCertificate',
+        url_name='birth-certificate',
+        serializer_class=BirthCertificateSerializer,
+        permission_classes=(ChildInfoPermissions,),
+    )
+    def birth_certificate(self, request, pk=None):
+        try:
+            instance = BirthCertificate.objects.get(child=self.get_object())
+            serializer = self.get_serializer(instance, request.data, partial=True)
+        except BirthCertificate.DoesNotExist as e:
+            data = request.data
+            data.update({'child': self.get_object().id})
+            serializer = self.get_serializer(data=data)
 
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
 
-class BirthCertificateViewSet(viewsets.ModelViewSet):
-    queryset = BirthCertificate.objects
-    serializer_class = BirthCertificateSerializer
+        return Response(serializer.data)
 
-    permission_classes = (ChildInfoPermissions,)
-    authentication_classes = (TokenAuthentication,)
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
-    pagination_class = DefaultPagination
+    @swagger_auto_schema(method='PUT', request_body=AnamnesisSerializer, tags=['children'],
+                         operation_description='Create or update medical data',
+                         operation_summary='Medical data create/update')
+    @action(
+        methods=['PUT'],
+        detail=True,
+        url_path=r'medicalData',
+        url_name='medical-data',
+        serializer_class=MedicalDataSerializer,
+        permission_classes=(ChildInfoPermissions,),
+    )
+    def medical_data(self, request, pk=None):
+        try:
+            instance = MedicalData.objects.get(child=self.get_object())
+            serializer = self.get_serializer(instance, request.data, partial=True)
+        except MedicalData.DoesNotExist as e:
+            data = request.data
+            data.update({'child': self.get_object().id})
+            serializer = self.get_serializer(data=data)
 
-    search_fields = ('=id', '=child', '=series', '=number')
-    ordering_fields = ('id', 'child',)
-    filterset_fields = ('id', 'child',)
-    ordering = ('id',)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
 
-
-class MedicalDataViewSet(viewsets.ModelViewSet):
-    queryset = MedicalData.objects
-    serializer_class = MedicalDataSerializer
-
-    permission_classes = (ChildInfoPermissions,)
-    authentication_classes = (TokenAuthentication,)
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
-    pagination_class = DefaultPagination
-
-    search_fields = ('=id', '=child',)
-    ordering_fields = ('id', 'child',)
-    filterset_fields = ('id', 'child',)
-    ordering = ('id',)
+        return Response(serializer.data)
 
 
 class ApplicationViewSet(viewsets.ModelViewSet):

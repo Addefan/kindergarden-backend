@@ -16,8 +16,7 @@ class ChildPermissions(permissions.NoPermissions):
 
 
 class ChildInfoPermissions(permissions.NoPermissions):
-    authorized_actions = ('create', 'retrieve')
-    self_actions = ('update', 'partial_update', 'delete')
+    authorized_actions = ('anamnesis', 'birth_certificate', 'medical_data')
 
     def has_permission(self, request, view) -> bool:
         return any((
@@ -27,7 +26,6 @@ class ChildInfoPermissions(permissions.NoPermissions):
     def has_object_permission(self, request, view, obj) -> bool:
         return any((
             view.action in self.authorized_actions and self._is_authenticated(request),
-            view.action in self.self_actions and obj.child.user == request.user
         ))
 
 
