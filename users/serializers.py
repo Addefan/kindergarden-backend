@@ -55,13 +55,12 @@ class UserSerializer(CreateUserSerializer):
     password = serializers.CharField(max_length=128, write_only=True, required=True)
 
     parent_set = ParentSerializer(read_only=True, many=True)
-    child_set = ChildWithGroupSerializer(read_only=True, many=True)
 
     class Meta:
         model = get_user_model()
         fields = (
-            'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set', 'child_set'
-                                                                                                      'is_email_confirmed')
+            'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set',
+            'is_email_confirmed')
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
@@ -119,7 +118,7 @@ class ProfileSerializer(serializers.Serializer):
     role = serializers.CharField()
     email = serializers.EmailField()
 
-    child_set = ChildWithGroupSerializer(many=True, required=False)
+    child_set = ChildWithGroupSerializer(required=False, many=True, required=False)
 
 
 class PasswordSerializer(serializers.Serializer):
