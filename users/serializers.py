@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
+from children.models import Child
+from kindergarten.models import Group
 from parents.serializers import ParentSerializer
 from users.models import RegistrationCode, AccountConfirm
 
@@ -31,6 +33,20 @@ class CreateUserSerializer(serializers.ModelSerializer):
         return data
 
 
+class NotNestedGroupSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Group
+        exclude = ('specialists',)
+
+
+class ChildWithGroupSerializer(serializers.ModelSerializer):
+    group = NotNestedGroupSerializer()
+
+    class Meta:
+        model = Child
+        exclude = ('user',)
+
+
 class UserSerializer(CreateUserSerializer):
     first_name = serializers.CharField(max_length=30, required=True)
     last_name = serializers.CharField(max_length=150, required=True)
@@ -39,12 +55,13 @@ class UserSerializer(CreateUserSerializer):
     password = serializers.CharField(max_length=128, write_only=True, required=True)
 
     parent_set = ParentSerializer(read_only=True, many=True)
+    child_set = ChildWithGroupSerializer(read_only=True, many=True)
 
     class Meta:
         model = get_user_model()
         fields = (
-            'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set',
-            'is_email_confirmed')
+            'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set', 'child_set'
+                                                                                                      'is_email_confirmed')
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
@@ -52,6 +69,7 @@ class UserSerializer(CreateUserSerializer):
             user.set_password(validated_data.get('password'))
             user.save(update_fields=('password',))
         return user
+
 
 class NotNestedUserSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=30, required=True)
@@ -101,7 +119,8 @@ class ProfileSerializer(serializers.Serializer):
     role = serializers.CharField()
     email = serializers.EmailField()
 
+    child_set = ChildWithGroupSerializer(many=True, required=False)
+
 
 class PasswordSerializer(serializers.Serializer):
     password = serializers.CharField()
-

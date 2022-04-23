@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
+from kindergarten.models import Group
 from users.serializers import UserSerializer
 
 

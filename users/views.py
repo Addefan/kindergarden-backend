@@ -1,7 +1,6 @@
 import http
 
-from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model, login
+from django.contrib.auth import authenticate, get_user_model
 # Create your views here.
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
@@ -103,7 +102,6 @@ class AuthViewSet(viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
 
-
         if not user:
             raise AuthenticationFailed()
 
@@ -195,15 +193,16 @@ class ProfileAPIView(APIView):
         }
     )
     def get(self, request: Request, format=None):
-        profile = ProfileSerializer(data={
+        profile = ProfileSerializer({
             "id": request.user.id,
             "first_name": request.user.first_name,
             "last_name": request.user.last_name,
             "patronymic": "" if request.user.patronymic in [None, ""] else request.user.patronymic,
             "role": request.user.role,
             "email": request.user.email,
+            "child_set": [] if request.user.role != "parent" else list(request.user.child_set.all()),
         })
-        profile.is_valid(raise_exception=True)
+        print(request.user.child_set.all())
 
         return Response(data=profile.data)
 
