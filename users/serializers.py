@@ -118,7 +118,7 @@ class ProfileSerializer(serializers.Serializer):
     role = serializers.CharField()
     email = serializers.EmailField()
 
-    child_set = ChildWithGroupSerializer(required=False, many=True, required=False)
+    child_set = ChildWithGroupSerializer(required=False, many=True)
 
 
 class PasswordSerializer(serializers.Serializer):
