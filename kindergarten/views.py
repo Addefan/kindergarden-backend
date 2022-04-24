@@ -205,7 +205,6 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     operation_description="Use POST with same child and date to update"
 ))
 class GroupVisitViewSet(viewsets.ModelViewSet):
-    queryset = GroupVisit.objects
     serializer_class = GroupVisitSerializer
 
     permission_classes = (GroupVisitPermissions,)
@@ -217,6 +216,12 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     ordering_fields = ('id', 'child', 'date',)
     filterset_class = filters.GroupVisitFilterSet
     ordering = ('id',)
+
+    def get_queryset(self):
+        if self.request.user.role == 'parent':
+            return GroupVisit.objects.filter(child__in=self.request.user.child_set.all())
+        else:
+            return GroupVisit.objects
 
     def create(self, request, *args, **kwargs):
         if request.data['status'] != '':

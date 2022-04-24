@@ -57,16 +57,21 @@ class GroupPermissions(permissions.NoPermissions):
 
 
 class GroupVisitPermissions(permissions.NoPermissions):
+    parent_permissions = ('list', 'retrieve')
     designated_actions = ('list', 'retrieve', 'count', 'holidays', 'create', 'update', 'partial_update', 'delete')
 
     def has_permission(self, request, view) -> bool:
         return any((
+            view.action in self.parent_permissions
+            and self._is_authenticated(request) and request.user.role == 'parent',
             view.action in self.designated_actions and self._is_authenticated(request)
             and request.user.role in ['specialist', 'superuser'],
         ))
 
     def has_object_permission(self, request, view, obj: GroupVisit) -> bool:
         return any((
+            view.action in self.parent_permissions
+            and self._is_authenticated(request) and request.user.role == 'parent',
             view.action in self.designated_actions and self._is_authenticated(request)
             and request.user.role == 'specialist' and self.works_with_group(request, obj),
             view.action in self.designated_actions and self._is_superuser(request)
