@@ -377,7 +377,7 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         if self.request.user.role == 'parent':
-            return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all())
+            return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all()).distinct()
 
         if self.request.user.role == 'specialist':
             return GroupTask.objects.filter(group__specialists=self.request.user.specialist)
