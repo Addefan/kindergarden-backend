@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
@@ -8,6 +8,7 @@ from django.http import Http404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
+from drf_yasg.openapi import Parameter
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import views, status, viewsets
 from rest_framework.authentication import TokenAuthentication
@@ -17,6 +18,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
@@ -32,6 +34,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
     TaskFileSerializer, CreateTaskSerializer
+from kindergarten.utils import get_course_timetable_events
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -433,3 +436,47 @@ class GroupTaskMarkViewSet(viewsets.ModelViewSet):
     serializer_class = GroupTaskMarkSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     filterset_class = GroupTaskMarkFilterSet
+
+
+class CourseTimetableEventsViewSet(views.APIView):
+
+    @swagger_auto_schema(
+        manual_parameters=[
+            Parameter(name='start_date', type='string', in_='query', description="Дата начала", pattern='yyyy-mm-dd'),
+            Parameter(name='finish_date', type='string', in_='query', description="Дата конца", pattern='yyyy-mm-dd')
+        ]
+    )
+    def get(self, request, course_id):
+
+        date_format = '%Y-%m-%d'
+        if start_date := request.GET.get('start_date'):
+            try:
+                start_date = datetime.strptime(start_date, date_format).date()
+            except Exception as e:
+                raise DateParseException(f"{start_date} didn't match {date_format} format")
+
+        if finish_date := request.GET.get('finish_date'):
+            try:
+                finish_date = datetime.strptime(finish_date, date_format).date()
+            except Exception as e:
+                raise DateParseException(f"{finish_date} didn't match {date_format} format")
+
+        midnigth = datetime.min.time()
+
+        course = Course.objects.get(id=course_id)
+        if not start_date:
+            start_date = course.start_date
+
+        if not finish_date:
+            finish_date = course.finish_date + timedelta(days=1)
+        else:
+            finish_date += timedelta(days=1)
+
+        response = get_course_timetable_events(course, start_date, finish_date)
+        for event in response:
+            weekday = event.start.weekday()
+            start = event.start
+            end = event.end
+        response = [{"weekday": event.start.weekday(), "start": event.start, "end": event.end} for event in response]
+
+        return Response({"message": response})

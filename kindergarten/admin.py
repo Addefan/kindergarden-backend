@@ -4,11 +4,15 @@ from children.models import Child
 from kindergarten import models
 
 
-@admin.register(
-    models.Course,
-)
-class VbmappAdmin(admin.ModelAdmin):
-    pass
+class TimetableInline(admin.TabularInline):
+    model = models.CourseTimetableEvent
+    ordering = ('weekday', 'start_time', 'end_time')
+    extra = 1
+
+
+@admin.register(models.Course, )
+class CourseAdmin(admin.ModelAdmin):
+    inlines = [TimetableInline]
 
 
 class GroupTaskMarkInline(admin.TabularInline):
@@ -24,6 +28,7 @@ class GroupTaskMarkInline(admin.TabularInline):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
 
 class TaskFileInline(admin.TabularInline):
     model = models.TaskFile
@@ -43,7 +48,6 @@ class TaskFileInline(admin.TabularInline):
 class GroupTaskAdmin(admin.ModelAdmin):
     list_display = ('title', 'group', 'date', 'assignee')
     inlines = [GroupTaskMarkInline, TaskFileInline]
-
 
 
 class ChildInline(admin.TabularInline):

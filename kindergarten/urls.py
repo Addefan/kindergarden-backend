@@ -19,5 +19,6 @@ router.register('groupTaskMarks', views.GroupTaskMarkViewSet, basename='group-ta
 
 urlpatterns = [
     path('', include(router.urls)),
-    path('dashboard/', views.DashboardView.as_view())
+    path('dashboard/', views.DashboardView.as_view()),
+    path('courses/<int:course_id>/events/', views.CourseTimetableEventsViewSet.as_view()),
 ]

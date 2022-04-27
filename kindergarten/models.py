@@ -73,7 +73,7 @@ class IndividualVisit(models.Model):
 class Course(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
-    specialist = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE, verbose_name="Преподаватель")
+    specialist = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Преподаватель")
     attenders = models.ManyToManyField('children.Child', verbose_name="Участники")
     start_date = models.DateField(verbose_name="Дата начала")
     finish_date = models.DateField(verbose_name="Дата завершения")
@@ -225,3 +225,22 @@ class GroupTaskMark(models.Model):
         verbose_name = 'Оценка задания'
         verbose_name_plural = 'Оценки заданий'
         unique_together = ('task', 'child')
+
+
+class CourseTimetableEvent(models.Model):
+    class Weekday(models.TextChoices):
+        MONDAY = '0', 'Понедельник'
+        TUESDAY = '1', 'Вторник'
+        WEDNESDAY = '2', 'Среда'
+        THURSDAY = '3', 'Четверг'
+        FRIDAY = '4', 'Пятница'
+        SATURDAY = '5', 'Суббота'
+        SUNDAY = '6', 'Воскресенье'
+
+    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name='Курс')
+    weekday = models.CharField(max_length=1, choices=Weekday.choices, verbose_name='День недели')
+    start_time = models.TimeField(verbose_name='Дата начала')
+    end_time = models.TimeField(verbose_name='Дата конца')
+
+    class Meta:
+        ordering = ('course', 'start_time', 'end_time')
