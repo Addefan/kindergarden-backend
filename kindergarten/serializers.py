@@ -149,3 +149,9 @@ class GroupTaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = GroupTask
         fields = '__all__'
+
+
+class EventsSerializer(serializers.Serializer):
+    weekday = serializers.IntegerField(max_value=6, min_value=0)
+    start = serializers.DateTimeField()
+    finish = serializers.DateTimeField()

@@ -33,7 +33,7 @@ from kindergarten.permissions import VbmappPermissions, CoursePermissions, Group
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
-    TaskFileSerializer, CreateTaskSerializer
+    TaskFileSerializer, CreateTaskSerializer, EventsSerializer
 from kindergarten.utils import get_course_timetable_events
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -444,7 +444,12 @@ class CourseTimetableEventsViewSet(views.APIView):
         manual_parameters=[
             Parameter(name='start_date', type='string', in_='query', description="Дата начала", pattern='yyyy-mm-dd'),
             Parameter(name='finish_date', type='string', in_='query', description="Дата конца", pattern='yyyy-mm-dd')
-        ]
+        ],
+        responses={
+            200: openapi.Response('Successful logout response', EventsSerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
     )
     def get(self, request, course_id):
 
