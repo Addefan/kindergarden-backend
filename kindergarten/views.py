@@ -466,8 +466,6 @@ class CourseTimetableEventsViewSet(views.APIView):
             except Exception as e:
                 raise DateParseException(f"{finish_date} didn't match {date_format} format")
 
-        midnigth = datetime.min.time()
-
         course = Course.objects.get(id=course_id)
         if not start_date:
             start_date = course.start_date
@@ -478,10 +476,6 @@ class CourseTimetableEventsViewSet(views.APIView):
             finish_date += timedelta(days=1)
 
         response = get_course_timetable_events(course, start_date, finish_date)
-        for event in response:
-            weekday = event.start.weekday()
-            start = event.start
-            end = event.end
         response = [{"weekday": event.start.weekday(), "start": event.start, "end": event.end} for event in response]
 
         return Response({"message": response})
