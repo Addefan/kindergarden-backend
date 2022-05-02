@@ -13,7 +13,7 @@ class VisitStatus(models.TextChoices):
 class Group(models.Model):
     logo = models.ImageField(upload_to="kindergarten/group_logos", verbose_name="Логотип")
     name = models.CharField(max_length=255, verbose_name="Название")
-    specialists = models.ManyToManyField('staff.Specialist', verbose_name='Специалисты')
+    specialists = models.ManyToManyField('staff.Specialist', verbose_name='Специалисты, работающие с группой')
     created_at = models.DateField(verbose_name="Дата начала обучения")
     graduated_at = models.DateField(verbose_name="Дата выпуска")
 
@@ -83,7 +83,7 @@ class Course(models.Model):
         verbose_name_plural = "Курсы"
 
     def __str__(self):
-        return f"Курс {self.title} от {self.specialist}"
+        return f"Курс {self.title} [{self.specialist.credentials}]"
 
 
 class VbmappFirstLevel(models.Model):
@@ -106,7 +106,7 @@ class VbmappFirstLevel(models.Model):
         verbose_name_plural = "Первые уровни VB-MAPP"
 
     def __str__(self):
-        return f"Первый уровень VB-MAPP[{self.vbmapp.id}]"
+        return f"Первый уровень VB-MAPP [{self.vbmapp.id}]"
 
 
 class VbmappSecondLevel(models.Model):
@@ -131,7 +131,7 @@ class VbmappSecondLevel(models.Model):
         verbose_name_plural = "Вторые уровни VB-MAPP"
 
     def __str__(self):
-        return f"Второй уровень VB-MAPP[{self.vbmapp.id}]"
+        return f"Второй уровень VB-MAPP [{self.vbmapp.id}]"
 
 
 class VbmappThirdLevel(models.Model):
@@ -158,7 +158,7 @@ class VbmappThirdLevel(models.Model):
         verbose_name_plural = "Третьи уровни VB-MAPP"
 
     def __str__(self):
-        return f"Третий уровень VB-MAPP[{self.vbmapp.id}]"
+        return f"Третий уровень VB-MAPP [{self.vbmapp.id}]"
 
 
 class VBMAPP(models.Model):
@@ -178,7 +178,7 @@ class VBMAPP(models.Model):
         verbose_name_plural = "VB-MAPPs"
 
     def __str__(self):
-        return f"VB-MAPP {self.child} [{self.color}]"
+        return f"VB-MAPP [{self.child.credentials}, {self.color}]"
 
 
 class GroupTask(models.Model):
@@ -196,7 +196,7 @@ class GroupTask(models.Model):
         verbose_name_plural = 'Задания для групп'
 
     def __str__(self):
-        return f"{self.title[:20] + ('...' if len(self.title) > 20 else '')}. Группа {self.group.name}. {self.date}"
+        return f"Задание [{self.group}, {self.date}]"
 
 
 class TaskFile(models.Model):

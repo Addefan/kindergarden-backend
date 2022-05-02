@@ -1,7 +1,11 @@
 from django.contrib import admin
+from django.template.loader import render_to_string
+from django.utils.html import format_html
 
 from children.models import Child
+from core.utils.admin_utils import get_model_change
 from kindergarten import models
+from kindergarten.models import Course, Group
 
 
 class TimetableInline(admin.TabularInline):
@@ -12,7 +16,13 @@ class TimetableInline(admin.TabularInline):
 
 @admin.register(models.Course, )
 class CourseAdmin(admin.ModelAdmin):
+    list_display = ('title', 'get_specialist', 'start_date', 'finish_date')
     inlines = [TimetableInline]
+    filter_horizontal = ('attenders',)
+
+    @admin.display(description="Место работы")
+    def get_specialist(self, obj: models.Course):
+        return format_html(f"{obj.specialist.credentials}")
 
 
 class GroupTaskMarkInline(admin.TabularInline):
@@ -72,3 +82,4 @@ class GroupAdmin(admin.ModelAdmin):
     inlines = [ChildInline, ]
     search_fields = ('name',)
     list_filter = ('created_at', 'graduated_at')
+    filter_horizontal = ('specialists',)

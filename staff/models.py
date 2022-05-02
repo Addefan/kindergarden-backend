@@ -59,8 +59,12 @@ class Specialist(models.Model):
         verbose_name_plural = "Специалисты"
 
     def __str__(self):
-        return f"{self.user.first_name} {self.user.last_name} " \
-               f"{self.user.patronymic if self.user.patronymic is not None else ''}. {self.position}"
+        return f"{self.credentials} [{self.position}]"
+
+    @property
+    def credentials(self):
+        user = self.user
+        return f"{user.last_name} {user.first_name} {user.patronymic if user.patronymic is not None else ''}"
 
 
 class GovernmentAchievements(models.Model):

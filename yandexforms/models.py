@@ -25,4 +25,4 @@ class Answer(models.Model):
         verbose_name_plural = "Ответы"
 
     def __str__(self):
-        return f"Ответ {self.question} {self.answer} [{self.form.form_id}]"
+        return f"Ответ на форму [{self.form.form_id}]"

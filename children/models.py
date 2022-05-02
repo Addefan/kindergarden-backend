@@ -32,7 +32,11 @@ class Child(models.Model):
         verbose_name_plural = "Дети"
 
     def __str__(self):
-        return f"Ребенок {self.last_name} {self.first_name} {self.patronymic}"
+        return f"{self.credentials} [{self.group if self.group else 'Без группы'}] ({self.id})"
+
+    @property
+    def credentials(self):
+        return f"{self.last_name} {self.first_name} {self.patronymic if self.patronymic else ''}"
 
 
 class Anamnesis(models.Model):
@@ -44,7 +48,7 @@ class Anamnesis(models.Model):
         verbose_name_plural = "Анамнезы"
 
     def __str__(self):
-        return f"Анамнез [{self.child}]"
+        return f"Анамнез [{self.child.credentials}]"
 
 
 class BirthCertificate(models.Model):
@@ -59,7 +63,7 @@ class BirthCertificate(models.Model):
         verbose_name_plural = "Свидетельства о рождении"
 
     def __str__(self):
-        return f"Свидетельство о рождении [{self.child}]"
+        return f"Свидетельство о рождении [{self.child.credentials}]"
 
 
 class MedicalData(models.Model):
@@ -80,7 +84,7 @@ class MedicalData(models.Model):
         verbose_name_plural = "Список медицинских данных"
 
     def __str__(self):
-        return f"Медицинские данные [{self.child}]"
+        return f"Медицинские данные [{self.child.credentials}]"
 
 
 class Application(models.Model):
@@ -103,4 +107,4 @@ class Application(models.Model):
         verbose_name_plural = "Заявления"
 
     def __str__(self):
-        return f"Заявление [{self.child}]"
+        return f"Заявление [{self.child.credentials}]"

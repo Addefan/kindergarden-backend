@@ -28,7 +28,11 @@ class Parent(models.Model):
         verbose_name_plural = "Родители"
 
     def __str__(self):
-        return f"Родитель {self.first_name} {self.last_name}"
+        return f"{self.credentials} [{self.get_role_display()}]"
+
+    @property
+    def credentials(self):
+        return f"{self.last_name} {self.first_name} {self.patronymic if self.patronymic else ''}"
 
 
 # Only RF Passport ???

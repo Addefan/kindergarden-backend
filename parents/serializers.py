@@ -18,10 +18,11 @@ class PassportSerializer(serializers.ModelSerializer):
 class ParentSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     is_confirmed = serializers.BooleanField(read_only=True)
+    role = serializers.CharField(read_only=True)
 
     class Meta:
         model = Parent
-        exclude = ('created_at', 'updated_at', 'role')
+        exclude = ('created_at', 'updated_at')
 
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user

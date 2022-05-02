@@ -58,7 +58,11 @@ class BaseUser(AbstractUser):
         return self.is_email_confirmed
 
     def __str__(self) -> str:
-        return f"Пользователь {self.get_role_display()} {self.last_name} {self.first_name} {self.patronymic}"
+        return f"{self.credentials} [{self.get_role_display()}] ({self.id})"
+
+    @property
+    def credentials(self):
+        return f"{self.last_name} {self.first_name} {self.patronymic}"
 
     class Meta:
         verbose_name_plural = "Пользователи"
@@ -83,4 +87,4 @@ class AccountConfirm(models.Model):
     confirm_code = models.CharField(default=uuid4, max_length=50, verbose_name="Код подтверждения")
 
     def __str__(self):
-        return f"Код подтверждения аккаунта для {self.user}. Истекает {self.expires}"
+        return f"Код подтверждения аккаунта для {self.user.credentials}. Истекает {self.expires}"
