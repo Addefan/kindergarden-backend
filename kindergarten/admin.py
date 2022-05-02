@@ -1,11 +1,9 @@
 from django.contrib import admin
-from django.template.loader import render_to_string
 from django.utils.html import format_html
 
 from children.models import Child
 from core.utils.admin_utils import get_model_change
 from kindergarten import models
-from kindergarten.models import Course, Group
 
 
 class TimetableInline(admin.TabularInline):
@@ -16,13 +14,18 @@ class TimetableInline(admin.TabularInline):
 
 @admin.register(models.Course, )
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ('title', 'get_specialist', 'start_date', 'finish_date')
+    list_display = ('title', 'get_specialist', 'get_attenders_links', 'start_date', 'finish_date')
     inlines = [TimetableInline]
     filter_horizontal = ('attenders',)
 
-    @admin.display(description="Место работы")
+    @admin.display(description="Преподаватель курса")
     def get_specialist(self, obj: models.Course):
-        return format_html(f"{obj.specialist.credentials}")
+        return format_html(f"<a href={get_model_change(obj.specialist)}>{obj.specialist.credentials}</a>")
+
+    @admin.display(description="Участники курса")
+    def get_attenders_links(self, obj: models.Course):
+        children = [f"<a href={get_model_change(child)}>{child.credentials}</a>" for child in obj.attenders.all()]
+        return format_html("</br>".join(children[:3]) + (f"и еще {len(children) - 3}" if len(children) > 3 else ''))
 
 
 class GroupTaskMarkInline(admin.TabularInline):
