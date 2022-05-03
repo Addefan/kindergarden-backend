@@ -79,3 +79,16 @@ class Results(models.Model):
     type_info = models.TextField(null=True, blank=True, verbose_name="Информация")
     level = models.CharField(max_length=255, null=True, blank=True, verbose_name='Уровень')
     year = models.IntegerField(verbose_name='Год')
+
+
+class Feedback(models.Model):
+    child = models.ForeignKey('children.Child', on_delete=models.CASCADE)
+    text = models.TextField(null=False, blank=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    author = models.ForeignKey('staff.Specialist', on_delete=models.CASCADE)
+    is_internal = models.BooleanField()
+
+    class Meta:
+        verbose_name = 'Комментарий к детям'
+        verbose_name_plural = 'Комментарии к детям'

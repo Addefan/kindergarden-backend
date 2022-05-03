@@ -1,8 +1,7 @@
 from rest_framework import serializers
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
-from kindergarten.models import Group
-from users.serializers import UserSerializer
+from users.serializers import UserSerializer, NotNestedUserSerializer
 
 
 class ChildSerializer(serializers.ModelSerializer):
@@ -17,6 +16,14 @@ class ChildSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user
         return super(ChildSerializer, self).create(validated_data)
+
+
+class NotNestedChildSerializer(serializers.ModelSerializer):
+    user = NotNestedUserSerializer(read_only=True)
+
+    class Meta:
+        model = Child
+        fields = '__all__'
 
 
 class ChildRetrieveSerializer(serializers.ModelSerializer):

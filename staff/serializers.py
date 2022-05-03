@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from staff.models import Specialist, GovernmentAchievements, Results
+from children.serializers import NotNestedChildSerializer
+from staff.models import Specialist, GovernmentAchievements, Results, Feedback
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
 
@@ -67,7 +68,27 @@ class SpecialistSerializer(serializers.ModelSerializer):
 
 class NotNestedSpecialistSerializer(serializers.ModelSerializer):
     user = NotNestedUserSerializer()
-
     class Meta:
         model = Specialist
+        fields = '__all__'
+
+
+class FeedbackCreateSerializer(serializers.ModelSerializer):
+
+    def create(self, validated_data):
+        validated_data['author'] = self.context['request'].user.specialist
+        return super(FeedbackCreateSerializer, self).create(validated_data)
+
+
+    class Meta:
+        model = Feedback
+        exclude = ('author',)
+
+
+class FeedbackViewSerializer(serializers.ModelSerializer):
+    author = NotNestedSpecialistSerializer(read_only=True)
+    child = NotNestedChildSerializer(read_only=True)
+
+    class Meta:
+        model = Feedback
         fields = '__all__'
