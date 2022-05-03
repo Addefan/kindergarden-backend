@@ -45,6 +45,7 @@ api_v1_urls = [
     path('', include('parents.urls')),
     path('', include('children.urls')),
     path('', include('yandexforms.api_urls')),
+    path('', include('staff.urls')),
     path('status/', views.StatusView.as_view()),
 ]
 

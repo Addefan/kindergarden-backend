@@ -68,9 +68,18 @@ class SpecialistSerializer(serializers.ModelSerializer):
 
 class NotNestedSpecialistSerializer(serializers.ModelSerializer):
     user = NotNestedUserSerializer()
+
     class Meta:
         model = Specialist
         fields = '__all__'
+
+
+class NotNestedSpecialistSmallSerializer(serializers.ModelSerializer):
+    user = NotNestedUserSerializer()
+
+    class Meta:
+        model = Specialist
+        fields = ('id', 'user', 'position')
 
 
 class FeedbackCreateSerializer(serializers.ModelSerializer):
@@ -79,14 +88,13 @@ class FeedbackCreateSerializer(serializers.ModelSerializer):
         validated_data['author'] = self.context['request'].user.specialist
         return super(FeedbackCreateSerializer, self).create(validated_data)
 
-
     class Meta:
         model = Feedback
         exclude = ('author',)
 
 
 class FeedbackViewSerializer(serializers.ModelSerializer):
-    author = NotNestedSpecialistSerializer(read_only=True)
+    author = NotNestedSpecialistSmallSerializer(read_only=True)
     child = NotNestedChildSerializer(read_only=True)
 
     class Meta:

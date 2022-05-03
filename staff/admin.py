@@ -1,6 +1,11 @@
 from django.contrib import admin
 
-from staff.models import Specialist, GovernmentAchievements, Results
+from staff.models import Specialist, GovernmentAchievements, Results, Feedback
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ('author', 'child', 'created_at', 'updated_at')
 
 
 @admin.register(Specialist)
