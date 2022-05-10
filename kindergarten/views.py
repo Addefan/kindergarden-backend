@@ -15,6 +15,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -23,7 +24,7 @@ from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
-    VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet
+    VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
@@ -480,3 +481,60 @@ class CourseTimetableEventsViewSet(views.APIView):
 
         serializer = CourseEventSerializer(events, many=True)
         return Response(serializer.data)
+
+
+class CourseEventsViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+
+    serializer_class = CourseEventSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    ordering = ('id',)
+    filterset_class = CourseEventFilterSet
+
+
+    def get_queryset(self):
+        if self.request.GET.get('individual') == 'true':
+            query = CourseEvent.objects.annotate(attenders_count=Count('course__attenders')).filter(attenders_count=1)
+        else:
+            query = CourseEvent.objects
+        if self.request.user.role == 'specialist':
+            return query.filter(course__specialist=self.request.user.specialist)
+        elif self.request.user.role in ['supervisor', 'superuser']:
+            return query
+
+        else:
+            return CourseEvent.objects.none()
+
+    @swagger_auto_schema(
+        manual_parameters=[
+            Parameter(name='individual', type='boolean', in_='query', description="Show individual events only"),
+        ],
+        responses={
+            200: openapi.Response('Successful logout response', CourseEventSerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def create(self, request, *args, **kwargs):
+        raise PermissionDenied(detail="Нельзя создавать занятия. Измените расписание курса в админ панели")
+
+    def update(self, request, *args, **kwargs):
+        raise PermissionDenied(detail="Нельзя обновлять занятия. Измените расписание курса в админ панели")
+
+    def partial_update(self, request, *args, **kwargs):
+        raise PermissionDenied(detail="Нельзя обновлять занятия. Измените расписание курса в админ панели")
+
+    def destroy(self, request, *args, **kwargs):
+        raise PermissionDenied(detail="Нельзя удалять занятия. Измените расписание курса в админ панели")

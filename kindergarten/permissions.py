@@ -6,7 +6,7 @@ from kindergarten.models import Group, GroupVisit, GroupTask, TaskFile, GroupTas
 
 class VbmappPermissions(permissions.NoPermissions):
     anonymous_actions = ('list', 'retrieve',)
-    specialist_actions = ('create', 'update', 'partial_update', 'delete', 'get_dates')
+    specialist_actions = ('create', 'update', 'partial_update', 'destroy', 'get_dates')
 
     def has_permission(self, request, view) -> bool:
         return any((
@@ -58,7 +58,7 @@ class GroupPermissions(permissions.NoPermissions):
 
 class GroupVisitPermissions(permissions.NoPermissions):
     parent_permissions = ('list', 'retrieve')
-    designated_actions = ('list', 'retrieve', 'count', 'holidays', 'create', 'update', 'partial_update', 'delete')
+    designated_actions = ('list', 'retrieve', 'count', 'holidays', 'create', 'update', 'partial_update', 'destroy')
 
     def has_permission(self, request, view) -> bool:
         return any((
@@ -83,7 +83,7 @@ class GroupVisitPermissions(permissions.NoPermissions):
 
 class CourseVisitPermissions(permissions.NoPermissions):
     authorized_actions = ('list', 'retrieve', 'count')
-    specialist_actions = ('create', 'update', 'partial_update', 'delete',)
+    specialist_actions = ('create', 'update', 'partial_update', 'destroy',)
 
     def has_permission(self, request, view) -> bool:
         return any((
@@ -102,7 +102,7 @@ class CourseVisitPermissions(permissions.NoPermissions):
 
 class GroupTaskPermissions(permissions.NoPermissions):
     parent_actions = ('retrieve', 'set_mark', 'list')
-    specialist_actions = ('create', 'list', 'retrieve', 'update', 'partial_update', 'delete',)
+    specialist_actions = ('create', 'list', 'retrieve', 'update', 'partial_update', 'destroy',)
 
     def has_permission(self, request, view) -> bool:
         return any((
@@ -136,7 +136,7 @@ class GroupTaskPermissions(permissions.NoPermissions):
 class TaskFilePermissions(permissions.NoPermissions):
     parent_actions = ('retrieve', 'list')
     specialist_safe_actions = ('retrieve', 'list')
-    specialist_unsafe_actions = ('create', 'delete')
+    specialist_unsafe_actions = ('create', 'destroy')
 
     def has_permission(self, request, view) -> bool:
         return any((
@@ -160,7 +160,7 @@ class TaskFilePermissions(permissions.NoPermissions):
 
 class TaskMarkPermissions(permissions.NoPermissions):
     parent_actions = ('retrieve', 'list',)
-    parent_unsafe_actions = ('delete',)
+    parent_unsafe_actions = ('destroy',)
     specialist_actions = ('retrieve', 'list',)
 
     def has_permission(self, request, view) -> bool:

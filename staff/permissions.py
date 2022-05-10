@@ -2,7 +2,7 @@ from core.defaults import permissions
 
 class FeedbackPermissions(permissions.NoPermissions):
     specialist_actions = ['create', 'list', 'retrieve']
-    specialist_unsafe_actions = ['update', 'partial_update', 'delete']
+    specialist_unsafe_actions = ['update', 'partial_update', 'destroy']
     parent_actions = ['list', 'retrieve']
 
     def has_permission(self, request, view) -> bool:

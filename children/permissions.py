@@ -31,7 +31,7 @@ class ChildInfoPermissions(permissions.NoPermissions):
 
 class ApplicationPermissions(permissions.NoPermissions):
     authorized_actions = ('create', 'retrieve',)
-    self_actions = ('update', 'partial_update', 'delete',)
+    self_actions = ('update', 'partial_update', 'destroy',)
 
     def has_permission(self, request, view) -> bool:
         return any((

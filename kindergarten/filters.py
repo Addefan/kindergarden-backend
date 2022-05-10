@@ -1,7 +1,7 @@
 from django_filters import rest_framework as filters
 
 from kindergarten.models import IndividualVisit, GroupVisit, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, \
-    VBMAPP, GroupTask, GroupTaskMark
+    VBMAPP, GroupTask, GroupTaskMark, CourseEvent
 
 
 class VBMAPPFilterSet(filters.FilterSet):
@@ -71,7 +71,8 @@ class GroupTaskFilterSet(filters.FilterSet):
     class Meta:
         model = GroupTask
         fields = {
-            'date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte', 'month__gte'],
+            'date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte',
+                     'month__gte'],
             'group': ['exact']
         }
 
@@ -80,6 +81,17 @@ class GroupTaskMarkFilterSet(filters.FilterSet):
     class Meta:
         model = GroupTaskMark
         fields = {
-            'task__date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte', 'month__gte'],
+            'task__date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte',
+                           'month__gte'],
             'child__group': ['exact']
+        }
+
+
+class CourseEventFilterSet(filters.FilterSet):
+    class Meta:
+        model = CourseEvent
+        fields = {
+            'course': ['exact'],
+            'start': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
+            'end': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
         }
