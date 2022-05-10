@@ -3,8 +3,6 @@ from django.db import models, IntegrityError
 # Create your models here.
 from django.db.models import Q
 
-from kindergarten.utils import get_course_timetable_events
-
 
 class VisitStatus(models.TextChoices):
     UNKNOWN_REASON = 'НУ', 'Not attended with unknown reason'
@@ -209,13 +207,15 @@ class GroupTask(models.Model):
 
 class TaskFile(models.Model):
     task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание', null=True, blank=True)
+    event_task = models.ForeignKey('CourseEventTask', on_delete=models.CASCADE, verbose_name='Задание', null=True,
+                                   blank=True)
     file = models.FileField(upload_to='group_tasks/', verbose_name='Приложение')
     created_by = models.ForeignKey('staff.Specialist', on_delete=models.SET_NULL, null=True, blank=True)
     added_at = models.DateField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Приложение к заданию для группы'
-        verbose_name_plural = 'Приложения к заданиям групп'
+        verbose_name = 'Приложение к заданию'
+        verbose_name_plural = 'Приложения к заданиям'
 
 
 class GroupTaskMark(models.Model):
@@ -230,8 +230,8 @@ class GroupTaskMark(models.Model):
     assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
 
     class Meta:
-        verbose_name = 'Оценка задания'
-        verbose_name_plural = 'Оценки заданий'
+        verbose_name = 'Оценка группового задания'
+        verbose_name_plural = 'Оценки групповых заданий'
         unique_together = ('task', 'child')
 
 
@@ -275,3 +275,32 @@ class CourseEvent(models.Model):
     class Meta:
         verbose_name = 'Занятие'
         verbose_name_plural = 'Занятия'
+
+
+class CourseEventTask(models.Model):
+    course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE)
+    title = models.CharField(max_length=255, verbose_name='Название')
+    description = models.TextField(verbose_name='Содержание задания')
+    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
+
+    class Meta:
+        verbose_name = 'Домашнее задание курса'
+        verbose_name_plural = 'Домашние задания курсов'
+
+
+class CourseEventTaskMark(models.Model):
+    task = models.ForeignKey('CourseEventTask', on_delete=models.CASCADE, verbose_name='Задание')
+    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
+                                            verbose_name='Оценка')
+    commentary = models.TextField(verbose_name='Комментарий к оценке', null=True, blank=True)
+    child = models.ForeignKey('children.Child', on_delete=models.SET_NULL, null=True, blank=True,
+                              verbose_name='Ребенок')
+    assignee = models.ForeignKey('users.BaseUser', on_delete=models.SET_NULL, null=True, blank=True,
+                                 verbose_name='Кем поставлено')
+    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
+
+    class Meta:
+        verbose_name = 'Оценка задания курса'
+        verbose_name_plural = 'Оценки заданий курсов'
+        unique_together = ('task', 'child')

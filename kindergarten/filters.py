@@ -1,7 +1,7 @@
 from django_filters import rest_framework as filters
 
 from kindergarten.models import IndividualVisit, GroupVisit, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, \
-    VBMAPP, GroupTask, GroupTaskMark, CourseEvent
+    VBMAPP, GroupTask, GroupTaskMark, CourseEvent, CourseEventTask, CourseEventTaskMark
 
 
 class VBMAPPFilterSet(filters.FilterSet):
@@ -95,4 +95,22 @@ class CourseEventFilterSet(filters.FilterSet):
             'start': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
             'end': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
             'course__title': ['icontains']
+        }
+
+
+class CourseTaskFilterSet(filters.FilterSet):
+    class Meta:
+        model = CourseEventTask
+        fields = {
+            'course_event__course': ['exact'],
+            'course_event': ['exact']
+        }
+
+
+class CourseTaskMarkFilterSet(filters.FilterSet):
+    class Meta:
+        model = CourseEventTaskMark
+        fields = {
+            'task': ['exact'],
+            'child': ['exact']
         }

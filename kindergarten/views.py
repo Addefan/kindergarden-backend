@@ -10,7 +10,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.openapi import Parameter
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import views, status, viewsets
+from rest_framework import views, status, viewsets, mixins
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -24,17 +24,20 @@ from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
-    VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet
+    VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
+    CourseTaskMarkFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
-    CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions
+    CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
+    CourseTaskPermissions, CourseTaskMarkPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
-    TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseEventSerializer
+    TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseEventSerializer, \
+    CourseTaskCreateSerializer, CourseTaskSerializer, CourseTaskMarkSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -364,7 +367,7 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
     pagination_class = DefaultPagination
 
     search_fields = ('=id', 'date',)
-    ordering_fields = ('id', 'child', 'date',)
+    ordering_fields = ('id', 'date',)
     filterset_class = GroupTaskFilterSet
     ordering = ('id',)
 
@@ -483,7 +486,7 @@ class CourseTimetableEventsViewSet(views.APIView):
         return Response(serializer.data)
 
 
-class CourseEventsViewSet(viewsets.ModelViewSet):
+class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
 
@@ -491,7 +494,7 @@ class CourseEventsViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    ordering = ('id',)
+    ordering = ('start', 'end', 'course',)
     filterset_class = CourseEventFilterSet
 
     def get_queryset(self):
@@ -526,14 +529,73 @@ class CourseEventsViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
+
+class CourseTaskViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (CourseTaskPermissions,)
+
+    serializer_class = CourseTaskSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', 'date',)
+    ordering_fields = ('id', 'date',)
+    filterset_class = CourseTaskFilterSet
+    ordering = ('id',)
+
     def create(self, request, *args, **kwargs):
-        raise PermissionDenied(detail="Нельзя создавать занятия. Измените расписание курса в админ панели")
+        serializer = CourseTaskCreateSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        serializer = CourseTaskSerializer(instance)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs):
-        raise PermissionDenied(detail="Нельзя обновлять занятия. Измените расписание курса в админ панели")
+        self.serializer_class = CourseTaskCreateSerializer
+        serializer = self.get_serializer(self.get_object(), request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        instance = serializer.save()
+        serializer = CourseTaskSerializer(instance)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
-    def partial_update(self, request, *args, **kwargs):
-        raise PermissionDenied(detail="Нельзя обновлять занятия. Измените расписание курса в админ панели")
+    def get_queryset(self):
+        if self.request.user.role == 'parent':
+            return CourseEventTask.objects.filter(
+                course_event__course__attenders__in=self.request.user.child_set.all()).distinct()
 
-    def destroy(self, request, *args, **kwargs):
-        raise PermissionDenied(detail="Нельзя удалять занятия. Измените расписание курса в админ панели")
+        if self.request.user.role == 'specialist':
+            return CourseEventTask.objects.filter(course_event__course__specialist=self.request.user.specialist)
+
+        if self.request.user.role == 'supervisor':
+            return CourseEventTask.objects.all()
+
+        else:
+            raise PermissionDenied()
+
+    @action(
+        methods=['POST'],
+        detail=True,
+        url_path='setMark',
+        url_name='set-mark',
+        serializer_class=CourseTaskMarkSerializer,
+
+    )
+    def set_mark(self, request, pk=None):
+        try:
+            course_task = CourseEventTask.objects.get(pk=pk)
+        except ObjectDoesNotExist:
+            raise Http404()
+        serializer = self.get_serializer(data=request.data, context={"request": request, 'task': course_task})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(data=serializer.data, status=status.HTTP_201_CREATED)
+
+
+class CourseTaskMarkViewSet(viewsets.ModelViewSet):
+    queryset = CourseEventTaskMark.objects
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (CourseTaskMarkPermissions,)
+    serializer_class = CourseTaskMarkSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    filterset_class = CourseTaskMarkFilterSet

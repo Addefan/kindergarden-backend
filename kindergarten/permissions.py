@@ -1,7 +1,8 @@
 from rest_framework.request import Request
 
 from core.defaults import permissions
-from kindergarten.models import Group, GroupVisit, GroupTask, TaskFile, GroupTaskMark
+from kindergarten.models import Group, GroupVisit, GroupTask, TaskFile, GroupTaskMark, CourseEventTask, \
+    CourseEventTaskMark
 
 
 class VbmappPermissions(permissions.NoPermissions):
@@ -174,6 +175,65 @@ class TaskMarkPermissions(permissions.NoPermissions):
         ))
 
     def has_object_permission(self, request, view, obj: GroupTaskMark) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.parent_unsafe_actions and self._is_authenticated(
+                request) and request.user.role == 'parent' and obj.assignee == request.user,
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+            self._is_superuser(request)
+        ))
+
+
+class CourseTaskPermissions(permissions.NoPermissions):
+    parent_actions = ('retrieve', 'set_mark', 'list')
+    specialist_actions = ('create', 'list', 'retrieve', 'update', 'partial_update', 'destroy',)
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+            self._is_superuser(request)
+        ))
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request)
+            and request.user.role == 'parent' and self.child_attends_course(request, obj),
+            view.action in self.specialist_actions and self._is_authenticated(request)
+            and request.user.role == 'specialist' and self.heads_course(request, obj),
+            self._is_superuser(request)
+        ))
+
+    def child_attends_course(self, request: Request, obj: CourseEventTask):
+        children = obj.course_event.course.attenders.all()
+        for child in request.user.child_set.all():
+            if child in children:
+                return True
+
+        return False
+
+    def heads_course(self, request: Request, obj: CourseEventTask):
+        return request.user.specialist == obj.course_event.course.specialist
+
+
+class CourseTaskMarkPermissions(permissions.NoPermissions):
+    parent_actions = ('retrieve', 'list',)
+    parent_unsafe_actions = ('destroy',)
+    specialist_actions = ('retrieve', 'list',)
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.parent_unsafe_actions and self._is_authenticated(
+                request) and request.user.role == 'parent',
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+            self._is_superuser(request)
+        ))
+
+    def has_object_permission(self, request, view, obj: CourseEventTaskMark) -> bool:
         return any((
             view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
             view.action in self.parent_unsafe_actions and self._is_authenticated(
