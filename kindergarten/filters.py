@@ -94,4 +94,5 @@ class CourseEventFilterSet(filters.FilterSet):
             'course': ['exact'],
             'start': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
             'end': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
+            'course__title': ['icontains']
         }

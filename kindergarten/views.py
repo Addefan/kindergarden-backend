@@ -34,7 +34,7 @@ from kindergarten.permissions import VbmappPermissions, CoursePermissions, Group
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
-    TaskFileSerializer, CreateTaskSerializer, CourseEventSerializer
+    TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseEventSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -446,7 +446,7 @@ class CourseTimetableEventsViewSet(views.APIView):
             Parameter(name='finish_date', type='string', in_='query', description="Дата конца", pattern='yyyy-mm-dd')
         ],
         responses={
-            200: openapi.Response('Successful logout response', CourseEventSerializer(many=True)),
+            200: openapi.Response('Successful logout response', NotNestedCourseEventSerializer(many=True)),
             400: openapi.Response('Bad request response', ExceptionSerializer),
 
         }
@@ -479,7 +479,7 @@ class CourseTimetableEventsViewSet(views.APIView):
 
         events = CourseEvent.objects.filter(course=course, start__gte=start_date, end__lte=finish_date)
 
-        serializer = CourseEventSerializer(events, many=True)
+        serializer = NotNestedCourseEventSerializer(events, many=True)
         return Response(serializer.data)
 
 
@@ -493,7 +493,6 @@ class CourseEventsViewSet(viewsets.ModelViewSet):
 
     ordering = ('id',)
     filterset_class = CourseEventFilterSet
-
 
     def get_queryset(self):
         if self.request.GET.get('individual') == 'true':
@@ -513,7 +512,7 @@ class CourseEventsViewSet(viewsets.ModelViewSet):
             Parameter(name='individual', type='boolean', in_='query', description="Show individual events only"),
         ],
         responses={
-            200: openapi.Response('Successful logout response', CourseEventSerializer(many=True)),
+            200: openapi.Response('Successful logout response', NotNestedCourseEventSerializer(many=True)),
             400: openapi.Response('Bad request response', ExceptionSerializer),
         }
     )
