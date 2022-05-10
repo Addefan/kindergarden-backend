@@ -204,7 +204,7 @@ class VBMAPP(models.Model):
         except ObjectDoesNotExist:
             pass
         finally:
-            return points
+            return points / 2
 
     class Meta:
         verbose_name = "VB-MAPP"

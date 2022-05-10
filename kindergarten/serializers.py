@@ -11,7 +11,7 @@ from users.serializers import NotNestedUserSerializer
 
 class VBMAPPSerializer(serializers.ModelSerializer):
     tester = NotNestedSpecialistSmallSerializer(read_only=True)
-    points = serializers.IntegerField(read_only=True)
+    points = serializers.FloatField(read_only=True)
 
     class Meta:
         model = VBMAPP
