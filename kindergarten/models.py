@@ -1,8 +1,9 @@
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
-
 # Create your models here.
 from django.db.models import Q
+
+from kindergarten.utils import get_course_timetable_events
 
 
 class VisitStatus(models.TextChoices):
@@ -84,6 +85,13 @@ class Course(models.Model):
 
     def __str__(self):
         return f"Курс {self.title} [{self.specialist.credentials}]"
+
+    def save(self, force_insert=False, force_update=False, using=None,
+             update_fields=None):
+        result = super(Course, self).save(force_insert, force_update, using, update_fields)
+        from kindergarten.tasks import create_events
+        create_events(get_course_timetable_events(self, self.start_date, self.finish_date), self)
+        return result
 
 
 class VbmappFirstLevel(models.Model):
@@ -244,3 +252,27 @@ class CourseTimetableEvent(models.Model):
 
     class Meta:
         ordering = ('course', 'start_time', 'end_time')
+
+    def save(self, force_insert=False, force_update=False, using=None,
+             update_fields=None):
+        result = super(CourseTimetableEvent, self).save(force_insert, force_update, using, update_fields)
+        from kindergarten.tasks import create_events
+        create_events(get_course_timetable_events(self.course, self.course.start_date, self.course.finish_date),
+                      self.course)
+        return result
+
+    def delete(self, *args, **kwargs):
+        result = super(CourseTimetableEvent, self).delete(*args, **kwargs)
+        from kindergarten.tasks import create_events
+        create_events(get_course_timetable_events(self.course, self.course.start_date, self.course.finish_date),
+                      self.course)
+        return result
+
+class CourseEvent(models.Model):
+    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name='Курс')
+    start = models.DateTimeField(verbose_name='Дата и время начала')
+    end = models.DateTimeField(verbose_name='Дата и время конца')
+
+    class Meta:
+        verbose_name = 'Занятие'
+        verbose_name_plural = 'Занятия'

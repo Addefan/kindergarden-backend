@@ -6,6 +6,10 @@ from core.utils.admin_utils import get_model_change
 from kindergarten import models
 
 
+@admin.register(models.CourseEvent)
+class CourseEventAdmin(admin.ModelAdmin):
+    list_display = ('course', 'start', 'end')
+
 class TimetableInline(admin.TabularInline):
     model = models.CourseTimetableEvent
     ordering = ('weekday', 'start_time', 'end_time')

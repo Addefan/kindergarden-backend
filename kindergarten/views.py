@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
@@ -27,14 +27,13 @@ from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFil
 from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
     DashboardGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
-    TaskFileSerializer, CreateTaskSerializer, EventsSerializer
-from kindergarten.utils import get_course_timetable_events
+    TaskFileSerializer, CreateTaskSerializer, CourseEventSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -446,7 +445,7 @@ class CourseTimetableEventsViewSet(views.APIView):
             Parameter(name='finish_date', type='string', in_='query', description="Дата конца", pattern='yyyy-mm-dd')
         ],
         responses={
-            200: openapi.Response('Successful logout response', EventsSerializer(many=True)),
+            200: openapi.Response('Successful logout response', CourseEventSerializer(many=True)),
             400: openapi.Response('Bad request response', ExceptionSerializer),
 
         }
@@ -466,16 +465,18 @@ class CourseTimetableEventsViewSet(views.APIView):
             except Exception as e:
                 raise DateParseException(f"{finish_date} didn't match {date_format} format")
 
-        course = Course.objects.get(id=course_id)
+        try:
+            course = Course.objects.get(id=course_id)
+        except Course.DoesNotExist:
+            return Response(status=404, data={'message': 'Page not found'})
+
         if not start_date:
             start_date = course.start_date
 
         if not finish_date:
-            finish_date = course.finish_date + timedelta(days=1)
-        else:
-            finish_date += timedelta(days=1)
+            finish_date = course.finish_date
 
-        response = get_course_timetable_events(course, start_date, finish_date)
-        response = [{"weekday": event.start.weekday(), "start": event.start, "end": event.end} for event in response]
+        events = CourseEvent.objects.filter(course=course, start__gte=start_date, end__lte=finish_date)
 
-        return Response({"message": response})
+        serializer = CourseEventSerializer(events, many=True)
+        return Response(serializer.data)

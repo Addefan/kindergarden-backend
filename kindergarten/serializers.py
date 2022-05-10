@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from children.models import Child
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent
 from management.serializers import HolidaySerializer
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.serializers import NotNestedUserSerializer
@@ -155,3 +155,9 @@ class EventsSerializer(serializers.Serializer):
     weekday = serializers.IntegerField(max_value=6, min_value=0)
     start = serializers.DateTimeField()
     finish = serializers.DateTimeField()
+
+
+class CourseEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseEvent
+        fields = '__all__'

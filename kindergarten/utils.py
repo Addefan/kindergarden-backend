@@ -1,11 +1,9 @@
-from datetime import datetime
+from datetime import datetime, date, timedelta
 from typing import List
 
 from icalendar import Calendar, Event
 from icalevents import icalparser
 from icalevents.icalparser import Event as iEvent
-
-from kindergarten.models import Course
 
 days_map = {
     0: 'MO',
@@ -18,7 +16,8 @@ days_map = {
 }
 
 
-def get_course_timetable_events(course: Course, start_date: datetime, finish_date: datetime) -> List[iEvent]:
+def get_course_timetable_events(course, start_date: date, finish_date: date) -> List[iEvent]:
+    finish_date += timedelta(days=1)
     calendar = Calendar()
     for timetable_event in course.coursetimetableevent_set.all():
         event = Event()
