@@ -1,3 +1,4 @@
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
 # Create your models here.
@@ -107,6 +108,12 @@ class VbmappFirstLevel(models.Model):
     spontaneous_vocal_behavior = \
         models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Спонтанное вокальное поведение")
 
+    @property
+    def points(self):
+        return sum([bin(i).count("1") for i in
+                    [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
+                     self.imitation, self.echo, self.spontaneous_vocal_behavior]])
+
     class Meta:
         verbose_name = "Первый уровень VB-MAPP"
         verbose_name_plural = "Первые уровни VB-MAPP"
@@ -136,6 +143,12 @@ class VbmappSecondLevel(models.Model):
         verbose_name = "Второй уровень VB-MAPP"
         verbose_name_plural = "Вторые уровни VB-MAPP"
 
+    @property
+    def points(self):
+        return sum([bin(i).count("1") for i in
+                    [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
+                     self.imitation, self.echo, self.fhk_difference, self.intra_verbal_skills, self.linguistic]])
+
     def __str__(self):
         return f"Второй уровень VB-MAPP [{self.vbmapp.id}]"
 
@@ -159,6 +172,13 @@ class VbmappThirdLevel(models.Model):
         models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение в группе")
     linguistic = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Лингвистика")
 
+    @property
+    def points(self):
+        return sum([bin(i).count("1") for i in
+                    [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
+                     self.reading, self.writing, self.fhk_difference, self.intra_verbal_skills, self.in_group_behavior,
+                     self.linguistic]])
+
     class Meta:
         verbose_name = "Третий уровень VB-MAPP"
         verbose_name_plural = "Третьи уровни VB-MAPP"
@@ -175,9 +195,16 @@ class VBMAPP(models.Model):
     tester = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Тестирующий")
 
     @property
-    def balls(self):
-        # TODO: implement balls measurement
-        return 0
+    def points(self):
+        points = 0
+        try:
+            points += VbmappFirstLevel.objects.get(vbmapp=self).points
+            points += VbmappSecondLevel.objects.get(vbmapp=self).points
+            points += VbmappThirdLevel.objects.get(vbmapp=self).points
+        except ObjectDoesNotExist:
+            pass
+        finally:
+            return points
 
     class Meta:
         verbose_name = "VB-MAPP"

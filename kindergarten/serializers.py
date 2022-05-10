@@ -5,12 +5,13 @@ from kindergarten.group_and_course_serializers import CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
 from management.serializers import HolidaySerializer
-from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
+from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer
 from users.serializers import NotNestedUserSerializer
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):
-    tester = SpecialistSerializer(read_only=True)
+    tester = NotNestedSpecialistSmallSerializer(read_only=True)
+    points = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = VBMAPP

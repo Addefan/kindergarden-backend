@@ -56,6 +56,11 @@ class VBMappViewSet(viewsets.ModelViewSet):
     filterset_class = VBMAPPFilterSet
     ordering = ('id',)
 
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
     @swagger_auto_schema(
         operation_description='Get dates of VBMAPP tests for child with {child_id}',
         responses={
