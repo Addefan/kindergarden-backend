@@ -14,12 +14,14 @@ class VbmappPermissions(permissions.NoPermissions):
             view.action in self.anonymous_actions,
             view.action in self.specialist_actions and self._is_authenticated(
                 request) and request.user.role == 'specialist',
+            self._is_superuser(request)
         ))
 
     def has_object_permission(self, request, view, obj) -> bool:
         return any((
             view.action in self.specialist_actions and request.user.role == 'specialist',
-            view.action in self.anonymous_actions
+            view.action in self.anonymous_actions,
+            self._is_superuser(request)
         ))
 
 
