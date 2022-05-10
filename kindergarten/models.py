@@ -90,7 +90,7 @@ class Course(models.Model):
              update_fields=None):
         result = super(Course, self).save(force_insert, force_update, using, update_fields)
         from kindergarten.tasks import create_events
-        create_events.delay(get_course_timetable_events(self, self.start_date, self.finish_date), self)
+        create_events.delay(self.id)
         return result
 
 
@@ -257,16 +257,15 @@ class CourseTimetableEvent(models.Model):
              update_fields=None):
         result = super(CourseTimetableEvent, self).save(force_insert, force_update, using, update_fields)
         from kindergarten.tasks import create_events
-        create_events.delay(get_course_timetable_events(self.course, self.course.start_date, self.course.finish_date),
-                      self.course)
+        create_events.delay(self.course.id)
         return result
 
     def delete(self, *args, **kwargs):
         result = super(CourseTimetableEvent, self).delete(*args, **kwargs)
         from kindergarten.tasks import create_events
-        create_events.delay(get_course_timetable_events(self.course, self.course.start_date, self.course.finish_date),
-                      self.course)
+        create_events.delay(self.course.id)
         return result
+
 
 class CourseEvent(models.Model):
     course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name='Курс')
