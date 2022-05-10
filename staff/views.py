@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from core.defaults.pagination import DefaultPagination
+from staff.filters import FeedbackFilterSet
 from staff.models import Feedback
 from staff.permissions import FeedbackPermissions
 from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer
@@ -21,7 +22,7 @@ class FeedBackViewSet(viewsets.ModelViewSet):
 
     search_fields = ('id',)
     ordering_fields = ('id', 'author', 'child')
-    filterset_fields = ('id', 'author', 'child')
+    filterset_class = FeedbackFilterSet
     ordering = ('id', 'author', 'child')
 
     def get_queryset(self):
