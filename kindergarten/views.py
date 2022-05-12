@@ -26,8 +26,8 @@ from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
     VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
     CourseTaskMarkFilterSet
-from kindergarten.group_and_course_serializers import GroupSerializer, CourseSerializer, DashboardSerializer, \
-    DashboardGroupSerializer
+from kindergarten.group_and_course_serializers import GroupSerializer, NotNestedCourseSerializer, DashboardSerializer, \
+    DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \

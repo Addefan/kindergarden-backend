@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from children.models import Child
-from kindergarten.group_and_course_serializers import CourseSerializer
+from kindergarten.group_and_course_serializers import NotNestedCourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
 from management.serializers import HolidaySerializer
@@ -166,7 +166,7 @@ class NotNestedCourseEventSerializer(serializers.ModelSerializer):
 
 
 class CourseEventSerializer(serializers.ModelSerializer):
-    course = CourseSerializer()
+    course = NotNestedCourseSerializer()
 
     class Meta:
         model = CourseEvent

@@ -23,6 +23,14 @@ class DashboardGroupSerializer(serializers.ModelSerializer):
 
 
 class CourseSerializer(serializers.ModelSerializer):
+    attenders = ChildSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Course
+        fields = '__all__'
+
+
+class NotNestedCourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
         fields = '__all__'
