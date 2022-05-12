@@ -303,6 +303,8 @@ class CourseEvent(models.Model):
         verbose_name = 'Занятие'
         verbose_name_plural = 'Занятия'
 
+    def __str__(self):
+        return f"Занятие по {self.course.title}, {self.start} - {self.end}"
 
 class CourseEventTask(models.Model):
     course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE)
@@ -314,6 +316,9 @@ class CourseEventTask(models.Model):
     class Meta:
         verbose_name = 'Домашнее задание курса'
         verbose_name_plural = 'Домашние задания курсов'
+
+    def __str__(self):
+        return f"Задание на занятие {self.course_event.id}"
 
 
 class CourseEventTaskMark(models.Model):
@@ -331,3 +336,6 @@ class CourseEventTaskMark(models.Model):
         verbose_name = 'Оценка задания курса'
         verbose_name_plural = 'Оценки заданий курсов'
         unique_together = ('task', 'child')
+
+    def __str__(self):
+        return f"Оценка за задание{self.task.title}f"

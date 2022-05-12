@@ -6,6 +6,11 @@ from core.utils.admin_utils import get_model_change
 from kindergarten import models
 
 
+@admin.register(models.CourseEventTask)
+class CourseEventTaskAdmin(admin.ModelAdmin):
+    list_display = ('course_event', 'title', 'description', 'assigned_at', 'updated_at')
+
+
 @admin.register(models.CourseEvent)
 class CourseEventAdmin(admin.ModelAdmin):
     list_display = ('course', 'start', 'end')
