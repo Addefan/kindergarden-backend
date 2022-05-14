@@ -1,6 +1,6 @@
+from calendar import monthrange
 from collections import defaultdict
 from datetime import datetime
-from calendar import monthrange
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
@@ -345,12 +345,14 @@ class DashboardView(views.APIView):
         current = current.values("child__group").annotate(vcount=Count("child__group"))
         prev = prev.values("child__group").annotate(vcount=Count("child__group"))
         two_months = two_months.values("child__group").annotate(vcount=Count("child__group"))
-
         groups = {group.id: group for group in Group.objects.all()}
 
-        total["visits"]["current"] = current_total
-        total["visits"]["prev"] = prev_total
-        total["visits"]["two_months_before"] = two_months_total
+        holidays_current = Holiday.objects.filter(date__gte=current_month, date__lte=datetime.now().date()).count()
+        holiday_prev = Holiday.objects.filter(date__gte=month_before, date__lte=current_month).count()
+        holidays_two_months = Holiday.objects.filter(date__gte=two_months_before, date__lte=month_before).count()
+        total["truancies"]["current"] = current_total
+        total["truancies"]["prev"] = prev_total
+        total["truancies"]["two_months_before"] = two_months_total
 
         for truancy in current:
             truancies.append({
@@ -392,12 +394,13 @@ class DashboardView(views.APIView):
         two_months_days = monthrange(two_months_before.year, two_months_before.month)[1]
 
         for truancy in truancies:
-            visits_list.append({
+            visit = {
                 "group": truancy["group"],
-                "current": current_days - truancy["current"],
-                "prev": prev_days - truancy["prev"],
-                "two_months_before": two_months_days - truancy["two_months_before"]
-            })
+                "current": current_days - truancy["current"] - holidays_current,
+                "prev": prev_days - truancy["prev"] - holiday_prev,
+                "two_months_before": two_months_days - truancy["two_months_before"] - holidays_two_months
+            }
+            visits_list.append(visit)
 
         return Response(data={"visits": visits_list, "truancies": truancies, 'total': total})
 
@@ -542,7 +545,7 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     filterset_class = CourseEventFilterSet
 
     def get_queryset(self):
-        if self.request.GET.get('individual') == 'true':
+        if self.request.GET.get('individual') == 'true' or self.request.user.role == 'parent':
             query = CourseEvent.objects.annotate(attenders_count=Count('course__attenders')).filter(attenders_count=1)
         else:
             query = CourseEvent.objects
@@ -550,7 +553,8 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             return query.filter(course__specialist=self.request.user.specialist)
         elif self.request.user.role in ['supervisor', 'superuser']:
             return query
-
+        elif self.request.user.role == 'parent':
+            return query.filter(course__attenders__in=self.request.user.child_set.all())
         else:
             return CourseEvent.objects.none()
 

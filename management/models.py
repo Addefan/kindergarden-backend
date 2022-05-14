@@ -30,6 +30,8 @@ class Holiday(models.Model):
                 for day in month["days"].split(','):
                     if day[-1] == "*":
                         continue
+                    if day[-1] == '+':
+                        day = day[:-1]
                     date = datetime.datetime(year=response['year'], month=month["month"], day=int(day))
                     holidays.append(
                         Holiday(
