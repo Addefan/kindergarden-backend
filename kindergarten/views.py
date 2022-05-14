@@ -162,7 +162,6 @@ class CousreViewSet(viewsets.ModelViewSet):
 
 
 class IndividualVisitViewSet(viewsets.ModelViewSet):
-    queryset = IndividualVisit.objects
     serializer_class = IndividualVisitSerializer
 
     permission_classes = (CourseVisitPermissions,)
@@ -175,6 +174,15 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     filterset_class = filters.IndividualVisitFilterSet
     ordering = ('id',)
 
+    def get_queryset(self):
+        if self.request.user.role == 'specialist':
+            return IndividualVisit.objects.filter(
+                course_event__course__in=self.request.user.specialist.course_set.all())
+        elif self.request.user.role == 'parent':
+            return IndividualVisit.objects.filter(child__in=self.request.user.parent.user.child_set.all())
+        elif self.request.user.role in ['supervisor', 'superuser']:
+            return IndividualVisit.objects.all()
+
     def create(self, request, *args, **kwargs):
         self.serializer_class = CreateIndividualVisitSerializer
         if request.data['status'] != '':
@@ -183,7 +191,6 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
             IndividualVisit.objects.filter(date=request.data['date'], child=request.data['child'],
                                            course=request.data['course']).delete()
             return Response({}, status=status.HTTP_200_OK)
-
 
     def update(self, request, *args, **kwargs):
         self.serializer_class = CreateIndividualVisitSerializer
