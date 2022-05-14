@@ -1,6 +1,7 @@
 # Create your views here.
 import datetime
 
+from django.http import Http404
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
@@ -66,7 +67,7 @@ class ChildViewSet(viewsets.ModelViewSet):
                          operation_description='Create or update anamnesis',
                          operation_summary='Anamnesis create/update')
     @action(
-        methods=['PUT'],
+        methods=['PUT', 'GET'],
         detail=True,
         url_path=r'anamnesis',
         url_name='anamnesis',
@@ -74,24 +75,33 @@ class ChildViewSet(viewsets.ModelViewSet):
         permission_classes=(ChildInfoPermissions,),
     )
     def anamnesis(self, request, pk=None):
-        try:
-            instance = Anamnesis.objects.get(child=self.get_object())
-            serializer = self.get_serializer(instance, request.data, partial=True)
-        except Anamnesis.DoesNotExist as e:
-            data = request.data
-            data.update({'child': self.get_object().id})
-            serializer = self.get_serializer(data=data)
+        if request.method == 'GET':
+            try:
+                instance = Anamnesis.objects.get(child=self.get_object())
+            except Anamnesis.DoesNotExist as e:
+                raise Http404()
+            serializer = self.get_serializer(instance)
 
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
+            return Response(serializer.data)
+        else:
+            try:
+                instance = Anamnesis.objects.get(child=self.get_object())
+                serializer = self.get_serializer(instance, request.data, partial=True)
+            except Anamnesis.DoesNotExist as e:
+                data = request.data
+                data.update({'child': self.get_object().id})
+                serializer = self.get_serializer(data=data)
 
-        return Response(serializer.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
 
-    @swagger_auto_schema(method='PUT', request_body=AnamnesisSerializer, tags=['children'],
+            return Response(serializer.data)
+
+    @swagger_auto_schema(method='PUT', request_body=BirthCertificateSerializer, tags=['children'],
                          operation_description='Create or update birth certificate',
                          operation_summary='Birth certificate create/update')
     @action(
-        methods=['PUT'],
+        methods=['GET', 'PUT'],
         detail=True,
         url_path=r'birthCertificate',
         url_name='birth-certificate',
@@ -99,24 +109,32 @@ class ChildViewSet(viewsets.ModelViewSet):
         permission_classes=(ChildInfoPermissions,),
     )
     def birth_certificate(self, request, pk=None):
-        try:
-            instance = BirthCertificate.objects.get(child=self.get_object())
-            serializer = self.get_serializer(instance, request.data, partial=True)
-        except BirthCertificate.DoesNotExist as e:
-            data = request.data
-            data.update({'child': self.get_object().id})
-            serializer = self.get_serializer(data=data)
+        if request.method == 'GET':
+            try:
+                instance = BirthCertificate.objects.get(child=self.get_object())
+            except BirthCertificate.DoesNotExist as e:
+                raise Http404()
+            serializer = BirthCertificateSerializer(instance)
+            return Response(serializer.data)
+        else:
+            try:
+                instance = BirthCertificate.objects.get(child=self.get_object())
+                serializer = self.get_serializer(instance, request.data, partial=True)
+            except BirthCertificate.DoesNotExist as e:
+                data = request.data
+                data.update({'child': self.get_object().id})
+                serializer = self.get_serializer(data=data)
 
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
 
-        return Response(serializer.data)
+            return Response(serializer.data)
 
     @swagger_auto_schema(method='PUT', request_body=AnamnesisSerializer, tags=['children'],
                          operation_description='Create or update medical data',
                          operation_summary='Medical data create/update')
     @action(
-        methods=['PUT'],
+        methods=['GET', 'PUT'],
         detail=True,
         url_path=r'medicalData',
         url_name='medical-data',
@@ -124,18 +142,28 @@ class ChildViewSet(viewsets.ModelViewSet):
         permission_classes=(ChildInfoPermissions,),
     )
     def medical_data(self, request, pk=None):
-        try:
-            instance = MedicalData.objects.get(child=self.get_object())
-            serializer = self.get_serializer(instance, request.data, partial=True)
-        except MedicalData.DoesNotExist as e:
-            data = request.data
-            data.update({'child': self.get_object().id})
-            serializer = self.get_serializer(data=data)
+        if request.method == 'GET':
+            try:
+                instance = MedicalData.objects.get(child=self.get_object())
+            except MedicalData.DoesNotExist as e:
+                raise Http404()
+            serializer = MedicalDataSerializer(instance)
+            return Response(serializer.data)
 
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
+        else:
 
-        return Response(serializer.data)
+            try:
+                instance = MedicalData.objects.get(child=self.get_object())
+                serializer = self.get_serializer(instance, request.data, partial=True)
+            except MedicalData.DoesNotExist as e:
+                data = request.data
+                data.update({'child': self.get_object().id})
+                serializer = self.get_serializer(data=data)
+
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+
+            return Response(serializer.data)
 
 
 class ApplicationViewSet(viewsets.ModelViewSet):
