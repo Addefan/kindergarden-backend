@@ -53,13 +53,12 @@ class GroupVisit(models.Model):
         verbose_name_plural = "Посещения"
 
     def __str__(self):
-        return f"Посещение [{self.child}, {self.date}, {self.get_status_display()}]"
+        return f"Пропуск занятия в группе [{self.child}, {self.date}, {self.get_status_display()}]"
 
 
 class IndividualVisit(models.Model):
     child = models.ForeignKey('children.Child', on_delete=models.CASCADE, verbose_name="Ребенок")
-    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name="Курс")
-    date = models.DateField(verbose_name="Дата")
+    course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE, verbose_name="Курс")
     status = models.CharField(max_length=2, choices=VisitStatus.choices, verbose_name="Статус")
 
     class Meta:
@@ -67,7 +66,7 @@ class IndividualVisit(models.Model):
         verbose_name_plural = "Индивидуальные посещения"
 
     def __str__(self):
-        return f"Индивидуальное посещение [{self.child}, {self.course}, {self.date}, {self.get_status_display()}]"
+        return f"Пропуск занятия [{self.child.credentials}, {self.course_event.start.date()},{self.get_status_display()}]"
 
 
 class Course(models.Model):

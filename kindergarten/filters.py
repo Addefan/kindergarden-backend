@@ -21,9 +21,11 @@ class IndividualVisitFilterSet(filters.FilterSet):
         model = IndividualVisit
         fields = {
             'id': ['exact'],
-            'course': ['exact'],
+            'course_event': ['exact'],
+            'course_event__course': ['exact'],
+            'course_event__start': ['date__exact', 'date__gte', 'date__lte'],
+            'course_event__end': ['date__exact', 'date__gte', 'date__lte'],
             'child': ['exact'],
-            'date': ['exact', 'year__exact', 'month__exact', 'year__gt', 'year__lt', 'month__gte', 'month__lte'],
             'status': ['exact'],
         }
 

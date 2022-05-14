@@ -40,28 +40,6 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class IndividualVisitSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = IndividualVisit
-        fields = '__all__'
-
-    def validate(self, data):
-        course: Course = data['course']
-        child = data['child']
-        if child not in course.attenders.all():
-            raise serializers.ValidationError({'child': 'Ребенок не является участником данного курса'})
-        return data
-
-    def create(self, validated_data):
-        IndividualVisit.objects.filter(child=validated_data['child'], course=validated_data['course'],
-                                       date=validated_data['date']).delete()
-        course: Course = validated_data['course']
-        if not course.start_date <= validated_data['date'] <= course.finish_date:
-            raise serializers.ValidationError(
-                f"Дата посещения данного курса должна быть между {course.start_date} и {course.finish_date}")
-        return super(IndividualVisitSerializer, self).create(validated_data)
-
-
 class GroupVisitSerializer(serializers.ModelSerializer):
     class Meta:
         model = GroupVisit
@@ -223,3 +201,24 @@ class CourseTaskMarkSerializer(serializers.ModelSerializer):
     class Meta:
         model = CourseEventTaskMark
         fields = '__all__'
+
+
+class IndividualVisitSerializer(serializers.ModelSerializer):
+    course_event = CourseEventSerializer()
+
+    class Meta:
+        model = IndividualVisit
+        fields = '__all__'
+
+    def validate(self, data):
+        course: Course = data['course_event'].course
+        child = data['child']
+        if child not in course.attenders.all():
+            raise serializers.ValidationError({'child': 'Ребенок не является участником данного курса'})
+        return data
+
+    def create(self, validated_data):
+        IndividualVisit.objects.filter(child=validated_data['child'],
+                                       course_event=validated_data['course_event']).delete()
+        return super(IndividualVisitSerializer, self).create(validated_data)
+

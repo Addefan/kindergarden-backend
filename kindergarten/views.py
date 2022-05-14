@@ -170,8 +170,8 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'course', 'child', 'date', 'status')
-    ordering_fields = ('id', 'course', 'child', 'date',)
+    search_fields = ('=id', 'course_event', 'child', 'status')
+    ordering_fields = ('id', 'course_event', 'child', 'status',)
     filterset_class = filters.IndividualVisitFilterSet
     ordering = ('id',)
 
