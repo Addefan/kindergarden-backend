@@ -210,6 +210,11 @@ class IndividualVisitSerializer(serializers.ModelSerializer):
         model = IndividualVisit
         fields = '__all__'
 
+class CreateIndividualVisitSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = IndividualVisit
+        fields = '__all__'
+
     def validate(self, data):
         course: Course = data['course_event'].course
         child = data['child']
@@ -220,5 +225,4 @@ class IndividualVisitSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         IndividualVisit.objects.filter(child=validated_data['child'],
                                        course_event=validated_data['course_event']).delete()
-        return super(IndividualVisitSerializer, self).create(validated_data)
-
+        return super(CreateIndividualVisitSerializer, self).create(validated_data)

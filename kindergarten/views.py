@@ -26,7 +26,7 @@ from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
     VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
     CourseTaskMarkFilterSet
-from kindergarten.group_and_course_serializers import GroupSerializer, NotNestedCourseSerializer, DashboardSerializer, \
+from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
@@ -37,7 +37,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseEventSerializer, \
-    CourseTaskCreateSerializer, CourseTaskSerializer, CourseTaskMarkSerializer
+    CourseTaskCreateSerializer, CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -176,12 +176,22 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     ordering = ('id',)
 
     def create(self, request, *args, **kwargs):
+        self.serializer_class = CreateIndividualVisitSerializer
         if request.data['status'] != '':
             return super(IndividualVisitViewSet, self).create(request, *args, **kwargs)
         else:
             IndividualVisit.objects.filter(date=request.data['date'], child=request.data['child'],
                                            course=request.data['course']).delete()
             return Response({}, status=status.HTTP_200_OK)
+
+
+    def update(self, request, *args, **kwargs):
+        self.serializer_class = CreateIndividualVisitSerializer
+        return super(IndividualVisitViewSet, self).update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        self.serializer_class = CreateIndividualVisitSerializer
+        return super(IndividualVisitViewSet, self).partial_update(request, *args, **kwargs)
 
     @swagger_auto_schema(
         operation_description='Count visits',
