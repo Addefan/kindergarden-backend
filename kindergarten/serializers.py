@@ -182,6 +182,10 @@ class CourseTaskSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class CourseEventWithTaskSerializer(CourseEventSerializer):
+    courseeventtask_set = CourseTaskSerializer(many=True)
+
+
 class CourseTaskMarkSerializer(serializers.ModelSerializer):
     task = serializers.PrimaryKeyRelatedField(read_only=True)
     assignee = NotNestedUserSerializer(read_only=True)
@@ -209,6 +213,7 @@ class IndividualVisitSerializer(serializers.ModelSerializer):
     class Meta:
         model = IndividualVisit
         fields = '__all__'
+
 
 class CreateIndividualVisitSerializer(serializers.ModelSerializer):
     class Meta:

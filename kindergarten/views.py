@@ -37,8 +37,9 @@ from kindergarten.permissions import VbmappPermissions, CoursePermissions, Group
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
-    TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseEventSerializer, \
-    CourseTaskCreateSerializer, CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer
+    TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
+    CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
+    CourseEventWithTaskSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -537,7 +538,7 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
 
-    serializer_class = CourseEventSerializer
+    serializer_class = CourseEventWithTaskSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
