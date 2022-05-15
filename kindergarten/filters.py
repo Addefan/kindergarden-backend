@@ -94,6 +94,7 @@ class CourseEventFilterSet(filters.FilterSet):
         model = CourseEvent
         fields = {
             'course': ['exact'],
+            'course__attenders': ['exact'],
             'start': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
             'end': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
             'course__title': ['icontains']
