@@ -555,7 +555,7 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         elif self.request.user.role in ['supervisor', 'superuser']:
             return query
         elif self.request.user.role == 'parent':
-            return query.filter(course__attenders__in=self.request.user.child_set.all())
+            return query.filter(**{"course__attenders": child for child in self.request.user.child_set.all()})
         else:
             return CourseEvent.objects.none()
 
