@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
-from django.templatetags.static import static
 
 from core.celery import app
 from users.models import BaseUser
@@ -14,7 +13,6 @@ def send_smtp(email: str, confirm_code: str):
     html = render_to_string(
         'email.html',
         {
-            'KPFU_LOGO': static('KPFU_LOGO.png'),
             'CONFIRM_CODE': confirm_code,
             'BACKEND_HOST': settings.BACKEND_HOST,
             'FRONTEND_HOST': settings.FRONTEND_HOST,
