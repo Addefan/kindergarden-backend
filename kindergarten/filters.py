@@ -1,0 +1,119 @@
+from django_filters import rest_framework as filters
+
+from kindergarten.models import IndividualVisit, GroupVisit, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, \
+    VBMAPP, GroupTask, GroupTaskMark, CourseEvent, CourseEventTask, CourseEventTaskMark
+
+
+class VBMAPPFilterSet(filters.FilterSet):
+    class Meta:
+        model = VBMAPP
+        fields = {
+            'id': ['exact'],
+            'child': ['exact'],
+            'child_age': ['exact'],
+            'test_date': ['year__exact', 'month__exact', 'day__exact'],
+            'tester': ['exact'],
+        }
+
+
+class IndividualVisitFilterSet(filters.FilterSet):
+    class Meta:
+        model = IndividualVisit
+        fields = {
+            'id': ['exact'],
+            'course_event': ['exact'],
+            'course_event__course': ['exact'],
+            'course_event__start': ['date__exact', 'date__gte', 'date__lte'],
+            'course_event__end': ['date__exact', 'date__gte', 'date__lte'],
+            'child': ['exact'],
+            'status': ['exact'],
+        }
+
+
+class GroupVisitFilterSet(filters.FilterSet):
+    class Meta:
+        model = GroupVisit
+        fields = {
+            'child__group': ['exact'],
+            'id': ['exact'],
+            'child': ['exact'],
+            'date': ['exact', 'year__exact', 'month__exact', 'year__gt', 'year__lt', 'month__gte', 'month__lte'],
+            'status': ['exact'],
+        }
+
+
+class VbmappFirstLevelFilterSet(filters.FilterSet):
+    class Meta:
+        model = VbmappFirstLevel
+        fields = {
+            'id': ['exact'],
+            'vbmapp__child': ['exact'],
+        }
+
+
+class VbmappSecondLevelFilterSet(filters.FilterSet):
+    class Meta:
+        model = VbmappSecondLevel
+        fields = {
+            'id': ['exact'],
+            'vbmapp__child': ['exact'],
+        }
+
+
+class VbmappThirdLevelFilterSet(filters.FilterSet):
+    class Meta:
+        model = VbmappThirdLevel
+        fields = {
+            'id': ['exact'],
+            'vbmapp__child': ['exact'],
+        }
+
+
+class GroupTaskFilterSet(filters.FilterSet):
+    class Meta:
+        model = GroupTask
+        fields = {
+            'date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte',
+                     'month__gte'],
+            'group': ['exact']
+        }
+
+
+class GroupTaskMarkFilterSet(filters.FilterSet):
+    class Meta:
+        model = GroupTaskMark
+        fields = {
+            'task__date': ['exact', 'year__exact', 'month__exact', 'day__exact', 'year__gte', 'year__lte', 'month__lte',
+                           'month__gte'],
+            'child__group': ['exact']
+        }
+
+
+class CourseEventFilterSet(filters.FilterSet):
+    class Meta:
+        model = CourseEvent
+        fields = {
+            'course': ['exact'],
+            'course__attenders': ['exact'],
+            'start': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
+            'end': ['exact', 'lte', 'gte', 'date__exact', 'date__lte', 'date__gte'],
+            'course__title': ['icontains']
+        }
+
+
+class CourseTaskFilterSet(filters.FilterSet):
+    class Meta:
+        model = CourseEventTask
+        fields = {
+            'course_event__course': ['exact'],
+            'course_event': ['exact']
+        }
+
+
+class CourseTaskMarkFilterSet(filters.FilterSet):
+    class Meta:
+        model = CourseEventTaskMark
+        fields = {
+            'task': ['exact'],
+            'child': ['exact']
+        }

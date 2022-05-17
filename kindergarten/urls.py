@@ -1,0 +1,27 @@
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from kindergarten import views
+
+router = DefaultRouter(trailing_slash=True)
+
+router.register('vbmapps', views.VBMappViewSet, basename='vbmapps')
+router.register('vbmapps/levels/1', views.VBMappFirstLevelViewSet, basename='vbmapps-levels-1')
+router.register('vbmapps/levels/2', views.VBMappSecondLevelViewSet, basename='vbmapps-levels-2')
+router.register('vbmapps/levels/3', views.VBMappThirdLevelViewSet, basename='vbmapps-levels-3')
+router.register('courses', views.CousreViewSet, basename='courses')
+router.register('groups', views.GroupViewSet, basename='groups')
+router.register('groupVisits', views.GroupVisitViewSet, basename='group-visits')
+router.register('individualVisits', views.IndividualVisitViewSet, basename='individual-visits')
+router.register('groupTasks', views.GroupTaskViewSet, basename='group-tasks')
+router.register('taskFiles', views.TaskFileViewSet, basename='task-files')
+router.register('groupTaskMarks', views.GroupTaskMarkViewSet, basename='group-task-marks')
+router.register('courseEvents', views.CourseEventsViewSet, basename='course-events')
+router.register('courseTasks', views.CourseTaskViewSet, basename='course-tasks')
+router.register('courseTaskMarks', views.CourseTaskMarkViewSet, basename='course-task-marks')
+
+urlpatterns = [
+    path('', include(router.urls)),
+    path('dashboard/', views.DashboardView.as_view()),
+    path('courses/<int:course_id>/events/', views.CourseTimetableEventsViewSet.as_view()),
+]

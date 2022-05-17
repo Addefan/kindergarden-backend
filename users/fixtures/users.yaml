@@ -3,12 +3,12 @@
   fields:
     password: pbkdf2_sha256$100000$zo6HHoLMYsI1$yPEzQtxdGJQzq/XuBBv1aItPld1QTswLUWiV3rmjqfk=
     last_login: null
-    is_superuser: true
+    role: 'superuser'
     first_name: 'Админ'
     last_name: 'Тестов'
     patronymic: 'Тестович'
-    is_staff: true
-    is_active: true
+    is_email_confirmed: true
+    position: Главный администратор
     date_joined: 2018-10-27 18:47:25.350275+00:00
     email: super@super.com
     username: super
@@ -20,12 +20,12 @@
   fields:
     password: pbkdf2_sha256$100000$zo6HHoLMYsI1$yPEzQtxdGJQzq/XuBBv1aItPld1QTswLUWiV3rmjqfk=
     last_login: null
-    is_superuser: false
+    role: 'superuser'
     first_name: 'Юзер'
     last_name: 'Тестов'
     patronymic: 'Тестович'
-    is_staff: false
-    is_active: true
+    is_email_confirmed: true
+    position: Тестовый пользователь
     date_joined: 2018-10-27 18:47:25.350275+00:00
     email: t.testov@gmail.com
     username: test

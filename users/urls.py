@@ -5,8 +5,10 @@ from users import views
 
 router = DefaultRouter(trailing_slash=True)
 
-router.register('users', views.UsersViewSet, basename='users')
+router.register('auth', views.AuthViewSet, basename='auth')
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('profile/', views.ProfileAPIView.as_view()),
+    path('profile/specialist/', views.ProfileSpecialistAPIView.as_view()),
 ]

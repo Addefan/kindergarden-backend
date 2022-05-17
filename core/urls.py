@@ -13,20 +13,26 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.conf.urls import url
+import object_tools
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include
+from django.contrib.auth.views import LoginView, LogoutView
+from django.shortcuts import redirect
+from django.urls import path, include, re_path
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
 from rest_framework import permissions
 
+from core import settings, views
+from core.views import auth_admin
+
 schema_view = get_schema_view(
     openapi.Info(
-        title="Snippets API",
+        title="KPFU Kindergarten API",
         default_version='v1',
-        description="Test description",
+        description="API of KPFU kindergarten.",
         terms_of_service="https://www.google.com/policies/terms/",
-        contact=openapi.Contact(email="contact@snippets.local"),
+        contact=openapi.Contact(email="kuz.damir.01@gmail.com"),
         license=openapi.License(name="BSD License"),
     ),
     public=True,
@@ -35,12 +41,33 @@ schema_view = get_schema_view(
 
 api_v1_urls = [
     path('', include('users.urls')),
+    path('', include('kindergarten.urls')),
+    path('', include('parents.urls')),
+    path('', include('children.urls')),
+    path('', include('yandexforms.api_urls')),
+    path('', include('staff.urls')),
+    path('status/', views.StatusView.as_view()),
 ]
 
 urlpatterns = [
-    url(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
-    url(r'^swagger/$', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
-    url(r'^redoc/$', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
+    re_path(r'^swagger/$', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
+    re_path(r'^redoc/$', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    path('admin/autologin/', auth_admin, name='admin-autologin'),
     path('admin/', admin.site.urls),
     path('api/v1/', include(api_v1_urls)),
+    path('yandexforms/', include('yandexforms.urls')),
+    path('object-tools/', object_tools.tools.urls),
+    path('', lambda request: redirect('admin:index'))
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+if settings.DEBUG == True:
+    def trigger_error(request):
+        division_by_zero = 1 / 0
+
+
+    urlpatterns += [
+        path('sentry-debug/', trigger_error),
+        # ...
+    ]

@@ -1,0 +1,233 @@
+from rest_framework import serializers
+
+from children.models import Child
+from kindergarten.group_and_course_serializers import NotNestedCourseSerializer
+from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
+from management.serializers import HolidaySerializer
+from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer
+from users.serializers import NotNestedUserSerializer
+
+
+class VBMAPPSerializer(serializers.ModelSerializer):
+    tester = NotNestedSpecialistSmallSerializer(read_only=True)
+    points = serializers.FloatField(read_only=True)
+
+    class Meta:
+        model = VBMAPP
+        fields = '__all__'
+
+    def create(self, validated_data):
+        validated_data['tester'] = self.context['request'].user.specialist
+        return super(VBMAPPSerializer, self).create(validated_data)
+
+
+class VBMAPPFirstLevelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VbmappFirstLevel
+        fields = '__all__'
+
+
+class VBMAPPSecondLevelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VbmappSecondLevel
+        fields = '__all__'
+
+
+class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VbmappThirdLevel
+        fields = '__all__'
+
+
+class GroupVisitSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GroupVisit
+        fields = '__all__'
+
+    def create(self, validated_data):
+        GroupVisit.objects.filter(child=validated_data['child'], date=validated_data['date']).delete()
+        child: Child = validated_data['child']
+        if not child.group.created_at <= validated_data['date'] <= child.group.graduated_at:
+            raise serializers.ValidationError(
+                f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}")
+        return super(GroupVisitSerializer, self).create(validated_data)
+
+
+class GroupVisitListSerializer(serializers.Serializer):
+    holidays = HolidaySerializer(many=True, read_only=True)
+    results = GroupVisitSerializer(many=True, read_only=True)
+
+
+class CountSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+
+
+class TestDateSerializer(serializers.Serializer):
+    test_date = serializers.DateField(format='%Y-%m-%d')
+
+
+class GroupTaskMarkSerializer(serializers.ModelSerializer):
+    task = serializers.PrimaryKeyRelatedField(read_only=True)
+    assignee = NotNestedUserSerializer(read_only=True)
+    assigned_at = serializers.DateField(read_only=True)
+    updated_at = serializers.DateField(read_only=True)
+
+    def create(self, validated_data):
+        validated_data['assignee'] = self.context['request'].user
+        validated_data['task'] = self.context['task']
+        if validated_data['child'] not in self.context['request'].user.child_set.all():
+            raise serializers.ValidationError({'child': 'Можно выставлять оценки только своим детям'})
+        if validated_data['child'].group != validated_data['task'].group:
+            raise serializers.ValidationError({'child': 'Ребенок не состоит в группе для которой это задание'})
+        GroupTaskMark.objects.filter(task=validated_data['task'], child=validated_data['child']).delete()
+        return super(GroupTaskMarkSerializer, self).create(validated_data)
+
+    class Meta:
+        model = GroupTaskMark
+        fields = '__all__'
+
+
+class TaskFileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TaskFile
+        exclude = ('task', 'event_task')
+
+    def create(self, validated_data):
+        validated_data['created_by'] = self.context['request'].user.specialist
+        return super(TaskFileSerializer, self).create(validated_data)
+
+
+class CreateTaskSerializer(serializers.ModelSerializer):
+    taskfile_set = serializers.PrimaryKeyRelatedField(many=True, queryset=TaskFile.objects)
+
+    class Meta:
+        model = GroupTask
+        exclude = ('assignee',)
+
+    def create(self, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.task is not None or file.event_task is not None:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+
+        validated_data['assignee'] = self.context['request'].user.specialist
+        instance = super(CreateTaskSerializer, self).create(validated_data)
+        return instance
+
+    def update(self, instance: GroupTask, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.task not in [None, instance] or file.event_task is not None:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+        return super(CreateTaskSerializer, self).update(instance, validated_data)
+
+
+class GroupTaskSerializer(serializers.ModelSerializer):
+    assignee = NotNestedSpecialistSerializer()
+    taskfile_set = TaskFileSerializer(many=True, read_only=True)
+    grouptaskmark_set = GroupTaskMarkSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = GroupTask
+        fields = '__all__'
+
+
+class EventsSerializer(serializers.Serializer):
+    weekday = serializers.IntegerField(max_value=6, min_value=0)
+    start = serializers.DateTimeField()
+    finish = serializers.DateTimeField()
+
+
+class NotNestedCourseEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseEvent
+        fields = '__all__'
+
+
+class CourseEventSerializer(serializers.ModelSerializer):
+    course = NotNestedCourseSerializer()
+
+    class Meta:
+        model = CourseEvent
+        fields = '__all__'
+
+
+class CourseTaskCreateSerializer(serializers.ModelSerializer):
+    taskfile_set = serializers.PrimaryKeyRelatedField(many=True, queryset=TaskFile.objects)
+
+    def create(self, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.task is not None or file.event_task is not None:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+
+        instance = super(CourseTaskCreateSerializer, self).create(validated_data)
+        return instance
+
+    def update(self, instance: CourseEventTask, validated_data):
+        for file in validated_data['taskfile_set']:
+            if file.event_task not in [None, instance] or file.task is not None:
+                raise serializers.ValidationError({"taskfile_set": f"File with id={file.id} is already assigned"})
+        return super(CourseTaskCreateSerializer, self).update(instance, validated_data)
+
+    class Meta:
+        model = CourseEventTask
+        fields = '__all__'
+
+
+class CourseTaskSerializer(serializers.ModelSerializer):
+    taskfile_set = TaskFileSerializer(many=True, read_only=True)
+    courseeventtaskmark_set = GroupTaskMarkSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = CourseEventTask
+        fields = '__all__'
+
+
+class CourseEventWithTaskSerializer(CourseEventSerializer):
+    courseeventtask_set = CourseTaskSerializer(many=True)
+
+
+class CourseTaskMarkSerializer(serializers.ModelSerializer):
+    task = serializers.PrimaryKeyRelatedField(read_only=True)
+    assignee = NotNestedUserSerializer(read_only=True)
+    assigned_at = serializers.DateField(read_only=True)
+    updated_at = serializers.DateField(read_only=True)
+
+    def create(self, validated_data):
+        validated_data['assignee'] = self.context['request'].user
+        validated_data['task'] = self.context['task']
+        if validated_data['child'] not in self.context['request'].user.child_set.all():
+            raise serializers.ValidationError({'child': 'Можно выставлять оценки только своим детям'})
+        if validated_data['child'] not in validated_data['task'].course_event.course.attenders.all():
+            raise serializers.ValidationError({'child': 'Ребенок не состоит в курсе для которого это задание'})
+        CourseEventTaskMark.objects.filter(task=validated_data['task'], child=validated_data['child']).delete()
+        return super(CourseTaskMarkSerializer, self).create(validated_data)
+
+    class Meta:
+        model = CourseEventTaskMark
+        fields = '__all__'
+
+
+class IndividualVisitSerializer(serializers.ModelSerializer):
+    course_event = CourseEventSerializer()
+
+    class Meta:
+        model = IndividualVisit
+        fields = '__all__'
+
+
+class CreateIndividualVisitSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = IndividualVisit
+        fields = '__all__'
+
+    def validate(self, data):
+        course: Course = data['course_event'].course
+        child = data['child']
+        if child not in course.attenders.all():
+            raise serializers.ValidationError({'child': 'Ребенок не является участником данного курса'})
+        return data
+
+    def create(self, validated_data):
+        IndividualVisit.objects.filter(child=validated_data['child'],
+                                       course_event=validated_data['course_event']).delete()
+        return super(CreateIndividualVisitSerializer, self).create(validated_data)

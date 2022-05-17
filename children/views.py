@@ -1,0 +1,181 @@
+# Create your views here.
+import datetime
+
+from django.http import Http404
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
+from rest_framework import viewsets
+from rest_framework.authentication import TokenAuthentication, SessionAuthentication
+from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.response import Response
+
+from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
+from children.permissions import ChildPermissions, ChildInfoPermissions, ApplicationPermissions
+from children.serializers import ChildSerializer, AnamnesisSerializer, BirthCertificateSerializer, \
+    MedicalDataSerializer, ApplicationSerializer, ChildRetrieveSerializer
+from core.defaults.pagination import DefaultPagination
+from core.serializers import ExceptionSerializer
+from management.models import Holiday
+
+
+class ChildViewSet(viewsets.ModelViewSet):
+    queryset = Child.objects
+    serializer_class = ChildSerializer
+
+    permission_classes = (ChildPermissions,)
+    authentication_classes = (TokenAuthentication, SessionAuthentication)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', 'first_name', 'last_name', 'patronymic',)
+    ordering_fields = ('id', 'user', 'group', 'first_name', 'last_name', 'patronymic')
+    filterset_fields = ['id', 'user', 'group', 'first_name', 'last_name', 'patronymic']
+    ordering = ('id',)
+
+    @swagger_auto_schema(
+        operation_description='Count visits',
+        responses={
+            200: openapi.Response('Successful response', ChildRetrieveSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    def retrieve(self, request, *args, **kwargs):
+        instance: Child = self.get_object()
+        serializer: ChildSerializer = self.get_serializer(instance)
+
+        # if group is None, this will return all zeros
+        data = {'group_visits': 0,
+                'group_truancies': instance.groupvisit_set.count(),  # as far as visits only cover truancies
+                'individual_visits': 0,
+                'individual_truancies': instance.individualvisit_set.count()}
+
+        if instance.group is not None:
+            last_date = min(datetime.date.today(), instance.group.graduated_at)
+            data['group_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
+                days=data['group_truancies']) - datetime.timedelta(
+                days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
+            data['individual_visits'] = (last_date - instance.group.created_at - datetime.timedelta(
+                days=data['individual_truancies']) - datetime.timedelta(
+                days=Holiday.objects.filter(date__gte=instance.group.created_at, date__lte=last_date).count())).days
+        data.update(serializer.data)
+        return Response(data)
+
+    @swagger_auto_schema(method='PUT', request_body=AnamnesisSerializer, tags=['children'],
+                         operation_description='Create or update anamnesis',
+                         operation_summary='Anamnesis create/update')
+    @action(
+        methods=['PUT', 'GET'],
+        detail=True,
+        url_path=r'anamnesis',
+        url_name='anamnesis',
+        serializer_class=AnamnesisSerializer,
+        permission_classes=(ChildInfoPermissions,),
+    )
+    def anamnesis(self, request, pk=None):
+        if request.method == 'GET':
+            try:
+                instance = Anamnesis.objects.get(child=self.get_object())
+            except Anamnesis.DoesNotExist as e:
+                raise Http404()
+            serializer = self.get_serializer(instance)
+
+            return Response(serializer.data)
+        else:
+            try:
+                instance = Anamnesis.objects.get(child=self.get_object())
+                serializer = self.get_serializer(instance, request.data, partial=True)
+            except Anamnesis.DoesNotExist as e:
+                data = request.data
+                data.update({'child': self.get_object().id})
+                serializer = self.get_serializer(data=data)
+
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+
+            return Response(serializer.data)
+
+    @swagger_auto_schema(method='PUT', request_body=BirthCertificateSerializer, tags=['children'],
+                         operation_description='Create or update birth certificate',
+                         operation_summary='Birth certificate create/update')
+    @action(
+        methods=['GET', 'PUT'],
+        detail=True,
+        url_path=r'birthCertificate',
+        url_name='birth-certificate',
+        serializer_class=BirthCertificateSerializer,
+        permission_classes=(ChildInfoPermissions,),
+    )
+    def birth_certificate(self, request, pk=None):
+        if request.method == 'GET':
+            try:
+                instance = BirthCertificate.objects.get(child=self.get_object())
+            except BirthCertificate.DoesNotExist as e:
+                raise Http404()
+            serializer = BirthCertificateSerializer(instance)
+            return Response(serializer.data)
+        else:
+            try:
+                instance = BirthCertificate.objects.get(child=self.get_object())
+                serializer = self.get_serializer(instance, request.data, partial=True)
+            except BirthCertificate.DoesNotExist as e:
+                data = request.data
+                data.update({'child': self.get_object().id})
+                serializer = self.get_serializer(data=data)
+
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+
+            return Response(serializer.data)
+
+    @swagger_auto_schema(method='PUT', request_body=AnamnesisSerializer, tags=['children'],
+                         operation_description='Create or update medical data',
+                         operation_summary='Medical data create/update')
+    @action(
+        methods=['GET', 'PUT'],
+        detail=True,
+        url_path=r'medicalData',
+        url_name='medical-data',
+        serializer_class=MedicalDataSerializer,
+        permission_classes=(ChildInfoPermissions,),
+    )
+    def medical_data(self, request, pk=None):
+        if request.method == 'GET':
+            try:
+                instance = MedicalData.objects.get(child=self.get_object())
+            except MedicalData.DoesNotExist as e:
+                raise Http404()
+            serializer = MedicalDataSerializer(instance)
+            return Response(serializer.data)
+
+        else:
+
+            try:
+                instance = MedicalData.objects.get(child=self.get_object())
+                serializer = self.get_serializer(instance, request.data, partial=True)
+            except MedicalData.DoesNotExist as e:
+                data = request.data
+                data.update({'child': self.get_object().id})
+                serializer = self.get_serializer(data=data)
+
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+
+            return Response(serializer.data)
+
+
+class ApplicationViewSet(viewsets.ModelViewSet):
+    queryset = Application.objects
+    serializer_class = ApplicationSerializer
+
+    permission_classes = (ApplicationPermissions,)
+    authentication_classes = (TokenAuthentication,)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', '=child',)
+    ordering_fields = ('id', 'child', 'approved')
+    filterset_fields = ('id', 'child',)
+    ordering = ('id',)

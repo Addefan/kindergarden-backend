@@ -1,0 +1,52 @@
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import viewsets
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+from core.defaults.pagination import DefaultPagination
+from staff.filters import FeedbackFilterSet
+from staff.models import Feedback
+from staff.permissions import FeedbackPermissions
+from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer
+
+
+class FeedBackViewSet(viewsets.ModelViewSet):
+    serializer_class = FeedbackCreateSerializer
+
+    permission_classes = (IsAuthenticated, FeedbackPermissions,)
+    authentication_classes = (TokenAuthentication,)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('id',)
+    ordering_fields = ('id', 'author', 'child')
+    filterset_class = FeedbackFilterSet
+    ordering = ('id', 'author', 'child')
+
+    def get_queryset(self):
+        if self.request.user.role in ['specialist', 'superuser']:
+            return Feedback.objects
+
+        elif self.request.user.role == 'parent':
+            return Feedback.objects.filter(is_internal=False).all()
+
+    def list(self, request, *args, **kwargs):
+        self.serializer_class = FeedbackViewSerializer
+        queryset = self.get_queryset()
+        queryset = self.filter_queryset(queryset)
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = FeedbackViewSerializer
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)

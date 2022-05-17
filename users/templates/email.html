@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+</head>
+<body>
+<div style="border-radius: 5px; padding-bottom: 2px; font-family: Arial, sans-serif;">
+    <h1 style="color: #005590;">
+        Детский сад КФУ для детей с РАС <b>"МЫ&nbsp;ВМЕСТЕ"</b>
+    </h1>
+    <div>
+        <div style="padding: 5px 5px;display: block; position: relative; width: fit-content;">
+            <h3>Здравствуйте, {{ first_name }}</h3>
+            <p style="margin-bottom: 5px">
+                Для того чтобы пользоваться сайтом, необходимо подтвердить почту
+                <br>
+                Для этого нажмите кнопку:
+            </p>
+            <form action="{{ FRONTEND_HOST }}/confirm/{{ CONFIRM_CODE }}">
+                <input type="submit" style="background: white; border: ridge 1px blue; padding: 10px; color: #005590"
+                       value="Подтвердить">
+            </form>
+        </div>
+    </div>
+</div>
+</body>
