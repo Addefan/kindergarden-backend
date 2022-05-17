@@ -6,7 +6,7 @@ services:
       context: ../
       dockerfile: deploy/nginx/Dockerfile
     ports:
-      - 80:80
+      - 80
     networks:
       - web
       - project
@@ -15,8 +15,6 @@ services:
       - media:/app/media
     environment:
       VIRTUAL_HOST: $VIRTUAL_HOST
-      LETSENCRYPT_HOST: $VIRTUAL_HOST
-      LETSENCRYPT_EMAIL: $LETSENCRYPT_EMAIL
     restart: always
     depends_on:
       - python
