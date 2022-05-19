@@ -546,7 +546,7 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     filterset_class = CourseEventFilterSet
 
     def get_queryset(self):
-        if self.request.GET.get('individual') == 'true' or self.request.user.role == 'parent':
+        if self.request.GET.get('individual') == 'true':
             query = CourseEvent.objects.annotate(attenders_count=Count('course__attenders')).filter(attenders_count=1)
         else:
             query = CourseEvent.objects

@@ -15,7 +15,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
 
 application = get_wsgi_application()
 
-
+# https://habr.com/ru/post/345856/
 def make_init_request():
     from django.conf import settings
     from django.test import RequestFactory
