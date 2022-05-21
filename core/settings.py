@@ -194,7 +194,7 @@ CORS_ALLOW_HEADERS = default_headers + (
 if DEBUG:
     CORS_ORIGIN_ALLOW_ALL = True
 else:
-    CORS_ORIGIN_WHITELIST = ()
+    CORS_ORIGIN_WHITELIST = ("http://ds.a.uenv.ru",)
 
 # smtp
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
