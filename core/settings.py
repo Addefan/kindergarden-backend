@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     'yandexforms',
     'management',
     'import_export',
+    "corsheaders",
 ]
 
 MIDDLEWARE = [
