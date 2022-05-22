@@ -1,11 +1,36 @@
+import random
+import string
+from typing import Iterable
+
 from django.contrib import admin
+from django.contrib.admin.models import LogEntry, CHANGE
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group
+from django.contrib.contenttypes.models import ContentType
 from rest_framework.authtoken.models import TokenProxy
 
 from children.models import Child
 from parents.models import Parent
 from users.models import BaseUser, RegistrationCode
+from users.tasks import send_mail_password_changed
+
+
+@admin.action(description="Сгенерировать пароль и отправить на почту")
+def generate_password(modeladmin, request, queryset: Iterable[BaseUser]):
+    for user in queryset:
+        chars = string.ascii_letters + string.digits
+        password_sequence = (random.choice(chars) for i in range(10))
+        password = "".join(password_sequence)
+        user.set_password(password)
+        user.save()
+        send_mail_password_changed.delay(user.email, password)
+        print(ContentType.objects.all())
+        LogEntry.objects.log_action(user_id=request.user.id,
+                                    object_id=user.id,
+                                    content_type_id=ContentType.objects.get_for_model(user).id,
+                                    object_repr=f"Администратор {request.user.email} установил новый пароль пользователю {user.email}",
+                                    action_flag=CHANGE,
+                                    change_message='Изменено')
 
 
 class ChildInline(admin.TabularInline):
@@ -48,6 +73,7 @@ class UserModelAdmin(UserAdmin):
     inlines = [ChildInline, ParentInline]
     list_filter = ('role',)
     search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'role')
+    actions = [generate_password]
 
 
 @admin.register(RegistrationCode)
