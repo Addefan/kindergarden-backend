@@ -200,7 +200,7 @@ else:
         "http://asd.kpfu.ru",
         "https://asd.kpfu.ru",
         "http://localhost:3000",
-        "http://localhost:8000/"
+        "http://localhost:8000"
     )
 
 # smtp
