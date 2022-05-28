@@ -73,7 +73,7 @@ class Course(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     specialist = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Преподаватель")
-    child = models.OneToOneField('children.Child', on_delete=models.CASCADE, verbose_name="Ребенок")
+    attenders = models.ManyToManyField('children.Child', verbose_name="Участники")
     start_date = models.DateField(verbose_name="Дата начала")
     finish_date = models.DateField(verbose_name="Дата завершения")
 
@@ -90,6 +90,7 @@ class Course(models.Model):
         from kindergarten.tasks import create_events
         create_events.delay(self.id)
         return result
+
 
 class VbmappFirstLevel(models.Model):
     vbmapp = models.OneToOneField('VBMAPP', on_delete=models.CASCADE)
@@ -303,6 +304,7 @@ class CourseEvent(models.Model):
 
     def __str__(self):
         return f"Занятие по {self.course.title}, {self.start} - {self.end}"
+
 
 class CourseEventTask(models.Model):
     course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE)
