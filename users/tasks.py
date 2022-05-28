@@ -23,6 +23,7 @@ def send_smtp(email: str, confirm_code: str):
     recipient = [email]
     send_mail(subject, "", email_from, recipient, html_message=html)
 
+
 @app.task
 def send_mail_password_changed(email: str, password: str):
     subject = 'Новый пароль. Детский сад КФУ'
@@ -30,9 +31,8 @@ def send_mail_password_changed(email: str, password: str):
     html = render_to_string(
         'email_password_change.html',
         {
-            'KPFU_LOGO': static('KPFU_LOGO.png'),
+            'EMAIL': email,
             'PASSWORD': password,
-            'BACKEND_HOST': settings.BACKEND_HOST,
             'FRONTEND_HOST': settings.FRONTEND_HOST,
             'CREDENTIALS': user.credentials
         }
