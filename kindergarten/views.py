@@ -336,7 +336,7 @@ class DashboardView(views.APIView):
         current_month = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         month_before = current_month - relativedelta(months=1)
         two_months_before = current_month - relativedelta(months=2)
-        current = GroupVisit.objects.filter(date__gte=current_month)
+        current = GroupVisit.objects.filter(date__gte=current_month, date__lte=datetime.now().today())
         prev = GroupVisit.objects.filter(date__gte=month_before, date__lte=current_month)
         two_months = GroupVisit.objects.filter(date__gte=two_months_before, date__lte=current_month)
         current_total = current.count()
