@@ -336,7 +336,7 @@ class DashboardView(views.APIView):
         current_month = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         month_before = current_month - relativedelta(months=1)
         two_months_before = current_month - relativedelta(months=2)
-        current = GroupVisit.objects.filter(date__gte=current_month)
+        current = GroupVisit.objects.filter(date__gte=current_month, date__lte=datetime.now().today())
         prev = GroupVisit.objects.filter(date__gte=month_before, date__lte=current_month)
         two_months = GroupVisit.objects.filter(date__gte=two_months_before, date__lte=current_month)
         current_total = current.count()
@@ -351,9 +351,18 @@ class DashboardView(views.APIView):
         holidays_current = Holiday.objects.filter(date__gte=current_month, date__lte=datetime.now().date()).count()
         holiday_prev = Holiday.objects.filter(date__gte=month_before, date__lte=current_month).count()
         holidays_two_months = Holiday.objects.filter(date__gte=two_months_before, date__lte=month_before).count()
+
+        current_days = datetime.now().day
+        prev_days = monthrange(month_before.year, month_before.month)[1]
+        two_months_days = monthrange(two_months_before.year, two_months_before.month)[1]
+
         total["truancies"]["current"] = current_total
         total["truancies"]["prev"] = prev_total
         total["truancies"]["two_months_before"] = two_months_total
+
+        total["visits"]["current"] = current_days - holidays_current - current_total
+        total["visits"]["prev"] = prev_days - holiday_prev - prev_total
+        total["visits"]["two_months_before"] = two_months_days - holidays_two_months - two_months_total
 
         for truancy in current:
             truancies.append({
@@ -367,7 +376,7 @@ class DashboardView(views.APIView):
             for tr in truancies:
                 if tr["group"]["id"] == truancy["child__group"]:
                     found = True
-                    truancy["prev"] = truancy["vcount"]
+                    tr["prev"] = truancy["vcount"]
             if not found:
                 truancies.append({
                     "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
@@ -381,7 +390,7 @@ class DashboardView(views.APIView):
             for tr in truancies:
                 if tr["group"]["id"] == truancy["child__group"]:
                     found = True
-                    truancy["two_months_before"] = truancy["vcount"]
+                    tr["two_months_before"] = truancy["vcount"]
             if not found:
                 truancies.append({
                     "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
@@ -389,10 +398,6 @@ class DashboardView(views.APIView):
                     "prev": 0,
                     "two_months_before": truancy["vcount"]
                 })
-
-        current_days = datetime.now().day
-        prev_days = monthrange(month_before.year, month_before.month)[1]
-        two_months_days = monthrange(two_months_before.year, two_months_before.month)[1]
 
         for truancy in truancies:
             visit = {

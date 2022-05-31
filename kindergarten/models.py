@@ -305,6 +305,7 @@ class CourseEvent(models.Model):
     def __str__(self):
         return f"Занятие по {self.course.title}, {self.start} - {self.end}"
 
+
 class CourseEventTask(models.Model):
     course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE)
     title = models.CharField(max_length=255, verbose_name='Название')
