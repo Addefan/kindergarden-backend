@@ -22,7 +22,7 @@ class Child(models.Model):
     address_real = models.TextField(verbose_name="Адрес фактического места пребывания", null=True, blank=True)
     registration_scan = models.FileField(upload_to='children/registration_scans', null=True, blank=True,
                                          verbose_name="Скан регистрации")
-    pmpk = models.ImageField(upload_to='children/pmpk', null=True, blank=True, verbose_name='Психолого-медико-педагогическая комиссия')
+    pmpk = models.FileField(upload_to='children/pmpk', null=True, blank=True, verbose_name='Психолого-медико-педагогическая комиссия')
 
     def save(self, **kwargs):
         return super(Child, self).save(**kwargs)
