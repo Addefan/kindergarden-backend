@@ -1,11 +1,14 @@
 # Create your views here.
 import re
 
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey
 from surveys.serializers import SurveySerializer
@@ -15,6 +18,13 @@ class CommonSurveysApiView(APIView):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
 
+    @swagger_auto_schema(
+        operation_description='Get all common surveys',
+        responses={
+            200: openapi.Response('Successful response', SurveySerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
     def get(self, request, format=None):
         surveys = Survey.objects.filter(place='common')
         data = SurveySerializer(surveys, many=True).data
@@ -32,6 +42,13 @@ class PortraitSurveysApiView(APIView):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
 
+    @swagger_auto_schema(
+        operation_description='Get all portrait surveys',
+        responses={
+            200: openapi.Response('Successful response', SurveySerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
     def get(self, request, **kwargs):
         child_id = kwargs.get('child_id')
         surveys = Survey.objects.filter(place='portrait')
