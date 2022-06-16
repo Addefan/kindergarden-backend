@@ -13,8 +13,10 @@ import os
 from os import getenv as env
 from pathlib import Path
 
+import httpx
 import sentry_sdk
 from corsheaders.defaults import default_headers
+from httpx import Client
 from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -86,6 +88,7 @@ INSTALLED_APPS = [
     'management',
     'import_export',
     "corsheaders",
+    'surveys'
 ]
 
 MIDDLEWARE = [
@@ -173,7 +176,6 @@ USE_TZ = True
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 STATIC_URL = '/static/'
 
-
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
 
@@ -232,3 +234,8 @@ sentry_sdk.init(
     # django.contrib.auth) you may enable sending PII data.
     send_default_pii=True
 )
+
+# SURVEYS SETTINGS
+SURVEYS_HOST = os.environ['SURVEYS_HOST']
+SURVEYS_LOGIN = os.environ['SURVEYS_LOGIN']
+SURVEYS_PASSWORD = os.environ['SURVEYS_PASSWORD']

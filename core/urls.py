@@ -47,6 +47,7 @@ api_v1_urls = [
     path('', include('yandexforms.api_urls')),
     path('', include('staff.urls')),
     path('status/', views.StatusView.as_view()),
+    path('', include('surveys.urls'))
 ]
 
 urlpatterns = [
@@ -56,7 +57,7 @@ urlpatterns = [
     path('admin/autologin/', auth_admin, name='admin-autologin'),
     path('admin/', admin.site.urls),
     path('api/v1/', include(api_v1_urls)),
-    path('yandexforms/', include('yandexforms.urls')),
+    # path('yandexforms/', include('yandexforms.urls')),  # deprecated
     path('object-tools/', object_tools.tools.urls),
     path('', lambda request: redirect('admin:index'))
 ]
