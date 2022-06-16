@@ -6,4 +6,4 @@ from surveys.models import Survey
 
 @admin.register(Survey)
 class SurveyAdmin(admin.ModelAdmin):
-    pass
+    list_display = ('title', 'place', 'url', 'is_active')

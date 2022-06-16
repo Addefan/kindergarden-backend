@@ -14,6 +14,9 @@ class Survey(models.Model):
     url = models.URLField(verbose_name='Ссылка')
     is_active = models.BooleanField(default=False, verbose_name='Активный')
 
+    def __str__(self):
+        return f'{self.title} ({("..." if len(self.url) > 48 else "") + self.url[-48:]}) [{self.id}]'
+
     class Meta:
         verbose_name = 'Опрос'
         verbose_name_plural = 'Опросы'
