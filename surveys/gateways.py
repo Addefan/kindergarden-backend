@@ -33,9 +33,17 @@ class TestingSystemGateway:
         self.login()
         return self
 
-    def test_export(self, hash: str, user_id: str=None, child_id: str = None) -> Optional[dict]:
-        result = self._client.get(f"core/test-export/{hash}/" + ("" if not user_id else f"?question_user_id={user_id}")
-                                  + ("" if not child_id else f"&question_child_id={child_id}"))
+    def test_export(self, hash: str, session_start: str = None, user_id: str = None, child_id: str = None) -> Optional[dict]:
+        params = {}
+        if session_start:
+            params['session_start'] = session_start
+        if user_id:
+            params['question_user_id'] = user_id
+        if child_id:
+            params['question_child_id'] = child_id
+
+        result = self._client.get(f"core/test-export/{hash}/", params=params)
+
         if result.status_code != 200:
             return None
 
