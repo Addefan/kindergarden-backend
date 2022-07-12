@@ -1,19 +1,19 @@
 # Create your views here.
 import re
 
+from django.conf import settings
+from django.db.models import Prefetch
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.conf import settings
 
 from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
-from surveys.models import Survey
-from surveys.serializers import SurveySerializer
-from surveys.tasks import synchronize_surveys_task
+from surveys.models import Survey, SurveyResult
+from surveys.serializers import SurveySerializer, SurveyResultSerializer
 
 
 class CommonSurveysApiView(APIView):
@@ -41,8 +41,11 @@ class CommonSurveysApiView(APIView):
 
 
 class PortraitSurveysApiView(APIView):
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (IsAuthenticated,)
+    # authentication_classes = (TokenAuthentication,)
+    # permission_classes = (IsAuthenticated,)
+
+    authentication_classes = []
+    permission_classes = []
 
     @swagger_auto_schema(
         operation_description='Get all portrait surveys',
@@ -53,13 +56,10 @@ class PortraitSurveysApiView(APIView):
     )
     def get(self, request, **kwargs):
         child_id = kwargs.get('child_id')
-        surveys = Survey.objects.filter(place='portrait')
+
+        survey_results = SurveyResult.objects.filter(child_id=child_id).prefetch_related('user_answers')
+        surveys = Survey.objects.filter(id__in=[survey_result.survey_id for survey_result in survey_results])\
+            .prefetch_related(Prefetch('survey_results', queryset=survey_results))
         data = SurveySerializer(surveys, many=True).data
-        with testing_system_gateway as testing_system:
-            for survey in data:
-                hash = re.search(
-                    settings.HASH_REGEX,
-                    survey.get('url')
-                ).group(0)
-                survey['info'] = testing_system.test_export(hash, user_id=request.user.id, child_id=child_id)
+
         return Response(data=data)
