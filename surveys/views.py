@@ -7,11 +7,13 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.conf import settings
 
 from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey
 from surveys.serializers import SurveySerializer
+from surveys.tasks import synchronize_surveys_task
 
 
 class CommonSurveysApiView(APIView):
@@ -31,7 +33,7 @@ class CommonSurveysApiView(APIView):
         with testing_system_gateway as testing_system:
             for survey in data:
                 hash = re.search(
-                    '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
+                    settings.HASH_REGEX,
                     survey.get('url')
                 ).group(0)
                 survey['info'] = testing_system.test_export(hash, user_id=request.user.id)
@@ -56,7 +58,7 @@ class PortraitSurveysApiView(APIView):
         with testing_system_gateway as testing_system:
             for survey in data:
                 hash = re.search(
-                    '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
+                    settings.HASH_REGEX,
                     survey.get('url')
                 ).group(0)
                 survey['info'] = testing_system.test_export(hash, user_id=request.user.id, child_id=child_id)

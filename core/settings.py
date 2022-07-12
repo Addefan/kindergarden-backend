@@ -252,3 +252,5 @@ sentry_sdk.init(
 SURVEYS_HOST = os.environ['SURVEYS_HOST']
 SURVEYS_LOGIN = os.environ['SURVEYS_LOGIN']
 SURVEYS_PASSWORD = os.environ['SURVEYS_PASSWORD']
+
+HASH_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
