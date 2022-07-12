@@ -41,11 +41,8 @@ class CommonSurveysApiView(APIView):
 
 
 class PortraitSurveysApiView(APIView):
-    # authentication_classes = (TokenAuthentication,)
-    # permission_classes = (IsAuthenticated,)
-
-    authentication_classes = []
-    permission_classes = []
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
 
     @swagger_auto_schema(
         operation_description='Get all portrait surveys',
