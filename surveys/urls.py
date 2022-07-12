@@ -9,5 +9,4 @@ urlpatterns = [
     path('', include(router.urls)),
     path('tests/', views.CommonSurveysApiView.as_view()),
     path('children/<int:child_id>/tests/', views.PortraitSurveysApiView.as_view()),
-    path('request/', views.TestingSystemApiView.as_view())
 ]
