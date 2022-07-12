@@ -4,14 +4,16 @@ import re
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.authentication import TokenAuthentication
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.celery import debug_task
 from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
-from surveys.models import Survey
+from surveys.models import Survey, SurveyResult, UserAnswer
 from surveys.serializers import SurveySerializer
+from surveys.tasks import synchronize_surveys
 
 
 class CommonSurveysApiView(APIView):
@@ -61,3 +63,13 @@ class PortraitSurveysApiView(APIView):
                 ).group(0)
                 survey['info'] = testing_system.test_export(hash, user_id=request.user.id, child_id=child_id)
         return Response(data=data)
+
+
+class TestingSystemApiView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request, **kwargs):
+        debug_task.delay()
+        return Response([])
+        # return synchronize_surveys()
