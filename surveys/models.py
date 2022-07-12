@@ -11,7 +11,7 @@ class Survey(models.Model):
         PORTRAIT = 'portrait', 'Цифровой портрет ребенка'
         COMMON = 'common', 'Общий'
 
-    hash = models.UUIDField(unique=True, default=uuid.uuid4, editable=False, null=True, verbose_name='Хеш')
+    hash = models.UUIDField(unique=True, editable=False, null=True, verbose_name='Хеш')
     title = models.CharField(max_length=255, verbose_name='Название')
     place = models.CharField(max_length=31, choices=Placement.choices, verbose_name='Расположение')
     url = models.URLField(verbose_name='Ссылка')
@@ -30,7 +30,7 @@ class SurveyResult(models.Model):
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", null=True)
     interpretation_results = models.TextField(null=True)
     created_at = models.DateTimeField()
-    session_id = models.IntegerField()
+    session_id = models.IntegerField(unique=True)
     survey = models.ForeignKey("Survey", on_delete=models.CASCADE, verbose_name="Опрос")
 
     # def __str__(self):
