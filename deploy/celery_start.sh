@@ -1,2 +1,2 @@
 #!/bin/bash
-celery -A core worker -l INFO
+celery -A core worker -l INFO -B
