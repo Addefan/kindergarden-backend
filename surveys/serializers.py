@@ -4,8 +4,6 @@ from surveys.models import Survey, SurveyResult, UserAnswer
 
 
 class UserAnswerSerializer(serializers.ModelSerializer):
-    info = serializers.DictField(read_only=True, required=False)
-
     class Meta:
         model = UserAnswer
         fields = '__all__'

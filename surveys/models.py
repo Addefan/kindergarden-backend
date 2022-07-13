@@ -37,8 +37,8 @@ class SurveyResult(models.Model):
     session_id = models.IntegerField(unique=True)
     survey = models.ForeignKey("Survey", on_delete=models.CASCADE, verbose_name="Опрос", related_name='survey_results')
 
-    # def __str__(self):
-    #     return f'{self.title} ({("..." if len(self.url) > 48 else "") + self.url[-48:]}) [{self.id}]'
+    def __str__(self):
+        return f'{self.user.__str__()} ({self.session_id}) [{self.id}]'
 
     class Meta:
         verbose_name = 'Результат опроса'
@@ -54,5 +54,10 @@ class UserAnswer(models.Model):
 
     survey_result = models.ForeignKey("SurveyResult", on_delete=models.CASCADE, related_name='user_answers')
 
-    # def __str__(self) -> str:
-    #     return f'[{self.user.__str__()}] [{self.answer.__str__()}] [{self.is_correct}]'
+    def __str__(self) -> str:
+        return f'[{self.question_id.__str__()}] [{self.question}] [{self.user_answer}] [{self.type}]' \
+               f' [{self.is_correct}]'
+
+    class Meta:
+        verbose_name = 'Ответ'
+        verbose_name_plural = 'Ответы'
