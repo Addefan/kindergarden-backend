@@ -56,7 +56,7 @@ class PortraitSurveysApiView(APIView):
 
         survey_results = SurveyResult.objects.filter(child_id=child_id).prefetch_related('user_answers')
         surveys = Survey.objects.filter(id__in=[survey_result.survey_id for survey_result in survey_results])\
-            .prefetch_related(Prefetch('survey_results', queryset=survey_results))
+            .filter(place="portrait").prefetch_related(Prefetch('survey_results', queryset=survey_results))
         data = SurveySerializer(surveys, many=True).data
 
         return Response(data=data)
