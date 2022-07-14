@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from django.db.models import Max
 
 from surveys.gateways import testing_system_gateway
@@ -42,25 +43,31 @@ def synchronize_surveys_task():
             if session_dict:
                 new_dict = {}
                 for session_id, value in session_dict.items():
-                    survey_result = SurveyResult.objects.create(
-                        session_id=session_id,
-                        survey=survey,
-                        **value
-                    )
-                    new_dict[session_id] = survey_result
+                    try:
+                        survey_result = SurveyResult.objects.create(
+                            session_id=session_id,
+                            survey=survey,
+                            **value
+                        )
+                        new_dict[session_id] = survey_result
+                    except IntegrityError:
+                        pass
 
                 for question in response['questions']:
                     if question['name'] not in ('child_id', 'user_id'):
                         user_answers_list = []
                         for user_answer in question['user_answers']:
-                            user_answers_list.append(UserAnswer(
-                                user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
-                                is_correct=user_answer['is_correct'],
-                                question=question['name'],
-                                question_id=question['id'],
-                                type=question['type']['description'],
-                                survey_result=new_dict[user_answer['session']['id']]
-                            ))
+                            try:
+                                user_answers_list.append(UserAnswer(
+                                    user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
+                                    is_correct=user_answer['is_correct'],
+                                    question=question['name'],
+                                    question_id=question['id'],
+                                    type=question['type']['description'],
+                                    survey_result=new_dict[user_answer['session']['id']]
+                                ))
+                            except KeyError:
+                                pass
                         UserAnswer.objects.bulk_create(user_answers_list)
 
     return True
