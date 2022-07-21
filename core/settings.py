@@ -227,8 +227,7 @@ CELERY_TIMEZONE = 'Europe/Moscow'
 CELERY_BEAT_SCHEDULE = {
     'synchronize-surveys-every-hour': {
         'task': 'surveys.tasks.synchronize_surveys_task',
-        # 'schedule': crontab(minute=0, hour=1),
-        'schedule': crontab(),
+        'schedule': crontab(minute=0, hour=1),
         'args': (),
     },
 }
