@@ -32,7 +32,7 @@ class Group(models.Model):
         if self.created_at is None:
             self.created_at = datetime.datetime.today().date() - datetime.timedelta(hours=3)  # на 3 часа вперед идет
 
-        if self.graduated_at <= self.created_at:
+        if self.graduated_at is None or self.graduated_at <= self.created_at:
             self.graduated_at = self.created_at + datetime.timedelta(days=1)
 
         if Group.objects.filter(Q(created_at__lte=self.created_at, graduated_at__gt=self.created_at) |
