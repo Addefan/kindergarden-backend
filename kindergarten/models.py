@@ -1,3 +1,5 @@
+import datetime
+
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
@@ -11,11 +13,11 @@ class VisitStatus(models.TextChoices):
 
 
 class Group(models.Model):
-    logo = models.ImageField(upload_to="kindergarten/group_logos", verbose_name="Логотип")
+    logo = models.ImageField(null=True, blank=True, upload_to="kindergarten/group_logos", verbose_name="Логотип")
     name = models.CharField(max_length=255, verbose_name="Название")
-    specialists = models.ManyToManyField('staff.Specialist', verbose_name='Специалисты, работающие с группой')
-    created_at = models.DateField(verbose_name="Дата начала обучения")
-    graduated_at = models.DateField(verbose_name="Дата выпуска")
+    specialists = models.ManyToManyField('staff.Specialist', blank=True, verbose_name='Специалисты, работающие с группой')
+    created_at = models.DateField(blank=True, verbose_name="Дата начала обучения")
+    graduated_at = models.DateField(blank=True, verbose_name="Дата выпуска")
 
     class Meta:
         verbose_name = "Группа"
@@ -27,8 +29,11 @@ class Group(models.Model):
         if self.id is not None:
             cnt = 1
 
+        if self.created_at is None:
+            self.created_at = datetime.datetime.today().date() - datetime.timedelta(hours=3)  # на 3 часа вперед идет
+
         if self.graduated_at <= self.created_at:
-            raise IntegrityError(f"Group must start at least 1 day before the graduation")
+            self.graduated_at = self.created_at + datetime.timedelta(days=1)
 
         if Group.objects.filter(Q(created_at__lte=self.created_at, graduated_at__gt=self.created_at) |
                                 Q(created_at__lte=self.graduated_at, graduated_at__gt=self.graduated_at),
