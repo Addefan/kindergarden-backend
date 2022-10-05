@@ -13,9 +13,15 @@ import os
 from os import getenv as env
 from pathlib import Path
 
+import httpx
 import sentry_sdk
+from celery.schedules import crontab
 from corsheaders.defaults import default_headers
+from httpx import Client
 from sentry_sdk.integrations.django import DjangoIntegration
+
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -86,6 +92,7 @@ INSTALLED_APPS = [
     'management',
     'import_export',
     "corsheaders",
+    'surveys'
 ]
 
 MIDDLEWARE = [
@@ -173,7 +180,6 @@ USE_TZ = True
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 STATIC_URL = '/static/'
 
-
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
 
@@ -218,6 +224,13 @@ CELERY_BROKER_URL = env('BROKER_URL')
 CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND')
 CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_TIMEZONE = 'Europe/Moscow'
+CELERY_BEAT_SCHEDULE = {
+    'synchronize-surveys-every-hour': {
+        'task': 'surveys.tasks.synchronize_surveys_task',
+        'schedule': crontab(minute=0, hour=1),
+        'args': (),
+    },
+}
 
 sentry_sdk.init(
     dsn=os.getenv('SENTRY_DSN'),
@@ -233,3 +246,10 @@ sentry_sdk.init(
     # django.contrib.auth) you may enable sending PII data.
     send_default_pii=True
 )
+
+# SURVEYS SETTINGS
+SURVEYS_HOST = os.environ['SURVEYS_HOST']
+SURVEYS_LOGIN = os.environ['SURVEYS_LOGIN']
+SURVEYS_PASSWORD = os.environ['SURVEYS_PASSWORD']
+
+HASH_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'

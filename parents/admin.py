@@ -31,7 +31,7 @@ class ParentAdmin(admin.ModelAdmin):
     def get_children(self, obj: Parent):
         return format_html("</br>".join(
             [f"{child.first_name} {child.last_name} {child.patronymic if child.patronymic else ''}" for child in
-             obj.user.child_set.all()]))
+             (obj.user.child_set.all() if obj.user is not None else [])]))
 
     @admin.display(description="Сслыки на детей")
     def get_children_links(self, obj: Parent):
