@@ -45,6 +45,9 @@ services:
       DEFAULT_FROM_EMAIL: $PROD_DEFAULT_FROM_EMAIL
       SENTRY_ENVIRONMENT: production
       BROKER_URL: redis://redis:6379/0
+      SURVEYS_HOST: $SURVEYS_HOST
+      SURVEYS_LOGIN: $SURVEYS_LOGIN
+      SURVEYS_PASSWORD: $SURVEYS_PASSWORD
 
   worker:
     <<: *app
