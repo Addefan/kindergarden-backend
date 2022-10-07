@@ -233,8 +233,8 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 sentry_sdk.init(
-    dsn=os.getenv('SENTRY_DSN'),
-    environment=os.getenv('SENTRY_ENVIRONMENT', 'staging'),
+    dsn=env('SENTRY_DSN'),
+    environment=env('SENTRY_ENVIRONMENT', 'staging'),
     integrations=[DjangoIntegration()],
 
     # Set traces_sample_rate to 1.0 to capture 100%
@@ -248,8 +248,8 @@ sentry_sdk.init(
 )
 
 # SURVEYS SETTINGS
-SURVEYS_HOST = os.environ['SURVEYS_HOST']
-SURVEYS_LOGIN = os.environ['SURVEYS_LOGIN']
-SURVEYS_PASSWORD = os.environ['SURVEYS_PASSWORD']
+SURVEYS_HOST = env('SURVEYS_HOST')
+SURVEYS_LOGIN = env('SURVEYS_LOGIN')
+SURVEYS_PASSWORD = env('SURVEYS_PASSWORD')
 
 HASH_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
