@@ -7,6 +7,7 @@ router = DefaultRouter(trailing_slash=True)
 
 urlpatterns = [
     path('', include(router.urls)),
-    path('tests/', views.CommonSurveysApiView.as_view()),
-    path('children/<int:child_id>/tests/', views.PortraitSurveysApiView.as_view()),
+    path('tests/common/', views.CommonSurveysApiView.as_view()),
+    path('tests/portrait/', views.PortraitSurveysApiView.as_view()),
+    path('children/<int:child_id>/tests/', views.PortraitSurveysByChildIdApiView.as_view()),
 ]
