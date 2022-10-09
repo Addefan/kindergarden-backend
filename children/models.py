@@ -11,7 +11,7 @@ class Child(models.Model):
     first_name = models.CharField(max_length=255, verbose_name="Имя")
     last_name = models.CharField(max_length=255, verbose_name="Фамилия")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
-    birthdate = models.DateField(verbose_name="Дата рождения")
+    birthdate = models.DateField(null=True, blank=True, verbose_name="Дата рождения")
     birth_certificate_scan = models.FileField(upload_to='children/birth_certificate_scans', null=True, blank=True,
                                               verbose_name="Скан свидетельства о рождении")
     medcomission_scan = models.FileField(upload_to="children/medcomission_scans", null=True, blank=True,
@@ -22,7 +22,7 @@ class Child(models.Model):
     address_real = models.TextField(verbose_name="Адрес фактического места пребывания", null=True, blank=True)
     registration_scan = models.FileField(upload_to='children/registration_scans', null=True, blank=True,
                                          verbose_name="Скан регистрации")
-    pmpk = models.ImageField(upload_to='children/pmpk', null=True, blank=True, verbose_name='Психолого-медико-педагогическая комиссия')
+    pmpk = models.FileField(upload_to='children/pmpk', null=True, blank=True, verbose_name='Психолого-медико-педагогическая комиссия')
 
     def save(self, **kwargs):
         return super(Child, self).save(**kwargs)

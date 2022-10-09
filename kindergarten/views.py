@@ -329,6 +329,7 @@ class DashboardView(views.APIView):
 
         }
     )
+    # TODO: Needs correct recalculation which is kinda hard becasue we only store truancies
     def get(self, request, format=None):
         visits_list = list()
         truancies = list()
