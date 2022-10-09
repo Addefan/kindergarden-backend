@@ -48,7 +48,6 @@ class BaseUser(AbstractUser):
     def save(self, *args, **kwargs):
         self.last_login = None
         super().save(*args, **kwargs)
-        print(self.last_login)
 
     @property
     def is_staff(self):
