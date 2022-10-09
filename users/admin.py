@@ -69,11 +69,16 @@ class UserModelAdmin(UserAdmin):
     fieldsets = None
     list_display_links = ('id', 'email', 'first_name', 'last_name')
     fields = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'password', 'is_email_confirmed')
-    list_display = ('id', 'email', 'last_name', 'first_name', 'patronymic', 'role')
+    list_display = ('id', 'email', 'last_name', 'first_name', 'patronymic', "authorized_at_least_ones",  'role')
     inlines = [ChildInline, ParentInline]
     list_filter = ('role',)
     search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'role')
     actions = [generate_password]
+
+    def authorized_at_least_ones(self, obj: BaseUser):
+        return "Входил" if obj.last_login is not None else "Нет"
+
+    authorized_at_least_ones.short_description = "Входил ли пользователь в систему"
 
 
 @admin.register(RegistrationCode)

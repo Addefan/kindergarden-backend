@@ -45,6 +45,11 @@ class BaseUser(AbstractUser):
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
+    def save(self, *args, **kwargs):
+        self.last_login = None
+        super().save(*args, **kwargs)
+        print(self.last_login)
+
     @property
     def is_staff(self):
         return self.role in [self.BaseUserRole.ADMIN, self.BaseUserRole.SUPERVISOR, self.BaseUserRole.SUPERUSER]
