@@ -48,6 +48,7 @@ services:
       SURVEYS_HOST: $SURVEYS_HOST
       SURVEYS_LOGIN: $SURVEYS_LOGIN
       SURVEYS_PASSWORD: $SURVEYS_PASSWORD
+      FRONTEND_HOST: https://asd.kpfu.ru
 
   worker:
     <<: *app
