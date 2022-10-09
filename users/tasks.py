@@ -19,7 +19,7 @@ def send_smtp(email: str, confirm_code: str):
             'first_name': user.first_name
         }
     )
-    email_from = settings.EMAIL_HOST_USER
+    email_from = settings.DEFAULT_FROM_EMAIL
     recipient = [email]
     send_mail(subject, "", email_from, recipient, html_message=html)
 
@@ -37,6 +37,6 @@ def send_mail_password_changed(email: str, password: str):
             'CREDENTIALS': user.credentials
         }
     )
-    email_from = settings.EMAIL_HOST_USER
+    email_from = settings.DEFAULT_FROM_EMAIL
     recipient = [email]
     send_mail(subject, "", email_from, recipient, html_message=html)
