@@ -62,7 +62,7 @@ class BaseUser(AbstractUser):
 
     @property
     def credentials(self):
-        return f"{self.last_name} {self.first_name} {self.patronymic}"
+        return f"{self.last_name or ''} {self.first_name or ''} {self.patronymic or ''}".strip()
 
     class Meta:
         verbose_name_plural = "Пользователи"

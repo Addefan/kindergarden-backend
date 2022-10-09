@@ -4,9 +4,9 @@ from django.db import models
 class Specialist(models.Model):
     user = models.OneToOneField("users.BaseUser", on_delete=models.CASCADE, verbose_name='Пользователь')
     position = models.CharField(max_length=255, verbose_name='Должность')
-    date_of_birth = models.DateField(verbose_name='Дата рождения')
-    employee_category = models.CharField(max_length=255, verbose_name='Категория сотрудника')
-    university_degree = models.CharField(max_length=64, verbose_name='Уровень образования')
+    date_of_birth = models.DateField(verbose_name='Дата рождения', null=True, blank=True)
+    employee_category = models.CharField(max_length=255, verbose_name='Категория сотрудника', null=True, blank=True)
+    university_degree = models.CharField(max_length=64, verbose_name='Уровень образования', null=True, blank=True)
     university_year = models.IntegerField(null=True, blank=True, verbose_name='Год')
     university_organization = models.TextField(null=True, blank=True,
                                                verbose_name='Наименование образовательной организации')

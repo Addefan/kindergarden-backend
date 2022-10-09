@@ -39,6 +39,9 @@ def synchronize_surveys_task():
                 session_start=session_started_at__max
             )
 
+            if not response:
+                continue
+
             session_dict = create_survey_results(response['questions'])
             if session_dict:
                 new_dict = {}

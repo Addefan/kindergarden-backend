@@ -7,7 +7,10 @@ from core import settings
 
 class TestingSystemGateway:
     def __init__(self, base_url: str):
-        self._client = httpx.Client(base_url=base_url)
+        if base_url:
+            self._client = httpx.Client(base_url=base_url)
+        else:
+            self._client = None
 
     def login(self):
         result = self._client.post("auth/login/", json={
@@ -56,6 +59,5 @@ class TestingSystemGateway:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         return False  # raise on error
-
 
 testing_system_gateway = TestingSystemGateway(base_url=settings.SURVEYS_HOST)

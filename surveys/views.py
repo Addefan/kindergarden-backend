@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey, SurveyResult
-from surveys.serializers import SurveySerializer, SurveyResultSerializer
+from surveys.serializers import SurveySerializer
 
 
 class CommonSurveysApiView(APIView):
@@ -46,6 +46,30 @@ class PortraitSurveysApiView(APIView):
 
     @swagger_auto_schema(
         operation_description='Get all portrait surveys',
+        responses={
+            200: openapi.Response('Successful response', SurveySerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
+    def get(self, request, format=None):
+        surveys = Survey.objects.filter(place='portrait')
+        data = SurveySerializer(surveys, many=True).data
+        with testing_system_gateway as testing_system:
+            for survey in data:
+                hash = re.search(
+                    settings.HASH_REGEX,
+                    survey.get('url')
+                ).group(0)
+                survey['info'] = testing_system.test_export(hash, user_id=request.user.id)
+        return Response(data=data)
+
+
+class PortraitSurveysByChildIdApiView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+
+    @swagger_auto_schema(
+        operation_description='Get all portrait surveys by child id',
         responses={
             200: openapi.Response('Successful response', SurveySerializer(many=True)),
             400: openapi.Response('Bad request response', ExceptionSerializer),
