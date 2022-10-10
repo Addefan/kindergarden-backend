@@ -48,7 +48,7 @@ class SurveyResult(models.Model):
 class UserAnswer(models.Model):
     user_answer = models.TextField()
     is_correct = models.BooleanField()
-    question = models.CharField(max_length=300)
+    question = models.TextField()
     question_id = models.IntegerField()
     type = models.CharField(max_length=50)
 
