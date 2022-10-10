@@ -1,17 +1,50 @@
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from children.models import Child
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
+from kindergarten.services import vbmapp_interpreter
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer
 from users.serializers import NotNestedUserSerializer
 
 
+class InterpretationSerializer(serializers.Serializer):
+    level_1 = serializers.CharField(allow_null=True)
+    level_2 = serializers.CharField(allow_null=True)
+    level_3 = serializers.CharField(allow_null=True)
+
+
 class VBMAPPSerializer(serializers.ModelSerializer):
     tester = NotNestedSpecialistSmallSerializer(read_only=True)
     points = serializers.FloatField(read_only=True)
+    interpretations = serializers.SerializerMethodField('get_interpretations')
+
+    def get_interpretations(self, obj):
+        try:
+            first_level_points = VbmappFirstLevel.objects.get(vbmapp=obj).points
+        except ObjectDoesNotExist:
+            first_level_points = None
+
+        try:
+            second_level_points = VbmappSecondLevel.objects.get(vbmapp=obj).points
+        except ObjectDoesNotExist:
+            second_level_points = None
+
+        try:
+            third_level_points = VbmappThirdLevel.objects.get(vbmapp=obj).points
+        except ObjectDoesNotExist:
+            third_level_points = None
+
+        serializer = InterpretationSerializer(data={
+            'level_1': vbmapp_interpreter(first_level_points, 1),
+            'level_2': vbmapp_interpreter(second_level_points, 2),
+            'level_3': vbmapp_interpreter(third_level_points, 3)
+        })
+        serializer.is_valid()
+        return serializer.validated_data
 
     class Meta:
         model = VBMAPP
