@@ -1,4 +1,6 @@
 def vbmapp_interpreter(points: float = 0, level: int = 0):
+    if not points:
+        return
     text = ""
     if level == 1:
         if 0 <= points < 7:
