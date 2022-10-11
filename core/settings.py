@@ -34,7 +34,7 @@ FRONTEND_HOST = env('FRONTEND_HOST')
 SECRET_KEY = env('SECRET_KEY', 'django-insecure-secret-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env("DEBUG", "false") == "true"
+DEBUG = env("DEBUG", "false").lower() == "true"
 
 ALLOWED_HOSTS = ['*']
 
@@ -133,10 +133,10 @@ WSGI_APPLICATION = 'core.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql_psycopg2",
-        "NAME": env("DB_NAME", "dbname"),
-        "USER": env("DB_USER", "dbuser"),
-        "PASSWORD": env("DB_PASSWORD", "dbpass"),
-        "HOST": env("DB_HOST", "dbhost"),
+        "NAME": env("DB_NAME", "ds"),
+        "USER": env("DB_USER", "ds"),
+        "PASSWORD": env("DB_PASSWORD", "ds"),
+        "HOST": env("DB_HOST", "localhost"),
         "PORT": "5432",
     }
 }
