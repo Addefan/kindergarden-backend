@@ -15,6 +15,7 @@ class CourseEventTaskAdmin(admin.ModelAdmin):
 class CourseEventAdmin(admin.ModelAdmin):
     list_display = ('course', 'start', 'end')
 
+
 class TimetableInline(admin.TabularInline):
     model = models.CourseTimetableEvent
     ordering = ('weekday', 'start_time', 'end_time')
@@ -82,9 +83,6 @@ class ChildInline(admin.TabularInline):
         return False
 
     def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
         return False
 
 

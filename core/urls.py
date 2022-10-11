@@ -16,7 +16,6 @@ Including another URLconf
 import object_tools
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect
 from django.urls import path, include, re_path
 from drf_yasg import openapi
@@ -44,7 +43,6 @@ api_v1_urls = [
     path('', include('kindergarten.urls')),
     path('', include('parents.urls')),
     path('', include('children.urls')),
-    path('', include('yandexforms.api_urls')),
     path('', include('staff.urls')),
     path('status/', views.StatusView.as_view()),
     path('', include('surveys.urls'))
@@ -57,7 +55,6 @@ urlpatterns = [
     path('admin/autologin/', auth_admin, name='admin-autologin'),
     path('admin/', admin.site.urls),
     path('api/v1/', include(api_v1_urls)),
-    # path('yandexforms/', include('yandexforms.urls')),  # deprecated
     path('object-tools/', object_tools.tools.urls),
     path('', lambda request: redirect('admin:index'))
 ]

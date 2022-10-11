@@ -24,7 +24,6 @@ def generate_password(modeladmin, request, queryset: Iterable[BaseUser]):
         user.set_password(password)
         user.save()
         send_mail_password_changed.delay(user.email, password)
-        print(ContentType.objects.all())
         LogEntry.objects.log_action(user_id=request.user.id,
                                     object_id=user.id,
                                     content_type_id=ContentType.objects.get_for_model(user).id,
@@ -39,30 +38,12 @@ class ChildInline(admin.TabularInline):
     fields = ('first_name', 'last_name', 'patronymic')
     show_change_link = True
 
-    def has_add_permission(self, request, obj):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
 
 class ParentInline(admin.TabularInline):
     model = Parent
     extra = 0
     fields = ('first_name', 'last_name', 'patronymic')
     show_change_link = True
-
-    def has_add_permission(self, request, obj):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
 
 class UserModelAdmin(UserAdmin):
@@ -75,10 +56,9 @@ class UserModelAdmin(UserAdmin):
     search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'role')
     actions = [generate_password]
 
+    @admin.display(description='Входил ли пользователь в систему', boolean=True)
     def authorized_at_least_ones(self, obj: BaseUser):
-        return "Входил" if obj.last_login is not None else "Нет"
-
-    authorized_at_least_ones.short_description = "Входил ли пользователь в систему"
+        return obj.last_login is not None
 
 
 @admin.register(RegistrationCode)
