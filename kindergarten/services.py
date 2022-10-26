@@ -217,6 +217,8 @@ def vbmapp_interpreter(points: float = 0.0, level: int = 1):
 
 def vbmapp_interpretation_percent(points: float = 0.0, level: int = 1, digits_amount: int = 2):
     global LEVEL_POINTS
+    if not points:
+        return 0.0
     max_points = LEVEL_POINTS[str(level)][-1][-1]
     percent = round((points * 100) / max_points, digits_amount)
     return percent
