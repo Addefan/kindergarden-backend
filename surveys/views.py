@@ -1,4 +1,3 @@
-# Create your views here.
 import re
 
 from django.conf import settings
@@ -6,7 +5,7 @@ from django.db.models import Prefetch
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.authentication import TokenAuthentication
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -14,6 +13,7 @@ from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey, SurveyResult
 from surveys.serializers import SurveySerializer
+from surveys.tasks import synchronize_surveys_task
 
 
 class CommonSurveysApiView(APIView):
@@ -84,3 +84,18 @@ class PortraitSurveysByChildIdApiView(APIView):
         data = SurveySerializer(surveys, many=True).data
 
         return Response(data=data)
+
+
+class SynchronizeSurveysApiView(APIView):
+    permission_classes = (AllowAny, )
+
+    @swagger_auto_schema(
+        operation_description='Synchronize surveys',
+        responses={
+            200: openapi.Response('Successful response'),
+            400: openapi.Response('Bad request response'),
+        }
+    )
+    def get(self, request, **kwargs):
+        synchronize_surveys_task()
+        return Response(data={'status': 200})

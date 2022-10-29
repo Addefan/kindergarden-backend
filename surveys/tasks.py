@@ -59,20 +59,21 @@ def synchronize_surveys_task():
                         pass
 
                 for question in response['questions']:
-                    if question['name'] not in ('child_id', 'user_id'):
-                        user_answers_list = []
-                        for user_answer in question['user_answers']:
-                            try:
-                                user_answers_list.append(UserAnswer(
-                                    user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
-                                    is_correct=user_answer['is_correct'],
-                                    question=question['name'],
-                                    question_id=question['id'],
-                                    type=question['type']['description'],
-                                    survey_result=new_dict[user_answer['session']['id']]
-                                ))
-                            except KeyError:
-                                pass
-                        UserAnswer.objects.bulk_create(user_answers_list)
+                    if question['name'] in ('child_id', 'user_id'):
+                        continue
+                    user_answers_list = []
+                    for user_answer in question['user_answers']:
+                        try:
+                            user_answers_list.append(UserAnswer(
+                                user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
+                                is_correct=user_answer['is_correct'],
+                                question=question['name'],
+                                question_id=question['id'],
+                                type=question['type']['description'],
+                                survey_result=new_dict[user_answer['session']['id']]
+                            ))
+                        except KeyError:
+                            pass
+                    UserAnswer.objects.bulk_create(user_answers_list)
 
     return True

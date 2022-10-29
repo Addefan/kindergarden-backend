@@ -10,4 +10,5 @@ urlpatterns = [
     path('tests/common/', views.CommonSurveysApiView.as_view()),
     path('tests/portrait/', views.PortraitSurveysApiView.as_view()),
     path('children/<int:child_id>/tests/', views.PortraitSurveysByChildIdApiView.as_view()),
+    path('surveys/synchronize/', views.SynchronizeSurveysApiView.as_view()),
 ]
