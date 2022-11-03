@@ -5,7 +5,7 @@ from children.models import Child
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
-from kindergarten.services import vbmapp_interpreter
+from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer
 from users.serializers import NotNestedUserSerializer
@@ -15,6 +15,9 @@ class InterpretationSerializer(serializers.Serializer):
     level_1 = serializers.CharField(allow_null=True)
     level_2 = serializers.CharField(allow_null=True)
     level_3 = serializers.CharField(allow_null=True)
+    level_1_percent = serializers.FloatField(allow_null=True)
+    level_2_percent = serializers.FloatField(allow_null=True)
+    level_3_percent = serializers.FloatField(allow_null=True)
 
 
 class VBMAPPSerializer(serializers.ModelSerializer):
@@ -41,7 +44,10 @@ class VBMAPPSerializer(serializers.ModelSerializer):
         serializer = InterpretationSerializer(data={
             'level_1': vbmapp_interpreter(first_level_points, 1),
             'level_2': vbmapp_interpreter(second_level_points, 2),
-            'level_3': vbmapp_interpreter(third_level_points, 3)
+            'level_3': vbmapp_interpreter(third_level_points, 3),
+            'level_1_percent': vbmapp_interpretation_percent(first_level_points, 1),
+            'level_2_percent': vbmapp_interpretation_percent(second_level_points, 2),
+            'level_3_percent': vbmapp_interpretation_percent(third_level_points, 3),
         })
         serializer.is_valid()
         return serializer.validated_data

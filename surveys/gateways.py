@@ -60,4 +60,5 @@ class TestingSystemGateway:
     def __exit__(self, exc_type, exc_val, exc_tb):
         return False  # raise on error
 
+
 testing_system_gateway = TestingSystemGateway(base_url=settings.SURVEYS_HOST)
