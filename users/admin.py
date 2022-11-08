@@ -90,13 +90,13 @@ class BaseUserResource(resources.ModelResource):
 
     def get_or_init_instance(self, instance_loader, row):
         instance, boolean = super(BaseUserResource, self).get_or_init_instance(instance_loader, row)
-        try:
-            today = datetime.now().date()
-            instance.user = BaseUser.objects.get(name=row['first_name', 'last_name', 'patronymic', 'email'],
-                                                 graduated_at__gt=today)
-            return instance, boolean
-        except Exception as e:
-            raise IntegrityError(f"No active user with name={row['email']} was found")
+        instance.user = BaseUser.objects.update_or_create(email=row['email'],
+                                                          defaults={
+                                                              'first_name': row['first_name'],
+                                                              'last_name': row['last_name'],
+                                                              'patronymic': row['patronymic']
+                                                          })
+        return instance, boolean
 
 
 @admin.register(BaseUser)
