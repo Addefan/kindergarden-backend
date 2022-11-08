@@ -1,14 +1,12 @@
 import random
 import string
 from typing import Iterable
-from datetime import datetime
 
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry, CHANGE
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from rest_framework.authtoken.models import TokenProxy
-from django.db import IntegrityError
 from django.utils.html import format_html
 
 from core.utils.admin_utils import get_model_change
@@ -18,7 +16,6 @@ from children.models import Child
 from parents.models import Parent
 from users.models import RegistrationCode, BaseUser
 from users.tasks import send_mail_password_changed
-from users import models
 
 
 @admin.action(description="Сгенерировать пароль и отправить на почту")
@@ -74,6 +71,7 @@ class BaseUserResource(resources.ModelResource):
             'last_name',
             'patronymic',
             'email',
+            'role'
         )
 
     def get_import_id_fields(self):
@@ -94,7 +92,8 @@ class BaseUserResource(resources.ModelResource):
                                                           defaults={
                                                               'first_name': row['first_name'],
                                                               'last_name': row['last_name'],
-                                                              'patronymic': row['patronymic']
+                                                              'patronymic': row['patronymic'],
+                                                              'role': row['role']
                                                           })
         return instance, boolean
 
