@@ -120,15 +120,6 @@ class UserAdmin(ImportExportModelAdmin):
     def authorized_at_least_ones(self, obj: BaseUser):
         return obj.last_login is not None
 
-    @admin.display(description='Пользователь')
-    def display_user(self, obj: BaseUser):
-        if obj is None:
-            return '-'
-        return format_html('<a href="{}">{} {} {} {}</a>', get_model_change(obj), obj.last_name,
-                           obj.first_name, obj.patronymic if obj.patronymic else "-", obj.email)
-
-    display_user.allow_tags = True
-
 
 admin.site.unregister(Group)
 admin.site.unregister(TokenProxy)
