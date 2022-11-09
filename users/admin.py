@@ -57,45 +57,19 @@ class RegistrationCodeAdmin(admin.ModelAdmin):
 class BaseUserResource(resources.ModelResource):
     class Meta:
         model = BaseUser
-        fields = ('email',
-                  'last_name',
-                  'first_name',
-                  'patronymic',
-                  'role',
-                  'password',
-                  'is_email_confirmed'
-                  )
-
-        import_id_fields = (
+        fields = (
+            'password',
+            'email',
             'first_name',
             'last_name',
+            'is_email_confirmed',
             'patronymic',
-            'email',
             'role'
         )
 
-    def get_import_id_fields(self):
-        result = super(BaseUserResource, self).get_import_id_fields()
-        return result
-
-    def get_fields(self, **kwargs):
-        result = super(BaseUserResource, self).get_fields(**kwargs)
-        return result
-
-    def get_import_fields(self):
-        result = super(BaseUserResource, self).get_import_fields()
-        return result
-
-    def get_or_init_instance(self, instance_loader, row):
-        instance, boolean = super(BaseUserResource, self).get_or_init_instance(instance_loader, row)
-        instance.user = BaseUser.objects.update_or_create(email=row['email'],
-                                                          defaults={
-                                                              'first_name': row['first_name'],
-                                                              'last_name': row['last_name'],
-                                                              'patronymic': row['patronymic'],
-                                                              'role': row['role']
-                                                          })
-        return instance, boolean
+        import_id_fields = (
+            'email',
+        )
 
 
 @admin.register(BaseUser)
