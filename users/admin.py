@@ -16,6 +16,7 @@ from children.models import Child
 from parents.models import Parent
 from users.models import RegistrationCode, BaseUser
 from users.tasks import send_mail_password_changed
+from django.contrib.auth.hashers import make_password
 
 
 @admin.action(description="Сгенерировать пароль и отправить на почту")
@@ -55,6 +56,10 @@ class RegistrationCodeAdmin(admin.ModelAdmin):
 
 
 class BaseUserResource(resources.ModelResource):
+    def before_import_row(self, row, **kwargs):
+        value = str(row['password'])
+        row['password'] = make_password(value)
+
     class Meta:
         model = BaseUser
         fields = (
