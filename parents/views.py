@@ -11,6 +11,7 @@ from core.defaults.pagination import DefaultPagination
 from parents.models import Parent, Passport
 from parents.permissions import ParentPermissions, ParentPassportPermissions
 from parents.serializers import ParentSerializer, PassportSerializer
+from parents.services import create_new_parent
 
 
 class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.DestroyModelMixin):
@@ -29,8 +30,20 @@ class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.Dest
 
     def get_queryset(self):
         if self.request.user.role == 'parent':
-            return Parent.objects.filter(user=self.request.user)
+            parents = Parent.objects.filter(user=self.request.user)
+            if len(parents) >= 2:
+                return parents
 
+            roles = Parent.Role
+            roles = (roles.MOTHER, roles.FATHER)
+            curr_role = abs(roles.index(parents.first().role) - 1)
+
+            new_parent = create_new_parent(user=self.request.user, role=roles[curr_role])
+            serializer = self.get_serializer(new_parent, dict())
+            serializer.is_valid()
+            serializer.save()
+
+            return Parent.objects.filter(user=self.request.user)
         else:
             return Parent.objects.all()
 
