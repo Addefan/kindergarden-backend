@@ -39,8 +39,8 @@ class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.Dest
             curr_role = abs(roles.index(parents.first().role) - 1)
 
             new_parent = create_new_parent(user=self.request.user, role=roles[curr_role])
-            serializer = self.get_serializer(new_parent, dict())
-            serializer.is_valid()
+            serializer = self.get_serializer(new_parent, {"first_name": " ", "last_name": " "})
+            serializer.is_valid(raise_exception=True)
             serializer.save()
 
             return Parent.objects.filter(user=self.request.user)

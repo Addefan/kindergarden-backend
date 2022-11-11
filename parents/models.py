@@ -12,8 +12,8 @@ class Parent(models.Model):
     user = models.ForeignKey(
         "users.BaseUser", null=True, blank=True, on_delete=models.SET_NULL, verbose_name="Пользователь"
     )
-    first_name = models.CharField(max_length=255, verbose_name="Имя")
-    last_name = models.CharField(max_length=255, verbose_name="Фамилия")
+    first_name = models.CharField(max_length=255, verbose_name="Имя", null=True, blank=True)
+    last_name = models.CharField(max_length=255, verbose_name="Фамилия", null=True, blank=True)
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
     role = models.CharField(null=True, blank=True, max_length=64, choices=Role.choices, verbose_name="Роль")
     work_company = models.TextField(null=True, blank=True, verbose_name="Место работы")
