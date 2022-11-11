@@ -12,7 +12,7 @@ def create_new_parent(
         work_position: str = "",
         address_official: str = "",
         address_real: str = "",
-        is_confirmed: bool = False,
+        is_confirmed: bool = True,
 ):
     new_parent = Parent()
     new_parent.user = user
