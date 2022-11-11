@@ -193,7 +193,7 @@ class VbmappThirdLevel(models.Model):
 
 class VBMAPP(models.Model):
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
-    child_age = models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании")
+    child_age = models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании", null=True)
     test_date = models.DateField(verbose_name="Дата проведения")
     color = models.CharField(max_length=7, verbose_name="Цвет")  # e.g. #000000
     tester = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Тестирующий")
