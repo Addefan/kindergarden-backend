@@ -18,6 +18,8 @@ def create_survey_results(questions):
                     user_answer['answer'][str(user_answer['type']['id'])]
                 session_dict[user_answer['session']['id']]['interpretation_results'] = \
                     user_answer['session']['interpretation_results']
+                session_dict[user_answer['session']['id']]['interpretation_percent'] = \
+                    user_answer['session']['interpretation_percent']
                 session_dict[user_answer['session']['id']]['created_at'] = \
                     user_answer['session']['started_at']
 
@@ -57,20 +59,21 @@ def synchronize_surveys_task():
                         pass
 
                 for question in response['questions']:
-                    if question['name'] not in ('child_id', 'user_id'):
-                        user_answers_list = []
-                        for user_answer in question['user_answers']:
-                            try:
-                                user_answers_list.append(UserAnswer(
-                                    user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
-                                    is_correct=user_answer['is_correct'],
-                                    question=question['name'],
-                                    question_id=question['id'],
-                                    type=question['type']['description'],
-                                    survey_result=new_dict[user_answer['session']['id']]
-                                ))
-                            except KeyError:
-                                pass
-                        UserAnswer.objects.bulk_create(user_answers_list)
+                    if question['name'] in ('child_id', 'user_id'):
+                        continue
+                    user_answers_list = []
+                    for user_answer in question['user_answers']:
+                        try:
+                            user_answers_list.append(UserAnswer(
+                                user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
+                                is_correct=user_answer['is_correct'],
+                                question=question['name'],
+                                question_id=question['id'],
+                                type=question['type']['description'],
+                                survey_result=new_dict[user_answer['session']['id']]
+                            ))
+                        except KeyError:
+                            pass
+                    UserAnswer.objects.bulk_create(user_answers_list)
 
     return True
