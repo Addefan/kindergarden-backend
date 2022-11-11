@@ -1,7 +1,7 @@
 import http
 
 from django.contrib.auth import authenticate, get_user_model
-# Create your views here.
+from django.contrib.auth import login as log_in, logout as log_out
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
 from django.shortcuts import redirect
@@ -111,6 +111,10 @@ class AuthViewSet(viewsets.GenericViewSet):
         if not user.is_active:
             raise AuthenticationFailed(
                 detail="На вашу почту отправлено письмо. Необходимо подтвердить почту, перейдя по ссылке в письме.")
+
+        if user.last_login is None:
+            log_in(request, user)
+            log_out(request)
 
         user_token, created = Token.objects.get_or_create(user=user)
 
