@@ -40,7 +40,7 @@ class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.Dest
 
             new_parent = create_new_parent(user=self.request.user, role=roles[curr_role])
             serializer = self.get_serializer(new_parent, dict())
-            serializer.is_valid()
+            serializer.is_valid(raise_exception=True)
             serializer.save()
 
             return Parent.objects.filter(user=self.request.user)
