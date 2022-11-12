@@ -3,7 +3,7 @@ from parents.models import Parent
 
 def create_new_parent(
         user,
-        role=Parent.Role.MOTHER,
+        role,
         phone=None,
         first_name: str = "",
         last_name: str = "",
