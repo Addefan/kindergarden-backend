@@ -4,15 +4,19 @@ from typing import Iterable
 
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry, CHANGE
-from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from rest_framework.authtoken.models import TokenProxy
+from django.utils.html import format_html
 
+from core.utils.admin_utils import get_model_change
+from import_export.admin import ImportExportModelAdmin
+from import_export import resources
 from children.models import Child
 from parents.models import Parent
-from users.models import BaseUser, RegistrationCode
+from users.models import RegistrationCode, BaseUser
 from users.tasks import send_mail_password_changed
+from django.contrib.auth.hashers import make_password
 
 
 @admin.action(description="Сгенерировать пароль и отправить на почту")
@@ -46,26 +50,64 @@ class ParentInline(admin.TabularInline):
     show_change_link = True
 
 
-class UserModelAdmin(UserAdmin):
+@admin.register(RegistrationCode)
+class RegistrationCodeAdmin(admin.ModelAdmin):
+    pass
+
+
+class BaseUserResource(resources.ModelResource):
+    def before_import_row(self, row, **kwargs):
+        value = str(row['password'])
+        row['password'] = make_password(value)
+
+    class Meta:
+        model = BaseUser
+        fields = (
+            'password',
+            'email',
+            'first_name',
+            'last_name',
+            'is_email_confirmed',
+            'patronymic',
+            'role'
+        )
+
+        import_id_fields = (
+            'email',
+        )
+
+
+@admin.register(BaseUser)
+class UserAdmin(ImportExportModelAdmin):
     fieldsets = None
     list_display_links = ('id', 'email', 'first_name', 'last_name')
-    fields = ('email', 'last_name', 'first_name', 'patronymic', 'role', 'password', 'is_email_confirmed')
-    list_display = ('id', 'email', 'last_name', 'first_name', 'patronymic', "authorized_at_least_ones",  'role')
+    resource_class = BaseUserResource
+    list_display = ('id',
+                    'email',
+                    'last_name',
+                    'first_name',
+                    'patronymic',
+                    'authorized_at_least_ones',
+                    'display_user',
+                    'role')
+    search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'role')
     inlines = [ChildInline, ParentInline]
     list_filter = ('role',)
-    search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'role')
     actions = [generate_password]
 
     @admin.display(description='Входил ли пользователь в систему', boolean=True)
     def authorized_at_least_ones(self, obj: BaseUser):
         return obj.last_login is not None
 
+    @admin.display(description='Пользователь')
+    def display_user(self, obj: BaseUser):
+        if obj is None:
+            return '-'
+        return format_html('<a href="{}">{} {} {} {}</a>', get_model_change(obj), obj.last_name,
+                           obj.first_name, obj.patronymic if obj.patronymic else "-", obj.email)
 
-@admin.register(RegistrationCode)
-class RegistrationCodeAdmin(admin.ModelAdmin):
-    pass
+    display_user.allow_tags = True
 
 
 admin.site.unregister(Group)
 admin.site.unregister(TokenProxy)
-admin.site.register(BaseUser, UserModelAdmin)
