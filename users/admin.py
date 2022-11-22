@@ -15,6 +15,7 @@ from import_export import resources
 from children.models import Child
 from parents.models import Parent
 from users.models import RegistrationCode, BaseUser
+from users.services import user_token_exists
 from users.tasks import send_mail_password_changed
 from django.contrib.auth.hashers import make_password
 
@@ -97,7 +98,9 @@ class UserAdmin(ImportExportModelAdmin):
 
     @admin.display(description='Входил ли пользователь в систему', boolean=True)
     def authorized_at_least_ones(self, obj: BaseUser):
-        return obj.last_login is not None
+        if obj.last_login is not None or user_token_exists(obj):
+            return True
+        return False
 
     @admin.display(description='Пользователь')
     def display_user(self, obj: BaseUser):
