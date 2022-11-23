@@ -13,7 +13,7 @@ class ParentRegistrationTest(TestCase):
             "last_name": "Test",
             "patronymic": "Test",
         }
-        response = self.client.post("/api/v1/users/", data)
+        response = self.client.post("/api/v1/auth/signup/", data)
 
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data['email'], data['email'])
@@ -27,7 +27,7 @@ class ParentRegistrationTest(TestCase):
             "last_name": "Test",
             "patronymic": "Test",
         }
-        response = self.client.post("/api/v1/users/", data)
+        response = self.client.post("/api/v1/auth/signup/", data)
 
         self.assertEqual(response.status_code, 400)
 
@@ -40,8 +40,8 @@ class ParentRegistrationTest(TestCase):
             "patronymic": "Test",
         }
 
-        self.client.post("/api/v1/users/", data)
-        response = self.client.post("/api/v1/users/", data)
+        self.client.post("/api/v1/auth/signup/", data)
+        response = self.client.post("/api/v1/auth/signup/", data)
 
         self.assertEqual(response.status_code, 400)
 
@@ -61,7 +61,7 @@ class SpecialistRegistrationCheck(TestCase):
             "code": self.code.code
         }
 
-        response = self.client.post("/api/v1/users/", data)
+        response = self.client.post("/api/v1/auth/signup/", data)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data['email'], data['email'])
         self.assertEqual(response.data['role'], 'specialist')
@@ -76,6 +76,6 @@ class SpecialistRegistrationCheck(TestCase):
             "code": self.code.code
         }
 
-        self.client.post("/api/v1/users/", data)
-        response = self.client.post("/api/v1/users/", data)
+        self.client.post("/api/v1/auth/signup/", data)
+        response = self.client.post("/api/v1/auth/signup/", data)
         self.assertEqual(response.status_code, 400)
