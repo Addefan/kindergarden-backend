@@ -49,7 +49,7 @@ class Group(models.Model):
 
 
 class GroupVisit(models.Model):
-    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
+    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_visits")
     date = models.DateField(verbose_name="Дата")
     status = models.CharField(max_length=2, choices=VisitStatus.choices, verbose_name="Статус")
 
