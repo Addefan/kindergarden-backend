@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
+from kindergarten.models import Group, GroupVisit
+from management.serializers import HolidaySerializer
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
 
@@ -91,3 +93,30 @@ class ApplicationSerializer(serializers.ModelSerializer):
         if Application.objects.filter(child=data['child'], status=Application.Statuses.ON_APPROVAL).count() > 0:
             raise serializers.ValidationError({'child': 'Ребенок уже имеет заявление в обработке'})
         return data
+
+
+class GroupVisitSearchSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GroupVisit
+        fields = '__all__'
+
+
+class GroupSearchSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Group
+        fields = '__all__'
+
+
+class ChildSearchSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+    group = GroupSearchSerializer(read_only=True)
+    group_visits = GroupVisitSearchSerializer(read_only=True, many=True)
+
+    class Meta:
+        model = Child
+        fields = '__all__'
+
+
+class SearchSerializer(serializers.Serializer):
+    children = ChildSearchSerializer(read_only=True, many=True)
+    holidays = HolidaySerializer(many=True, read_only=True)
