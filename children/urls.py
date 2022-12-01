@@ -7,6 +7,7 @@ router = DefaultRouter(trailing_slash=True)
 
 router.register('children/application', views.ApplicationViewSet, basename='application')
 router.register('children', views.ChildViewSet, basename='children')
+router.register('children_search', views.ChildSearchView, basename='children')
 
 
 urlpatterns = [
