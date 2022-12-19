@@ -45,9 +45,6 @@ class ChildViewSet(viewsets.ModelViewSet):
     )
     def retrieve(self, request, *args, **kwargs):
         instance: Child = self.get_object()
-        print("instance")
-        print(instance)
-        print(dir(instance))
         serializer: ChildSerializer = self.get_serializer(instance)
 
         # if group is None, this will return all zeros
