@@ -45,11 +45,14 @@ class ChildViewSet(viewsets.ModelViewSet):
     )
     def retrieve(self, request, *args, **kwargs):
         instance: Child = self.get_object()
+        print("instance")
+        print(instance)
+        print(dir(instance))
         serializer: ChildSerializer = self.get_serializer(instance)
 
         # if group is None, this will return all zeros
         data = {'group_visits': 0,
-                'group_truancies': instance.groupvisit_set.count(),  # as far as visits only cover truancies
+                'group_truancies': instance.group_visits.count(),  # as far as visits only cover truancies
                 'individual_visits': 0,
                 'individual_truancies': instance.individualvisit_set.count()}
 
