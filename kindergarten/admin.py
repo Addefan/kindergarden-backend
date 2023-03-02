@@ -93,3 +93,21 @@ class GroupAdmin(admin.ModelAdmin):
     search_fields = ('name',)
     list_filter = ('created_at', 'graduated_at')
     filter_horizontal = ('specialists',)
+
+
+@admin.register(models.VBMAPP)
+class GroupAdmin(admin.ModelAdmin):
+    fields = ("child", "child_age", "test_date", "color", "tester", "get_points")
+    list_display = ("child", "child_age", "test_date", "color", "tester", "get_points")
+    search_fields = ("child", "test_date")
+    list_filter = ("child", "test_date")
+
+    @admin.display(description="Баллы учащегося")
+    def get_points(self, obj: models.VBMAPP):
+        return obj.points
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
