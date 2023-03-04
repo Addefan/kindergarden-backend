@@ -52,7 +52,6 @@ class PortraitSurveysApiView(APIView):
         }
     )
     def get(self, request, format=None):
-        print("here~!!!!!!")
         surveys = Survey.objects.filter(place='portrait')
         data = SurveySerializer(surveys, many=True).data
         with testing_system_gateway as testing_system:
@@ -94,7 +93,6 @@ class PortraitSurveysByChildIdApiView(APIView):
             all_objects = survey.survey_results.all()
             results_one = all_objects[max(len(all_objects) - amount, 0):]
             data.append(SurveySpecialSerializer(survey, results=results_one).data)
-
         return Response(data=data)
 
 

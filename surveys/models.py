@@ -34,6 +34,7 @@ class SurveyResult(models.Model):
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", null=True)
     interpretation_results = models.TextField(null=True)
     interpretation_percent = models.FloatField(null=True)
+    interpretation_level = models.FloatField(null=True)
     created_at = models.DateTimeField()
     session_id = models.IntegerField(unique=True)
     survey = models.ForeignKey("Survey", on_delete=models.CASCADE, verbose_name="Опрос", related_name='survey_results')
