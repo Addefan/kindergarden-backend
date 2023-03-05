@@ -1,6 +1,7 @@
 import re
 
 from django.conf import settings
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 
 
@@ -40,7 +41,10 @@ class SurveyResult(models.Model):
     survey = models.ForeignKey("Survey", on_delete=models.CASCADE, verbose_name="Опрос", related_name='survey_results')
 
     def __str__(self):
-        return f'{self.user.__str__()} ({self.session_id}) [{self.id}]'
+        try:
+            return f"{self.user.__str__()} ({self.session_id}) [{self.id}]"
+        except ObjectDoesNotExist as error:
+            return f"{error} [{self.id}]"
 
     class Meta:
         verbose_name = 'Результат опроса'
