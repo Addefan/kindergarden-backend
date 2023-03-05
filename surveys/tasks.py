@@ -19,7 +19,7 @@ def create_survey_results(questions):
                 session_dict[user_answer['session']['id']]['interpretation_results'] = \
                     user_answer['session']['interpretation_results']
                 session_dict[user_answer['session']['id']]['interpretation_level'] = \
-                    user_answer['session']['interpretation_level']
+                    int(user_answer['session']['interpretation_level'])
                 session_dict[user_answer['session']['id']]['interpretation_percent'] = \
                     user_answer['session']['interpretation_percent']
                 session_dict[user_answer['session']['id']]['created_at'] = \

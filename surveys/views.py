@@ -13,6 +13,7 @@ from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey, SurveyResult
 from surveys.serializers import SurveySerializer, SurveySpecialSerializer
+from surveys.services import survey_results_by_dates
 from surveys.tasks import synchronize_surveys_task
 
 
@@ -91,7 +92,7 @@ class PortraitSurveysByChildIdApiView(APIView):
         data = list()
         for survey in surveys:
             all_objects = survey.survey_results.all()
-            results_one = all_objects[max(len(all_objects) - amount, 0):]
+            results_one = survey_results_by_dates(all_objects)
             data.append(SurveySpecialSerializer(survey, results=results_one).data)
         return Response(data=data)
 
