@@ -23,3 +23,9 @@ class SurveySerializer(serializers.ModelSerializer):
     class Meta:
         model = Survey
         fields = '__all__'
+
+
+class SurveyResultExcelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserAnswer
+        fields = ['question', 'user_answer', 'point_value']
