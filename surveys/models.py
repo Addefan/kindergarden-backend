@@ -5,9 +5,6 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 
 
-# Create your models here.
-
-
 class Survey(models.Model):
     class Placement(models.TextChoices):
         PORTRAIT = 'portrait', 'Цифровой портрет ребенка'
@@ -52,11 +49,12 @@ class SurveyResult(models.Model):
 
 
 class UserAnswer(models.Model):
-    user_answer = models.TextField()
-    is_correct = models.BooleanField()
-    question = models.TextField()
+    user_answer = models.TextField(verbose_name="Ответ")
+    is_correct = models.BooleanField(verbose_name="Ответ верный?")
+    question = models.TextField(verbose_name="Вопрос")
     question_id = models.IntegerField()
-    type = models.CharField(max_length=50)
+    type = models.CharField(max_length=50, verbose_name="Тип вопроса")
+    point_value = models.FloatField(default=0)
 
     survey_result = models.ForeignKey("SurveyResult", on_delete=models.CASCADE, related_name='user_answers')
 
