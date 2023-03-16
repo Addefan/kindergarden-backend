@@ -2,9 +2,9 @@ import re
 from collections import OrderedDict
 
 from django.conf import settings
-from django.db.models import Prefetch
 from drf_excel.mixins import XLSXFileMixin
 from drf_excel.renderers import XLSXRenderer
+from django.db.models import Prefetch, Subquery, OuterRef, Q
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.authentication import TokenAuthentication
@@ -16,7 +16,8 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey, SurveyResult, UserAnswer
-from surveys.serializers import SurveySerializer, SurveyResultExcelSerializer
+from surveys.serializers import SurveySerializer, SurveyResultExcelSerializer, SurveySpecialSerializer
+from surveys.services import survey_results_by_dates
 from surveys.tasks import synchronize_surveys_task
 
 
@@ -75,18 +76,28 @@ class PortraitSurveysByChildIdApiView(APIView):
     @swagger_auto_schema(
         operation_description='Get all portrait surveys by child id',
         responses={
-            200: openapi.Response('Successful response', SurveySerializer(many=True)),
+            200: openapi.Response('Successful response', SurveySpecialSerializer(many=True)),
             400: openapi.Response('Bad request response', ExceptionSerializer),
         }
     )
     def get(self, request, **kwargs):
+        amount = 3
         child_id = kwargs.get('child_id')
 
-        survey_results = SurveyResult.objects.filter(child_id=child_id).prefetch_related('user_answers')
-        surveys = Survey.objects.filter(id__in=[survey_result.survey_id for survey_result in survey_results])\
-            .filter(place="portrait").prefetch_related(Prefetch('survey_results', queryset=survey_results))
-        data = SurveySerializer(surveys, many=True).data
+        subquery = Subquery(SurveyResult.objects.filter(child_id=child_id)
+                            .filter(Q(child_id=OuterRef("child_id")))
+                            .prefetch_related("user_answers").values_list("child_id", flat=True))
 
+        survey_results = SurveyResult.objects.filter(child_id__in=subquery)
+        surveys = Survey.objects.filter(place="portrait").prefetch_related(
+            Prefetch("survey_results", queryset=survey_results)
+        )
+
+        data = list()
+        for survey in surveys:
+            all_objects = survey.survey_results.all()
+            results_one = survey_results_by_dates(all_objects)
+            data.append(SurveySpecialSerializer(survey, results=results_one).data)
         return Response(data=data)
 
 
