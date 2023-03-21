@@ -37,6 +37,7 @@ class Specialist(models.Model):
                                          verbose_name='кв.категори/ СЗД/ без категории')
     category_year = models.IntegerField(null=True, blank=True, verbose_name='Год присвоения')
     category_proof = models.TextField(null=True, blank=True, verbose_name='Подтверждающий документ')
+
     overall_exp_date_from = models.DateField(null=True, blank=True, verbose_name='С какого года')
     overall_exp_years_count = models.IntegerField(null=True, blank=True, verbose_name='Количество лет')
     profile_exp_date_from = models.DateField(null=True, blank=True, verbose_name='С какого года')

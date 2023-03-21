@@ -25,6 +25,7 @@ from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerialize
 from users.models import RegistrationCode, AccountConfirm
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
     ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer
+from users.services import update_specialist_experience
 from users.tasks import send_smtp
 
 
@@ -206,7 +207,6 @@ class ProfileAPIView(APIView):
             "email": request.user.email,
             "child_set": [] if request.user.role != "parent" else list(request.user.child_set.all()),
         })
-        print(request.user.child_set.all())
 
         return Response(data=profile.data)
 
@@ -245,7 +245,9 @@ class ProfileSpecialistAPIView(APIView):
     def get(self, request: Request, format=None):
         try:
             specialist = Specialist.objects.get(user=request.user)
+            specialist = update_specialist_experience(specialist)
             serializer = SpecialistSerializer(specialist)
+            # print(serializer.data["results_set"])
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()
