@@ -247,7 +247,6 @@ class ProfileSpecialistAPIView(APIView):
             specialist = Specialist.objects.get(user=request.user)
             specialist = update_specialist_experience(specialist)
             serializer = SpecialistSerializer(specialist)
-            # print(serializer.data["results_set"])
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()
