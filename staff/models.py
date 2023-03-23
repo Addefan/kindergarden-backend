@@ -17,8 +17,8 @@ class Specialist(models.Model):
                                                verbose_name='Наименование образовательной организации')
     additional_speciality = models.TextField(null=True, blank=True, verbose_name='Специальность')
     additional_qualification = models.TextField(null=True, blank=True, verbose_name='Квалификация')
-    start_of_training = models.DateField(null=True, blank=True, verbose_name="Дата начала проф. переподготовки")
-    completion_of_training = models.DateField(null=True, blank=True, verbose_name="Дата окончания проф. переподготовки")
+    start_of_retraining = models.DateField(null=True, blank=True, verbose_name="Дата начала проф. переподготовки")
+    completion_of_retraining = models.DateField(null=True, blank=True, verbose_name="Дата окончания проф. переподготовки")
     retraining_organization = models.TextField(null=True, blank=True,
                                                verbose_name='Наименование образовательной организации')
     retraining_program = models.TextField(null=True, blank=True, verbose_name='Программа переподготовки')
