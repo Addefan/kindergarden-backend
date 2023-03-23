@@ -24,7 +24,7 @@ class SpecialistAdmin(admin.ModelAdmin):
 
     fieldsets = (
         (None, {
-            'fields': ('user', 'position', 'date_of_birth', 'employee_category')
+            'fields': ('user', 'position', 'date_of_birth')
         }),
         ('Основное образование', {
             'fields': ('university_degree', 'university_year', 'university_organization', 'university_speciality',
