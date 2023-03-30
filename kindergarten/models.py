@@ -8,7 +8,7 @@ from django.db.models import Q
 
 
 class VisitStatus(models.TextChoices):
-    UNKNOWN_REASON = 'НУ', 'Not attended with unknown reason'
+    UNKNOWN_REASON = 'Н', 'Not attended with unknown reason'
     KNOWN_REASON = 'НЯ', 'Not attended with known reason'
 
 
