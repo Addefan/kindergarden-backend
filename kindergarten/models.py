@@ -77,7 +77,7 @@ class IndividualVisit(models.Model):
 class Course(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
-    specialist = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Преподаватель")
+    specialist = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Преподаватель", related_name='courses')
     attenders = models.ManyToManyField('children.Child', verbose_name="Участники")
     start_date = models.DateField(verbose_name="Дата начала")
     finish_date = models.DateField(verbose_name="Дата завершения")
@@ -276,7 +276,7 @@ class CourseTimetableEvent(models.Model):
         SATURDAY = '5', 'Суббота'
         SUNDAY = '6', 'Воскресенье'
 
-    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name='Курс')
+    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name='Курс', related_name='timetable_events')
     weekday = models.CharField(max_length=1, choices=Weekday.choices, verbose_name='День недели')
     start_time = models.TimeField(verbose_name='Дата начала')
     end_time = models.TimeField(verbose_name='Дата конца')

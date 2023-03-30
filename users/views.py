@@ -8,7 +8,7 @@ from django.shortcuts import redirect
 from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, mixins
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
@@ -20,11 +20,12 @@ from rest_framework.views import APIView
 
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
+from kindergarten.models import CourseTimetableEvent
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.models import RegistrationCode, AccountConfirm
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
-    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer
+    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer, SpecialistTimetableSerializer
 from users.services import update_specialist_experience
 from users.tasks import send_smtp
 
@@ -280,3 +281,26 @@ class ProfileSpecialistAPIView(APIView):
         serializer.save()
         instance.refresh_from_db()
         return Response(data=SpecialistSerializer(instance).data)
+
+
+class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsSpecialist,)
+
+    @swagger_auto_schema(
+        operation_description='Current user specialist timetable',
+        responses={
+            200: openapi.Response('Successful response', SpecialistTimetableSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    def list(self, request: Request, *args, **kwargs):
+        try:
+            specialist = Specialist.objects.get(user=request.user)
+            timetable_events = CourseTimetableEvent.objects.select_related('course')\
+                .filter(course__specialist=specialist).all()
+            serializer = SpecialistTimetableSerializer(timetable_events, many=True)
+            return Response(data=serializer.data)
+        except ObjectDoesNotExist:
+            raise Http404()
