@@ -11,4 +11,5 @@ urlpatterns = [
     path('', include(router.urls)),
     path('profile/', views.ProfileAPIView.as_view()),
     path('profile/specialist/', views.ProfileSpecialistAPIView.as_view()),
+    path('profile/specialist/timetable/', views.SpecialistTimetableAPIView.as_view({'get': 'list'})),
 ]

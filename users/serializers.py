@@ -3,7 +3,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from children.models import Child
-from kindergarten.models import Group
+from kindergarten.models import Group, Course, CourseTimetableEvent
 from parents.serializers import ParentSerializer
 from users.models import RegistrationCode, AccountConfirm
 
@@ -123,3 +123,17 @@ class ProfileSerializer(serializers.Serializer):
 
 class PasswordSerializer(serializers.Serializer):
     password = serializers.CharField()
+
+
+class CourseForTimetableSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields = ['title', 'description', 'start_date', 'finish_date']
+
+
+class SpecialistTimetableSerializer(serializers.ModelSerializer):
+    course = CourseForTimetableSerializer(many=False)
+
+    class Meta:
+        model = CourseTimetableEvent
+        fields = ['course', 'weekday', 'start_time', 'end_time']
