@@ -25,8 +25,6 @@ def survey_results_by_dates(survey_results):
     december_dates, december_results = (1, 2, 3, 12), list()
 
     for result in survey_results:
-        print(result)
-        print(result.created_at)
         month = result.created_at.month
         if month in december_dates:
             december_results.append(result)
