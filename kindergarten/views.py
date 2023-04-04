@@ -30,16 +30,17 @@ from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFil
 from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
+    Lesson
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
-    CourseTaskPermissions, CourseTaskMarkPermissions
+    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
-    CourseEventWithTaskSerializer
+    CourseEventWithTaskSerializer, LessonSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -654,3 +655,12 @@ class CourseTaskMarkViewSet(viewsets.ModelViewSet):
     serializer_class = CourseTaskMarkSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     filterset_class = CourseTaskMarkFilterSet
+
+
+class LessonViewSet(viewsets.ModelViewSet):
+    queryset = Lesson.objects
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (LessonPermissions,)
+    serializer_class = LessonSerializer
+
