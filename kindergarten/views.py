@@ -31,16 +31,16 @@ from kindergarten.group_and_course_serializers import GroupSerializer, Dashboard
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson
+    Lesson, HomeWork
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
-    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions
+    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
-    CourseEventWithTaskSerializer, LessonSerializer
+    CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 
@@ -664,3 +664,10 @@ class LessonViewSet(viewsets.ModelViewSet):
     permission_classes = (LessonPermissions,)
     serializer_class = LessonSerializer
 
+
+class HomeWorkViewSet(viewsets.ModelViewSet):
+    queryset = HomeWork.objects
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (HomeWorkPermissions,)
+    serializer_class = HomeWorkSerializer

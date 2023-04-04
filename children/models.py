@@ -7,7 +7,7 @@ class Child(models.Model):
     user = models.ForeignKey("users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True,
                              verbose_name="Пользователь")
     group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True,
-                              verbose_name="Группа", related_name="children")
+                              verbose_name="Группа")
     first_name = models.CharField(max_length=255, verbose_name="Имя")
     last_name = models.CharField(max_length=255, verbose_name="Фамилия")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")

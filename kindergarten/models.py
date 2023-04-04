@@ -353,14 +353,14 @@ class Lesson(models.Model):
         "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True
     )
     is_individual = models.BooleanField(verbose_name="Индивидуальное ли занятие", default=True)
-    children = models.ManyToManyField("children.Child", verbose_name="Участники")
-    group = models.ManyToManyField("children.Child", verbose_name="Группы")
-    start_time = models.DateField(verbose_name="Дата начала")
-    finish_time = models.DateField(verbose_name="Дата завершения")
+    child = models.ManyToManyField("children.Child", verbose_name="Участники", related_name="lessons", blank=True)
+    group = models.ManyToManyField("Group", verbose_name="Группы", related_name="lessons", blank=True)
+    start_date = models.DateField(verbose_name="Дата начала")
+    start_time = models.TimeField(verbose_name="Время начала")
+    finish_time = models.TimeField(verbose_name="Время завершения")
 
     created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
-
 
 
 class HomeWork(models.Model):
@@ -379,7 +379,7 @@ class HomeWorkMark(models.Model):
                                             verbose_name="Оценка")
     commentary = models.TextField(verbose_name="Комментарий к оценке", null=True, blank=True)
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, null=True, blank=True,
-                              verbose_name="Ребенок")
+                              verbose_name="Ребенок", related_name="home_work_marks")
 
     created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)

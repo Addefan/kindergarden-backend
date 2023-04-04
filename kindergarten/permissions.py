@@ -232,7 +232,13 @@ class CourseTaskMarkPermissions(ParentPermissionMixin):
     specialist_actions = ('retrieve', 'list',)
 
 
-class LessonPermissions(permissions.NoPermissions):
+class LessonPermissions(ParentPermissionMixin):
     parent_actions = ("retrieve", "list",)
     parent_unsafe_actions = ("destroy", "update", "partial_update", "create")
+    specialist_actions = ("retrieve", "list",)
+
+
+class HomeWorkPermissions(ParentPermissionMixin):
+    parent_actions = ("retrieve", "list",)
+    parent_unsafe_actions = ("destroy",)
     specialist_actions = ("retrieve", "list",)

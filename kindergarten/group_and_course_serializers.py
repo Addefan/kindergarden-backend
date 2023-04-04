@@ -16,6 +16,14 @@ class GroupSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class GroupSimpleSerializer(serializers.ModelSerializer):
+    child_set = ChildSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Group
+        fields = '__all__'
+
+
 class DashboardGroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group

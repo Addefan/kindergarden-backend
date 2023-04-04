@@ -2,10 +2,11 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from children.models import Child
-from kindergarten.group_and_course_serializers import NotNestedCourseSerializer
+from children.serializers import ChildSerializer
+from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupSimpleSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork
+    HomeWorkMark, Lesson, HomeWork, Group
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer
@@ -274,6 +275,9 @@ class CreateIndividualVisitSerializer(serializers.ModelSerializer):
 
 
 class LessonSerializer(serializers.ModelSerializer):
+    group = GroupSimpleSerializer(read_only=True)
+    child = ChildSerializer(read_only=True)
+    specialist = NotNestedSpecialistSmallSerializer(read_only=True)
 
     class Meta:
         model = Lesson
@@ -281,7 +285,7 @@ class LessonSerializer(serializers.ModelSerializer):
 
 
 class HomeWorkSerializer(serializers.ModelSerializer):
-    lesson = LessonSerializer()
+    lesson = LessonSerializer(read_only=True)
 
     class Meta:
         model = HomeWork
