@@ -344,3 +344,8 @@ class CourseEventTaskMark(models.Model):
 
     def __str__(self):
         return f"Оценка за задание{self.task.title}f"
+
+
+class Lesson(models.Model):
+    created_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')

@@ -4,7 +4,8 @@ from rest_framework import serializers
 from children.models import Child
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
+    Lesson
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer
@@ -270,3 +271,9 @@ class CreateIndividualVisitSerializer(serializers.ModelSerializer):
         IndividualVisit.objects.filter(child=validated_data['child'],
                                        course_event=validated_data['course_event']).delete()
         return super(CreateIndividualVisitSerializer, self).create(validated_data)
+
+
+class LessonSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Lesson
+        fields = "__all__"
