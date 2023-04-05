@@ -286,6 +286,23 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
         exclude = ("lesson", "creator")
 
 
+class LessonCreateSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        if attrs["is_individual"]:
+            attrs["group"] = tuple()
+        else:
+            attrs["child"] = tuple()
+        return super(LessonCreateSerializer, self).validate(attrs)
+
+    def create(self, validated_data):
+        validated_data["specialist"] = self.context["request"].user.specialist
+        return super(LessonCreateSerializer, self).create(validated_data)
+
+    class Meta:
+        model = Lesson
+        exclude = ("specialist",)
+
+
 class LessonSerializer(serializers.ModelSerializer):
     group = GroupSimpleSerializer(read_only=True)
     child = ChildSerializer(read_only=True)

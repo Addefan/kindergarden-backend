@@ -42,7 +42,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
-    LessonCommentViewSerializer
+    LessonCommentViewSerializer, LessonCreateSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -665,10 +665,22 @@ class LessonViewSet(viewsets.ModelViewSet):
 
     authentication_classes = (TokenAuthentication,)
     permission_classes = (LessonPermissions,)
-    serializer_class = LessonSerializer
+    serializer_class = LessonCreateSerializer
 
     ordering_fields = ("start_date", "start_time")
     ordering = ("start_date", "start_time")
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = LessonSerializer
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = LessonSerializer
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
 
     def get_queryset(self):
         if self.request.user.role == 'specialist':
