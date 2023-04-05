@@ -5,7 +5,6 @@ class Specialist(models.Model):
     user = models.OneToOneField("users.BaseUser", on_delete=models.CASCADE, verbose_name='Пользователь')
     position = models.CharField(max_length=255, verbose_name='Должность')
     date_of_birth = models.DateField(verbose_name='Дата рождения', null=True, blank=True)
-    employee_category = models.CharField(max_length=255, verbose_name='Категория сотрудника', null=True, blank=True)
     university_degree = models.CharField(max_length=64, verbose_name='Уровень образования', null=True, blank=True)
     university_year = models.IntegerField(null=True, blank=True, verbose_name='Год')
     university_organization = models.TextField(null=True, blank=True,
@@ -18,7 +17,8 @@ class Specialist(models.Model):
                                                verbose_name='Наименование образовательной организации')
     additional_speciality = models.TextField(null=True, blank=True, verbose_name='Специальность')
     additional_qualification = models.TextField(null=True, blank=True, verbose_name='Квалификация')
-    retraining_year = models.IntegerField(null=True, blank=True, verbose_name='Год')
+    start_of_retraining = models.DateField(null=True, blank=True, verbose_name="Дата начала проф. переподготовки")
+    completion_of_retraining = models.DateField(null=True, blank=True, verbose_name="Дата окончания проф. переподготовки")
     retraining_organization = models.TextField(null=True, blank=True,
                                                verbose_name='Наименование образовательной организации')
     retraining_program = models.TextField(null=True, blank=True, verbose_name='Программа переподготовки')

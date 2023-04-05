@@ -5,7 +5,7 @@ from django.db import models
 
 class Child(models.Model):
     user = models.ForeignKey("users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True,
-                             verbose_name="Пользователь")
+                             verbose_name="Родитель")
     group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True,
                               verbose_name="Группа")
     first_name = models.CharField(max_length=255, verbose_name="Имя")
@@ -22,7 +22,9 @@ class Child(models.Model):
     address_real = models.TextField(verbose_name="Адрес фактического места пребывания", null=True, blank=True)
     registration_scan = models.FileField(upload_to='children/registration_scans', null=True, blank=True,
                                          verbose_name="Скан регистрации")
-    pmpk = models.FileField(upload_to='children/pmpk', null=True, blank=True, verbose_name='Психолого-медико-педагогическая комиссия')
+    pmpk = models.FileField(
+        upload_to='children/pmpk', null=True, blank=True, verbose_name='Психолого-медико-педагогическая комиссия'
+    )
 
     def save(self, **kwargs):
         return super(Child, self).save(**kwargs)

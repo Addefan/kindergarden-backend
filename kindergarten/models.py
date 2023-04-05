@@ -344,3 +344,57 @@ class CourseEventTaskMark(models.Model):
 
     def __str__(self):
         return f"Оценка за задание{self.task.title}f"
+
+
+class Lesson(models.Model):
+    title = models.CharField(max_length=255, verbose_name="Название")
+    description = models.TextField(verbose_name="Описание")
+    specialist = models.ForeignKey(
+        "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True
+    )
+    is_individual = models.BooleanField(verbose_name="Индивидуальное ли занятие", default=True)
+    child = models.ManyToManyField("children.Child", verbose_name="Участники", related_name="lessons", blank=True)
+    group = models.ManyToManyField("Group", verbose_name="Группы", related_name="lessons", blank=True)
+    start_date = models.DateField(verbose_name="Дата начала")
+    start_time = models.TimeField(verbose_name="Время начала")
+    finish_time = models.TimeField(verbose_name="Время завершения")
+
+    created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
+    updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
+
+
+class HomeWork(models.Model):
+    lesson = models.ForeignKey("Lesson", related_name="home_work", on_delete=models.CASCADE)
+    title = models.CharField(max_length=255, verbose_name="Название")
+    description = models.TextField(verbose_name="Описание", null=True, blank=True)
+
+    created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
+    updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
+
+
+
+class HomeWorkMark(models.Model):
+    home_work = models.ForeignKey("Lesson", related_name="home_work_mark", on_delete=models.CASCADE)
+    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
+                                            verbose_name="Оценка")
+    commentary = models.TextField(verbose_name="Комментарий к оценке", null=True, blank=True)
+    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, null=True, blank=True,
+                              verbose_name="Ребенок", related_name="home_work_marks")
+
+    created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
+    updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
+
+
+class LessonComment(models.Model):
+    lesson = models.ForeignKey("Lesson", related_name="comments", on_delete=models.CASCADE)
+    creator = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Создатель комментария")
+    text = models.TextField(null=False, blank=False)
+    is_internal = models.BooleanField()
+
+    created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
+    updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
+
+    class Meta:
+        verbose_name = 'Комментарий к уроку'
+        verbose_name_plural = 'Комментарии к урокам'
+
