@@ -384,3 +384,17 @@ class HomeWorkMark(models.Model):
     created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
 
+
+class LessonComment(models.Model):
+    lesson = models.ForeignKey("Lesson", related_name="comments", on_delete=models.CASCADE)
+    creator = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Создатель комментария")
+    text = models.TextField(null=False, blank=False)
+    is_internal = models.BooleanField()
+
+    created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
+    updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
+
+    class Meta:
+        verbose_name = 'Комментарий к уроку'
+        verbose_name_plural = 'Комментарии к урокам'
+

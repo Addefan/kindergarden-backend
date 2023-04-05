@@ -21,6 +21,7 @@ router.register('courseTasks', views.CourseTaskViewSet, basename='course-tasks')
 router.register('courseTaskMarks', views.CourseTaskMarkViewSet, basename='course-task-marks')
 router.register('lesson', views.LessonViewSet, basename='lessons')
 router.register('homeWork', views.HomeWorkViewSet, basename='home-works')
+router.register('lessonComment', views.LessonCommentViewSet, basename='lesson-comment')
 
 urlpatterns = [
     path('', include(router.urls)),
