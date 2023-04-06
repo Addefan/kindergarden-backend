@@ -662,8 +662,7 @@ class CourseTaskMarkViewSet(viewsets.ModelViewSet):
 
 
 class LessonViewSet(viewsets.ModelViewSet):
-    queryset = Lesson.objects.prefetch_related("child").prefetch_related("group")\
-        .prefetch_related("comments").select_related("home_work")
+    queryset = Lesson.objects.prefetch_related("child").prefetch_related("group")
 
     authentication_classes = (TokenAuthentication,)
     permission_classes = (LessonPermissions,)
