@@ -1,10 +1,8 @@
 import re
 
 from django.conf import settings
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
-
-
-# Create your models here.
 
 
 class Survey(models.Model):
@@ -34,12 +32,16 @@ class SurveyResult(models.Model):
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", null=True)
     interpretation_results = models.TextField(null=True)
     interpretation_percent = models.FloatField(null=True)
+    interpretation_level = models.FloatField(null=True)
     created_at = models.DateTimeField()
     session_id = models.IntegerField(unique=True)
     survey = models.ForeignKey("Survey", on_delete=models.CASCADE, verbose_name="Опрос", related_name='survey_results')
 
     def __str__(self):
-        return f'{self.user.__str__()} ({self.session_id}) [{self.id}]'
+        try:
+            return f"{self.user.__str__()} ({self.session_id}) [{self.id}]"
+        except ObjectDoesNotExist as error:
+            return f"{error} [{self.id}]"
 
     class Meta:
         verbose_name = 'Результат опроса'
@@ -47,11 +49,12 @@ class SurveyResult(models.Model):
 
 
 class UserAnswer(models.Model):
-    user_answer = models.TextField()
-    is_correct = models.BooleanField()
-    question = models.TextField()
+    user_answer = models.TextField(verbose_name="Ответ")
+    is_correct = models.BooleanField(verbose_name="Ответ верный?")
+    question = models.TextField(verbose_name="Вопрос")
     question_id = models.IntegerField()
-    type = models.CharField(max_length=50)
+    type = models.CharField(max_length=50, verbose_name="Тип вопроса")
+    point_value = models.FloatField(default=0)
 
     survey_result = models.ForeignKey("SurveyResult", on_delete=models.CASCADE, related_name='user_answers')
 

@@ -6,7 +6,7 @@ from surveys.models import Survey, SurveyResult, UserAnswer
 from core.celery import app
 
 
-def create_survey_results(questions):
+def get_sessions(questions):
     session_dict = {}
     for question in questions:
         if question['name'] in ('child_id', 'user_id') and question['type']['id'] == 6:
@@ -18,6 +18,8 @@ def create_survey_results(questions):
                     user_answer['answer'][str(user_answer['type']['id'])]
                 session_dict[user_answer['session']['id']]['interpretation_results'] = \
                     user_answer['session']['interpretation_results']
+                session_dict[user_answer['session']['id']]['interpretation_level'] = \
+                    int(user_answer['session']['interpretation_level'])
                 session_dict[user_answer['session']['id']]['interpretation_percent'] = \
                     user_answer['session']['interpretation_percent']
                 session_dict[user_answer['session']['id']]['created_at'] = \
@@ -40,13 +42,12 @@ def synchronize_surveys_task():
                 survey.hash,
                 session_start=session_started_at__max
             )
-
             if not response:
                 continue
 
-            session_dict = create_survey_results(response['questions'])
+            session_dict = get_sessions(response['questions'])
             if session_dict:
-                new_dict = {}
+                session_survey_result_dict = {}
                 for session_id, value in session_dict.items():
                     try:
                         survey_result = SurveyResult.objects.create(
@@ -54,26 +55,32 @@ def synchronize_surveys_task():
                             survey=survey,
                             **value
                         )
-                        new_dict[session_id] = survey_result
+                        session_survey_result_dict[session_id] = survey_result
                     except IntegrityError:
                         pass
 
+                user_answers_list = []
                 for question in response['questions']:
                     if question['name'] in ('child_id', 'user_id'):
                         continue
-                    user_answers_list = []
                     for user_answer in question['user_answers']:
-                        try:
-                            user_answers_list.append(UserAnswer(
-                                user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
-                                is_correct=user_answer['is_correct'],
-                                question=question['name'],
-                                question_id=question['id'],
-                                type=question['type']['description'],
-                                survey_result=new_dict[user_answer['session']['id']]
-                            ))
-                        except KeyError:
-                            pass
-                    UserAnswer.objects.bulk_create(user_answers_list)
-
+                        question_type_id = question['type']['id']
+                        answers = user_answer['answer'][str(question_type_id)]
+                        if not isinstance(answers, list):
+                            answers = [answers]
+                        for answer_id in answers:
+                            for answer in list(filter(lambda el: el['id'] == answer_id, user_answer['answers'])):
+                                try:
+                                    user_answers_list.append(UserAnswer(
+                                        user_answer=', '.join(answer['value'] for answer in user_answer['answers']),
+                                        is_correct=user_answer['is_correct'],
+                                        question=question['name'],
+                                        question_id=question['id'],
+                                        type=question['type']['description'],
+                                        point_value=answer['point_value'],
+                                        survey_result=session_survey_result_dict[user_answer['session']['id']]
+                                    ))
+                                except KeyError:
+                                    pass
+                UserAnswer.objects.bulk_create(user_answers_list, ignore_conflicts=True)
     return True

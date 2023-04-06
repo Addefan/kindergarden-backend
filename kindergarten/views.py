@@ -4,7 +4,7 @@ from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import Http404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
@@ -20,28 +20,32 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from children.models import Child
 from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
     VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
-    CourseTaskMarkFilterSet
+    CourseTaskMarkFilterSet, LessonCommentFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark
+    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
+    Lesson, HomeWork, LessonComment
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
-    CourseTaskPermissions, CourseTaskMarkPermissions
+    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, LessonCommentPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
-    CourseEventWithTaskSerializer
+    CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
+    LessonCommentViewSerializer, LessonCreateSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
+from staff.models import Specialist
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -654,3 +658,89 @@ class CourseTaskMarkViewSet(viewsets.ModelViewSet):
     serializer_class = CourseTaskMarkSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     filterset_class = CourseTaskMarkFilterSet
+
+
+class LessonViewSet(viewsets.ModelViewSet):
+    queryset = Lesson.objects
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (LessonPermissions,)
+    serializer_class = LessonCreateSerializer
+
+    ordering_fields = ("start_date", "start_time")
+    ordering = ("start_date", "start_time")
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = LessonSerializer
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = LessonSerializer
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
+    def get_queryset(self):
+        if self.request.user.role == 'specialist':
+            specialist = Specialist.objects.filter(user_id=self.request.user.id).first()
+            return Lesson.objects.filter(specialist__id=specialist.id).order_by("start_date", "start_time")
+
+        elif self.request.user.role == 'parent':
+            children = Child.objects.filter(user__id=self.request.user.id).all()
+            group_ids = [child.group_id for child in children]
+            return Lesson.objects.filter(Q(child__in=children) | Q (group__id=group_ids))\
+                .order_by("start_date", "start_time").all()
+
+        elif self.request.user.role in ['supervisor', 'superuser']:
+            return Lesson.objects.order_by("start_date", "start_time").all()
+
+
+
+class HomeWorkViewSet(viewsets.ModelViewSet):
+    queryset = HomeWork.objects
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (HomeWorkPermissions,)
+    serializer_class = HomeWorkSerializer
+
+
+class LessonCommentViewSet(viewsets.ModelViewSet):
+    serializer_class = LessonCommentCreateSerializer
+
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated, LessonCommentPermissions,)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('id',)
+    ordering_fields = ('id', 'creator', 'lesson')
+    filterset_class = LessonCommentFilterSet
+    ordering = ('id', 'creator', 'lesson')
+
+    def get_queryset(self):
+        if self.request.user.role in ['specialist', 'superuser']:
+            return LessonComment.objects
+
+        elif self.request.user.role == 'parent':
+            return LessonComment.objects.filter(is_internal=False).all()
+
+    def list(self, request, *args, **kwargs):
+        self.serializer_class = LessonCommentViewSerializer
+        queryset = self.get_queryset()
+        queryset = self.filter_queryset(queryset)
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = LessonCommentViewSerializer
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)

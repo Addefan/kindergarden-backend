@@ -1,22 +1,23 @@
-# Create your views here.
 import datetime
 
+from django.db.models import Prefetch
 from django.http import Http404
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets
+from rest_framework import viewsets, mixins
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
-from children.permissions import ChildPermissions, ChildInfoPermissions, ApplicationPermissions
+from children.permissions import ChildInfoPermissions, ApplicationPermissions, ChildPermissions
 from children.serializers import ChildSerializer, AnamnesisSerializer, BirthCertificateSerializer, \
-    MedicalDataSerializer, ApplicationSerializer, ChildRetrieveSerializer
+    MedicalDataSerializer, ApplicationSerializer, ChildRetrieveSerializer, SearchSerializer
 from core.defaults.pagination import DefaultPagination
 from core.serializers import ExceptionSerializer
+from kindergarten.models import GroupVisit
 from management.models import Holiday
 
 
@@ -48,7 +49,7 @@ class ChildViewSet(viewsets.ModelViewSet):
 
         # if group is None, this will return all zeros
         data = {'group_visits': 0,
-                'group_truancies': instance.groupvisit_set.count(),  # as far as visits only cover truancies
+                'group_truancies': instance.group_visits.count(),  # as far as visits only cover truancies
                 'individual_visits': 0,
                 'individual_truancies': instance.individualvisit_set.count()}
 
@@ -179,3 +180,52 @@ class ApplicationViewSet(viewsets.ModelViewSet):
     ordering_fields = ('id', 'child', 'approved')
     filterset_fields = ('id', 'child',)
     ordering = ('id',)
+
+
+class ChildSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
+    queryset = Child.objects
+    serializer_class = SearchSerializer
+
+    permission_classes = (ChildPermissions,)
+    authentication_classes = (TokenAuthentication, SessionAuthentication)
+
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', 'first_name', 'last_name', 'patronymic')
+    ordering_fields = ('id', 'user', 'group', 'first_name', 'last_name', 'patronymic')
+    filterset_fields = ['id', 'user', 'group', 'first_name', 'last_name', 'patronymic']
+    ordering = ('id',)
+
+    @swagger_auto_schema(
+        operation_description='Search children',
+        responses={
+            200: openapi.Response('Successful response', SearchSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    def list(self, request, *args, **kwargs):
+        date_filters = dict((filter(lambda s: s[0].startswith('date'), request.query_params.items())))
+        holidays = Holiday.objects.filter(**date_filters)
+        group_visits = GroupVisit.objects.filter(**date_filters)
+
+        queryset = self.filter_queryset(self.get_queryset())
+        queryset = queryset.select_related("group").select_related('user')\
+            .prefetch_related(Prefetch('group_visits', queryset=group_visits))
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            page = {
+                "holidays": holidays,
+                "children": page,
+            }
+            serializer = self.get_serializer(page)
+            return self.get_paginated_response(serializer.data)
+
+        queryset = {
+            "holidays": holidays,
+            "children": queryset,
+        }
+        serializer = self.get_serializer(queryset)
+        return Response(serializer.data)

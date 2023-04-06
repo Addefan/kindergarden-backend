@@ -24,7 +24,7 @@ class SpecialistAdmin(admin.ModelAdmin):
 
     fieldsets = (
         (None, {
-            'fields': ('user', 'position', 'date_of_birth', 'employee_category')
+            'fields': ('user', 'position', 'date_of_birth')
         }),
         ('Основное образование', {
             'fields': ('university_degree', 'university_year', 'university_organization', 'university_speciality',
@@ -35,7 +35,7 @@ class SpecialistAdmin(admin.ModelAdmin):
                        'additional_qualification')
         }),
         ('Профессиональная переподготовка', {
-            'fields': ('retraining_year', 'retraining_organization', 'retraining_program', 'retraining_hours')
+            'fields': ('start_of_retraining', 'completion_of_retraining', 'retraining_organization', 'retraining_program', 'retraining_hours')
         }),
         ('Курсы повышения квалификации более 64 часов (за послдние 3 года)', {
             'fields': ('qualification_gt64_date', 'qualification_gt64_organization', 'qualification_gt64_name',

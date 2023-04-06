@@ -5,6 +5,32 @@ from kindergarten.models import Group, GroupVisit, GroupTask, TaskFile, GroupTas
     CourseEventTaskMark
 
 
+class ParentPermissionMixin(permissions.NoPermissions):
+    parent_actions = ("retrieve", "list")
+    parent_unsafe_actions = ("destroy",)
+    specialist_actions = ("retrieve", "list")
+
+    def has_permission(self, request, view) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.parent_unsafe_actions and self._is_authenticated(
+                request) and request.user.role == 'parent',
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+            self._is_superuser(request)
+        ))
+
+    def has_object_permission(self, request, view, obj: CourseEventTaskMark) -> bool:
+        return any((
+            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
+            view.action in self.parent_unsafe_actions and self._is_authenticated(
+                request) and request.user.role == 'parent' and obj.assignee == request.user,
+            view.action in self.specialist_actions and self._is_authenticated(
+                request) and request.user.role == 'specialist',
+            self._is_superuser(request)
+        ))
+
+
 class VbmappPermissions(permissions.NoPermissions):
     anonymous_actions = ('list', 'retrieve',)
     specialist_actions = ('create', 'update', 'partial_update', 'destroy', 'get_dates')
@@ -161,30 +187,10 @@ class TaskFilePermissions(permissions.NoPermissions):
         ))
 
 
-class TaskMarkPermissions(permissions.NoPermissions):
+class TaskMarkPermissions(ParentPermissionMixin):
     parent_actions = ('retrieve', 'list',)
     parent_unsafe_actions = ('destroy',)
     specialist_actions = ('retrieve', 'list',)
-
-    def has_permission(self, request, view) -> bool:
-        return any((
-            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
-            view.action in self.parent_unsafe_actions and self._is_authenticated(
-                request) and request.user.role == 'parent',
-            view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist',
-            self._is_superuser(request)
-        ))
-
-    def has_object_permission(self, request, view, obj: GroupTaskMark) -> bool:
-        return any((
-            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
-            view.action in self.parent_unsafe_actions and self._is_authenticated(
-                request) and request.user.role == 'parent' and obj.assignee == request.user,
-            view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist',
-            self._is_superuser(request)
-        ))
 
 
 class CourseTaskPermissions(permissions.NoPermissions):
@@ -220,27 +226,41 @@ class CourseTaskPermissions(permissions.NoPermissions):
         return request.user.specialist == obj.course_event.course.specialist
 
 
-class CourseTaskMarkPermissions(permissions.NoPermissions):
+class CourseTaskMarkPermissions(ParentPermissionMixin):
     parent_actions = ('retrieve', 'list',)
     parent_unsafe_actions = ('destroy',)
     specialist_actions = ('retrieve', 'list',)
 
+
+class LessonPermissions(ParentPermissionMixin):
+    parent_actions = ("retrieve", "list",)
+    parent_unsafe_actions = tuple()
+    specialist_actions = ("retrieve", "list", "destroy", "update", "partial_update", "create")
+
+
+class HomeWorkPermissions(ParentPermissionMixin):
+    parent_actions = ("retrieve", "list",)
+    parent_unsafe_actions = tuple()
+    specialist_actions = ("retrieve", "list", "destroy", "update", "partial_update", "create")
+
+
+class LessonCommentPermissions(permissions.NoPermissions):
+    specialist_actions = ("create", "list", "retrieve")
+    specialist_unsafe_actions = ("update", "partial_update", "destroy")
+    parent_actions = ("list", "retrieve")
+
     def has_permission(self, request, view) -> bool:
         return any((
-            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
-            view.action in self.parent_unsafe_actions and self._is_authenticated(
-                request) and request.user.role == 'parent',
-            view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist',
+            view.action in self.specialist_actions and request.user.role == "specialist",
+            view.action in self.specialist_unsafe_actions and request.user.role == "specialist",
+            view.action in self.parent_actions and request.user.role == "parent",
             self._is_superuser(request)
         ))
 
-    def has_object_permission(self, request, view, obj: CourseEventTaskMark) -> bool:
+    def has_object_permission(self, request, view, obj) -> bool:
         return any((
-            view.action in self.parent_actions and self._is_authenticated(request) and request.user.role == 'parent',
-            view.action in self.parent_unsafe_actions and self._is_authenticated(
-                request) and request.user.role == 'parent' and obj.assignee == request.user,
-            view.action in self.specialist_actions and self._is_authenticated(
-                request) and request.user.role == 'specialist',
+            view.action in self.specialist_actions and request.user.role == "specialist",
+            view.action in self.specialist_unsafe_actions and request.user.role == "specialist",
+            view.action in self.parent_actions and request.user.role == "parent",
             self._is_superuser(request)
         ))
