@@ -305,10 +305,10 @@ class LessonCreateSerializer(serializers.ModelSerializer):
 
 
 class LessonSerializer(serializers.ModelSerializer):
-    # group = NotNestedGroupSerializer(read_only=True)
-    # child = NotNestedChildSimpleSerializer(read_only=True)
+    group = NotNestedGroupSerializer(read_only=True, many=True)
+    child = NotNestedChildSimpleSerializer(read_only=True, many=True)
     specialist = NotNestedSpecialistShortSerializer(read_only=True)
-    # comments = NotNestedLessonCommentSerializer(read_only=True)
+    comments = NotNestedLessonCommentSerializer(read_only=True, many=True)
 
     class Meta:
         model = Lesson
