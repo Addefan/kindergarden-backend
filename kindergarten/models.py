@@ -350,7 +350,7 @@ class Lesson(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     specialist = models.ForeignKey(
-        "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True
+        "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True, related_name='lessons'
     )
     is_individual = models.BooleanField(verbose_name="Индивидуальное ли занятие", default=True)
     child = models.ManyToManyField("children.Child", verbose_name="Участники", related_name="lessons", blank=True)

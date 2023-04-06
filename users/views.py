@@ -20,7 +20,7 @@ from rest_framework.views import APIView
 
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
-from kindergarten.models import CourseTimetableEvent
+from kindergarten.models import CourseTimetableEvent, Lesson
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.models import RegistrationCode, AccountConfirm
@@ -298,8 +298,7 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
     def list(self, request: Request, *args, **kwargs):
         try:
             specialist = Specialist.objects.get(user=request.user)
-            timetable_events = CourseTimetableEvent.objects.select_related('course')\
-                .filter(course__specialist=specialist).all()
+            timetable_events = Lesson.objects.filter(specialist=specialist).all()
             serializer = SpecialistTimetableSerializer(timetable_events, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
