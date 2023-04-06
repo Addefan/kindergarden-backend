@@ -298,7 +298,8 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
     def list(self, request: Request, *args, **kwargs):
         try:
             specialist = Specialist.objects.get(user=request.user)
-            timetable_events = Lesson.objects.filter(specialist=specialist).all()
+            timetable_events = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
+                .prefetch_related('group').all()
             serializer = SpecialistTimetableSerializer(timetable_events, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
