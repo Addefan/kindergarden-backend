@@ -676,26 +676,18 @@ class LessonViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 
-    def retrieve(self, request, *args, **kwargs):
-        self.serializer_class = LessonSerializer
-        instance = self.get_object()
-        serializer = self.get_serializer(instance)
-        return Response(serializer.data)
-
     def get_queryset(self):
         if self.request.user.role == 'specialist':
             specialist = Specialist.objects.filter(user_id=self.request.user.id).first()
-            return Lesson.objects.filter(specialist__id=specialist.id).order_by("start_date", "start_time")
+            return self.queryset.filter(specialist__id=specialist.id)
 
         elif self.request.user.role == 'parent':
             children = Child.objects.filter(user__id=self.request.user.id).all()
             group_ids = [child.group_id for child in children]
-            return Lesson.objects.filter(Q(child__in=children) | Q (group__id=group_ids))\
-                .order_by("start_date", "start_time").all()
+            return self.queryset.filter(Q(child__id__in=children) | Q(group__id__in=group_ids)).all()
 
         elif self.request.user.role in ['supervisor', 'superuser']:
-            return Lesson.objects.order_by("start_date", "start_time").all()
-
+            return self.queryset.all()
 
 
 class HomeWorkViewSet(viewsets.ModelViewSet):
