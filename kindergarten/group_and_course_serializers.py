@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from children.serializers import ChildSerializer
+from children.serializers import ChildSerializer, NotNestedChildSerializer
 from kindergarten.models import Group, Course
 from staff.serializers import NotNestedSpecialistSerializer
 
@@ -22,6 +22,14 @@ class GroupSimpleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
         fields = '__all__'
+
+
+class NotNestedGroupSerializer(serializers.ModelSerializer):
+    child_set = NotNestedChildSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Group
+        exclude = ("specialists",)
 
 
 class DashboardGroupSerializer(serializers.ModelSerializer):

@@ -2,14 +2,15 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from children.models import Child
-from children.serializers import ChildSerializer
-from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupSimpleSerializer
+from children.serializers import ChildSerializer, NotNestedChildSerializer, NotNestedChildSimpleSerializer
+from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
     HomeWorkMark, Lesson, HomeWork, Group, LessonComment
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
-from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer
+from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
+    NotNestedSpecialistShortSerializer
 from users.serializers import NotNestedUserSerializer
 
 
@@ -304,14 +305,17 @@ class LessonCreateSerializer(serializers.ModelSerializer):
 
 
 class LessonSerializer(serializers.ModelSerializer):
-    group = GroupSimpleSerializer(read_only=True)
-    child = ChildSerializer(read_only=True)
-    specialist = NotNestedSpecialistSmallSerializer(read_only=True)
-    comments = NotNestedLessonCommentSerializer(read_only=True)
+    # group = NotNestedGroupSerializer(read_only=True)
+    # child = NotNestedChildSimpleSerializer(read_only=True)
+    specialist = NotNestedSpecialistShortSerializer(read_only=True)
+    # comments = NotNestedLessonCommentSerializer(read_only=True)
 
     class Meta:
         model = Lesson
         fields = "__all__"
+
+    def validate(self, attrs):
+        return super(LessonSerializer, self).validate(attrs)
 
 
 class HomeWorkSerializer(serializers.ModelSerializer):

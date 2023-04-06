@@ -19,6 +19,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.generics import get_object_or_404
 
 from children.models import Child
 from core.defaults.exceptions import DateParseException
@@ -661,7 +662,8 @@ class CourseTaskMarkViewSet(viewsets.ModelViewSet):
 
 
 class LessonViewSet(viewsets.ModelViewSet):
-    queryset = Lesson.objects
+    queryset = Lesson.objects.prefetch_related("child").prefetch_related("group")\
+        .prefetch_related("comments").select_related("home_work")
 
     authentication_classes = (TokenAuthentication,)
     permission_classes = (LessonPermissions,)
@@ -672,8 +674,24 @@ class LessonViewSet(viewsets.ModelViewSet):
 
     def retrieve(self, request, *args, **kwargs):
         self.serializer_class = LessonSerializer
-        instance = self.get_object()
-        serializer = self.get_serializer(instance)
+        inst_id = self.kwargs.get("pk")
+        inst = None
+        if request.user.role == 'specialist':
+            specialist = Specialist.objects.filter(user_id=self.request.user.id).first()
+            inst = get_object_or_404(Lesson, specialist__id=specialist.id, id=inst_id)
+
+        elif request.user.role == 'parent':
+            children = Child.objects.filter(user__id=self.request.user.id).all()
+            group_ids = [child.group_id for child in children]
+            inst = get_object_or_404(Lesson, Q(child__id__in=children) | Q(group__id__in=group_ids), Q(id=inst_id))
+
+        elif request.user.role in ['supervisor', 'superuser']:
+            inst = get_object_or_404(Lesson, id=inst_id)
+        serializer = self.get_serializer(inst)
+        try:
+            _ = serializer.data
+        except Exception as e:
+            print(f"{type(e)} --- {e}")
         return Response(serializer.data)
 
     def get_queryset(self):

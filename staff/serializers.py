@@ -82,6 +82,13 @@ class NotNestedSpecialistSmallSerializer(serializers.ModelSerializer):
         fields = ('id', 'user', 'position')
 
 
+class NotNestedSpecialistShortSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Specialist
+        fields = "__all__"
+
+
 class FeedbackCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):

@@ -28,6 +28,13 @@ class NotNestedChildSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class NotNestedChildSimpleSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Child
+        exclude = ("user", "medcomission_scan", "disability_scan", "address_official", "registration_scan", "pmpk")
+
+
 class ChildRetrieveSerializer(serializers.ModelSerializer):
     group_visits = serializers.IntegerField()
     group_truancies = serializers.IntegerField()

@@ -372,7 +372,6 @@ class HomeWork(models.Model):
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
 
 
-
 class HomeWorkMark(models.Model):
     home_work = models.ForeignKey("Lesson", related_name="home_work_mark", on_delete=models.CASCADE)
     mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
@@ -397,4 +396,3 @@ class LessonComment(models.Model):
     class Meta:
         verbose_name = 'Комментарий к уроку'
         verbose_name_plural = 'Комментарии к урокам'
-
