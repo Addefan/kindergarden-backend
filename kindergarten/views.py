@@ -671,6 +671,10 @@ class LessonViewSet(viewsets.ModelViewSet):
     ordering_fields = ("start_date", "start_time")
     ordering = ("start_date", "start_time")
 
+    def list(self, request, *args, **kwargs):
+        self.serializer_class = LessonSerializer
+        return super(LessonViewSet, self).list(request, *args, **kwargs)
+
     def retrieve(self, request, *args, **kwargs):
         self.serializer_class = LessonSerializer
         inst_id = self.kwargs.get("pk")
