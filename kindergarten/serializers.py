@@ -319,7 +319,19 @@ class LessonSerializer(serializers.ModelSerializer):
 
 
 class HomeWorkSerializer(serializers.ModelSerializer):
-    lesson = LessonSerializer(read_only=True)
+    lesson = NotNestedLessonSerializer(read_only=True)
+
+    class Meta:
+        model = HomeWork
+        fields = "__all__"
+
+
+class HomeWorkCreateSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        return super(HomeWorkCreateSerializer, self).validate(attrs)
+
+    def create(self, validated_data):
+        return super(HomeWorkCreateSerializer, self).create(validated_data)
 
     class Meta:
         model = HomeWork

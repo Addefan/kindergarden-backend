@@ -43,7 +43,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
-    LessonCommentViewSerializer, LessonCreateSerializer
+    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -708,11 +708,19 @@ class LessonViewSet(viewsets.ModelViewSet):
 
 
 class HomeWorkViewSet(viewsets.ModelViewSet):
-    queryset = HomeWork.objects
+    queryset = HomeWork.objects.select_related("lesson")
 
     authentication_classes = (TokenAuthentication,)
     permission_classes = (HomeWorkPermissions,)
-    serializer_class = HomeWorkSerializer
+    serializer_class = HomeWorkCreateSerializer
+
+    def list(self, request, *args, **kwargs):
+        self.serializer_class = HomeWorkSerializer
+        return super(HomeWorkViewSet, self).list(request, *args, **kwargs)
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = HomeWorkSerializer
+        return super(HomeWorkViewSet, self).retrieve(request, *args, **kwargs)
 
 
 class LessonCommentViewSet(viewsets.ModelViewSet):
