@@ -9,6 +9,19 @@ class UserAnswerSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class FilteredListSurveyResultSerializer(serializers.ListSerializer):
+    user_answers = UserAnswerSerializer(many=True)
+
+    def to_representation(self, data):
+        if self.context.get('child_id'):
+            data = data.filter(child=self.context['child_id'])
+        return super(FilteredListSurveyResultSerializer, self).to_representation(data)
+
+    class Meta:
+        model = SurveyResult
+        fields = '__all__'
+
+
 class SurveyResultSerializer(serializers.ModelSerializer):
     user_answers = UserAnswerSerializer(many=True)
 
@@ -17,8 +30,32 @@ class SurveyResultSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class FilteredSurveyResultSerializer(serializers.ModelSerializer):
+    user_answers = UserAnswerSerializer(many=True)
+
+    class Meta:
+        model = SurveyResult
+        list_serializer_class = FilteredListSurveyResultSerializer
+        fields = '__all__'
+
+
 class SurveySerializer(serializers.ModelSerializer):
     survey_results = SurveyResultSerializer(many=True)
+
+    class Meta:
+        model = Survey
+        fields = '__all__'
+
+
+class FilteredSurveySerializer(serializers.ModelSerializer):
+    survey_results = FilteredSurveyResultSerializer(many=True)
+
+
+    def get_survey_results_serializer(self, obj):
+        serializer_context = {'child_id': self.context.get('child_id') }
+        survey_results = SurveyResult.objects.filter(survey=obj).all()
+        serializer = FilteredSurveyResultSerializer(survey_results, many=True, context=serializer_context)
+        return serializer.data
 
     class Meta:
         model = Survey

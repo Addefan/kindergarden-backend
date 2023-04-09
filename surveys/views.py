@@ -16,7 +16,8 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey, SurveyResult, UserAnswer
-from surveys.serializers import SurveySerializer, SurveyResultExcelSerializer, SurveySpecialSerializer
+from surveys.serializers import SurveySerializer, SurveyResultExcelSerializer, SurveySpecialSerializer, \
+    FilteredSurveySerializer
 from surveys.services import survey_results_by_dates
 from surveys.tasks import synchronize_surveys_task
 
@@ -43,6 +44,35 @@ class CommonSurveysApiView(APIView):
                 ).group(0)
                 survey['info'] = testing_system.test_export(hash, user_id=request.user.id)
         return Response(data=data)
+
+
+class SurveysApiView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = FilteredSurveySerializer
+
+    @swagger_auto_schema(
+        operation_description='Get survey by id',
+        responses={
+            200: openapi.Response('Successful response', FilteredSurveySerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        survey_id = self.kwargs["survey_id"]
+        child_id = self.kwargs["child_id"]
+        if id is None:
+            surveys = Survey.objects
+            # surveys = Survey.objects.prefetch_related("survey_results").filter(survey_results__child_id=child_id)
+            serializer = FilteredSurveySerializer(surveys, many=True, context={'child_id': child_id})
+            Response(serializer.data)
+
+        # survey_object = Survey.objects.get(id=survey_id)
+        survey_object = Survey.objects.prefetch_related("survey_results").get(id=survey_id)
+        serializer = FilteredSurveySerializer(survey_object, context={'child_id': child_id})
+        print(serializer.data)
+
+        return Response(serializer.data)
 
 
 class PortraitSurveysApiView(APIView):
