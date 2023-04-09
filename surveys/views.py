@@ -70,7 +70,6 @@ class SurveysApiView(APIView):
         # survey_object = Survey.objects.get(id=survey_id)
         survey_object = Survey.objects.prefetch_related("survey_results").get(id=survey_id)
         serializer = FilteredSurveySerializer(survey_object, context={'child_id': child_id})
-        print(serializer.data)
 
         return Response(serializer.data)
 
