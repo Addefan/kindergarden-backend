@@ -83,3 +83,10 @@ class SurveyResultExcelSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserAnswer
         fields = ['question', 'user_answer', 'point_value']
+
+
+class OneSurveyResultSerializer(serializers.ModelSerializer):
+    survey = SurveySerializer()
+    class Meta:
+        model = SurveyResult
+        fields = ['interpretation_results', 'interpretation_percent', 'interpretation_level', 'created_at', 'survey']
