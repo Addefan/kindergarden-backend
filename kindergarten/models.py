@@ -7,11 +7,6 @@ from django.db import models, IntegrityError
 from django.db.models import Q
 
 
-class VisitStatus(models.TextChoices):
-    UNKNOWN_REASON = 'НУ', 'Not attended with unknown reason'
-    KNOWN_REASON = 'НЯ', 'Not attended with known reason'
-
-
 class Group(models.Model):
     logo = models.ImageField(null=True, blank=True, upload_to="kindergarten/group_logos", verbose_name="Логотип")
     name = models.CharField(max_length=255, verbose_name="Название")
@@ -51,27 +46,27 @@ class Group(models.Model):
 class GroupVisit(models.Model):
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_visits")
     date = models.DateField(verbose_name="Дата")
-    status = models.CharField(max_length=2, choices=VisitStatus.choices, verbose_name="Статус")
+    status = models.CharField(max_length=2, verbose_name="Статус")
 
     class Meta:
         verbose_name = "Посещение"
         verbose_name_plural = "Посещения"
 
     def __str__(self):
-        return f"Пропуск занятия в группе [{self.child}, {self.date}, {self.get_status_display()}]"
+        return f"Пропуск занятия в группе [{self.child}, {self.date}, {self.status}]"
 
 
 class IndividualVisit(models.Model):
     child = models.ForeignKey('children.Child', on_delete=models.CASCADE, verbose_name="Ребенок")
     course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE, verbose_name="Курс")
-    status = models.CharField(max_length=2, choices=VisitStatus.choices, verbose_name="Статус")
+    status = models.CharField(max_length=2, verbose_name="Статус")
 
     class Meta:
         verbose_name = "Индивидуальное посещение"
         verbose_name_plural = "Индивидуальные посещения"
 
     def __str__(self):
-        return f"Пропуск занятия [{self.child.credentials}, {self.course_event.start.date()},{self.get_status_display()}]"
+        return f"Пропуск занятия [{self.child.credentials}, {self.course_event.start.date()},{self.status}]"
 
 
 class Course(models.Model):
