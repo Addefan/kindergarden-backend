@@ -17,7 +17,7 @@ from core.serializers import ExceptionSerializer
 from surveys.gateways import testing_system_gateway
 from surveys.models import Survey, SurveyResult, UserAnswer
 from surveys.serializers import SurveySerializer, SurveyResultExcelSerializer, SurveySpecialSerializer, \
-    FilteredSurveySerializer
+    FilteredSurveySerializer, OneSurveyResultSerializer
 from surveys.services import survey_results_by_dates
 from surveys.tasks import synchronize_surveys_task
 
@@ -202,3 +202,24 @@ class SurveyResultExcelView(XLSXFileMixin, ReadOnlyModelViewSet):
                                    point_value=sum([user_answer.point_value for user_answer in queryset]))
         data.append(ordered_dict)
         return Response(data)
+
+
+class SurveyResultAPIView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = OneSurveyResultSerializer
+
+    @swagger_auto_schema(
+        operation_description='Get survey result by id',
+        responses={
+            200: openapi.Response('Successful response', OneSurveyResultSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        survey_id = self.kwargs["survey_id"]
+
+        survey_object = SurveyResult.objects.get(id=survey_id)
+        serializer = OneSurveyResultSerializer(survey_object)
+
+        return Response(serializer.data)
