@@ -343,6 +343,7 @@ class CourseEventTaskMark(models.Model):
 
 class Lesson(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
+    purpose = models.CharField(max_length=255, verbose_name="Цель занятия", default="Цель занятия")
     description = models.TextField(verbose_name="Описание")
     specialist = models.ForeignKey(
         "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True, related_name='lessons'
