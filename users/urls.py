@@ -12,4 +12,5 @@ urlpatterns = [
     path('profile/', views.ProfileAPIView.as_view()),
     path('profile/specialist/', views.ProfileSpecialistAPIView.as_view()),
     path('profile/specialist/timetable/', views.SpecialistTimetableAPIView.as_view({'get': 'list'})),
+    path('profile/specialist/timetable/export/', views.SpecialistTimetableExportExcelAPIView.as_view({'get': 'list'})),
 ]

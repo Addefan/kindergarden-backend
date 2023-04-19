@@ -6,6 +6,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
 from django.shortcuts import redirect
 from django.utils import timezone
+from drf_excel.renderers import XLSXRenderer
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets, status, mixins
@@ -25,7 +26,8 @@ from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.models import RegistrationCode, AccountConfirm
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
-    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer, SpecialistTimetableSerializer
+    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer, SpecialistTimetableSerializer, \
+    SpecialistTimetableExportExcelSerializer
 from users.services import update_specialist_experience
 from users.tasks import send_smtp
 
@@ -301,6 +303,53 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
             timetable_events = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
                 .prefetch_related('group').all()
             serializer = SpecialistTimetableSerializer(timetable_events, many=True)
+            return Response(data=serializer.data)
+        except ObjectDoesNotExist:
+            raise Http404()
+
+
+class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.GenericViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsSpecialist,)
+    renderer_classes = (XLSXRenderer,)
+    filename = 'my_export.xlsx'
+    serializer_class = SpecialistTimetableExportExcelSerializer
+
+    column_header = {
+        'titles': [
+            'Дата',
+            'Время',
+            'Название',
+            'ФИО или группа'
+        ],
+        'column_width': [15, 15, 50, 50],
+        'height': 15,
+    }
+
+    body = {
+        'alignment': {
+            'horizontal': 'center',
+            'vertical': 'center',
+            'wrapText': True,
+            'shrink_to_fit': True,
+        },
+        'height': 15
+    }
+
+    @swagger_auto_schema(
+        operation_description='Current user specialist timetable',
+        responses={
+            200: openapi.Response('Successful response', SpecialistTimetableSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+
+        }
+    )
+    def list(self, request: Request, *args, **kwargs):
+        try:
+            specialist = Specialist.objects.get(user=request.user)
+            timetable_events = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
+                .prefetch_related('group').all()
+            serializer = SpecialistTimetableExportExcelSerializer(timetable_events, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()

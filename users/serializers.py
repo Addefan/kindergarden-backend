@@ -132,3 +132,28 @@ class SpecialistTimetableSerializer(serializers.ModelSerializer):
     class Meta:
         model = Lesson
         fields = '__all__'
+
+
+class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
+    # child = ChildWithGroupSerializer(many=True)
+    # group = NotNestedGroupSerializer(many=True)
+
+    group_or_child = serializers.SerializerMethodField('get_group_or_child')
+    time = serializers.SerializerMethodField('get_time')
+    date = serializers.SerializerMethodField('get_date')
+
+    def get_time(self, obj):
+        return 'c ' + obj.start_time.strftime('%H:%M') + ' по ' + obj.finish_time.strftime('%H:%M')
+
+    def get_date(self, obj):
+        return obj.start_date.strftime("%d.%m.%Y")
+
+    def get_group_or_child(self, obj):
+        if len(obj.child.all()) > len(obj.group.all()):
+            child = obj.child.all()[0]
+            return child.last_name or '' + " " + child.first_name or '' + ' ' + child.patronymic or ''
+        return obj.group.all()[0].name
+
+    class Meta:
+        model = Lesson
+        fields = ['date', 'time', 'title', 'group_or_child']
