@@ -300,9 +300,16 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
     def list(self, request: Request, *args, **kwargs):
         try:
             specialist = Specialist.objects.get(user=request.user)
-            timetable_events = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
-                .prefetch_related('group').all()
-            serializer = SpecialistTimetableSerializer(timetable_events, many=True)
+            start_date = request.query_params.get('start_date')
+            end_date = request.query_params.get('end_date')
+
+            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
+                .prefetch_related('group').order_by('start_date')
+
+            queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
+            queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset
+
+            serializer = SpecialistTimetableSerializer(queryset, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()
@@ -312,7 +319,7 @@ class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.Gene
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsSpecialist,)
     renderer_classes = (XLSXRenderer,)
-    filename = 'my_export.xlsx'
+    filename = 'export.xlsx'
     serializer_class = SpecialistTimetableExportExcelSerializer
 
     column_header = {
@@ -339,7 +346,7 @@ class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.Gene
     @swagger_auto_schema(
         operation_description='Current user specialist timetable',
         responses={
-            200: openapi.Response('Successful response', SpecialistTimetableSerializer),
+            200: openapi.Response('Successful response', SpecialistTimetableExportExcelSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
 
         }
@@ -347,9 +354,16 @@ class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.Gene
     def list(self, request: Request, *args, **kwargs):
         try:
             specialist = Specialist.objects.get(user=request.user)
-            timetable_events = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
-                .prefetch_related('group').all()
-            serializer = SpecialistTimetableExportExcelSerializer(timetable_events, many=True)
+            start_date = request.query_params.get('start_date')
+            end_date = request.query_params.get('end_date')
+
+            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
+                .prefetch_related('group').order_by('start_date').all()
+
+            queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
+            queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset
+
+            serializer = SpecialistTimetableExportExcelSerializer(queryset, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()
