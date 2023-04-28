@@ -132,10 +132,11 @@ class VbmappSecondLevel(models.Model):
     game = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Игра")
     social_skills = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Социальные навыки")
     imitation = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Имитация")
-    echo = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Эхо")
     fhk_difference = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Различение по ФХК")
     intra_verbal_skills = models.PositiveSmallIntegerField(default=0, validators=min_max,
                                                            verbose_name="Интра-вербальные навыки")
+    in_group_behavior = \
+        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение в группе")
     linguistic = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Лингвистика")
 
     class Meta:
@@ -170,6 +171,7 @@ class VbmappThirdLevel(models.Model):
     in_group_behavior = \
         models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение в группе")
     linguistic = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Лингвистика")
+    math = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Математика")
 
     @property
     def points(self):
