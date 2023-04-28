@@ -137,7 +137,7 @@ DATABASES = {
         "USER": env("DB_USER", "ds"),
         "PASSWORD": env("DB_PASSWORD", "ds"),
         "HOST": env("DB_HOST", "localhost"),
-        "PORT": "5432",
+        "PORT": env("DB_PORT", "5432"),
     }
 }
 
@@ -207,7 +207,9 @@ else:
         "http://asd.kpfu.ru",
         "https://asd.kpfu.ru",
         "http://localhost:3000",
-        "http://localhost:8000"
+        "http://localhost:3001",
+        "http://localhost:8000",
+        "http://localhost:8001",
     )
 
 # smtp
