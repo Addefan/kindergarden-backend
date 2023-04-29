@@ -130,24 +130,6 @@ class PortraitSurveysByChildIdApiView(APIView):
         return Response(data=data)
 
 
-class SynchronizeSurveysApiView(APIView):
-    permission_classes = (AllowAny, )
-
-    @swagger_auto_schema(
-        operation_description='Synchronize surveys',
-        responses={
-            200: openapi.Response('Successful response'),
-            400: openapi.Response('Bad request response'),
-        }
-    )
-    def get(self, request, **kwargs):
-        result = synchronize_surveys_task()
-        if result:
-            return Response(data={'status': 200})
-        else:
-            return Response(data={'status': 500})
-
-
 class SurveyResultExcelView(XLSXFileMixin, ReadOnlyModelViewSet):
     serializer_class = SurveyResultExcelSerializer
     renderer_classes = (XLSXRenderer,)
