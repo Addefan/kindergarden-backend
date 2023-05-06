@@ -8,7 +8,7 @@ from core import settings
 class TestingSystemGateway:
     def __init__(self, base_url: str):
         if base_url:
-            self._client = httpx.Client(base_url=base_url)
+            self._client = httpx.Client(base_url=base_url, follow_redirects=True)
         else:
             self._client = None
 
