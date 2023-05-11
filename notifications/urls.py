@@ -1,6 +1,6 @@
 from django.urls import path
 from django.contrib import admin
-from api import views
+from notifications import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
