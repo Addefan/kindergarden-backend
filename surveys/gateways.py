@@ -23,7 +23,7 @@ class TestingSystemGateway:
         # eng errors for gitlab ci possible issues with encoding
         if result.status_code != 200:
             raise ValueError(
-                "Can't authorize to test system. Check `SURVEYS_LOGIN` and `SURVEYS_PASSWORD` env variables")
+                f"Can't authorize to test system. {result.status_code} {result.text} Check `SURVEYS_LOGIN`={settings.SURVEYS_LOGIN} and `SURVEYS_PASSWORD`={settings.SURVEYS_PASSWORD} env variables")
 
         surveys_token = result.json().get("user").get("token")
         if not surveys_token:
