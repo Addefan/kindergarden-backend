@@ -1,8 +1,10 @@
 import json
 import pika
+import os
 
 
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost', heartbeat=600, blocked_connection_timeout=300))
+host = os.getenv("BROKER_HOST", "localhost")
+connection = pika.BlockingConnection(pika.ConnectionParameters(host, heartbeat=600, blocked_connection_timeout=300))
 channel = connection.channel()
 
 
