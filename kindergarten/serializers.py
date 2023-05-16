@@ -289,6 +289,9 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
 
 class LessonCreateSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
+        if attrs["start_time"] > attrs["finish_time"]:
+            raise serializers.ValidationError("Неправильно указано время начала и конца")
+
         if attrs["is_individual"]:
             attrs["group"] = tuple()
         else:
