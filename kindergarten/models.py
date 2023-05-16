@@ -147,7 +147,8 @@ class VbmappSecondLevel(models.Model):
     def points(self):
         return sum([bin(i).count("1") for i in
                     [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
-                     self.imitation, self.echo, self.fhk_difference, self.intra_verbal_skills, self.linguistic]])
+                     self.imitation, self.fhk_difference, self.intra_verbal_skills, self.in_group_behavior,
+                     self.linguistic]])
 
     def __str__(self):
         return f"Второй уровень VB-MAPP [{self.vbmapp.id}]"
@@ -178,7 +179,7 @@ class VbmappThirdLevel(models.Model):
         return sum([bin(i).count("1") for i in
                     [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
                      self.reading, self.writing, self.fhk_difference, self.intra_verbal_skills, self.in_group_behavior,
-                     self.linguistic]])
+                     self.linguistic, self.math]])
 
     class Meta:
         verbose_name = "Третий уровень VB-MAPP"
