@@ -264,3 +264,8 @@ class LessonCommentPermissions(permissions.NoPermissions):
             view.action in self.parent_actions and request.user.role == "parent",
             self._is_superuser(request)
         ))
+
+
+class AbsencePermissions(GroupVisitPermissions):
+    parent_permissions = ('list', 'retrieve')
+    designated_actions = ('list', 'retrieve', 'count', 'holidays', 'create', 'update', 'partial_update', 'destroy')

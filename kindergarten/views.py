@@ -28,22 +28,23 @@ from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
     VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
-    CourseTaskMarkFilterSet, LessonCommentFilterSet
+    CourseTaskMarkFilterSet, LessonCommentFilterSet, GroupAbsenceFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson, HomeWork, LessonComment
+    Lesson, HomeWork, LessonComment, GroupAbsence
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
-    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, LessonCommentPermissions
+    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
+    LessonCommentPermissions, AbsencePermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
-    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer
+    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -765,3 +766,31 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
+
+class GroupAbsenceViewSet(viewsets.ModelViewSet):
+    serializer_class = GroupAbsenceSerializer
+
+    permission_classes = (AbsencePermissions,)
+    authentication_classes = (TokenAuthentication,)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', 'child', 'date', 'reasons')
+    ordering_fields = ('id', 'child', 'date',)
+    filterset_class = filters.GroupAbsenceFilterSet
+    ordering = ('id',)
+
+    #def get_queryset(self):
+    #    if self.request.user.role == 'parent':
+    #        return GroupAbsence.objects.filter(child__in=self.request.user.child_set.all())
+    #    else:
+    #        return GroupAbsence.objects
+
+    def list(self, request, *args, **kwargs):
+        self.serializer_class = GroupAbsenceSerializer
+        return super(GroupAbsenceViewSet, self).list(request, *args, **kwargs)
+
+    def retrieve(self, request, *args, **kwargs):
+        self.serializer_class = GroupAbsenceSerializer
+        return super(GroupAbsenceViewSet, self).retrieve(request, *args, **kwargs)
