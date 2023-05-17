@@ -771,7 +771,7 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
 class GroupAbsenceViewSet(viewsets.ModelViewSet):
     serializer_class = GroupAbsenceSerializer
 
-    permission_classes = (AbsencePermissions,)
+    permission_classes = (IsAuthenticated, AbsencePermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -781,16 +781,31 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
     filterset_class = filters.GroupAbsenceFilterSet
     ordering = ('id',)
 
-    #def get_queryset(self):
-    #    if self.request.user.role == 'parent':
-    #        return GroupAbsence.objects.filter(child__in=self.request.user.child_set.all())
-    #    else:
-    #        return GroupAbsence.objects
+    def get_queryset(self):
+        if self.request.user.role == 'parent':
+            return GroupAbsence.objects.filter(child__in=self.request.user.child_set.all())
+        else:
+            return GroupAbsence.objects
 
     def list(self, request, *args, **kwargs):
-        self.serializer_class = GroupAbsenceSerializer
-        return super(GroupAbsenceViewSet, self).list(request, *args, **kwargs)
+        queryset = self.filter_queryset(self.get_queryset())
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            for object in serializer.data:
+                object['reasons'] = object['reasons'].split(',')
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        for object in serializer.data.results:
+            object.reasons = object.reasons.split(',')
+            print(serializer.data)
+        return Response(serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
-        self.serializer_class = GroupAbsenceSerializer
-        return super(GroupAbsenceViewSet, self).retrieve(request, *args, **kwargs)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        for object in serializer.data:
+            object.reasons = object.reasons.split(',')
+        return Response(serializer.data)

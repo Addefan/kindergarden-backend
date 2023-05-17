@@ -107,7 +107,7 @@ class GroupVisitPermissions(permissions.NoPermissions):
         ))
 
     def works_with_group(self, request, obj: GroupVisit):
-        return request.user.specialist in obj.child.group.specialists.allI()
+        return request.user.specialist in obj.child.group.specialists.all()
 
 
 class CourseVisitPermissions(permissions.NoPermissions):
@@ -268,4 +268,4 @@ class LessonCommentPermissions(permissions.NoPermissions):
 
 class AbsencePermissions(GroupVisitPermissions):
     parent_permissions = ('list', 'retrieve')
-    designated_actions = ('list', 'retrieve', 'count', 'holidays', 'create', 'update', 'partial_update', 'destroy')
+    designated_actions = ('list', 'retrieve', 'count', 'create', 'update', 'partial_update', 'destroy')

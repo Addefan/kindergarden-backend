@@ -400,7 +400,7 @@ class LessonComment(models.Model):
 class GroupAbsence(models.Model):
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_absence")
     date = models.DateField(verbose_name="Дата")
-    reasons = models.CharField(max_length=32, verbose_name="Причины")
+    reasons = models.CharField(max_length=127, verbose_name="Причины")
 
     class Meta:
         verbose_name = "Причина отсутствия"
