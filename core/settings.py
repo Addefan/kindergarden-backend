@@ -92,7 +92,8 @@ INSTALLED_APPS = [
     'management',
     'import_export',
     "corsheaders",
-    'surveys'
+    'surveys',
+    'notifications'
 ]
 
 MIDDLEWARE = [
