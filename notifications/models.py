@@ -6,5 +6,5 @@ class Notification(models.Model):
     title = models.CharField(max_length=150, null=False)
     text = models.TextField(null=False)
     created_at = models.DateTimeField(auto_now_add=True)
-    link = models.URLField(null=False)
+    link = models.CharField(max_length=15, null=False)
     is_read = models.BooleanField(default=False, null=True)
