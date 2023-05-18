@@ -147,7 +147,8 @@ class VbmappSecondLevel(models.Model):
     def points(self):
         return sum([bin(i).count("1") for i in
                     [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
-                     self.imitation, self.echo, self.fhk_difference, self.intra_verbal_skills, self.linguistic]])
+                     self.imitation, self.fhk_difference, self.intra_verbal_skills, self.in_group_behavior,
+                     self.linguistic]])
 
     def __str__(self):
         return f"Второй уровень VB-MAPP [{self.vbmapp.id}]"
@@ -178,7 +179,7 @@ class VbmappThirdLevel(models.Model):
         return sum([bin(i).count("1") for i in
                     [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
                      self.reading, self.writing, self.fhk_difference, self.intra_verbal_skills, self.in_group_behavior,
-                     self.linguistic]])
+                     self.linguistic, self.math]])
 
     class Meta:
         verbose_name = "Третий уровень VB-MAPP"
@@ -412,3 +413,16 @@ class LessonComment(models.Model):
     class Meta:
         verbose_name = 'Комментарий к уроку'
         verbose_name_plural = 'Комментарии к урокам'
+
+
+class GroupAbsence(models.Model):
+    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_absence")
+    date = models.DateField(verbose_name="Дата")
+    reasons = models.CharField(max_length=127, verbose_name="Причины")
+
+    class Meta:
+        verbose_name = "Причина отсутствия"
+        verbose_name_plural = "Причины отсутствия"
+
+    def __str__(self):
+        return f"Причина отсутствия на занятии в группе [{self.child}, {self.date}, {self.reasons}]"

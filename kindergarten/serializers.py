@@ -6,7 +6,7 @@ from children.serializers import ChildSerializer, NotNestedChildSerializer, NotN
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork, Group, LessonComment
+    HomeWorkMark, Lesson, HomeWork, Group, LessonComment, GroupAbsence
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
@@ -289,6 +289,9 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
 
 class LessonCreateSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
+        if attrs["start_time"] > attrs["finish_time"]:
+            raise serializers.ValidationError("Неправильно указано время начала и конца")
+
         if attrs["is_individual"]:
             attrs["group"] = tuple()
         else:
@@ -373,4 +376,10 @@ class LessonCommentViewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LessonComment
+        fields = "__all__"
+
+
+class GroupAbsenceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GroupAbsence
         fields = "__all__"

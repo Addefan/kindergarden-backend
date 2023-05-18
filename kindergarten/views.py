@@ -28,22 +28,23 @@ from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
     VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
-    CourseTaskMarkFilterSet, LessonCommentFilterSet
+    CourseTaskMarkFilterSet, LessonCommentFilterSet, GroupAbsenceFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson, HomeWork, LessonComment
+    Lesson, HomeWork, LessonComment, GroupAbsence
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
-    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, LessonCommentPermissions
+    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
+    LessonCommentPermissions, AbsencePermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
-    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer
+    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -765,3 +766,59 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
+
+class GroupAbsenceViewSet(viewsets.ModelViewSet):
+    serializer_class = GroupAbsenceSerializer
+
+    permission_classes = (IsAuthenticated, AbsencePermissions,)
+    authentication_classes = (TokenAuthentication,)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    pagination_class = DefaultPagination
+
+    search_fields = ('=id', 'child', 'date', 'reasons')
+    ordering_fields = ('id', 'child', 'date',)
+    filterset_class = filters.GroupAbsenceFilterSet
+    ordering = ('id',)
+
+    def get_queryset(self):
+        if self.request.user.role == 'parent':
+            return GroupAbsence.objects.filter(child__in=self.request.user.child_set.all())
+        else:
+            return GroupAbsence.objects
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            for object in serializer.data:
+                object['reasons'] = object['reasons'].split(',')
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        for object in serializer.data.results:
+            object.reasons = object.reasons.split(',')
+            print(serializer.data)
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        for object in serializer.data:
+            object.reasons = object.reasons.split(',')
+        return Response(serializer.data)
+
+    def create(self, request, *args, **kwargs):
+        instance = GroupAbsence.objects.filter(child=request.data['child'], date=request.data['date']).first()
+        if instance:
+            serializer = self.get_serializer(instance, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+            return Response(serializer.data)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
