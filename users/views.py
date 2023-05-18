@@ -303,12 +303,14 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
             start_date = request.query_params.get('start_date')
             end_date = request.query_params.get('end_date')
 
+            fields = request.query_params.getlist('fields')
+
             queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
-                .prefetch_related('group').order_by('start_date')
+                .prefetch_related('group').prefetch_related('educational_area')\
+                .prefetch_related('organized_educational_activities').order_by('start_date')
 
             queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
             queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset
-
             serializer = SpecialistTimetableSerializer(queryset, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:

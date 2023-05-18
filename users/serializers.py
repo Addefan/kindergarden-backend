@@ -3,7 +3,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from children.models import Child
-from kindergarten.models import Group, Course, CourseTimetableEvent, Lesson
+from kindergarten.models import Group, Lesson, OrganizedEducationalActivity, EducationalArea
 from parents.serializers import ParentSerializer
 from users.models import RegistrationCode, AccountConfirm
 
@@ -125,19 +125,32 @@ class PasswordSerializer(serializers.Serializer):
     password = serializers.CharField()
 
 
-class SpecialistTimetableSerializer(serializers.ModelSerializer):
-    child = ChildWithGroupSerializer(many=True)
-    group = NotNestedGroupSerializer(many=True)
-
+class OrganizedEducationalActivitySerializer(serializers.ModelSerializer):
     class Meta:
-        model = Lesson
+        model = OrganizedEducationalActivity
         fields = '__all__'
 
 
-class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
-    # child = ChildWithGroupSerializer(many=True)
-    # group = NotNestedGroupSerializer(many=True)
+class EducationalAreaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EducationalArea
+        fields = '__all__'
 
+
+class SpecialistTimetableSerializer(serializers.ModelSerializer):
+    child = ChildWithGroupSerializer(many=True, required=False)
+    group = NotNestedGroupSerializer(many=True, required=False)
+    educational_area = EducationalAreaSerializer(many=False, required=False)
+    organized_educational_activities = OrganizedEducationalActivitySerializer(many=True, required=False)
+
+    class Meta:
+        model = Lesson
+        fields = ['title', 'description', 'specialist', 'is_individual', 'child', 'group', 'start_date', 'start_time',
+                  'finish_time', 'created_at', 'updated_at', 'educational_area', 'organized_educational_activities']
+        extra_kwargs = {field: {'required': False} for field in fields}
+
+
+class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     group_or_child = serializers.SerializerMethodField('get_group_or_child')
     time = serializers.SerializerMethodField('get_time')
     date = serializers.SerializerMethodField('get_date')
