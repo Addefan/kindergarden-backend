@@ -345,7 +345,6 @@ class CourseEventTaskMark(models.Model):
 
 class Lesson(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
-    purpose = models.CharField(max_length=255, verbose_name="Цель занятия", default="Цель занятия")
     description = models.TextField(verbose_name="Описание")
     specialist = models.ForeignKey(
         "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True, related_name='lessons'
@@ -359,6 +358,25 @@ class Lesson(models.Model):
 
     created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
+
+    educational_area = models.ForeignKey(
+        'EducationalArea', related_name='lessons', null=False, on_delete=models.DO_NOTHING
+    )
+
+
+class EducationalArea(models.Model):
+    title = models.CharField(max_length=255, verbose_name="Название", null=False)
+
+
+class OrganizedEducationalActivity(models.Model):
+    title = models.CharField(max_length=255, verbose_name="Название", null=False)
+    theme = models.CharField(max_length=255, verbose_name="Тема", null=False)
+    purpose = models.TextField(verbose_name='Цель', null=False)
+    literature = models.TextField(verbose_name='Литература', null=False)
+
+    lesson = models.ForeignKey(
+        'Lesson', related_name='organized_educational_activities', on_delete=models.DO_NOTHING, null=False
+    )
 
 
 class HomeWork(models.Model):
