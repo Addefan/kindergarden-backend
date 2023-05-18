@@ -395,3 +395,16 @@ class LessonComment(models.Model):
     class Meta:
         verbose_name = 'Комментарий к уроку'
         verbose_name_plural = 'Комментарии к урокам'
+
+
+class GroupAbsence(models.Model):
+    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_absence")
+    date = models.DateField(verbose_name="Дата")
+    reasons = models.CharField(max_length=127, verbose_name="Причины")
+
+    class Meta:
+        verbose_name = "Причина отсутствия"
+        verbose_name_plural = "Причины отсутствия"
+
+    def __str__(self):
+        return f"Причина отсутствия на занятии в группе [{self.child}, {self.date}, {self.reasons}]"
