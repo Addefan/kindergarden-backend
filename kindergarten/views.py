@@ -809,3 +809,13 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
         for object in serializer.data:
             object.reasons = object.reasons.split(',')
         return Response(serializer.data)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if GroupAbsence.objects.filter(child=request.data.child, date=request.data.date).exists():
+            self.perform_update(serializer)
+            return Response(serializer.data)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
