@@ -57,8 +57,54 @@ class TestingSystemGateway:
 
         return data
 
+    def create_test(self, name, interpretation_type):
+        result = self._client.post('core/test-new/', json={
+            'name': name,
+            'public': True,
+            'interpretation_type': interpretation_type
+        })
+        return result.json()
+
+    def create_question(self, name, type_, test_id):
+        result = self._client.post('core/question-new/', json={
+            'name': name,
+            'type': type_,
+            'test': test_id
+        })
+        return result.json()
+
+    def create_answer(self, test_hash, question_id, name, is_correct):
+        result = self._client.post(f'core/question-answer/{test_hash}/new/', json={
+            'is_correct': is_correct,
+            'question': question_id,
+            'type': 0,
+            'value': name
+        })
+        return result.json()
+
+    def start_session(self, test_hash):
+        result = self._client.post(f'core/session/start/', json={
+            'test_hash': test_hash
+        })
+        return result.json()
+
+    def close_session(self, session_hash):
+        result = self._client.put(f'core/session/', json={
+            'session_hash': session_hash
+        })
+        return result.json()
+
+    def user_answer(self, test_hash, question_id, session_hash, type_, answer_id):
+        result = self._client.post(f'core/user-question-answer/{test_hash}/{question_id}/', json={
+            'answer': {type_: answer_id},
+            'session_hash': session_hash,
+            'type': type_,
+        })
+        return result.json()
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         return False  # raise on error
 
 
 testing_system_gateway = TestingSystemGateway(base_url=settings.SURVEYS_HOST)
+testing_system_gateway.login()
