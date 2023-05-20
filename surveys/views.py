@@ -130,24 +130,6 @@ class PortraitSurveysByChildIdApiView(APIView):
         return Response(data=data)
 
 
-class SynchronizeSurveysApiView(APIView):
-    permission_classes = (AllowAny, )
-
-    @swagger_auto_schema(
-        operation_description='Synchronize surveys',
-        responses={
-            200: openapi.Response('Successful response'),
-            400: openapi.Response('Bad request response'),
-        }
-    )
-    def get(self, request, **kwargs):
-        result = synchronize_surveys_task()
-        if result:
-            return Response(data={'status': 200})
-        else:
-            return Response(data={'status': 500})
-
-
 class SurveyResultExcelView(XLSXFileMixin, ReadOnlyModelViewSet):
     serializer_class = SurveyResultExcelSerializer
     renderer_classes = (XLSXRenderer,)
@@ -204,22 +186,65 @@ class SurveyResultExcelView(XLSXFileMixin, ReadOnlyModelViewSet):
         return Response(data)
 
 
-class SurveyResultAPIView(APIView):
+class SurveyResultsAPIView(APIView):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
-    serializer_class = OneSurveyResultSerializer
+    serializer_class = SurveySerializer(many=True)
 
     @swagger_auto_schema(
-        operation_description='Get survey result by id',
+        operation_description='Get survey results by child_id',
         responses={
             200: openapi.Response('Successful response', OneSurveyResultSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
         }
     )
     def get(self, request, *args, **kwargs):
-        survey_id = self.kwargs["survey_id"]
+        child_id = self.kwargs["child_id"]
 
-        survey_object = SurveyResult.objects.get(id=survey_id)
-        serializer = OneSurveyResultSerializer(survey_object)
+        survey_object = SurveyResult.objects.filter(child_id=child_id)
+        serializer = SurveySerializer(survey_object, many=True)
 
         return Response(serializer.data)
+
+
+class SurveyResultsAPIView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = SurveySerializer(many=True)
+
+    @swagger_auto_schema(
+        operation_description='Get survey results by child_id',
+        responses={
+            200: openapi.Response('Successful response', OneSurveyResultSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        child_id = self.kwargs["child_id"]
+
+        survey_object = SurveyResult.objects.filter(child_id=child_id)
+        serializer = SurveySerializer(survey_object, many=True)
+
+        return Response(serializer.data)
+
+
+class SurveyResultsAPIView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = SurveySerializer(many=True)
+
+    @swagger_auto_schema(
+        operation_description='Get survey results by child_id',
+        responses={
+            200: openapi.Response('Successful response', OneSurveyResultSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        child_id = self.kwargs["child_id"]
+
+        survey_object = SurveyResult.objects.filter(child_id=child_id)
+        serializer = SurveySerializer(survey_object, many=True)
+
+        return Response(serializer.data)
+

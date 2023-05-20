@@ -1,31 +1,14 @@
-stages:
-  - deploy
-
-deploy:
-  stage: deploy
-  only:
-    - develop
+docker-build-master:
+  # Official docker image.
+  image: docker:latest
+  stage: build
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
   script:
-    # Скрипт сборки указан внутри системы и
-    # никаких дополнительных настроек не требуется
-    - echo
-  tags:
-    - a.uenv.ru
-    - unienv_deploy
-  environment:
-    name: UniEnv
-    url: http://a.uenv.ru
-
-deploy_prod:
-  stage: deploy
-  script:
-    - docker-compose -f deploy/docker-compose.prod.yml -p ds build
-    - docker-compose -f deploy/docker-compose.prod.yml -p ds rm -f
-    - docker-compose -f deploy/docker-compose.prod.yml -p ds up -d
-  tags:
-    - docker
-    - sel_dis_prod
-  variables:
-    VIRTUAL_HOST: api-asd.kpfu.ru
+    - docker build . -t kinder_backend
+    - docker tag kinder_backend "$CI_REGISTRY_IMAGE"
+    - docker push "$CI_REGISTRY_IMAGE"
   only:
     - master
