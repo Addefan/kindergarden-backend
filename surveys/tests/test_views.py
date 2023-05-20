@@ -67,11 +67,16 @@ class SurveyTest(TestCase):
 
         synchronize_surveys_task()
 
-    def test_one(self):
+    def test_synchronization(self):
         self.run_test()
         self.assertEqual(len(self.survey.survey_results.all()), 1)
 
-    def test_two(self):
+    def test_synchronization_work_correctly(self):
         self.run_test()
         survey_result = self.survey.survey_results.first()
         self.assertEqual(survey_result.user_answers.first().user_answer, 'Вариант 1')
+
+    # def test_synchronization_is_right(self):
+    #     self.run_test()
+    #     survey_result = self.survey.survey_results.first()
+    #     self.assertEqual(survey_result.user_answers.first().user_answer, 'Вариант 1')
