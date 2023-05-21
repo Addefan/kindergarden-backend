@@ -235,7 +235,8 @@ class CourseTaskMarkPermissions(ParentPermissionMixin):
 class LessonPermissions(ParentPermissionMixin):
     parent_actions = ("retrieve", "list",)
     parent_unsafe_actions = tuple()
-    specialist_actions = ("retrieve", "list", "destroy", "update", "partial_update", "create")
+    specialist_actions = ("retrieve", "list", "destroy", "update", "partial_update", "create",
+                          'get_educational_activities', 'delete_educational_activities', 'post_educational_activities')
 
 
 class HomeWorkPermissions(ParentPermissionMixin):

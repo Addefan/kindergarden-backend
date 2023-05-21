@@ -6,12 +6,12 @@ from children.serializers import ChildSerializer, NotNestedChildSerializer, NotN
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork, Group, LessonComment, GroupAbsence
+    HomeWorkMark, Lesson, HomeWork, Group, LessonComment, GroupAbsence, OrganizedEducationalActivity
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
     NotNestedSpecialistShortSerializer
-from users.serializers import NotNestedUserSerializer
+from users.serializers import NotNestedUserSerializer, OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
 class InterpretationSerializer(serializers.Serializer):
@@ -307,11 +307,41 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         exclude = ("specialist",)
 
 
+class LessonUpdateSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        start_time = attrs.get('start_time', self.instance.start_time)
+        finish_time = attrs.get('finish_time', self.instance.finish_time)
+        if start_time > finish_time:
+            raise serializers.ValidationError("Неправильно указано время начала и конца")
+
+        is_individual = attrs.get('is_individual')
+        if is_individual is None:
+            return super(LessonUpdateSerializer, self).validate(attrs)
+        if is_individual:
+            attrs["group"] = tuple()
+        else:
+            attrs["child"] = tuple()
+        return super(LessonUpdateSerializer, self).validate(attrs)
+
+    class Meta:
+        model = Lesson
+        exclude = ("specialist",)
+        extra_kwargs = {
+            'title': {'required': False},
+            'description': {'required': False},
+            'start_date': {'required': False},
+            'start_time': {'required': False},
+            'finish_time': {'required': False},
+            'educational_area': {'required': False}
+        }
+
+
 class LessonSerializer(serializers.ModelSerializer):
     group = NotNestedGroupSerializer(read_only=True, many=True)
     child = NotNestedChildSimpleSerializer(read_only=True, many=True)
     specialist = NotNestedSpecialistShortSerializer(read_only=True)
     comments = NotNestedLessonCommentSerializer(read_only=True, many=True)
+    educational_area = EducationalAreaSerializer(many=False, required=False)
 
     class Meta:
         model = Lesson

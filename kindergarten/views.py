@@ -33,7 +33,7 @@ from kindergarten.group_and_course_serializers import GroupSerializer, Dashboard
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson, HomeWork, LessonComment, GroupAbsence
+    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
     CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
@@ -44,10 +44,12 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
-    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer
+    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
+    LessonUpdateSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
+from users.serializers import OrganizedEducationalActivitySerializer
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -663,7 +665,7 @@ class CourseTaskMarkViewSet(viewsets.ModelViewSet):
 
 
 class LessonViewSet(viewsets.ModelViewSet):
-    queryset = Lesson.objects.prefetch_related("child").prefetch_related("group")
+    queryset = Lesson.objects.prefetch_related("child").prefetch_related("group").prefetch_related('educational_area')
 
     authentication_classes = (TokenAuthentication,)
     permission_classes = (LessonPermissions,)
@@ -710,6 +712,54 @@ class LessonViewSet(viewsets.ModelViewSet):
 
         elif self.request.user.role in ['supervisor', 'superuser']:
             return self.queryset.all()
+
+    def get_serializer_class(self):
+        if self.action == 'update':
+            return LessonUpdateSerializer
+        else:
+            return super(LessonViewSet, self).get_serializer_class()
+
+    @swagger_auto_schema(
+        operation_description='Get all educational activities for lesson',
+        responses={
+            200: openapi.Response('Successful response', OrganizedEducationalActivitySerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+        }
+    )
+    def get_educational_activities(self, request, pk):
+        queryset = OrganizedEducationalActivity.objects.filter(lesson_id=pk)
+        serializer = OrganizedEducationalActivitySerializer(queryset, many=True)
+        return Response(data=serializer.data)
+
+    @swagger_auto_schema(
+        operation_description='Create educational activities for lesson',
+        responses={
+            200: openapi.Response('Successful response', OrganizedEducationalActivitySerializer(many=True)),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+        }
+    )
+    def post_educational_activities(self, request, pk):
+        data = request.data
+        for obj in data:
+            obj['lesson'] = pk
+        serializer = OrganizedEducationalActivitySerializer(data=data, many=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(data=serializer.data)
+
+    @swagger_auto_schema(
+        operation_description='Delete educational activity for lesson',
+        responses={
+            200: openapi.Response('Successful response'),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+        }
+    )
+    def delete_educational_activities(self, request, pk, educational_activity_id):
+        OrganizedEducationalActivity.objects.filter(id=educational_activity_id, lesson_id=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class HomeWorkViewSet(viewsets.ModelViewSet):
