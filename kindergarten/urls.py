@@ -28,4 +28,8 @@ urlpatterns = [
     path('', include(router.urls)),
     path('dashboard/', views.DashboardView.as_view()),
     path('courses/<int:course_id>/events/', views.CourseTimetableEventsViewSet.as_view()),
+    path('lesson/<int:pk>/educational_activities/<int:educational_activity_id>/',
+         views.LessonViewSet.as_view({'delete': 'delete_educational_activities'}), name='delete_educational_activities'),
+    path('lesson/<int:pk>/educational_activities/',
+         views.LessonViewSet.as_view({'get': 'get_educational_activities', 'post': 'post_educational_activities'})),
 ]
