@@ -505,8 +505,9 @@ class CustomRenderer(XLSXRenderer):
                 initial_column_count = column_count
                 for obj in field.value:
                     column_count = initial_column_count
-                    for value in obj.values():
-                        self.ws.cell(row_count, column_count, value)
+                    for key, value in obj.items():
+                        field = self._drf_to_xlsx_field(key, value)
+                        field.cell(self.ws, row_count, column_count)
                         column_count += 1
                     self.ws.row_dimensions[row_count].height = body.get("height", 40)
                     row_count += 1
@@ -596,6 +597,8 @@ class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.Gene
             specialist = Specialist.objects.get(user=request.user)
             start_date = request.query_params.get('start_date')
             end_date = request.query_params.get('end_date')
+
+            fields = request.query_params.getlist('fields')
 
             queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
                 .prefetch_related('group').order_by('start_date').all()
