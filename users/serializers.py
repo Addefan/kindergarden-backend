@@ -145,8 +145,9 @@ class SpecialistTimetableSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Lesson
-        fields = ['title', 'description', 'specialist', 'is_individual', 'child', 'group', 'start_date', 'start_time',
-                  'finish_time', 'created_at', 'updated_at', 'educational_area', 'organized_educational_activities']
+        fields = ['id', 'title', 'description', 'specialist', 'is_individual', 'child', 'group', 'start_date',
+                  'start_time', 'finish_time', 'created_at', 'updated_at', 'educational_area',
+                  'organized_educational_activities']
         extra_kwargs = {field: {'required': False} for field in fields}
 
 
@@ -154,6 +155,12 @@ class EducationalAreaExportExcelSerializer(serializers.ModelSerializer):
     class Meta:
         model = EducationalArea
         fields = ['title']
+
+
+class OrganizedEducationalActivityExportExcelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrganizedEducationalActivity
+        fields = ['title', 'theme', 'purpose', 'literature']
 
 
 class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
@@ -180,7 +187,7 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
 
     def get_educational_activities(self, obj):
         educational_activities = OrganizedEducationalActivity.objects.filter(lesson=obj).all()
-        serializer = OrganizedEducationalActivitySerializer(educational_activities, many=True)
+        serializer = OrganizedEducationalActivityExportExcelSerializer(educational_activities, many=True)
         return serializer.data
 
     class Meta:
