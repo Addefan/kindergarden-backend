@@ -33,7 +33,7 @@ from kindergarten.group_and_course_serializers import GroupSerializer, Dashboard
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity
+    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity, EducationalArea
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
     CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
@@ -49,7 +49,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
-from users.serializers import OrganizedEducationalActivitySerializer
+from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -872,3 +872,8 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
         self.perform_create(serializer)
         headers = self.get_success_headers(serializer.data)
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+
+class EducationalAreaViewSet(viewsets.ModelViewSet):
+    serializer_class = EducationalAreaSerializer
+    queryset = EducationalArea.objects.all()

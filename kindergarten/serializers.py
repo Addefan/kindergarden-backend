@@ -292,7 +292,10 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         if attrs["start_time"] > attrs["finish_time"]:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
 
-        if attrs["is_individual"]:
+        is_individual = attrs.get('is_individual')
+        if is_individual is None:
+            return super(LessonCreateSerializer, self).validate(attrs)
+        if is_individual:
             attrs["group"] = tuple()
         else:
             attrs["child"] = tuple()
