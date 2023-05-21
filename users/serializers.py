@@ -150,10 +150,17 @@ class SpecialistTimetableSerializer(serializers.ModelSerializer):
         extra_kwargs = {field: {'required': False} for field in fields}
 
 
+class EducationalAreaExportExcelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EducationalArea
+        fields = ['title']
+
+
 class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     group_or_child = serializers.SerializerMethodField('get_group_or_child')
     time = serializers.SerializerMethodField('get_time')
     date = serializers.SerializerMethodField('get_date')
+    educational_area = EducationalAreaExportExcelSerializer(many=False)
 
     def get_time(self, obj):
         return 'c ' + obj.start_time.strftime('%H:%M') + ' по ' + obj.finish_time.strftime('%H:%M')
@@ -165,8 +172,11 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
         if len(obj.child.all()) > len(obj.group.all()):
             child = obj.child.all()[0]
             return child.last_name or '' + " " + child.first_name or '' + ' ' + child.patronymic or ''
-        return obj.group.all()[0].name
+        groups = obj.group.all()
+        if groups:
+            return obj.group.all()[0].name
+        return ''
 
     class Meta:
         model = Lesson
-        fields = ['date', 'time', 'title', 'group_or_child']
+        fields = ['date', 'time', 'title', 'group_or_child', 'educational_area']

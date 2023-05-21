@@ -24,7 +24,7 @@ from core.serializers import ExceptionSerializer
 from kindergarten.models import CourseTimetableEvent, Lesson
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
-from users.models import RegistrationCode, AccountConfirm
+from users.models import RegistrationCode, AccountConfirm, BaseUser
 from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
     ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer, SpecialistTimetableSerializer, \
     SpecialistTimetableExportExcelSerializer
@@ -329,7 +329,8 @@ class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.Gene
             'Дата',
             'Время',
             'Название',
-            'ФИО или группа'
+            'ФИО или группа',
+            'Образовательная область'
         ],
         'column_width': [15, 15, 50, 50],
         'height': 15,
