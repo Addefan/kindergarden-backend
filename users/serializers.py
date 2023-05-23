@@ -145,8 +145,9 @@ class SpecialistTimetableSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Lesson
-        fields = ['title', 'description', 'specialist', 'is_individual', 'child', 'group', 'start_date', 'start_time',
-                  'finish_time', 'created_at', 'updated_at', 'educational_area', 'organized_educational_activities']
+        fields = ['id', 'title', 'description', 'specialist', 'is_individual', 'child', 'group', 'start_date',
+                  'start_time', 'finish_time', 'created_at', 'updated_at', 'educational_area',
+                  'organized_educational_activities']
         extra_kwargs = {field: {'required': False} for field in fields}
 
 
@@ -156,11 +157,18 @@ class EducationalAreaExportExcelSerializer(serializers.ModelSerializer):
         fields = ['title']
 
 
+class OrganizedEducationalActivityExportExcelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrganizedEducationalActivity
+        fields = ['title', 'theme', 'purpose', 'literature']
+
+
 class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     group_or_child = serializers.SerializerMethodField('get_group_or_child')
     time = serializers.SerializerMethodField('get_time')
     date = serializers.SerializerMethodField('get_date')
     educational_area = EducationalAreaExportExcelSerializer(many=False)
+    educational_activities = serializers.SerializerMethodField('get_educational_activities')
 
     def get_time(self, obj):
         return 'c ' + obj.start_time.strftime('%H:%M') + ' по ' + obj.finish_time.strftime('%H:%M')
@@ -177,6 +185,11 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
             return obj.group.all()[0].name
         return ''
 
+    def get_educational_activities(self, obj):
+        educational_activities = OrganizedEducationalActivity.objects.filter(lesson=obj).all()
+        serializer = OrganizedEducationalActivityExportExcelSerializer(educational_activities, many=True)
+        return serializer.data
+
     class Meta:
         model = Lesson
-        fields = ['date', 'time', 'title', 'group_or_child', 'educational_area']
+        fields = ['date', 'time', 'title', 'group_or_child', 'educational_area', 'educational_activities']
