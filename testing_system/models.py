@@ -1,5 +1,7 @@
 from django.db import models
 
+from .enums import QuestionType
+
 
 class Test(models.Model):
     hash = models.UUIDField()
@@ -16,14 +18,11 @@ class Test(models.Model):
 
 
 class Question(models.Model):
-    class QuestionType(models.TextChoices):
-        SELECT = "select", "Select"
-        MULTISELECT = "multiselect", "Multiselect"
-
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     order = models.IntegerField(verbose_name="Номер")
     name = models.TextField(verbose_name="Формулировка")
-    type = models.CharField(choices=QuestionType.choices, max_length=15, default='select', verbose_name="Тип")
+    type = models.CharField(choices=QuestionType.choices, max_length=15, default=QuestionType.SELECT,
+                            verbose_name="Тип")
 
     class Meta:
         verbose_name = "Вопрос"
@@ -59,7 +58,7 @@ class Answer(models.Model):
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     variant = models.ForeignKey("Variant", on_delete=models.CASCADE, verbose_name="Вариант")
-    variant_text = models.TextField(verbose_name='Текст варианта ответа')
+    variant_text = models.TextField(verbose_name="Текст варианта ответа")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
 
     class Meta:
