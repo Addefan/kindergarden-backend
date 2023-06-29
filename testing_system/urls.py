@@ -15,8 +15,9 @@ Including another URLconf
 """
 from django.urls import path
 
-from testing_system.views import TestCreateView
+from testing_system.views import TestCreateView, TestUpdateView
 
 urlpatterns = [
     path("tests/create/", TestCreateView.as_view(), name="test_create"),
+    path("tests/<int:id>/", TestUpdateView.as_view(), name="test_update"),
 ]

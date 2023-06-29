@@ -5,7 +5,7 @@
     <title>{% if object %}Редактирование{% else %}Создание{% endif %}</title>
 </head>
 <body>
-    <form action="{% url 'test_create' %}" method="post">
+    <form action="{% if object %}{% url 'test_update' object.id %}{% else %}{% url 'test_create' %}{% endif %}" method="post">
         {% csrf_token %}
         {% for field in form %}
             {{ field.label }}
