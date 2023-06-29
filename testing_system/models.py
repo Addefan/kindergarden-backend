@@ -1,10 +1,12 @@
+import uuid
+
 from django.db import models
 
 from .enums import QuestionType
 
 
 class Test(models.Model):
-    hash = models.UUIDField()
+    hash = models.UUIDField(default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=500, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     slug = models.CharField(max_length=500, verbose_name="Системное название", null=True, blank=True)
