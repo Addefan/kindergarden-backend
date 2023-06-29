@@ -4,14 +4,15 @@
 <head>
     <meta charset="UTF-8">
     {% block styles %}
-        <link rel="stylesheet" href="{% static 'testing_system/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'testing_system/css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'testing_system/css/base.css' %}">
     {% endblock %}
     <title>{% block title %}Система тестирования{% endblock %}</title>
 </head>
 <body>
     {% block body %}{% endblock %}
     {% block scripts %}
-        <script src="{% static 'testing_system/bootstrap.bundle.min.js' %}"></script>
+        <script src="{% static 'testing_system/js/bootstrap.bundle.min.js' %}"></script>
     {% endblock %}
 </body>
 </html>

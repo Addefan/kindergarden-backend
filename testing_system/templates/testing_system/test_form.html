@@ -6,14 +6,20 @@
 {% endblock %}
 
 {% block body %}
-    <form action="{% if object %}{% url 'test_update' object.id %}
-                {% else %}{% url 'test_create' %}
-                {% endif %}" method="post">
-        {% csrf_token %}
-        {% for field in form %}
-            {{ field.label }}
-            {{ field }}<br>
-        {% endfor %}
-        <button class="btn btn-primary">{% if object %}Отредактировать{% else %}Создать{% endif %}</button>
-    </form>
+    <div class="container d-flex align-items-center justify-content-center">
+        <form action="{% if object %}{% url 'test_update' object.id %}
+                    {% else %}{% url 'test_create' %}
+                    {% endif %}" method="post" class="w-50 bg-white p-3 rounded rounded-2">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-floating mb-3">
+                    {{ field }}
+                    {{ field.label_tag }}
+                </div>
+            {% endfor %}
+            <div class="text-center">
+                <button class="btn btn-primary mx-auto">{% if object %}Отредактировать{% else %}Создать{% endif %}</button>
+            </div>
+        </form>
+    </div>
 {% endblock %}
