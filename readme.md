@@ -27,7 +27,8 @@
             * `email - super@super.com, password - qwerty123`
         * Родитель
             * `email - t.testov@gmail.com, password - qwerty123`
-7. Запустить скрипт `manage.py` с параметром `runserver`
+7. Запустить скрипт `manage.py` с параметром `create_groups`
+8. Запустить скрипт `manage.py` с параметром `runserver`
 
 Документация к API (пути):
 
