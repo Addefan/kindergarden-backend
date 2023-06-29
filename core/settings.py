@@ -221,26 +221,15 @@ EMAIL_USE_TLS = True
 
 # CELERY STUFF
 CELERY_BROKER_URL = env('BROKER_URL')
-CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND')
-CELERY_ACCEPT_CONTENT = ['application/json']
-CELERY_TIMEZONE = 'Europe/Moscow'
-CELERY_BEAT_SCHEDULE = {
-    'synchronize-surveys-every-hour': {
-        'task': 'surveys.tasks.synchronize_surveys_task',
-        'schedule': crontab(),
-        'args': (),
-    },
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    'is_secure': os.environ.get("CELERY_BROKER_IS_SECURE", 'false').lower() == 'true'
 }
+CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
 
 sentry_sdk.init(
     dsn=env('SENTRY_DSN'),
     environment=env('SENTRY_ENVIRONMENT', 'staging'),
     integrations=[DjangoIntegration()],
-
-    # Set traces_sample_rate to 1.0 to capture 100%
-    # of transactions for performance monitoring.
-    # We recommend adjusting this value in production.
-    traces_sample_rate=1.0,
 
     # If you wish to associate users to errors (assuming you are using
     # django.contrib.auth) you may enable sending PII data.
@@ -253,3 +242,13 @@ SURVEYS_LOGIN = env('SURVEYS_LOGIN')
 SURVEYS_PASSWORD = env('SURVEYS_PASSWORD')
 
 HASH_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "loggers": {
+        "celery_yandex_serverless.django": {
+            "level": "INFO",
+        },
+    },
+}
