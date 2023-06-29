@@ -1,17 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{% if object %}Редактирование{% else %}Создание{% endif %}</title>
-</head>
-<body>
-    <form action="{% if object %}{% url 'test_update' object.id %}{% else %}{% url 'test_create' %}{% endif %}" method="post">
+{% extends 'testing_system/base.html' %}
+
+{% block title %}
+    {% if object %}Редактирование теста
+    {% else %}Создание теста{% endif %}
+{% endblock %}
+
+{% block body %}
+    <form action="{% if object %}{% url 'test_update' object.id %}
+                {% else %}{% url 'test_create' %}
+                {% endif %}" method="post">
         {% csrf_token %}
         {% for field in form %}
             {{ field.label }}
             {{ field }}<br>
         {% endfor %}
-        <button>Создать</button>
+        <button class="btn btn-primary">{% if object %}Отредактировать{% else %}Создать{% endif %}</button>
     </form>
-</body>
-</html>
+{% endblock %}
