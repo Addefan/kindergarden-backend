@@ -1,21 +1,6 @@
 stages:
   - deploy
 
-deploy:
-  stage: deploy
-  only:
-    - develop
-  script:
-    # Скрипт сборки указан внутри системы и
-    # никаких дополнительных настроек не требуется
-    - echo
-  tags:
-    - a.uenv.ru
-    - unienv_deploy
-  environment:
-    name: UniEnv
-    url: http://a.uenv.ru
-
 deploy_prod:
   stage: deploy
   script:
@@ -111,4 +96,4 @@ deploy_cloud:
     # (обычно менять не нужно, но если что, он находится здесь)
     - unienv_shared
   only:
-    - feature/deploy_yc  # изменить
+    - develop
