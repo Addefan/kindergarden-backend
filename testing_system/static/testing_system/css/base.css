@@ -9,3 +9,7 @@ body {
 .container {
     height: 100vh;
 }
+
+.error-message {
+    font-size: 13px;
+}

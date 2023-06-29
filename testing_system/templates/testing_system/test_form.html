@@ -15,6 +15,12 @@
                 <div class="form-floating mb-3">
                     {{ field }}
                     {{ field.label_tag }}
+                    {% if field.errors.0 %}
+                        <script>
+                            document.querySelector(`#id_{{ field.name }}`).classList.add('is-invalid');
+                        </script>
+                        <p class="text-danger text-center error-message mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
                 </div>
             {% endfor %}
             <div class="text-center">
