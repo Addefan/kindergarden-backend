@@ -1,0 +1,31 @@
+{% extends 'testing_system/base.html' %}
+
+{% block title %}
+    {% if object %}Редактирование теста
+    {% else %}Создание теста{% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="container d-flex align-items-center justify-content-center">
+        <form action="{% if object %}{% url 'test_update' object.id %}
+                    {% else %}{% url 'test_create' %}
+                    {% endif %}" method="post" class="w-50 bg-white p-3 rounded rounded-2">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-floating mb-3">
+                    {{ field }}
+                    {{ field.label_tag }}
+                    {% if field.errors.0 %}
+                        <script>
+                            document.querySelector(`#id_{{ field.name }}`).classList.add('is-invalid');
+                        </script>
+                        <p class="text-danger text-center error-message mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="text-center">
+                <button class="btn btn-primary mx-auto">{% if object %}Отредактировать{% else %}Создать{% endif %}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

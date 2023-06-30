@@ -94,3 +94,4 @@ uWSGI==2.0.21
 celery-yandex-serverless==0.1.2
 botocore==1.29.131
 boto3==1.26.131
+python-slugify~=8.0.1

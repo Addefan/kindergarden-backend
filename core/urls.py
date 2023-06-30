@@ -61,6 +61,7 @@ urlpatterns = [
     path('', lambda request: redirect('admin:index')),
     path("api/v1/worker/<str:key>/", worker_view_factory(app)),
     path("api/v1/timer_worker/<str:key>/", timer_worker_view),
+    path("testing_system/", include('testing_system.urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
