@@ -1,0 +1,22 @@
+{% extends "testing_system/base.html" %}
+{% block body %}
+    <table>
+        <tr>
+            <th>Название</th>
+            <th>Автор</th>
+            <th>Дата создания</th>
+            <th>Дата обновления</th>
+            <th>Функции</th>
+        </tr>
+        {% for test in tests %}
+            <tr>
+                <td>{{ test.name }}</td>
+                <td>{{ test.author }}</td>
+                <td>{{ test.created_at }}</td>
+                <td>{{ test.updated_at }}</td>
+                <td></td>
+            </tr>
+        {% endfor %}
+    </table>
+
+{% endblock %}

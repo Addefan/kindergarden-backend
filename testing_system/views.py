@@ -33,3 +33,4 @@ class TestUpdateView(TestMixin, UpdateView):
 class TestListView(ListView):
     context_object_name = "tests"
     model = Test
+    template_name = "testing_system/test_list.html"
