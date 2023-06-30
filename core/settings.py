@@ -34,7 +34,7 @@ FRONTEND_HOST = env('FRONTEND_HOST')
 SECRET_KEY = env('SECRET_KEY', 'django-insecure-secret-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env("DEBUG", "false").lower() == "true"
+DEBUG = env("DEBUG", "false").lower() == "false"
 
 ALLOWED_HOSTS = ['*']
 
