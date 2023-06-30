@@ -4,6 +4,7 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from users.enums import BaseUserRole
 # Create your models here.
 from users.utils import get_tomorrow
 
@@ -26,13 +27,6 @@ class UserManager(BaseUserManager):
 
 
 class BaseUser(AbstractUser):
-    class BaseUserRole(models.TextChoices):
-        SUPERUSER = 'superuser', 'Суперпользователь'
-        ADMIN = 'admin', 'Администратор'
-        SUPERVISOR = 'supervisor', 'Руководитель'
-        PARENT = 'parent', 'Родитель'
-        SPECIALIST = 'specialist', 'Специалист'
-
     email = models.EmailField(unique=True, verbose_name="Эл. почта")
     username = models.CharField(max_length=150, null=True, blank=True, default=None, verbose_name="Имя пользователя")
     first_name = models.CharField(max_length=255, null=False, blank=False, verbose_name="Имя")
@@ -47,11 +41,11 @@ class BaseUser(AbstractUser):
 
     @property
     def is_staff(self):
-        return self.role in [self.BaseUserRole.ADMIN, self.BaseUserRole.SUPERVISOR, self.BaseUserRole.SUPERUSER]
+        return self.role in [BaseUserRole.ADMIN, BaseUserRole.SUPERVISOR, BaseUserRole.SUPERUSER]
 
     @property
     def is_superuser(self):
-        return self.role == self.BaseUserRole.SUPERUSER
+        return self.role == BaseUserRole.SUPERUSER
 
     @property
     def is_active(self):

@@ -34,7 +34,7 @@ FRONTEND_HOST = env('FRONTEND_HOST')
 SECRET_KEY = env('SECRET_KEY', 'django-insecure-secret-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env("DEBUG", "false").lower() == "true"
+DEBUG = env("DEBUG", "true").lower() == "true"
 
 ALLOWED_HOSTS = ['*']
 
@@ -138,7 +138,7 @@ DATABASES = {
         "USER": env("DB_USER", "ds"),
         "PASSWORD": env("DB_PASSWORD", "ds"),
         "HOST": env("DB_HOST", "localhost"),
-        "PORT": "5432",
+        "PORT": env("DB_PORT", "5432"),
     }
 }
 
