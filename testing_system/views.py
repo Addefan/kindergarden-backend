@@ -1,5 +1,5 @@
 from django.urls import reverse_lazy, reverse
-from django.views.generic import CreateView, UpdateView
+from django.views.generic import CreateView, UpdateView, ListView
 
 from testing_system.forms import TestForm
 from testing_system.models import Test
@@ -28,3 +28,8 @@ class TestCreateView(TestMixin, CreateView):
 
 class TestUpdateView(TestMixin, UpdateView):
     ...
+
+
+class TestListView(ListView):
+    context_object_name = "tests"
+    model = Test
