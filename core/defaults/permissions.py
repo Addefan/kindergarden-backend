@@ -1,6 +1,6 @@
 from rest_framework import permissions
 
-from users.models import BaseUser
+from users.enums import BaseUserRole
 
 
 class NoPermissions(permissions.BasePermission):
@@ -27,32 +27,34 @@ class NoPermissions(permissions.BasePermission):
 class IsSpecialist(NoPermissions):
 
     def has_permission(self, request, view) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.SPECIALIST
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.SPECIALIST
 
     def has_object_permission(self, request, view, obj) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.SPECIALIST
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.SPECIALIST
 
 
 class IsParent(NoPermissions):
 
     def has_permission(self, request, view) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.PARENT
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.PARENT
 
     def has_object_permission(self, request, view, obj) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.PARENT
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.PARENT
+
 
 class IsSupervisor(NoPermissions):
 
     def has_permission(self, request, view) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.SUPERVISOR
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.SUPERVISOR
 
     def has_object_permission(self, request, view, obj) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.SUPERVISOR
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.SUPERVISOR
+
 
 class IsSuperuser(NoPermissions):
 
     def has_permission(self, request, view) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.SUPERUSER
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.SUPERUSER
 
     def has_object_permission(self, request, view, obj) -> bool:
-        return self._is_authenticated(request) and request.user.role == BaseUser.BaseUserRole.SUPERUSER
+        return self._is_authenticated(request) and request.user.role == BaseUserRole.SUPERUSER
