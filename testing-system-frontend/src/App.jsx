@@ -2,7 +2,6 @@ import React, {useEffect, useState} from "react";
 import QuestionForm from "./QuestionForm.jsx";
 import "./index.css"
 import Question from "./Question.jsx";
-import questionForm from "./QuestionForm.jsx";
 
 function App() {
   const [isEditingQuestion, setIsEditingQuestion] = useState(false);
@@ -38,15 +37,12 @@ function App() {
   const addQuestion = (text, type) => {
 
     const question = {
-      text: text,
-      type: type
+      text: text, type: type
     }
     fetch('http://localhost:8000/questions', {
-      method: "POST",
-      headers: {
+      method: "POST", headers: {
         "Content-Type": "application/json",
-      },
-      body: JSON.stringify(question)
+      }, body: JSON.stringify(question)
     }).then(r => {
       fetchData()
     })
@@ -56,20 +52,17 @@ function App() {
     setIsEditingQuestion(false);
   }
 
-  return (
-    <div className="questions">
-      <div className="title">Вопросы:</div>
-      {!questions || questions.length === 0 && <p>Здесь пока что нет вопросов</p>}
-      {questions && questions.map((question) => (
-        <Question question={question} deleteQuestion={deleteQuestion} key={question.id}/>
-      ))}
-      {isEditingQuestion && <QuestionForm
-        addQuestion={addQuestion}
-        closeEditing={closeEditing}
-      ></QuestionForm>}
-      {!isEditingQuestion && <button onClick={addForm}>Добавить вопрос</button>}
-    </div>
-  )
+  return (<div className="questions">
+    <div className="title">Вопросы:</div>
+    {!questions || questions.length === 0 && <p>Здесь пока что нет вопросов</p>}
+    {questions && questions.map((question) => (
+      <Question question={question} deleteQuestion={deleteQuestion} key={question.id}/>))}
+    {isEditingQuestion && <QuestionForm
+      addQuestion={addQuestion}
+      closeEditing={closeEditing}
+    ></QuestionForm>}
+    {!isEditingQuestion && <button onClick={addForm}>Добавить вопрос</button>}
+  </div>)
 }
 
 export default App
