@@ -10,5 +10,5 @@ class BaseUserRole(models.TextChoices):
 
 
 GROUPS_FORBIDDEN_ACTIONS = {
-    "parent": ["add_test", "delete_test", "create_test", "change_test", "view_session"],
+    "parent": ["add_test", "delete_test", "change_test", "view_session"],
 }
