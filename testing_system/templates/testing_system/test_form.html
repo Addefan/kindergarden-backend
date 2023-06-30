@@ -6,26 +6,31 @@
 {% endblock %}
 
 {% block body %}
-    <div class="container d-flex align-items-center justify-content-center">
-        <form action="{% if object %}{% url 'test_update' object.id %}
-                    {% else %}{% url 'test_create' %}
-                    {% endif %}" method="post" class="w-50 bg-white p-3 rounded rounded-2">
-            {% csrf_token %}
-            {% for field in form %}
-                <div class="form-floating mb-3">
-                    {{ field }}
-                    {{ field.label_tag }}
-                    {% if field.errors.0 %}
-                        <script>
-                            document.querySelector(`#id_{{ field.name }}`).classList.add('is-invalid');
-                        </script>
-                        <p class="text-danger text-center error-message mt-1">{{ field.errors.0 }}</p>
-                    {% endif %}
+    <div class="container d-flex align-items-center">
+        <div class="w-50 mx-auto">
+            <form action="{% if object %}{% url 'test_update' object.id %}
+                        {% else %}{% url 'test_create' %}
+                        {% endif %}" method="post" class="bg-white p-3 rounded rounded-2">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-floating mb-3">
+                        {{ field }}
+                        {{ field.label_tag }}
+                        {% if field.errors.0 %}
+                            <script>
+                                document.querySelector(`#id_{{ field.name }}`).classList.add('is-invalid');
+                            </script>
+                            <p class="text-danger text-center error-message mt-1">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <div class="text-center">
+                    <button class="btn btn-primary mx-auto">{% if object %}Отредактировать{% else %}Создать{% endif %}</button>
                 </div>
-            {% endfor %}
-            <div class="text-center">
-                <button class="btn btn-primary mx-auto">{% if object %}Отредактировать{% else %}Создать{% endif %}</button>
-            </div>
-        </form>
+            </form>
+            {% if object %}
+                <div class="text-end mt-3"><button class="btn btn-outline-primary">Перейти к вопросам <span class="bi bi-arrow-right"></span></button></div>
+            {% endif %}
+        </div>
     </div>
 {% endblock %}
