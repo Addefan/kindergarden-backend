@@ -51,3 +51,14 @@ class TestListView(FilterMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
+    fields = ["name", "author", "created_at", "updated_at", ]
+
+    def get_queryset(self):
+        queryset = super(TestListView, self).get_queryset().order_by(self.request.GET.get("ordering", "name"))
+        return queryset
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return {**super().get_context_data(object_list=object_list,
+                                           **kwargs),
+                "fields": list(map(lambda x: getattr(self.model, x).field, self.fields)),
+                }

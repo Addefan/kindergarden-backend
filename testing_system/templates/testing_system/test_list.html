@@ -2,10 +2,9 @@
 {% block body %}
     <table>
         <thead>
-            <th>Название</th>
-            <th>Автор</th>
-            <th>Дата создания</th>
-            <th>Дата обновления</th>
+            {% for field in fields %}
+                <th>{{ field.verbose_name }}</th>
+            {% endfor %}
             <th>Функции</th>
         </thead>
         <tbody>
@@ -22,6 +21,16 @@
     </table>
     <form>
         {{ form.as_p }}
+        Сортировать по:
+        <select name="ordering">
+            {% for field in fields %}
+                <option value="{{ field.name }}" label="{{ field.verbose_name }}"
+                                {% if field.name == 'name' %}
+                                    selected
+                                {% endif %}>
+                </option>
+            {% endfor %}
+        </select>
         <input type="submit">
     </form>
 {% endblock %}

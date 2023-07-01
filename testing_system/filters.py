@@ -11,6 +11,7 @@ class TestFilterSet(django_filters.FilterSet):
     name = django_filters.CharFilter(field_name="name", lookup_expr="icontains",
                                      label=Test.name.field.verbose_name)
 
+
     class Meta:
         model = Test
         fields = ("created_at", "updated_at", "name")
