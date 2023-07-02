@@ -1,10 +1,11 @@
-from django.db.models import QuerySet
-from django.urls import reverse_lazy, reverse
-from django.views.generic import CreateView, UpdateView, ListView, FormView
+from django.urls import reverse
+from django.views.generic import CreateView, UpdateView, ListView
 
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm
 from testing_system.models import Test
+from testing_system.permissions import IsNotParentTestMixin
+from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
 class TestMixin:
@@ -24,34 +25,23 @@ class TestMixin:
         return self.initial
 
 
-class FilterMixin:
-    def get_filter_backend(self):
-        qs: QuerySet = super().get_queryset()
-        return TestFilterSet(self.request.GET, qs)
-
-    def get_queryset(self):
-        return self.get_filter_backend().qs
-
-    def get_context_data(self, *, object_list=None, **kwargs):
-        return {**super().get_context_data(object_list=object_list,
-                                           **kwargs),
-                "form": self.get_filter_backend().form
-                }
+class TestFilterMixin(BaseFilterMixin):
+    filter_set_class = TestFilterSet
 
 
-class TestCreateView(TestMixin, CreateView):
+class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
     ...
 
 
-class TestUpdateView(TestMixin, UpdateView):
+class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
     ...
 
 
-class TestListView(FilterMixin, ListView):
+class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
-    fields = ["name", "author", "created_at", "updated_at", ]
+    fields = ["name", "author", "created_at", "updated_at"]
 
     def get_ordering(self):
         ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-")\
@@ -61,7 +51,7 @@ class TestListView(FilterMixin, ListView):
     def get_context_data(self, *, object_list=None, **kwargs):
         return {**super().get_context_data(object_list=object_list,
                                            **kwargs),
-                "fields": list(map(lambda x: getattr(self.model, x).field, self.fields)),
+                "fields": self.get_fields_from_model(),
                 "ordering": self.request.GET.get("ordering", "name"),
                 "type": self.request.GET.get("type", "asc")
                 }

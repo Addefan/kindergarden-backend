@@ -3,6 +3,7 @@ from django import forms
 from django.db.models import Q
 
 from testing_system.models import Test
+from testing_system.utils import LookupGenerator
 
 
 class TestFilterSet(django_filters.FilterSet):
@@ -30,9 +31,9 @@ class TestFilterSet(django_filters.FilterSet):
 
     def filter_search(self, queryset, name, value):
         lookup_expr = "icontains"
-
-        name_lookup = "__".join(("name", lookup_expr))
-        description_lookup = "__".join(("description", lookup_expr))
+        lookup_generator: LookupGenerator = LookupGenerator(lookup_expr)
+        name_lookup = lookup_generator.generate_lookup("name")
+        description_lookup = lookup_generator.generate_lookup("description")
 
         return queryset.filter(Q(**{name_lookup: value}) | Q(**{description_lookup: value}))
 
