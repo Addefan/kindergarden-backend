@@ -46,14 +46,14 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
     paginate_by = settings.DEFAULT_PAGE_SIZE
 
     def get_ordering(self):
-        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-")\
+        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
                    + self.request.GET.get("ordering", "name")
         return ordering
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        return {**super().get_context_data(object_list=object_list,
-                                           **kwargs),
-                "fields": self.get_fields_from_model(),
-                "ordering": self.request.GET.get("ordering", "name"),
-                "type": self.request.GET.get("type", "asc")
-                }
+        return {
+            **super().get_context_data(object_list=object_list, **kwargs),
+            "fields": self.get_fields_from_model(),
+            "ordering": self.request.GET.get("ordering", "name"),
+            "type": self.request.GET.get("type", "asc")
+        }

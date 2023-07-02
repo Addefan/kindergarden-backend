@@ -39,7 +39,7 @@ class BaseFilterMixin:
         return self.get_filter_backend().qs
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        return {**super().get_context_data(object_list=object_list,
-                                           **kwargs),
-                "form": self.get_filter_backend().form
-                }
+        return {
+            **super().get_context_data(object_list=object_list, **kwargs),
+            "form": self.get_filter_backend().form
+        }

@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block body %}
-    <div class="test_list_container container-fluid px-3 mx-4 my-3">
+    <div class="test-list-container container-fluid px-3 mx-4 my-3">
         <div class="row">
         <div class="col-md-3 my-3">
             <form class="bg-white p-2 rounded rounded-2 flex-row align-content-center justify-content-center">
@@ -33,7 +33,7 @@
                 </div>
             </form>
         </div>
-        <div class="col-md-9 my-3">
+        <div class="col-md-9 my-3 d-flex flex-column justify-content-center">
             <table class="table table-responsive table-sm table-bordered bg-white">
                 <thead class="table-primary">
                 {% for field in fields %}
@@ -57,19 +57,19 @@
 
                         {% endfor %}
 
-                        <td class="methods_column">
-                            <a href="/testing_system/tests/{{ test.id }}/questions" class="d-block badge bg-warning text-wrap">Изменить вопросы</a>
-                            <a href="" class="d-block badge bg-info text-wrap">Посмотреть ответы</a>
-                            <a href="/testing_system/run_test/{{ test.hash }}" class="d-block badge bg-primary text-wrap">Пройти тест</a>
-                            <a href="" class="d-block badge bg-success text-wrap">Скачать ответы в XLSX</a>
-                            <a href="" class="d-block badge bg-dark text-wrap">Экспорт теста</a>
+                        <td class="methods-column">
+                            <a href="{# TODO insert link here #}" class="d-block badge bg-warning text-wrap">Изменить вопросы</a>
+                            <a href="{# TODO insert link here #}" class="d-block badge bg-info text-wrap">Посмотреть ответы</a>
+                            <a href="{# TODO insert link here #}" class="d-block badge bg-primary text-wrap">Пройти тест</a>
+                            <a href="{# TODO insert link here #}" class="d-block badge bg-success text-wrap">Скачать ответы в XLSX</a>
+                            <a href="{# TODO insert link here #}" class="d-block badge bg-dark text-wrap">Экспорт теста</a>
                         </td>
 
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
-            <ul class="pagination">
+            <ul class="pagination mx-auto">
                 {% if page_obj.has_previous %}
                     <li class="page-item"><a class="page-link"
                                              href="{{ request.get_full_path }}&page={{ page_obj.previous_page_number }}"><</a></li>

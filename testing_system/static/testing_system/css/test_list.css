@@ -1,8 +1,8 @@
-.test_list_container {
+.test-list-container {
     width: calc(100% - 24px) !important;
 }
 
-.methods_column {
+.methods-column {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -10,11 +10,11 @@
     gap: 0.1rem;
 }
 
-.methods_column > a {
+.methods-column > a {
     width: 8rem;
     text-decoration: none;
 }
 
-.methods_column > a:hover {
+.methods-column > a:hover {
     filter: brightness(70%);
 }

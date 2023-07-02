@@ -24,10 +24,7 @@ class TestFilterSet(django_filters.FilterSet):
                                                           ))
     name = django_filters.CharFilter(field_name="name", lookup_expr="icontains",
                                      label=Test.name.field.verbose_name,
-                                     widget=forms.TextInput(
-                                         attrs={"class": "form-control",
-                                                }
-                                     ))
+                                     widget=forms.TextInput(attrs={"class": "form-control"}))
 
     def filter_search(self, queryset, name, value):
         lookup_expr = "icontains"
