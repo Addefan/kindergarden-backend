@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView
 
@@ -42,6 +43,7 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
     model = Test
     template_name = "testing_system/test_list.html"
     fields = ["name", "author", "created_at", "updated_at"]
+    paginate_by = settings.DEFAULT_PAGE_SIZE
 
     def get_ordering(self):
         ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-")\
