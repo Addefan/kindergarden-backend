@@ -1,6 +1,6 @@
 import django_filters
 from django import forms
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 
 from testing_system.models import Test
 from testing_system.utils import LookupGenerator
@@ -33,6 +33,10 @@ class TestFilterSet(django_filters.FilterSet):
         description_lookup = lookup_generator.generate_lookup("description")
 
         return queryset.filter(Q(**{name_lookup: value}) | Q(**{description_lookup: value}))
+
+    def filter_queryset(self, queryset: QuerySet) -> QuerySet:
+        optimized_queryset: QuerySet = queryset.select_related("author")
+        return super(TestFilterSet, self).filter_queryset(optimized_queryset)
 
     class Meta:
         model = Test
