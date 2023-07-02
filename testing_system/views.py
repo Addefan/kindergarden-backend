@@ -56,10 +56,12 @@ class TestListView(FilterMixin, ListView):
     def get_ordering(self):
         ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-")\
                    + self.request.GET.get("ordering", "name")
-        return [ordering]
+        return ordering
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {**super().get_context_data(object_list=object_list,
                                            **kwargs),
                 "fields": list(map(lambda x: getattr(self.model, x).field, self.fields)),
+                "ordering": self.request.GET.get("ordering", "name"),
+                "type": self.request.GET.get("type", "asc")
                 }
