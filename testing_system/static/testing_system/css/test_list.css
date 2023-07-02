@@ -1,0 +1,16 @@
+.methods_column {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.1rem;
+}
+
+.methods_column > a {
+    width: 8rem;
+    text-decoration: none;
+}
+
+.methods_column > a:hover {
+    filter: brightness(70%);
+}

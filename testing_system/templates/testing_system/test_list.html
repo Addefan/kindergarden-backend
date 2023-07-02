@@ -1,4 +1,11 @@
 {% extends "testing_system/base.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'testing_system/css/test_list.css' %}?">
+{% endblock %}
+
 {% block body %}
     <div class="container-fluid px-3 mx-4 my-3" style="width: calc(100% - 24px) !important;">
         <div class="row">
@@ -25,7 +32,7 @@
             </form>
         </div>
         <div class="col-md-9 my-3">
-            <table class="w-auto table table-responsive table-sm table-hover table-bordered bg-white rounded rounded-2">
+            <table class="table table-responsive table-sm table-bordered bg-white">
                 <thead class="table-primary">
                 {% for field in fields %}
                     <th class="text-center align-middle">{{ field.verbose_name }}</th>
@@ -39,7 +46,13 @@
                         <td class="text-center">{{ test.author }}</td>
                         <td class="text-center">{{ test.created_at }}</td>
                         <td class="text-center">{{ test.updated_at }}</td>
-                        <td></td>
+                        <td class="methods_column">
+                            <a href="" class="d-block badge bg-warning text-wrap">Изменить вопросы</a>
+                            <a href="" class="d-block badge bg-info text-wrap">Посмотреть ответы</a>
+                            <a href="" class="d-block badge bg-primary text-wrap">Пройти тест</a>
+                            <a href="" class="d-block badge bg-success text-wrap">Скачать ответы в XLSX</a>
+                            <a href="" class="d-block badge bg-dark text-wrap">Экспорт теста</a>
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>
