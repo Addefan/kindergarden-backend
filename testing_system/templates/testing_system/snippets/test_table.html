@@ -1,0 +1,10 @@
+{% extends "testing_system/snippets/base_table.html" %}
+{% load tests %}
+
+{% block conditions %}
+    {% if field.name == "name" %}
+        <a href="{% url 'test_update' id=item.id %}">{{ item.name }}</a>
+    {% else %}
+        {{ item|getattr:field.name }}
+    {% endif %}
+{% endblock %}

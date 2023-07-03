@@ -1,0 +1,21 @@
+{% load tests %}
+
+<table class="table table-responsive table-sm table-bordered bg-white">
+    <thead class="table-primary">
+    {% for field in fields %}
+        <th class="text-center align-middle">{{ field.verbose_name }}</th>
+    {% endfor %}
+    </thead>
+    <tbody>
+    {% for item in data %}
+        <tr>
+            {% for field in fields %}
+                <td >
+                    {% block conditions %}
+                    {% endblock %}
+                </td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
