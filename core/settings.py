@@ -256,3 +256,8 @@ LOGGING = {
         },
     },
 }
+
+# KFU OAuth settings
+UNIENV_CLIENT_ID = env("UNIENV_CLIENT_ID")
+UNIENV_CLIENT_SECRET = env("UNIENV_CLIENT_SECRET")
+UNIENV_HOST = env("UNIENV_HOST", "https://uenv-core.kpfu.ru")
