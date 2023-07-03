@@ -10,7 +10,7 @@ class DynamicFieldsMixin:
     fields: Iterable[Field] = []
     model: Model = Model
 
-    def get_fields_from_model(self):
+    def get_fields_from_model(self) -> list[Field]:
         """
         Extracts model's fields using `fields` iterable object:
         'name' -> Test.name.field,
@@ -18,6 +18,11 @@ class DynamicFieldsMixin:
         ...
         """
         return list(map(lambda x: getattr(self.model, x).field, self.fields))
+
+    def get_fields_context_data(self) -> dict[str, list[Field]]:
+        return {
+            "fields": self.get_fields_from_model(),
+        }
 
 
 class BaseFilterMixin:

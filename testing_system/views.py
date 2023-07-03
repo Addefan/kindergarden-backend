@@ -34,6 +34,19 @@ class SessionFilterMixin(BaseFilterMixin):
     filter_set_class = SessionFilterSet
 
 
+class OrderingMixin:
+    def get_ordering(self) -> str:
+        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
+                   + self.request.GET.get("ordering", "name")
+        return ordering
+
+    def get_ordering_query_params(self) -> dict[str, str]:
+        return {
+            "ordering": self.request.GET.get("ordering", "name"),
+            "type": self.request.GET.get("type", "asc"),
+        }
+
+
 class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
     ...
 
@@ -42,34 +55,30 @@ class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
     ...
 
 
-class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
+class TestListView(TestFilterMixin, DynamicFieldsMixin, OrderingMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
     fields = ["name", "author", "created_at", "updated_at"]
     paginate_by = settings.DEFAULT_PAGE_SIZE
 
-    def get_ordering(self):
-        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
-                   + self.request.GET.get("ordering", "name")
-        return ordering
-
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
             **super().get_context_data(object_list=object_list, **kwargs),
-            "fields": self.get_fields_from_model(),
-            "ordering": self.request.GET.get("ordering", "name"),
-            "type": self.request.GET.get("type", "asc")
+            **self.get_ordering_query_params(),
+            **self.get_fields_context_data(),
         }
 
 
-class SessionListView(SessionFilterMixin, DynamicFieldsMixin, ListView):
+class SessionListView(SessionFilterMixin, DynamicFieldsMixin, OrderingMixin, ListView):
     context_object_name = "sessions"
     model = Session
+    template_name = "testing_system/session_list.html"
     fields = ["child", "started_at", "interpretation_text"]
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
             **super(SessionListView, self).get_context_data(object_list=object_list, **kwargs),
-            "fields": self.get_fields_from_model(),
+            **self.get_ordering_query_params(),
+            **self.get_fields_context_data(),
         }
