@@ -2,11 +2,11 @@ from django.conf import settings
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView
 
-from testing_system.filters import TestFilterSet
+from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm
 from testing_system.models import Test, Session
 from testing_system.permissions import IsNotParentTestMixin
-from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
+from testing_system.services.mixins import BaseFilterMixin, DynamicFieldsMixin
 
 
 class TestMixin:
@@ -28,6 +28,10 @@ class TestMixin:
 
 class TestFilterMixin(BaseFilterMixin):
     filter_set_class = TestFilterSet
+
+
+class SessionFilterMixin(BaseFilterMixin):
+    filter_set_class = SessionFilterSet
 
 
 class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
@@ -59,7 +63,7 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
         }
 
 
-class SessionListView(DynamicFieldsMixin, ListView):
+class SessionListView(SessionFilterMixin, DynamicFieldsMixin, ListView):
     context_object_name = "sessions"
     model = Session
     fields = ["child", "started_at", "interpretation_text"]

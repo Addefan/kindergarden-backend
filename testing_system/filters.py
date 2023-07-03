@@ -1,9 +1,12 @@
+import re
+
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet
 
-from testing_system.models import Test
-from testing_system.utils import LookupGenerator
+from testing_system.models import Test, Session
+from testing_system.querysets import SessionQuerySet
+from testing_system.services.lookups import LookupGenerator
 
 
 class TestFilterSet(django_filters.FilterSet):
@@ -41,3 +44,28 @@ class TestFilterSet(django_filters.FilterSet):
     class Meta:
         model = Test
         fields = ("search", "created_at", "updated_at", "name",)
+
+
+class SessionFilterSet(django_filters.FilterSet):
+    child = django_filters.CharFilter(label="ФИО ребенка", method="filter_children",
+                                      widget=forms.TextInput(attrs={"class": "form-control"}))
+    started_at = django_filters.DateTimeFromToRangeFilter(field_name="started_at",
+                                                          label=Session.started_at.field.verbose_name,
+                                                          widget=forms.SplitDateTimeWidget(attrs={
+                                                              "type": "datetime-local",
+                                                              "class": "form-control"
+                                                          }))
+
+    def filter_children(self, queryset: SessionQuerySet, name, value):
+        cleaned_value: list[str] = re.split(r"\s+", value.strip())
+        value: str = "".join(cleaned_value)
+
+        lookup_expr = "icontains"
+        lookup_generator = LookupGenerator(lookup_expr)
+        credentials_lookup = lookup_generator.generate_lookup("credentials")
+
+        return queryset.add_credentials().filter(Q(**{credentials_lookup: value}))
+
+    class Meta:
+        model = Session
+        fields = ["started_at", "child"]

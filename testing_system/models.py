@@ -3,6 +3,7 @@ import uuid
 from django.db import models
 
 from .enums import QuestionType
+from .querysets import SessionQuerySet
 
 
 class Test(models.Model):
@@ -44,6 +45,8 @@ class Variant(models.Model):
 
 
 class Session(models.Model):
+    objects = SessionQuerySet.as_manager()
+
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     started_at = models.DateTimeField(verbose_name="Дата прохождения теста")
     ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
