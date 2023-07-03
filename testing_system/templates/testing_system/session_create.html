@@ -1,0 +1,16 @@
+{% extends 'testing_system/base.html' %}
+
+{% block title %}Тестирование{% endblock %}
+
+{% block body %}
+    {{ test.name }}<br>
+    {{ test.description }}<br>
+    {{ child.last_name }} {{ child.first_name }}<br>
+    <form action="{% url 'session_create' uuid=test.hash %}" method="post">
+        {% csrf_token %}
+        {% for question in test.questions.all %}
+            {{ question.name }}<br>
+        {% endfor %}
+        <button>Сохранить ответы</button>
+    </form>
+{% endblock %}

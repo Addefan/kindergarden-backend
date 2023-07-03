@@ -1,10 +1,15 @@
 from django.conf import settings
+from django.db.models import Prefetch
+from django.http import HttpResponse
+from django.shortcuts import render
 from django.urls import reverse
-from django.views.generic import CreateView, UpdateView, ListView
+from django.views import View
+from django.views.generic import CreateView, UpdateView, ListView, TemplateView
 
+from children.models import Child
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm
-from testing_system.models import Test
+from testing_system.models import Test, Question
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
@@ -57,3 +62,13 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
             "ordering": self.request.GET.get("ordering", "name"),
             "type": self.request.GET.get("type", "asc")
         }
+
+
+class SessionCreateView(TemplateView):
+    template_name = "testing_system/session_create.html"
+
+    def get(self, request, uuid: str, *args, **kwargs):
+        child = Child.objects.filter(id=request.GET.get("child_id")).first()
+        test = Test.objects.optimize_for_full_info(test_hash=uuid)
+
+        return self.render_to_response({"test": test, "child": child})
