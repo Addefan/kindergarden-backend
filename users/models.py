@@ -52,7 +52,7 @@ class BaseUser(AbstractUser):
         return self.is_email_confirmed
 
     def __str__(self) -> str:
-        return f"{self.credentials} [{self.get_role_display()}] ({self.id})"
+        return f"{self.credentials}, {self.get_role_display().lower()}"
 
     @property
     def credentials(self):

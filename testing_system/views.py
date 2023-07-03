@@ -1,8 +1,12 @@
-from django.urls import reverse_lazy, reverse
-from django.views.generic import CreateView, UpdateView
+from django.conf import settings
+from django.urls import reverse
+from django.views.generic import CreateView, UpdateView, ListView
 
+from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm
 from testing_system.models import Test
+from testing_system.permissions import IsNotParentTestMixin
+from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
 class TestMixin:
@@ -22,9 +26,34 @@ class TestMixin:
         return self.initial
 
 
-class TestCreateView(TestMixin, CreateView):
+class TestFilterMixin(BaseFilterMixin):
+    filter_set_class = TestFilterSet
+
+
+class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
     ...
 
 
-class TestUpdateView(TestMixin, UpdateView):
+class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
     ...
+
+
+class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
+    context_object_name = "tests"
+    model = Test
+    template_name = "testing_system/test_list.html"
+    fields = ["name", "author", "created_at", "updated_at"]
+    paginate_by = settings.DEFAULT_PAGE_SIZE
+
+    def get_ordering(self):
+        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
+                   + self.request.GET.get("ordering", "name")
+        return ordering
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return {
+            **super().get_context_data(object_list=object_list, **kwargs),
+            "fields": self.get_fields_from_model(),
+            "ordering": self.request.GET.get("ordering", "name"),
+            "type": self.request.GET.get("type", "asc")
+        }

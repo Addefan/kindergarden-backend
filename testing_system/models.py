@@ -11,12 +11,13 @@ class Test(models.Model):
     description = models.TextField(verbose_name="Описание")
     slug = models.SlugField(max_length=500, verbose_name="Системное название (латиница)", null=True, blank=True)
     author = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE, verbose_name="Автор")
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата изменения")
 
     class Meta:
         verbose_name = "Тест"
         verbose_name_plural = "Тесты"
+        ordering = ["name"]
 
 
 class Question(models.Model):

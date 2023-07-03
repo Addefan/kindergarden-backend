@@ -1,0 +1,20 @@
+.test-list-container {
+    width: calc(100% - 24px) !important;
+}
+
+.methods-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.1rem;
+}
+
+.methods-column > a {
+    width: 8rem;
+    text-decoration: none;
+}
+
+.methods-column > a:hover {
+    filter: brightness(70%);
+}
