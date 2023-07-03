@@ -45,8 +45,8 @@ class Variant(models.Model):
 
 class Session(models.Model):
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
-    started_at = models.DateTimeField()
-    ended_at = models.DateTimeField(null=True, blank=True)
+    started_at = models.DateTimeField(verbose_name="Дата прохождения теста")
+    ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     interpretation_text = models.TextField(verbose_name="Текст заключения")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
