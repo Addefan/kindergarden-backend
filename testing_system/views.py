@@ -1,6 +1,7 @@
 from django.conf import settings
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.views.generic import CreateView, UpdateView, ListView
+from django.views.generic import CreateView, UpdateView, ListView, DetailView
 
 from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm
@@ -82,3 +83,15 @@ class SessionListView(SessionFilterMixin, DynamicFieldsMixin, OrderingMixin, Lis
             **self.get_ordering_query_params(),
             **self.get_fields_context_data(),
         }
+
+
+class SessionDetailView(DetailView):
+    context_object_name = "session"
+    model = Session
+    template_name = "testing_system/session_detail.html"
+
+    def get_object(self, queryset=None):
+        test_id: int = self.kwargs.get("test_id")
+        session_id: int = self.kwargs.get("session_id")
+
+        return get_object_or_404(Session, test_id=test_id, id=session_id)

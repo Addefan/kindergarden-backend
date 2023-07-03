@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.urls import reverse
 
 from .enums import QuestionType
 from .querysets import SessionQuerySet
@@ -54,6 +55,9 @@ class Session(models.Model):
     interpretation_text = models.TextField(verbose_name="Текст заключения")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
     score_count = models.IntegerField(verbose_name="Количество баллов")
+
+    def get_absolute_url(self):
+        return reverse("session_detail", kwargs={"test_id": self.test_id, "id": self.id}),
 
     class Meta:
         verbose_name = "Сессия"
