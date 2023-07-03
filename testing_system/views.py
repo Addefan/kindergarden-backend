@@ -1,15 +1,16 @@
+import uuid
+
 from django.conf import settings
-from django.db.models import Prefetch
-from django.http import HttpResponse
-from django.shortcuts import render
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.forms import inlineformset_factory
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.views import View
-from django.views.generic import CreateView, UpdateView, ListView, TemplateView
+from django.views.generic import CreateView, UpdateView, ListView
 
 from children.models import Child
 from testing_system.filters import TestFilterSet
-from testing_system.forms import TestForm
-from testing_system.models import Test, Question
+from testing_system.forms import TestForm, SessionForm, AnswerForm, AnswerFormSet
+from testing_system.models import Test, Question, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
@@ -64,11 +65,28 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
         }
 
 
-class SessionCreateView(TemplateView):
+class SessionCreateView(LoginRequiredMixin, CreateView):
     template_name = "testing_system/session_create.html"
+    form_class = SessionForm
 
-    def get(self, request, uuid: str, *args, **kwargs):
-        child = Child.objects.filter(id=request.GET.get("child_id")).first()
-        test = Test.objects.optimize_for_full_info(test_hash=uuid)
+    def get_context_data(self, **kwargs):
+        full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
+        answers_form_set = AnswerFormSet()
+        for question in full_test_info.questions.all():
+            answers_form_set.forms.append(AnswerForm(prefix=str(uuid.uuid4())[:4], initial={
+                "variants": question.variants.all(),
+                "question": question.name,
+                "type": question.type
+            }))
 
-        return self.render_to_response({"test": test, "child": child})
+        additional_context = {
+            "test_name": full_test_info.name,
+            "test_description": full_test_info.description,
+            "test_uuid": full_test_info.hash,
+            "answers_form_set": answers_form_set,
+            "child": get_object_or_404(Child, id=self.request.GET.get("child_id")),
+        }
+        context = super().get_context_data(**kwargs) | additional_context
+        return context
+
+

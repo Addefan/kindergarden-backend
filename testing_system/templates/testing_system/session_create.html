@@ -3,14 +3,17 @@
 {% block title %}Тестирование{% endblock %}
 
 {% block body %}
-    {{ test.name }}<br>
-    {{ test.description }}<br>
-    {{ child.last_name }} {{ child.first_name }}<br>
-    <form action="{% url 'session_create' uuid=test.hash %}" method="post">
+    <form action="{% url 'session_create' uuid=test_uuid %}" method="post">
         {% csrf_token %}
-        {% for question in test.questions.all %}
-            {{ question.name }}<br>
+        {{ test_name }}<br>
+        {{ test_description }}<br>
+        {{ child.last_name }} {{ child.first_name }}<br>
+
+        {{ form.as_p }}
+        {% for form in answers_form_set %}
+            {{ form.as_p }}
         {% endfor %}
+
         <button>Сохранить ответы</button>
     </form>
 {% endblock %}
