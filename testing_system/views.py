@@ -4,7 +4,7 @@ from django.views.generic import CreateView, UpdateView, ListView
 
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm
-from testing_system.models import Test
+from testing_system.models import Test, Session
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
@@ -56,4 +56,16 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
             "fields": self.get_fields_from_model(),
             "ordering": self.request.GET.get("ordering", "name"),
             "type": self.request.GET.get("type", "asc")
+        }
+
+
+class SessionListView(DynamicFieldsMixin, ListView):
+    context_object_name = "sessions"
+    model = Session
+    fields = ["child", "started_at", "interpretation_text"]
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return {
+            **super(SessionListView, self).get_context_data(object_list=object_list, **kwargs),
+            "fields": self.get_fields_from_model(),
         }

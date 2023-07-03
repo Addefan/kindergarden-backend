@@ -1,0 +1,27 @@
+{% extends "testing_system/base.html" %}
+{% load tests %}
+
+{% block body %}
+    <table class="table table-responsive table-sm table-bordered bg-white">
+        <thead class="table-primary">
+        {% for field in fields %}
+            <th class="text-center align-middle">{{ field.verbose_name }}</th>
+        {% endfor %}
+        </thead>
+        <tbody>
+        {% for session in sessions %}
+            <tr>
+                {% for field in fields %}
+                    <td >
+                        {% if field.name == "child" %}
+                            {{ session|getattr:field.name|getattr:"credentials" }}
+                        {% else %}
+                            {{ session|getattr:field.name }}
+                        {% endif %}
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
