@@ -48,4 +48,4 @@ class AnswerForm(forms.ModelForm):
         fields = ("variant",)
 
 
-AnswerFormSet = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",), extra=0)
+AnswerFormSet = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",), extra=5, max_num=100)

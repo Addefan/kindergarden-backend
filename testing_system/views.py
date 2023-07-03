@@ -3,13 +3,14 @@ import uuid
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import inlineformset_factory
-from django.shortcuts import get_object_or_404
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView
 
 from children.models import Child
 from testing_system.filters import TestFilterSet
-from testing_system.forms import TestForm, SessionForm, AnswerForm, AnswerFormSet
+from testing_system.forms import TestForm, SessionForm, AnswerForm
 from testing_system.models import Test, Question, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
@@ -71,6 +72,8 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
+        AnswerFormSet = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",),
+                                              extra=len(full_test_info.questions.all()), max_num=100)
         answers_form_set = AnswerFormSet()
         for question in full_test_info.questions.all():
             answers_form_set.forms.append(AnswerForm(prefix=str(uuid.uuid4())[:4], initial={
@@ -84,9 +87,17 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
             "test_description": full_test_info.description,
             "test_uuid": full_test_info.hash,
             "answers_form_set": answers_form_set,
-            "child": get_object_or_404(Child, id=self.request.GET.get("child_id")),
         }
         context = super().get_context_data(**kwargs) | additional_context
         return context
 
-
+    def post(self, request, *args, **kwargs):
+        form = self.get_form(self.get_form_class())
+        answers_form_set = AnswerFormSet(request.POST)
+        if form.is_valid and answers_form_set.is_valid():
+            print(form)
+            print(answers_form_set)
+        else:
+            print(form.is_valid())
+            print(answers_form_set.is_valid())
+        return HttpResponse({"ok": "ok"})
