@@ -5,7 +5,7 @@ import Question from "./Question.jsx";
 
 function App() {
   const [isEditingQuestion, setIsEditingQuestion] = useState(false);
-  const [questions, setQuestions] = useState(null)
+  const [questions, setQuestions] = useState([])
 
   function addForm(e) {
     setIsEditingQuestion(true);
@@ -54,8 +54,8 @@ function App() {
 
   return (<div className="questions">
     <div className="title">Вопросы:</div>
-    {!questions || questions.length === 0 && <p>Здесь пока что нет вопросов</p>}
-    {questions && questions.map((question) => (
+    {questions.length === 0 && <p>Здесь пока что нет вопросов</p>}
+    {questions.map((question) => (
       <Question question={question} deleteQuestion={deleteQuestion} key={question.id}/>))}
     {isEditingQuestion && <QuestionForm
       addQuestion={addQuestion}
