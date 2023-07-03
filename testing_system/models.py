@@ -1,11 +1,21 @@
 import uuid
 
 from django.db import models
+from django.db.models import Prefetch, QuerySet
 
 from .enums import QuestionType
 
 
+class TestQuerySet(QuerySet):
+    def optimize_for_full_info(self, test_hash: uuid.uuid4):
+        return self.filter(hash=test_hash)\
+            .prefetch_related(Prefetch("questions", queryset=Question.objects.prefetch_related("variants").all()))\
+            .first()
+
+
 class Test(models.Model):
+    objects = TestQuerySet.as_manager()
+
     hash = models.UUIDField(default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=500, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
@@ -21,7 +31,7 @@ class Test(models.Model):
 
 
 class Question(models.Model):
-    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
+    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="questions")
     order = models.IntegerField(verbose_name="Номер")
     name = models.TextField(verbose_name="Формулировка")
     type = models.CharField(choices=QuestionType.choices, max_length=15, default=QuestionType.SELECT,
@@ -33,7 +43,7 @@ class Question(models.Model):
 
 
 class Variant(models.Model):
-    question = models.ForeignKey(Question, on_delete=models.CASCADE, verbose_name="Вопрос")
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, verbose_name="Вопрос", related_name="variants")
     text = models.TextField(verbose_name="Текст")
     score = models.FloatField(verbose_name="Балл")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
