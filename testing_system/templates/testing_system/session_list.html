@@ -11,10 +11,10 @@
     <div class="test-list-container container-fluid px-3 mx-4 my-3">
         <div class="row">
             <div class="col-md-3 my-3">
-
+                {% include "testing_system/snippets/form_filter/session_form_filter.html" %}
             </div>
             <div class="col-md-9 my-3 d-flex flex-column justify-content-center">
-                {% include "testing_system/snippets/session_table.html" with data=sessions fields=fields %}
+                {% include "testing_system/snippets/table/session_table.html" with data=sessions fields=fields %}
             </div>
         </div>
     </div>
