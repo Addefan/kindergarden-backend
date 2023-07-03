@@ -62,7 +62,8 @@
                             <a href="{# TODO insert link here #}" class="d-block badge bg-info text-wrap">Посмотреть ответы</a>
                             <a href="{# TODO insert link here #}" class="d-block badge bg-primary text-wrap">Пройти тест</a>
                             <a href="{# TODO insert link here #}" class="d-block badge bg-success text-wrap">Скачать ответы в XLSX</a>
-                            <a href="{# TODO insert link here #}" class="d-block badge bg-dark text-wrap">Экспорт теста</a>
+                            <a href="{% url 'export_json' id=test.id %}" class="d-block badge bg-dark text-wrap">
+                                Экспорт теста в формате .json</a>
                         </td>
 
                     </tr>

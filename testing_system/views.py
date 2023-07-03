@@ -1,11 +1,16 @@
+import json
+from tempfile import NamedTemporaryFile
+
 from django.conf import settings
+from django.http import FileResponse
 from django.urls import reverse
-from django.views.generic import CreateView, UpdateView, ListView
+from django.views.generic import CreateView, UpdateView, ListView, DetailView
 
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm
 from testing_system.models import Test
 from testing_system.permissions import IsNotParentTestMixin
+from testing_system.serializers import TestExportImportSerializer
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -57,3 +62,24 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
             "ordering": self.request.GET.get("ordering", "name"),
             "type": self.request.GET.get("type", "asc")
         }
+
+
+class TestExportJSONView(DetailView):
+    model = Test
+    slug_field = "id"
+    slug_url_kwarg = "id"
+    serializer_class = TestExportImportSerializer
+
+    def get_object(self, queryset=None):
+        obj = super().get_object(queryset=queryset)
+        serialized_obj = self.serializer_class(obj)
+        return serialized_obj.data
+
+    def get(self, request, *args, **kwargs):
+        json_string = json.dumps(self.get_object())
+        with NamedTemporaryFile(suffix=".json", delete=False) as tmp:
+            file_path = tmp.name
+            with open(file_path, 'w') as json_file:
+                json_file.write(json_string)
+        response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+        return response
