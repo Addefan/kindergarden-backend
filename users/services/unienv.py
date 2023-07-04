@@ -46,9 +46,10 @@ def login_with_unienv_user_profile(request, unienv_user_profile: dict) -> None:
     if role != "student":
         user, _ = BaseUser.objects.get_or_create(
             email=email,
-            first_name=first_name,
-            last_name=last_name,
-            patronymic=middle_name,
-            role=role,
-        )
-        login(request, user)
+            defaults={
+                'first_name': first_name,
+                'last_name': last_name,
+                'patronymic': middle_name,
+                'role': role,
+            })
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
