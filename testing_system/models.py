@@ -9,8 +9,8 @@ from .enums import QuestionType
 class TestQuerySet(QuerySet):
     def optimize_for_full_info(self, test_hash: uuid.uuid4):
         return self.filter(hash=test_hash)\
-            .prefetch_related(Prefetch("questions", queryset=Question.objects.prefetch_related("variants").all()))\
-            .first()
+            .prefetch_related(Prefetch("questions", queryset=Question.objects.prefetch_related("variants").all()
+                                       .only("id"))).first()
 
 
 class Test(models.Model):
@@ -48,6 +48,9 @@ class Variant(models.Model):
     score = models.FloatField(verbose_name="Балл")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
 
+    def __str__(self):
+        return self.text.capitalize()
+
     class Meta:
         verbose_name = "Вариант ответа"
         verbose_name_plural = "Варианты ответов"
@@ -70,7 +73,7 @@ class Session(models.Model):
 class Answer(models.Model):
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
-    variant = models.ForeignKey("Variant", on_delete=models.CASCADE, verbose_name="Вариант")
+    variant = models.ManyToManyField("Variant", verbose_name="Вариант")
     variant_text = models.TextField(verbose_name="Текст варианта ответа")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
 
