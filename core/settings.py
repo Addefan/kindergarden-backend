@@ -13,11 +13,8 @@ import os
 from os import getenv as env
 from pathlib import Path
 
-import httpx
 import sentry_sdk
-from celery.schedules import crontab
 from corsheaders.defaults import default_headers
-from httpx import Client
 from sentry_sdk.integrations.django import DjangoIntegration
 
 from dotenv import load_dotenv
