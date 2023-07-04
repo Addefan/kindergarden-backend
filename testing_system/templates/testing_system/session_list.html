@@ -4,11 +4,11 @@
 
 {% block styles %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'testing_system/css/test_list.css' %}?">
+    <link rel="stylesheet" href="{% static 'testing_system/css/list.css' %}?">
 {% endblock %}
 
 {% block body %}
-    <div class="test-list-container container-fluid px-3 mx-4 my-3">
+    <div class="list-container container-fluid px-3 mx-4 my-3">
         <div class="row">
             <div class="col-md-3 my-3">
                 {% include "testing_system/snippets/form_filter/session_form_filter.html" %}

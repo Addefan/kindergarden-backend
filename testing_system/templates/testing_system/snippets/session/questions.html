@@ -1,12 +1,13 @@
 {% extends "testing_system/snippets/session/base_container.html" %}
+
 {% load testing_system %}
 
 {% block content %}
     <h3>Ответы</h3>
+    <ol>
     {% for question in questions %}
-        <ol>
             <li>{{ question.name }}</li>
-            <ol>
+            <ol class="ordered-list-with-brackets">
                 {% for variant in question|getattr:"variant_set"|call_function:"all" %}
                     <li class="{% if variant.id in answers|get:question.id|get:"answers" %}fw-bold{% endif %}">
                         {{ variant.text }}
@@ -22,6 +23,6 @@
                 {% endfor %}
 
             </p>
-            </ol>
     {% endfor %}
+    </ol>
 {% endblock %}
