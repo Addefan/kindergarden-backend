@@ -2,13 +2,16 @@ import json
 from tempfile import NamedTemporaryFile
 
 from django.conf import settings
+from django.contrib import messages
 from django.http import FileResponse
+from django.shortcuts import redirect
 from django.urls import reverse
+from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView
 
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm
-from testing_system.models import Test
+from testing_system.models import Test, Question, Variant
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
@@ -83,3 +86,24 @@ class TestExportJSONView(DetailView):
                 json_file.write(json_string)
         response = FileResponse(open(file_path, 'rb'), as_attachment=True)
         return response
+
+
+class TestImportJSONView(IsNotParentTestMixin, View):
+
+    def post(self, request):
+        json_file = self.request.FILES['json_file']
+        if not json_file:
+            messages.error(request, "Загрузите файл в формате *.json")
+        else:
+            data = json.load(json_file)
+            questions_data = data.pop("questions")
+            test = Test.objects.create(name=data["name"], description=data["description"], author=self.request.user)
+            for question_data in questions_data:
+                if question_data["type"] > 1:
+                    continue
+                question_type = "select" if question_data["type"] == 0 else "multiselect"
+                variants_data = question_data.pop("answers")
+                question = Question.objects.create(test=test, type=question_type, name=question_data["name"], order=0)
+                for variant_data in variants_data:
+                    Variant.objects.create(question=question, text=variant_data["value"], score=0, ind_edu_program_text="")
+        return redirect("test_list")
