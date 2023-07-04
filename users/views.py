@@ -28,12 +28,13 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from urllib.parse import urlencode
 
 from django.conf import settings
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten.models import Lesson
-from users.services.unienv import login_with_unienv_user_profile, get_profile, get_token, _get_redirect_uri
+from users.services.unienv import login_with_unienv_user_profile, get_profile, get_token, get_redirect_uri
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.models import RegistrationCode, AccountConfirm
@@ -45,12 +46,14 @@ from users.tasks import send_smtp
 
 
 def get_authorization_start_url(request) -> HttpResponseRedirect:
-    authorization_url = (
-        f"{settings.UNIENV_HOST}/oauth/authorize/?"
-        f"response_type=code&"
-        f"client_id={settings.UNIENV_CLIENT_ID}&"
-        f"redirect_uri={_get_redirect_uri(request)}"
-    )
+    params = {
+        "response_type": "code",
+        "client_id": settings.UNIENV_CLIENT_ID,
+        "redirect_uri": get_redirect_uri(request)
+    }
+
+    query_string = urlencode(params)
+    authorization_url = f"{settings.UNIENV_HOST}/oauth/authorize/?{query_string}"
 
     return HttpResponseRedirect(authorization_url)
 

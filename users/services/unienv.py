@@ -7,7 +7,7 @@ from django.urls import reverse
 from users.models import BaseUser
 
 
-def _get_redirect_uri(request) -> str:
+def get_redirect_uri(request) -> str:
     return request.build_absolute_uri(reverse("oauth_callback"))
 
 
@@ -20,7 +20,7 @@ def get_token(request, code: str) -> str:
             "client_secret": settings.UNIENV_CLIENT_SECRET,
             "grant_type": "authorization_code",
             "code": code,
-            "redirect_uri": _get_redirect_uri(request),
+            "redirect_uri": get_redirect_uri(request),
         },
     )
     response.raise_for_status()
