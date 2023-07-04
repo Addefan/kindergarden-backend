@@ -91,10 +91,8 @@ class TestExportJSONView(DetailView):
 class TestImportJSONView(IsNotParentTestMixin, View):
 
     def post(self, request):
-        json_file = self.request.FILES['json_file']
-        if not json_file:
-            messages.error(request, "Загрузите файл в формате *.json")
-        else:
+        json_file = self.request.FILES.get('json_file', None)
+        if json_file:
             data = json.load(json_file)
             questions_data = data.pop("questions")
             test = Test.objects.create(name=data["name"], description=data["description"], author=self.request.user)
@@ -106,4 +104,7 @@ class TestImportJSONView(IsNotParentTestMixin, View):
                 question = Question.objects.create(test=test, type=question_type, name=question_data["name"], order=0)
                 for variant_data in variants_data:
                     Variant.objects.create(question=question, text=variant_data["value"], score=0, ind_edu_program_text="")
+        else:
+            messages.error(request, "Загрузите файл в формате json")
+
         return redirect("test_list")
