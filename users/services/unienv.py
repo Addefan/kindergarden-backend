@@ -37,11 +37,11 @@ def get_profile(token: str) -> dict:
 
 
 def login_with_unienv_user_profile(request, unienv_user_profile: dict) -> None:
-    role = unienv_user_profile.get("role", None)
-    first_name = unienv_user_profile.get("first_name", None)
-    last_name = unienv_user_profile.get("last_name", None)
-    middle_name = unienv_user_profile.get("middle_name", None)
-    email = unienv_user_profile.get("email", None)
+    role = unienv_user_profile.get("role")
+    first_name = unienv_user_profile.get("first_name")
+    last_name = unienv_user_profile.get("last_name")
+    middle_name = unienv_user_profile.get("middle_name")
+    email = unienv_user_profile.get("email")
 
     if role != "student":
         user, _ = BaseUser.objects.get_or_create(
