@@ -59,7 +59,7 @@ def get_authorization_start_url(request) -> HttpResponseRedirect:
 
 
 @csrf_exempt
-def oauth_callback(request) -> HttpResponseRedirect | JsonResponse:
+def oauth_callback(request) -> HttpResponseRedirect:
     code = request.GET.get('code')
 
     if code:
@@ -68,8 +68,6 @@ def oauth_callback(request) -> HttpResponseRedirect | JsonResponse:
         login_with_unienv_user_profile(request, profile)
 
         return HttpResponseRedirect(f'{settings.FRONTEND_HOST}/groups/')
-    else:
-        return JsonResponse({'message': 'Authorization code is missing.'})
 
 
 class AuthViewSet(viewsets.GenericViewSet):
