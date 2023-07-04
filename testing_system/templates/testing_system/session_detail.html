@@ -1,1 +1,66 @@
 {% extends "testing_system/base.html" %}
+{% load tests %}
+
+{% block body %}
+    <div class="rounded-2 rounded container bg-white mx-auto m-3 p-3 w-50 h-auto">
+        <h3>Информация о тестовой сессии</h3>
+        {% for field in fields %}
+            <p>
+                {% if field.name == "child" %}
+                    ФИО ребенка:
+                {% elif field.name == "test" %}
+                    Название теста:
+                {% else %}
+                    {{ field.verbose_name }}:
+                {% endif %}
+                {% if field.name == "child" %}
+                    {{ session|getattr:field.name|getattr:"credentials" }}
+                {% elif field.name == "test" %}
+                    {{ session|getattr:field.name|getattr:"name" }}
+                {% else %}
+                    {{ session|getattr:field.name }}
+                {% endif %}
+            </p>
+        {% endfor %}
+    </div>
+
+    <div class="rounded-2 rounded bg-white mx-auto m-3 p-3 w-50 h-auto">
+        <h3>Заключение</h3>
+        <p>
+            {{ session.interpretation_text }}
+        </p>
+    </div>
+
+    <div class="rounded-2 rounded container bg-white mx-auto m-3 p-3 w-50 h-auto">
+        <h3>Адаптивная образовательная программа</h3>
+        <p>
+            {{ session.interpretation_text }}
+        </p>
+    </div>
+
+    <div class="rounded-2 rounded container bg-white mx-auto m-3 p-3 w-50 h-auto">
+        <h3>Ответы</h3>
+        {% for question in questions %}
+            <p>{{ question.name }}</p>
+            {% for variant in question|getattr:"variant_set"|call_function:"all" %}
+                <p>
+                {% if variant.id in answers|getattr:question.id|getattr:"answers" %}
+                    <b>{{ variant.text }}</b>
+                {% else %}
+                    {{ variant.text }}
+                {% endif %}
+                </p>
+            {% endfor %}
+            <p>
+                <i>Получено баллов: <b>{{ answers|getattr:question.id|getattr:"total_score"|default:0 }}</b></i>
+            </p>
+            <p>
+                {% for ind_edu_program_text in answers|getattr:question.id|getattr:"ind_edu_program_texts" %}
+                    <p>{{ ind_edu_program_text }}</p>
+                {% endfor %}
+
+            </p>
+        {% endfor %}
+    </div>
+
+{% endblock %}
