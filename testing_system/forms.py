@@ -44,6 +44,9 @@ class AnswerForm(forms.ModelForm):
             question_type=question_type, queryset=Variant.objects.filter(pk__in=answer_variants)
         )
         self.fields["variant"].label = question_name
+        self.label_suffix = ""
+        for attr, value in self.fields.items():
+            self.fields[attr].widget.attrs.update({"class": "form-check-input"})
 
     def clean(self):
         super().clean()

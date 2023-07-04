@@ -1,5 +1,6 @@
 from django import forms
 from django.db.models import QuerySet
+from django.utils.translation import gettext_lazy as _
 
 from testing_system.enums import QuestionType
 
@@ -16,5 +17,5 @@ class QuestionFieldFactory:
                           QuestionType.MULTISELECT: forms.CheckboxSelectMultiple, }
 
         return field_mapping[question_type](
-            queryset=queryset, widget=widget_mapping[question_type]
+            error_messages={"required": _("Выберите вариант ответа")}, queryset=queryset, widget=widget_mapping[question_type]
         )

@@ -3,22 +3,52 @@
 {% block title %}Тестирование{% endblock %}
 
 {% block body %}
-    <form action="{% url 'session_create' uuid=test_uuid %}" method="post">
-        {% csrf_token %}
-        {{ test_name }}<br>
-        {{ test_description }}<br>
-        {{ child.last_name }} {{ child.first_name }}<br>
+    <div class="mx-auto w-50 mt-3 container">
+        <div class="border border-1 border-primary rounded rounded bg-white">
+            <div class="border-top border-4 border-primary p-3 pb-2 rounded">
+                <h6>
+                    <span class="fw-bold">Название</span><br>
+                    <span class="fw-normal">{{ test_name }}</span>
+                </h6>
+                <h6>
+                    <span class="fw-bold">Описание</span><br>
+                    <span class="fw-normal">{{ test_description }}</span>
+                </h6>
+                <h6>
+                    <span class="fw-bold">Ребенок</span><br>
+                    <span class="fw-normal text-capitalize">{{ child.last_name }} {{ child.first_name }}</span>
+                </h6>
+            </div>
+        </div>
+        <form action="{% url 'session_create' uuid=test_uuid %}" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {{ answer_form_set.management_form }}
 
-        {{ form.as_p }}
-        {{ answer_form_set.management_form }}
-        {% for form in answer_form_set %}
-            {% for field in form.visible_fields %}
-                {% if field.name != "DELETE" %}
-                    {{ field.label_tag }}{{ field }}
-                {% endif %}
+            {% for form in answer_form_set %}
+                <div class="bg-white p-3 mt-2 text small rounded border border-1 border-primary">
+                    {% for field in form.visible_fields %}
+                        {% if field.name != "DELETE" %}
+                            <b>{{ field.label_tag }}</b><br>
+                            {% for choice in field %}
+                                {{ choice }}<br>
+                            {% endfor %}
+                        {% endif %}
+                        {% if field.errors %}
+                            <p class="m-0 small text-danger">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    {% endfor %}
+                </div>
             {% endfor %}
-            {% if form.errors %}{{ form.errors.variant.0 }}<br><br>{% endif %}
-        {% endfor %}
-        <button>Сохранить ответы</button>
-    </form>
+            <div class="text-end mt-2 mb-3">
+                <button class="btn btn-primary btn-sm">Сохранить ответы</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        const current_params = new URLSearchParams(location.search);
+        if (!current_params.has('child_id')) {
+            window.history.replaceState(null, null, '?child_id=' + '{{ child.id }}');
+        }
+    </script>
 {% endblock %}

@@ -5,6 +5,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView
 
+from children.models import Child
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet
 from testing_system.models import Test, Session, Answer
@@ -85,13 +86,14 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         formset = form_set_class(form_kwargs={"questions": create_questions_dict(full_info.questions.all())}, data=data)
         return formset
 
-    def get_context_data(self, form=None, formset=None, **kwargs):
+    def get_context_data(self, form=None, formset=None, child=None, **kwargs):
         full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
+        child = Child.objects.filter(pk=self.request.GET.get("child_id")).first() if not child else child
 
         form = SessionForm(data={
             "test": full_test_info.id,
             "started_at": get_current_datetime(),
-            "child": self.request.GET.get("child_id")
+            "child": child
         }) if not form else form
         answer_form_set = self.create_formset(full_test_info) if not formset else formset
 
@@ -101,6 +103,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
             "test_description": full_test_info.description,
             "test_uuid": full_test_info.hash,
             "answer_form_set": answer_form_set,
+            "child": child,
         }
         context = super().get_context_data(**kwargs) | additional_context
         return context
@@ -130,6 +133,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return self.render_to_response(
             self.get_context_data(
                 form=form,
-                formset=formset
+                formset=formset,
+                child=form.cleaned_data["child"],
             )
         )
