@@ -10,10 +10,15 @@
         {{ child.last_name }} {{ child.first_name }}<br>
 
         {{ form.as_p }}
-        {% for form in answers_form_set %}
-            {{ form.as_p }}
+        {{ answer_form_set.management_form }}
+        {% for form in answer_form_set %}
+            {% for field in form.visible_fields %}
+                {% if field.name != "DELETE" %}
+                    {{ field.label_tag }}{{ field }}
+                {% endif %}
+            {% endfor %}
+            {% if form.errors %}{{ form.errors.variant.0 }}<br><br>{% endif %}
         {% endfor %}
-
         <button>Сохранить ответы</button>
     </form>
 {% endblock %}

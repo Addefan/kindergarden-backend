@@ -1,18 +1,22 @@
+import datetime
+import time
 import uuid
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import QuerySet
 from django.forms import inlineformset_factory
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView
 
 from children.models import Child
 from testing_system.filters import TestFilterSet
-from testing_system.forms import TestForm, SessionForm, AnswerForm
+from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet
 from testing_system.models import Test, Question, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
+from testing_system.services import create_questions_dict
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -70,34 +74,66 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
     template_name = "testing_system/session_create.html"
     form_class = SessionForm
 
-    def get_context_data(self, **kwargs):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.object = None
+
+    def get_queryset(self):
+        return Session.objects.all()
+
+    @classmethod
+    def create_formset(cls, full_info: Test.objects.optimize_for_full_info, data=None):
+        form_set_class = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",),
+                                               formset=BaseAnswerFormSet, extra=len(full_info.questions.all()),
+                                               max_num=100)
+        formset = form_set_class(form_kwargs={"questions": create_questions_dict(full_info.questions.all())}, data=data)
+        return formset
+
+    def get_context_data(self, form=None, formset=None, **kwargs):
         full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
-        AnswerFormSet = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",),
-                                              extra=len(full_test_info.questions.all()), max_num=100)
-        answers_form_set = AnswerFormSet()
-        for question in full_test_info.questions.all():
-            answers_form_set.forms.append(AnswerForm(prefix=str(uuid.uuid4())[:4], initial={
-                "variants": question.variants.all(),
-                "question": question.name,
-                "type": question.type
-            }))
+
+        form = SessionForm(
+            data={"test": full_test_info.id, "started_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                  "child": self.request.GET.get("child_id")}) if not form else form
+        answer_form_set = self.create_formset(full_test_info) if not formset else formset
 
         additional_context = {
+            "form": form,
             "test_name": full_test_info.name,
             "test_description": full_test_info.description,
             "test_uuid": full_test_info.hash,
-            "answers_form_set": answers_form_set,
+            "answer_form_set": answer_form_set,
         }
         context = super().get_context_data(**kwargs) | additional_context
         return context
 
     def post(self, request, *args, **kwargs):
         form = self.get_form(self.get_form_class())
-        answers_form_set = AnswerFormSet(request.POST)
-        if form.is_valid and answers_form_set.is_valid():
-            print(form)
-            print(answers_form_set)
+        full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
+        answer_form_set = self.create_formset(full_test_info, request.POST)
+
+        if form.is_valid() and answer_form_set.is_valid():
+            return self.form_valid(form, answer_form_set)
         else:
-            print(form.is_valid())
-            print(answers_form_set.is_valid())
-        return HttpResponse({"ok": "ok"})
+            return self.form_invalid(form, answer_form_set)
+
+    def form_valid(self, form, formset):
+        self.object = form.save(commit=False)
+        self.object.score_count = 0
+        self.object.ended_at = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.object.interpretation_text = ""
+        self.object.ind_edu_program_text = ""
+        self.object.save()
+        for form in formset.forms:
+            form.instance.session = self.object
+            form.instance.test = self.object.test
+            form.save()
+        return redirect(self.get_success_url())
+
+    def form_invalid(self, form, formset):
+        return self.render_to_response(
+            self.get_context_data(
+                form=form,
+                formset=formset
+            )
+        )

@@ -1,9 +1,11 @@
+from itertools import chain
+
 from django import forms
-from django.forms import inlineformset_factory
+from django.forms import inlineformset_factory, BaseFormSet, BaseModelFormSet
 from slugify import slugify
 
 from testing_system.enums import QuestionType
-from testing_system.models import Test, Session, Answer
+from testing_system.models import Test, Session, Answer, Variant
 
 
 class TestForm(forms.ModelForm):
@@ -27,25 +29,51 @@ class TestForm(forms.ModelForm):
 
 
 class SessionForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields:
+            self.fields[field].widget = forms.HiddenInput()
+
     class Meta:
         model = Session
-        fields = ()
+        fields = ("test", "started_at", "child",)
 
 
 class AnswerForm(forms.ModelForm):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, answer_variants, question_type, question_name, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        answer_choices = [(variant.id, variant.text) for variant in self.initial["variants"]]
-        match self.initial["type"]:
+        match question_type:
             case QuestionType.SELECT:
-                self.fields["variant"].widget = forms.RadioSelect(choices=answer_choices)
+                self.fields["variant"] = forms.ModelChoiceField(
+                    queryset=Variant.objects.filter(pk__in=answer_variants),
+                    widget=forms.RadioSelect)
             case QuestionType.MULTISELECT:
-                self.fields["variant"].widget = forms.CheckboxSelectMultiple(choices=answer_choices)
-        self.fields["variant"].label = self.initial["question"]
+                self.fields["variant"] = forms.ModelMultipleChoiceField(
+                    queryset=Variant.objects.filter(pk__in=answer_variants), widget=forms.CheckboxSelectMultiple)
+        self.fields["variant"].label = question_name
+
+    def clean(self):
+        super().clean()
+        # making 'variant' field iterable so that many-to-many relation's saving works properly
+        variant = self.cleaned_data["variant"]
+        self.cleaned_data["variant"] = [variant] if isinstance(variant, Variant) else variant
 
     class Meta:
         model = Answer
         fields = ("variant",)
 
 
-AnswerFormSet = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",), extra=5, max_num=100)
+class BaseAnswerFormSet(BaseModelFormSet):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for form in self.forms:
+            form.empty_permitted = False
+
+    def get_form_kwargs(self, index):
+        kwargs = super().get_form_kwargs(index)
+        question = kwargs["questions"][index]
+        return {
+            "answer_variants": question["variants"],
+            "question_type": question["type"],
+            "question_name": question["name"]
+        }
