@@ -1,5 +1,5 @@
 {% extends "testing_system/snippets/table/base_table.html" %}
-{% load tests %}
+{% load testing_system %}
 
 {% block conditions %}
     <a class="link-underline link-underline-opacity-0 link-dark" href="{% url "session_detail" test_id=item.test_id session_id=item.id %}">
