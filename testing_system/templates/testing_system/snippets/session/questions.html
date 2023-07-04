@@ -4,22 +4,24 @@
 {% block content %}
     <h3>Ответы</h3>
     {% for question in questions %}
-        <p>{{ question.name }}</p>
         <ol>
-            {% for variant in question|getattr:"variant_set"|call_function:"all" %}
-                <li class="{% if variant.id in answers|get:question.id|get:"answers" %}fw-bold{% endif %}">
-                    {{ variant.text }}
-                </li>
-            {% endfor %}
-        </ol>
-        <p class="fst-italic">
-            Получено баллов: <span class="fw-bold">{{ answers|get:question.id|get:"total_score"|default:0 }}</span>
-        </p>
-        <p>
-            {% for ind_edu_program_text in answers|get:question.id|get:"ind_edu_program_texts" %}
-                <p><span class="fst-italic">Адаптивная образовательная программа:</span> {{ ind_edu_program_text }}</p>
-            {% endfor %}
+            <li>{{ question.name }}</li>
+            <ol>
+                {% for variant in question|getattr:"variant_set"|call_function:"all" %}
+                    <li class="{% if variant.id in answers|get:question.id|get:"answers" %}fw-bold{% endif %}">
+                        {{ variant.text }}
+                    </li>
+                {% endfor %}
+            </ol>
+            <p class="fst-italic">
+                Получено баллов: <span class="fw-bold">{{ answers|get:question.id|get:"total_score"|default:0 }}</span>
+            </p>
+            <p>
+                {% for ind_edu_program_text in answers|get:question.id|get:"ind_edu_program_texts" %}
+                    <p><span class="fst-italic">Адаптивная образовательная программа:</span> {{ ind_edu_program_text }}</p>
+                {% endfor %}
 
-        </p>
+            </p>
+            </ol>
     {% endfor %}
 {% endblock %}

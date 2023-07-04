@@ -4,7 +4,7 @@ from django.db import models
 from django.urls import reverse
 
 from .enums import QuestionType
-from .querysets import SessionQuerySet
+from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet
 
 
 class Test(models.Model):
@@ -23,6 +23,8 @@ class Test(models.Model):
 
 
 class Question(models.Model):
+    objects = QuestionQuerySet.as_manager()
+
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     order = models.IntegerField(verbose_name="Номер")
     name = models.TextField(verbose_name="Формулировка")
@@ -62,6 +64,8 @@ class Session(models.Model):
 
 
 class Answer(models.Model):
+    objects = AnswerQuerySet.as_manager()
+
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     variant = models.ForeignKey("Variant", on_delete=models.CASCADE, verbose_name="Вариант")

@@ -40,3 +40,25 @@ class BaseFilterMixin:
             **super().get_context_data(object_list=object_list, **kwargs),
             "form": self.get_filter_backend().form
         }
+
+
+class OrderingMixin:
+    # override this attributes
+    default_ordering_field: str = None
+
+    def get_ordering(self) -> str:
+        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
+                   + self.request.GET.get("ordering", self.default_ordering_field)
+        return ordering
+
+    def get_ordering_query_params(self) -> dict[str, str]:
+        return {
+            "ordering": self.request.GET.get("ordering", "name"),
+            "type": self.request.GET.get("type", "asc"),
+        }
+
+
+class BaseFilterOrderingMixin(BaseFilterMixin, OrderingMixin):
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return super(BaseFilterOrderingMixin, self).get_context_data(object_list=object_list,
+                                                                     **kwargs) | self.get_ordering_query_params()

@@ -1,11 +1,52 @@
-from django.db.models import QuerySet
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.db.models import QuerySet, Sum
 from django.db.models.functions import Concat
 
 
 class SessionQuerySet(QuerySet):
-    def add_credentials(self):
+    def add_credentials(self) -> QuerySet:
         """
         adds new field `credentials` = child.last_name + child.first_name + child.patronymic
         """
         return self.annotate(credentials=Concat("child__last_name", "child__first_name",
                                                 "child__patronymic"))
+
+
+class QuestionQuerySet(QuerySet):
+    def prefetch_variants(self, test_id: int) -> QuerySet:
+        """
+        Prefetches Question's answer variants using test_id for filtering Questions
+        """
+        return self.prefetch_related("variant_set").filter(test_id=test_id)
+
+
+class AnswerQuerySet(QuerySet):
+    def prefetch_answer_values(self):
+        """
+        Fetches some Answer instance values in format like:
+            question_id: int,
+            total_score: float,
+            ind_edu_program_texts: List[str],
+            answers: List[int]
+
+        Example: <QuerySet [{'variant__question_id': 1, 'total_score': 2.0,
+         'ind_edu_program_texts': ['lp', 'av', 'sdsasdad'],
+         'answers': [1, 1, 2]}, {'variant__question_id': 2, 'total_score': 2.0,
+         'ind_edu_program_texts': ['daf'], 'answers': [5]},
+         {'variant__question_id': 3, 'total_score': 4.0, 'ind_edu_program_texts': ['sadasda'], 'answers': [6]}]>
+        """
+        return self.select_related("variant").values(
+            "variant__question_id").annotate(total_score=Sum("variant__score"),
+                                             ind_edu_program_texts=ArrayAgg("ind_edu_program_text"),
+                                             answers=ArrayAgg("variant_id"))
+
+    def get_answers(self) -> dict[int, dict]:
+        """
+        Converts `prefetch_answer_values` method's returned value in convenient format
+        """
+        answers_queryset = self.prefetch_answer_values()
+        answers: dict[int, dict] = {}
+        for query in answers_queryset:
+            key: int = query.pop("variant__question_id")
+            answers[key] = query
+        return answers

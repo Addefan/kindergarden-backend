@@ -1,18 +1,16 @@
 from functools import cache
 
 from django.conf import settings
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import Sum, IntegerField
-from django.db.models.functions import Cast
-from django.http import Http404
+from django.db.models import QuerySet
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView
 
 from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm
+from testing_system.mixins import DynamicFieldsMixin, BaseFilterOrderingMixin
 from testing_system.models import Test, Session, Question
 from testing_system.permissions import IsNotParentTestMixin
-from testing_system.services.mixins import BaseFilterMixin, DynamicFieldsMixin
 
 
 class TestMixin:
@@ -32,28 +30,12 @@ class TestMixin:
         return self.initial
 
 
-class TestFilterMixin(BaseFilterMixin):
+class TestFilterOrderingMixin(BaseFilterOrderingMixin):
     filter_set_class = TestFilterSet
 
 
-class SessionFilterMixin(BaseFilterMixin):
+class SessionFilterOrderingMixin(BaseFilterOrderingMixin):
     filter_set_class = SessionFilterSet
-
-
-class OrderingMixin:
-    # override this attributes
-    default_ordering_field: str = None
-
-    def get_ordering(self) -> str:
-        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
-                   + self.request.GET.get("ordering", self.default_ordering_field)
-        return ordering
-
-    def get_ordering_query_params(self) -> dict[str, str]:
-        return {
-            "ordering": self.request.GET.get("ordering", "name"),
-            "type": self.request.GET.get("type", "asc"),
-        }
 
 
 class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
@@ -64,7 +46,7 @@ class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
     ...
 
 
-class TestListView(TestFilterMixin, DynamicFieldsMixin, OrderingMixin, ListView):
+class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
@@ -75,12 +57,11 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, OrderingMixin, ListView)
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
             **super().get_context_data(object_list=object_list, **kwargs),
-            **self.get_ordering_query_params(),
             **self.get_fields_context_data(),
         }
 
 
-class SessionListView(SessionFilterMixin, DynamicFieldsMixin, OrderingMixin, ListView):
+class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, ListView):
     context_object_name = "sessions"
     model = Session
     template_name = "testing_system/session_list.html"
@@ -94,7 +75,6 @@ class SessionListView(SessionFilterMixin, DynamicFieldsMixin, OrderingMixin, Lis
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
             **super(SessionListView, self).get_context_data(object_list=object_list, **kwargs),
-            **self.get_ordering_query_params(),
             **self.get_fields_context_data(),
         }
 
@@ -109,31 +89,13 @@ class SessionDetailView(DynamicFieldsMixin, DetailView):
     def get_object(self, queryset=None):
         test_id: int = self.kwargs.get("test_id")
         session_id: int = self.kwargs.get("session_id")
-
-        try:
-            session = self.model.objects.prefetch_related("answer_set").get(test_id=test_id,
-                                                                            id=session_id)
-        except self.model.DoesNotExist:
-            raise Http404()
-        else:
-            return session
-
-    def get_questions(self):
-        return Question.objects.prefetch_related("variant_set").filter(test_id=self.object.test.id)
-
-    def get_answers(self):
-        answers_queryset = self.get_object().answer_set.select_related("variant").values(
-            "variant__question_id").annotate(total_score=Sum("variant__score"), ind_edu_program_texts=ArrayAgg("ind_edu_program_text"), answers=ArrayAgg("variant_id"))
-        answers: dict[int, dict] = {}
-        for query in answers_queryset:
-            key: int = query.pop("variant__question_id")
-            answers[key] = query
-        return answers
+        session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
 
     def get_context_data(self, **kwargs):
         return {
             **super(SessionDetailView, self).get_context_data(**kwargs),
             **self.get_fields_context_data(),
-            "questions": self.get_questions(),
-            "answers": self.get_answers(),
+            "questions": Question.objects.prefetch_variants(self.object.test.id),
+            "answers": self.get_object().answer_set.get_answers(),
         }
