@@ -1,10 +1,8 @@
-from itertools import chain
-
 from django import forms
-from django.forms import inlineformset_factory, BaseFormSet, BaseModelFormSet
+from django.forms import BaseFormSet
 from slugify import slugify
 
-from testing_system.enums import QuestionType
+from testing_system.mappings import QuestionFieldFactory
 from testing_system.models import Test, Session, Answer, Variant
 
 
@@ -42,28 +40,26 @@ class SessionForm(forms.ModelForm):
 class AnswerForm(forms.ModelForm):
     def __init__(self, answer_variants, question_type, question_name, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        match question_type:
-            case QuestionType.SELECT:
-                self.fields["variant"] = forms.ModelChoiceField(
-                    queryset=Variant.objects.filter(pk__in=answer_variants),
-                    widget=forms.RadioSelect)
-            case QuestionType.MULTISELECT:
-                self.fields["variant"] = forms.ModelMultipleChoiceField(
-                    queryset=Variant.objects.filter(pk__in=answer_variants), widget=forms.CheckboxSelectMultiple)
+        self.fields["variant"] = QuestionFieldFactory.get_field_class(
+            question_type=question_type, queryset=Variant.objects.filter(pk__in=answer_variants)
+        )
         self.fields["variant"].label = question_name
 
     def clean(self):
         super().clean()
+        if self.errors:
+            return self.cleaned_data
         # making 'variant' field iterable so that many-to-many relation's saving works properly
         variant = self.cleaned_data["variant"]
         self.cleaned_data["variant"] = [variant] if isinstance(variant, Variant) else variant
+        return self.cleaned_data
 
     class Meta:
         model = Answer
         fields = ("variant",)
 
 
-class BaseAnswerFormSet(BaseModelFormSet):
+class BaseAnswerFormSet(BaseFormSet):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for form in self.forms:
