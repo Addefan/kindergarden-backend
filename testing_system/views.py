@@ -1,22 +1,15 @@
-import datetime
-import time
-import uuid
-
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet
 from django.forms import inlineformset_factory
-from django.http import HttpResponse, HttpResponseRedirect
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView
 
-from children.models import Child
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet
-from testing_system.models import Test, Question, Session, Answer
+from testing_system.models import Test, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
-from testing_system.services import create_questions_dict
+from testing_system.services import create_questions_dict, prepare_results, get_current_datetime
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -81,6 +74,9 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
     def get_queryset(self):
         return Session.objects.all()
 
+    def get_success_url(self):
+        return redirect("test_list")
+
     @classmethod
     def create_formset(cls, full_info: Test.objects.optimize_for_full_info, data=None):
         form_set_class = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",),
@@ -92,9 +88,11 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
     def get_context_data(self, form=None, formset=None, **kwargs):
         full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
 
-        form = SessionForm(
-            data={"test": full_test_info.id, "started_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                  "child": self.request.GET.get("child_id")}) if not form else form
+        form = SessionForm(data={
+            "test": full_test_info.id,
+            "started_at": get_current_datetime(),
+            "child": self.request.GET.get("child_id")
+        }) if not form else form
         answer_form_set = self.create_formset(full_test_info) if not formset else formset
 
         additional_context = {
@@ -119,10 +117,8 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form, formset):
         self.object = form.save(commit=False)
-        self.object.score_count = 0
-        self.object.ended_at = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        self.object.interpretation_text = ""
-        self.object.ind_edu_program_text = ""
+        self.object.ended_at = get_current_datetime()
+        prepare_results(session_object=self.object, formset=formset)
         self.object.save()
         for form in formset.forms:
             form.instance.session = self.object
