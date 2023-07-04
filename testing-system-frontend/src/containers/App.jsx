@@ -1,12 +1,20 @@
 import React, {useEffect, useState} from "react";
+import { useDispatch, useSelector } from "react-redux"
 import QuestionForm from "./QuestionForm.jsx";
 import "../index.css"
 import Question from "./Question.jsx";
-import {fetchQuestions, useQuestions} from "../services/questions.js";
+import {loadQuestions, selectIsLoading, selectResults} from "../store/questions.js";
+
 
 function App() {
+  const dispatch = useDispatch();
+  const questions = useSelector(selectResults)
+  const isLoading = useSelector(selectIsLoading)
   const [isEditingQuestion, setIsEditingQuestion] = useState(false);
-  const [questions, isLoading] = useQuestions();
+
+  useEffect(() => {
+    dispatch(loadQuestions());
+  }, [])
 
   function addForm(e) {
     setIsEditingQuestion(true);
@@ -22,7 +30,6 @@ function App() {
   // }
 
   const addQuestion = (text, type) => {
-
     const question = {
       text: text, type: type
     }
