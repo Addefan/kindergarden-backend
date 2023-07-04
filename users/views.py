@@ -6,10 +6,8 @@ from django.contrib.auth import login as log_in, logout as log_out
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404, JsonResponse, HttpResponseRedirect
 from django.shortcuts import redirect
-from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
 from drf_excel.fields import XLSXListField
 from drf_excel.renderers import XLSXRenderer
 from drf_excel.utilities import get_attribute, XLSXStyle, set_cell_style
@@ -66,8 +64,7 @@ def oauth_callback(request) -> HttpResponseRedirect | JsonResponse:
         profile = get_profile(token)
         login_with_unienv_user_profile(request, profile)
 
-        url = reverse('groups-list')
-        return HttpResponseRedirect(url)
+        return HttpResponseRedirect(f'{settings.FRONTEND_HOST}/groups/')
     else:
         return JsonResponse({'message': 'Authorization code is missing.'})
 
