@@ -4,25 +4,38 @@
 
 {% block content %}
     <h3>Ответы</h3>
-    <ol>
+    <ol class="list-group list-group-numbered">
     {% for question in questions %}
-            <li>{{ question.name }}</li>
-            <ol class="ordered-list-with-brackets">
-                {% for variant in question|getattr:"variant_set"|call_function:"all" %}
+            <li class="list-group-item">{{ question.name }}
+            <ol class="mt-2 ordered-list-with-brackets">
+                {% for variant in variants|get:question.id %}
                     <li class="{% if variant.id in answers|get:question.id|get:"answers" %}fw-bold{% endif %}">
                         {{ variant.text }}
                     </li>
                 {% endfor %}
             </ol>
-            <p class="fst-italic">
-                Получено баллов: <span class="fw-bold">{{ answers|get:question.id|get:"total_score"|default:0 }}</span>
-            </p>
-            <p>
+        <p class="fst-italic">
+            Получено баллов: <span class="fw-bold">{{ answers|get:question.id|get:"total_score"|default:0 }}</span>
+        </p>
+        <div class="ind-edu-program-texts">
+            <p class="fst-italic mb-2">Адаптивная образовательная программа:</p>
+            {% if answers|get:question.id|get:"ind_edu_program_texts"|length > 1 %}
+                <ul class="unordered-list mb-2">
                 {% for ind_edu_program_text in answers|get:question.id|get:"ind_edu_program_texts" %}
-                    <p><span class="fst-italic">Адаптивная образовательная программа:</span> {{ ind_edu_program_text }}</p>
+                    <li>
+                        {{ ind_edu_program_text }}
+                    </li>
                 {% endfor %}
-
-            </p>
+                </ul>
+            {% else %}
+                {% for ind_edu_program_text in answers|get:question.id|get:"ind_edu_program_texts" %}
+                    <p class="px-4">
+                        {{ ind_edu_program_text }}
+                    </p>
+                {% endfor %}
+            {% endif %}
+        </div>
+        </li>
     {% endfor %}
     </ol>
 {% endblock %}

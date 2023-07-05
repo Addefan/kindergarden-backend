@@ -3,22 +3,24 @@
 
 {% block content %}
     <h3>Информация о тестовой сессии</h3>
-    {% for field in fields %}
-        <p>
-            {% if field.name == "child" %}
-                ФИО ребенка:
-            {% elif field.name == "test" %}
-                Название теста:
-            {% else %}
-                {{ field.verbose_name }}:
-            {% endif %}
-            {% if field.name == "child" %}
-                {{ session|getattr:field.name|getattr:"credentials" }}
-            {% elif field.name == "test" %}
-                {{ session|getattr:field.name|getattr:"name" }}
-            {% else %}
-                {{ session|getattr:field.name }}
-            {% endif %}
-        </p>
-    {% endfor %}
+    <div class="alert alert-light mt-2 mb-1">
+        {% for field in fields %}
+            <p>
+                {% if field.name == "child" %}
+                    ФИО ребенка:
+                {% elif field.name == "test" %}
+                    Название теста:
+                {% else %}
+                    {{ field.verbose_name }}:
+                {% endif %}
+                {% if field.name == "child" %}
+                    {{ session|getattr:field.name|getattr:"credentials" }}
+                {% elif field.name == "test" %}
+                    {{ session|getattr:field.name|getattr:"name" }}
+                {% else %}
+                    {{ session|getattr:field.name }}
+                {% endif %}
+            </p>
+        {% endfor %}
+    </div>
 {% endblock %}
