@@ -40,10 +40,10 @@ class SessionForm(forms.ModelForm):
 class AnswerForm(forms.ModelForm):
     def __init__(self, answer_variants, question_type, question_name, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["variant"] = QuestionFieldFactory.get_field_class(
+        self.fields["variants"] = QuestionFieldFactory.get_field_class(
             question_type=question_type, queryset=Variant.objects.filter(pk__in=answer_variants)
         )
-        self.fields["variant"].label = question_name
+        self.fields["variants"].label = question_name
         self.label_suffix = ""
         for attr, value in self.fields.items():
             self.fields[attr].widget.attrs.update({"class": "form-check-input"})
@@ -53,13 +53,13 @@ class AnswerForm(forms.ModelForm):
         if self.errors:
             return self.cleaned_data
         # making 'variant' field iterable so that many-to-many relation's saving works properly
-        variant = self.cleaned_data["variant"]
-        self.cleaned_data["variant"] = [variant] if isinstance(variant, Variant) else variant
+        variant = self.cleaned_data["variants"]
+        self.cleaned_data["variants"] = [variant] if isinstance(variant, Variant) else variant
         return self.cleaned_data
 
     class Meta:
         model = Answer
-        fields = ("variant",)
+        fields = ("variants",)
 
 
 class BaseAnswerFormSet(BaseFormSet):

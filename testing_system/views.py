@@ -76,11 +76,11 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return Session.objects.all()
 
     def get_success_url(self):
-        return redirect("test_list")
+        return reverse("test_list")
 
     @classmethod
     def create_formset(cls, full_info: Test.objects.optimize_for_full_info, data=None):
-        form_set_class = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variant",),
+        form_set_class = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variants",),
                                                formset=BaseAnswerFormSet, extra=len(full_info.questions.all()),
                                                max_num=100)
         formset = form_set_class(form_kwargs={"questions": create_questions_dict(full_info.questions.all())}, data=data)

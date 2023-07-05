@@ -73,13 +73,18 @@ class Session(models.Model):
 class Answer(models.Model):
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
-    variant = models.ManyToManyField("Variant", verbose_name="Вариант")
-    variant_text = models.TextField(verbose_name="Текст варианта ответа")
+    variants = models.ManyToManyField("Variant", through="AnswerVariant")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
 
     class Meta:
         verbose_name = "Ответ"
         verbose_name_plural = "Ответы"
+
+
+class AnswerVariant(models.Model):
+    variant = models.ForeignKey("Variant", on_delete=models.CASCADE)
+    answer = models.ForeignKey("Answer", on_delete=models.CASCADE)
+    variant_text = models.TextField(verbose_name="Текст варианта ответа")
 
 
 class InterpretationRanges(models.Model):
