@@ -16,7 +16,7 @@
                     {% csrf_token %}
                     <div class="text-center">
                         <input class="form-control form-control-sm" name="json_file"
-                               type="file">
+                               type="file" accept=".json">
                         {% if messages %}
                             {% for message in messages %}
                                     <div class="text text-center messages-error mt-2">{{ message }} </div>

@@ -29,4 +29,4 @@ class TestExportImportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Test
-        fields = ['name', 'description', 'interpretation_ranges', 'questions']
+        fields = ["name", "description", "interpretation_ranges", "questions"]

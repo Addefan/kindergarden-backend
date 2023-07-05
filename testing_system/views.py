@@ -1,9 +1,7 @@
 import json
-from tempfile import NamedTemporaryFile
 
 from django.conf import settings
 from django.contrib import messages
-from django.http import FileResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
@@ -11,9 +9,10 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView
 
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm
-from testing_system.models import Test, Question, Variant
+from testing_system.models import Test
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.serializers import TestExportImportSerializer
+from testing_system.services import download_json, import_json
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -73,19 +72,9 @@ class TestExportJSONView(DetailView):
     slug_url_kwarg = "id"
     serializer_class = TestExportImportSerializer
 
-    def get_object(self, queryset=None):
-        obj = super().get_object(queryset=queryset)
-        serialized_obj = self.serializer_class(obj)
-        return serialized_obj.data
-
     def get(self, request, *args, **kwargs):
-        json_string = json.dumps(self.get_object())
-        with NamedTemporaryFile(suffix=".json", delete=False) as tmp:
-            file_path = tmp.name
-            with open(file_path, 'w') as json_file:
-                json_file.write(json_string)
-        response = FileResponse(open(file_path, 'rb'), as_attachment=True)
-        return response
+        serialized_obj = self.serializer_class(self.get_object())
+        return download_json(serialized_obj.data)
 
 
 class TestImportJSONView(IsNotParentTestMixin, View):
@@ -94,16 +83,8 @@ class TestImportJSONView(IsNotParentTestMixin, View):
         json_file = self.request.FILES.get('json_file', None)
         if json_file:
             data = json.load(json_file)
-            questions_data = data.pop("questions")
-            test = Test.objects.create(name=data["name"], description=data["description"], author=self.request.user)
-            for question_data in questions_data:
-                if question_data["type"] > 1:
-                    continue
-                question_type = "select" if question_data["type"] == 0 else "multiselect"
-                variants_data = question_data.pop("answers")
-                question = Question.objects.create(test=test, type=question_type, name=question_data["name"], order=0)
-                for variant_data in variants_data:
-                    Variant.objects.create(question=question, text=variant_data["value"], score=0, ind_edu_program_text="")
+            import_json(data, self.request.user)
+            messages.success(request, "Файл загружен.")
         else:
             messages.error(request, "Загрузите файл в формате json")
 
