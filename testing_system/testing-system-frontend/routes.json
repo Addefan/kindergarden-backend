@@ -1,0 +1,3 @@
+{
+  "/questions/:id/variants": "/variants?question_id=:id"
+}

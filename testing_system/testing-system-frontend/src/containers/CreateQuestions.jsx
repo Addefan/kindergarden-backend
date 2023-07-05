@@ -7,7 +7,7 @@ import {loadQuestions, selectIsLoading, selectResults} from "../store/questions.
 import {Button, Container} from "react-bootstrap";
 
 
-function App() {
+function CreateQuestions() {
   const dispatch = useDispatch();
   const questions = useSelector(selectResults)
   const isLoading = useSelector(selectIsLoading)
@@ -27,7 +27,7 @@ function App() {
 
   return (
 
-    <Container className="d-flex flex-column align-items-center">
+    <Container className="d-flex flex-column align-items-center mb-5 mt-5">
       <h1 className="p-sm-3">Вопросы</h1>
       {isLoading && <h3>Загрузка...</h3>}
       {questions.length === 0 && <h3>Здесь пока что нет вопросов</h3>}
@@ -43,4 +43,4 @@ function App() {
     </Container>)
 }
 
-export default App
+export default CreateQuestions

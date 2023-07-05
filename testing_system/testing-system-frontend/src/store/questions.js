@@ -28,7 +28,8 @@ export function loadQuestions() {
     dispatch(questions.actions.setLoading(true));
     const response = await fetchQuestions();
     if (response.ok) {
-      dispatch(questions.actions.setResults(response.json()));
+      const data = await response.json()
+      dispatch(questions.actions.setResults(data));
     } else {
       console.log('error', response)
     }
@@ -56,7 +57,8 @@ export function addQuestion(text, type) {
     dispatch(questions.actions.setLoading(true));
     const response = await addQuestionApi(text, type);
     if (response.ok) {
-      const result = await fetchQuestions();
+      const response = await fetchQuestions();
+      const result = await response.json();
       dispatch(questions.actions.setResults(result));
     } else {
       console.log('error', response)

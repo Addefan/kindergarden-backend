@@ -12,7 +12,7 @@ const Question = ({question}) => {
       <Card className="d-flex flex-column p-sm-2">
         <h2>{question.text}</h2>
         <div>Тип вопроса: {qType}</div>
-        <Button className="" size="sm" variant="danger" onClick={() => dispatch(deleteQuestion(question.id))}>Удалить вопрос</Button>
+        <Button className="" size="sm" variant="outline-danger" onClick={() => dispatch(deleteQuestion(question.id))}>Удалить вопрос</Button>
       </Card>
   )
 }

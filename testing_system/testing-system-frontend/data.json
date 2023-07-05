@@ -1,3 +1,10 @@
 {
-  "questions": []
+  "questions": [],
+  "variants": [
+    {
+      "text": "no",
+      "score": 6,
+      "question_id": 1
+    }
+  ]
 }
