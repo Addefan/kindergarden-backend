@@ -11,6 +11,7 @@ from testing_system.forms import TestForm
 from testing_system.mixins import DynamicFieldsMixin, BaseFilterOrderingMixin
 from testing_system.models import Test, Session, Question
 from testing_system.permissions import IsNotParentTestMixin
+from testing_system.querysets import QuestionQuerySet
 
 
 class TestMixin:
@@ -92,10 +93,14 @@ class SessionDetailView(DynamicFieldsMixin, DetailView):
         session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
         return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs) -> dict:
+        prefetched_variants: QuestionQuerySet = Question.objects.prefetch_variants(self.object.test.id)
+        session_context_data: dict = {"questions": prefetched_variants,
+                                      "answers": self.get_object().answer_set.get_aggregated_answers(),
+                                      "variants": prefetched_variants.get_aggregated_variants()}
+
         return {
             **super(SessionDetailView, self).get_context_data(**kwargs),
             **self.get_fields_context_data(),
-            "questions": Question.objects.prefetch_variants(self.object.test.id),
-            "answers": self.get_object().answer_set.get_answers(),
+            **session_context_data,
         }

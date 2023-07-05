@@ -1,3 +1,5 @@
+from typing import Iterable
+
 from django import template
 
 register = template.Library()
@@ -24,13 +26,3 @@ def get(obj: dict, attr_name: str):
         return obj.get(attr_name)
     except AttributeError:
         return None
-
-
-@register.filter(name="call_function")
-def call_function(obj, function_name: str):
-    """
-    Calls function without parameters inside django templates html code
-
-    Example: {{ queryset_objects|call_function:"all" }}
-    """
-    return get_attr(obj, function_name)()

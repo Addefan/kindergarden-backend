@@ -19,6 +19,12 @@ class QuestionQuerySet(QuerySet):
         """
         return self.prefetch_related("variant_set").filter(test_id=test_id)
 
+    def get_aggregated_variants(self) -> dict[int, QuerySet]:
+        """
+        Gets Question's answer variants aggregated by question identifiers
+        """
+        return {question.id: question.variant_set.all() for question in self}
+
 
 class AnswerQuerySet(QuerySet):
     def prefetch_answer_values(self):
@@ -40,7 +46,7 @@ class AnswerQuerySet(QuerySet):
                                              ind_edu_program_texts=ArrayAgg("ind_edu_program_text"),
                                              answers=ArrayAgg("variant_id"))
 
-    def get_answers(self) -> dict[int, dict]:
+    def get_aggregated_answers(self) -> dict[int, dict]:
         """
         Converts `prefetch_answer_values` method's returned value in convenient format
         """
