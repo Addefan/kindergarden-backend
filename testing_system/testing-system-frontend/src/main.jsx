@@ -5,6 +5,7 @@ import App from './containers/App.jsx'
 import {store} from './store'
 import './index.css'
 
+
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
         <Provider store={store}>

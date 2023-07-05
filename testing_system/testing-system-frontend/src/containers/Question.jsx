@@ -1,6 +1,7 @@
 import React from "react";
 import {useDispatch} from "react-redux";
 import {deleteQuestion} from "../store/questions.js";
+import {Button, Card, Stack} from "react-bootstrap";
 
 const Question = ({question}) => {
   const dispatch = useDispatch()
@@ -8,11 +9,11 @@ const Question = ({question}) => {
   const qType = question.type === 1 ? 'Выбор одного ответа' : "Множественный выбор"
 
   return (
-    <div className="question">
-      <div>{question.text}</div>
-      <div>Тип вопроса: {qType}</div>
-      <button onClick={() => dispatch(deleteQuestion(question.id))}>Удалить вопрос</button>
-    </div>
+      <Card className="d-flex flex-column p-sm-2">
+        <h2>{question.text}</h2>
+        <div>Тип вопроса: {qType}</div>
+        <Button className="" size="sm" variant="danger" onClick={() => dispatch(deleteQuestion(question.id))}>Удалить вопрос</Button>
+      </Card>
   )
 }
 

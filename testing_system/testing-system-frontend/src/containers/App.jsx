@@ -4,6 +4,7 @@ import QuestionForm from "./QuestionForm.jsx";
 import "../index.css"
 import Question from "./Question.jsx";
 import {loadQuestions, selectIsLoading, selectResults} from "../store/questions.js";
+import {Button, Container} from "react-bootstrap";
 
 
 function App() {
@@ -16,21 +17,30 @@ function App() {
     dispatch(loadQuestions());
   }, [])
 
-  const startEditing = () => {setIsEditingQuestion(true)}
+  const startEditing = () => {
+    setIsEditingQuestion(true)
+  }
 
-  const closeEditing = () => {setIsEditingQuestion(false)}
+  const closeEditing = () => {
+    setIsEditingQuestion(false)
+  }
 
-  return (<div className="questions">
-    <div className="title">Вопросы:</div>
-    {isLoading && <p>Загрузка...</p>}
-    {questions.length === 0 && <p>Здесь пока что нет вопросов</p>}
-    {questions.map((question) => (
-      <Question question={question} key={question.id}/>))}
-    {isEditingQuestion && <QuestionForm
-      closeEditing={closeEditing}
-    ></QuestionForm>}
-    {!isEditingQuestion && <button onClick={startEditing}>Добавить вопрос</button>}
-  </div>)
+  return (
+
+    <Container className="d-flex flex-column align-items-center">
+      <h1 className="p-sm-3">Вопросы</h1>
+      {isLoading && <h3>Загрузка...</h3>}
+      {questions.length === 0 && <h3>Здесь пока что нет вопросов</h3>}
+      <Container className="d-flex flex-column p-sm-2 gap-2">
+        {questions.map((question) => (
+          <Question question={question} key={question.id}/>))}
+      </Container>
+      {isEditingQuestion && <QuestionForm
+        closeEditing={closeEditing}
+      ></QuestionForm>}
+      {!isEditingQuestion &&
+        <Button variant="success" className="m-sm-2 w-25" onClick={startEditing}>Добавить вопрос</Button>}
+    </Container>)
 }
 
 export default App

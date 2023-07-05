@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {useDispatch} from "react-redux";
 import {addQuestion} from "../store/questions.js";
+import {Button, Card, Col, Container, Form, FormLabel, FormSelect, FormText, Row} from "react-bootstrap";
 
 const QuestionForm = ({closeEditing}) => {
 
@@ -18,35 +19,39 @@ const QuestionForm = ({closeEditing}) => {
 
   return (
     <>
-      <button onClick={closeEditing}>Отменить создание</button>
-      <form className="question-form" onSubmit={addQuestionInside}>
-        <label className="question-label">
-          Введите вопрос
-          <textarea
-            placeholder="Вопрос"
-            required
-            value={qText}
-            onChange={e => setQText(e.target.value)}
-          />
-        </label>
-        <label className="question-label">
-          Выберите тип вопроса
-          <select
-            onChange={e => setQType(e.target.value)}
-            required>
-            <option
-              value={1}
-              defaultValue>
-              Выбор одного ответа
-            </option>
-            <option
-              value={2}>
-              Множественный выбор
-            </option>
-          </select>
-        </label>
-        <button type="submit">Добавить вопрос</button>
-      </form>
+      <Button variant="danger" className="m-sm-2 w-25" onClick={closeEditing}>Отменить создание</Button>
+      <Container>
+        <Card className="p-sm-2">
+          <form className="d-flex flex-column" onSubmit={addQuestionInside}>
+                <Form.Label className="d-flex flex-column mb-3">
+                  Введите вопрос
+                  <Form.Control as="textarea"
+                    placeholder="Вопрос"
+                    required
+                    value={qText}
+                    onChange={e => setQText(e.target.value)}
+                  />
+                </Form.Label>
+            <FormLabel className="d-flex flex-column mb-3">
+              Выберите тип вопроса
+              <Form.Select
+                onChange={e => setQType(e.target.value)}
+                required>
+                <option
+                  value={1}
+                  defaultValue>
+                  Выбор одного ответа
+                </option>
+                <option
+                  value={2}>
+                  Множественный выбор
+                </option>
+              </Form.Select>
+            </FormLabel>
+            <Button variant="primary" size="sm" type="submit">Добавить вопрос</Button>
+          </form>
+        </Card>
+      </Container>
     </>
   )
 }
