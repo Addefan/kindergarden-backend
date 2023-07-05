@@ -19,7 +19,7 @@
                                type="file" accept=".json">
                         {% if messages %}
                             {% for message in messages %}
-                                    <div class="text text-center messages-error mt-2">{{ message }} </div>
+                                    <div class="text text-center message {% if message.tags %}{{ message.tags }}{% endif %} mt-2">{{ message }} </div>
                                 {% endfor %}
                         {% endif %}
                         <button class="btn btn-primary btn-sm text mt-2" type="submit">Загрузить</button>

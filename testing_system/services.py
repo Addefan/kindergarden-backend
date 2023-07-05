@@ -17,6 +17,7 @@ def download_json(data):
 
 
 def import_json(data, user):
+    is_load = True
     try:
         questions_data = data.pop("questions")
         test = Test.objects.create(name=data["name"], description=data.get("description", ""), author=user)
@@ -29,5 +30,5 @@ def import_json(data, user):
             for variant_data in variants_data:
                 Variant.objects.create(question=question, text=variant_data["value"], score=0, ind_edu_program_text="")
     except KeyError as e:
-        print(e)
-        print("error")
+        is_load = False
+    return is_load
