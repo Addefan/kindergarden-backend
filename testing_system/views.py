@@ -8,7 +8,7 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView
 
 from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm
-from testing_system.mixins import DynamicFieldsMixin, BaseFilterOrderingMixin
+from testing_system.mixins import DynamicFieldsMixin, BaseFilterOrderingMixin, PaginationMixin
 from testing_system.models import Test, Session, Question
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
@@ -47,23 +47,22 @@ class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
     ...
 
 
-class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, ListView):
+class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
     fields = ["name", "author", "created_at", "updated_at"]
     default_ordering_field = "name"
-    paginate_by = settings.DEFAULT_PAGE_SIZE
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
             **super().get_context_data(object_list=object_list, **kwargs),
             **self.get_fields_context_data(),
-            "query_params": dict(self.request.GET),
+            **self.get_query_params(),
         }
 
 
-class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, ListView):
+class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
     context_object_name = "sessions"
     model = Session
     template_name = "testing_system/session_list.html"
@@ -78,6 +77,7 @@ class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, ListView):
         return {
             **super(SessionListView, self).get_context_data(object_list=object_list, **kwargs),
             **self.get_fields_context_data(),
+            **self.get_query_params(),
         }
 
 

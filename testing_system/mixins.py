@@ -1,5 +1,6 @@
 from typing import Iterable
 
+from django.conf import settings
 from django.db.models import Model, QuerySet
 from django.forms import Field
 from django_filters.filterset import BaseFilterSet
@@ -22,6 +23,15 @@ class DynamicFieldsMixin:
     def get_fields_context_data(self) -> dict[str, list[Field]]:
         return {
             "fields": self.get_fields_from_model(),
+        }
+
+
+class PaginationMixin:
+    paginate_by = settings.DEFAULT_PAGE_SIZE
+
+    def get_query_params(self) -> dict[str, dict]:
+        return {
+            "query_params": dict(self.request.GET)
         }
 
 

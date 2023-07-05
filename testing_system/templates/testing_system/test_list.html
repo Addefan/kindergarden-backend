@@ -10,31 +10,13 @@
 {% block body %}
     <div class="list-container container-fluid px-3 mx-4 my-3">
         <div class="row">
-        <div class="col-md-3 my-3">
-            {% include "testing_system/snippets/form_filter/test_form_filter.html" %}
-        </div>
-        <div class="col-md-9 my-3 d-flex flex-column justify-content-center">
-            {% include "testing_system/snippets/table/test_table.html" with data=tests %}
+            <div class="col-md-3 my-3">
+                {% include "testing_system/snippets/form_filter/test_form_filter.html" %}
+            </div>
+            <div class="col-md-9 my-3 d-flex flex-column justify-content-start">
+                {% include "testing_system/snippets/table/test_table.html" with data=tests %}
 
-            <ul class="pagination mx-auto">
-                {% if page_obj.has_previous %}
-                    <li class="page-item"><a class="page-link"
-                                             href="{% query_params_link query_params=query_params page=page_obj.previous_page_number %}"><</a></li>
-                {% endif %}
-                
-                {% for page in page_obj.paginator.page_range %}
-                    <li class="page-item
-                    {% if page_obj.number == page %}
-                     active
-                    {% endif %} ">
-                        <a href="{% query_params_link query_params=query_params page=page %}" class="page-link">{{ page }}</a></li>
-                {% endfor %}
-                
-            
-                {% if page_obj.has_next %}
-                    <li class="page-item"><a class="page-link" href="{% query_params_link query_params=query_params page=page_obj.next_page_number %}">></a></li>
-                {% endif %}
-            </ul>
+                {% include "testing_system/snippets/pagination/pagination.html" %}
             </div>
         </div>
     </div>
