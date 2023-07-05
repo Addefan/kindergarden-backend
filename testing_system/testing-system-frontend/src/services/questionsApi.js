@@ -10,9 +10,9 @@ export async function deleteQuestionApi(id) {
   })
 }
 
-export async function addQuestionApi(text, type) {
+export async function addQuestionApi(text, type, variants) {
   const question = {
-    text: text, type: type
+    text: text, type: type, variants: variants
   }
   return await fetch('http://localhost:8000/questions', {
     method: "POST", headers: {

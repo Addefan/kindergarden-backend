@@ -16,27 +16,27 @@ const QuestionForm = ({closeEditing}) => {
     id: Date.now()
   }
 
-  const [variants, setVariants] = useState([emptyVariant])
+  const [qVariants, setQVariants] = useState([emptyVariant])
 
   const addQuestionInside = (e) => {
     e.preventDefault();
-    dispatch(addQuestion(qText, qType));
+    dispatch(addQuestion(qText, qType, qVariants));
     setQType(1);
     setQText('');
     closeEditing();
   }
 
   const addVariant = () => {
-    setVariants([...variants, {...emptyVariant, id: Date.now()}])
+    setQVariants([...qVariants, {...emptyVariant, id: Date.now()}])
   }
 
   const deleteVariant = (id) => {
-    setVariants([...variants.filter(variant => variant.id !== id)])
+    setQVariants([...qVariants.filter(variant => variant.id !== id)])
   }
 
   return (
     <>
-      <Button variant="danger" className="m-sm-2 w-25" onClick={closeEditing}>Отменить создание</Button>
+      <Button variant="danger" className="m-sm-2 w-25 " onClick={closeEditing}>Отменить создание</Button>
       <Container>
         <Card className="p-sm-3">
           <form className="d-flex flex-column gap-2" onSubmit={addQuestionInside}>
@@ -65,12 +65,23 @@ const QuestionForm = ({closeEditing}) => {
                 </option>
               </Form.Select>
             </Form.Label>
-            { variants.map(variant => (
+            {qVariants.map(variant => (
               <div className='d-flex flex-row' key={variant.id}>
-                <Form.Control as='input' placeholder='Вариант ответа...' className='border-radius-right-0'/>
-                <Form.Control as='input' placeholder='Балл...'
-                              className='border-radius-left-0 border-radius-right-0 w-35'/>
-                <Button className='border-radius-left-0' variant='outline-danger' onClick={() => deleteVariant(variant.id)}>
+                <Form.Control
+                  as='input'
+                  placeholder='Вариант ответа...'
+                  className='border-radius-right-0'
+                  onChange={(e) => {variant.text = e.target.value}}
+                  required/>
+                <Form.Control
+                  as='input'
+                  placeholder='Балл...'
+                  type='number'
+                  className='border-radius-left-0 border-radius-right-0 w-35'
+                  onChange={(e) => {variant.score = e.target.value}}
+                  required/>
+                <Button className='border-radius-left-0' variant='outline-danger'
+                        onClick={() => deleteVariant(variant.id)}>
                   <Trash/>
                 </Button>
               </div>
