@@ -16,9 +16,6 @@ export const questions = createSlice({
     },
     setResults: (state, action) => {
       state.results = action.payload
-    },
-    getResults: (state, action) => {
-      return state.results
     }
   }
 })
@@ -29,28 +26,41 @@ export const selectResults = (state) => state.questions.results
 export function loadQuestions() {
   return async function (dispatch) {
     dispatch(questions.actions.setLoading(true));
-    const results = await fetchQuestions();
-    dispatch(questions.actions.setResults(results));
+    const response = await fetchQuestions();
+    if (response.ok) {
+      dispatch(questions.actions.setResults(response.json()));
+    } else {
+      console.log('error', response)
+    }
     dispatch(questions.actions.setLoading(false));
   }
 }
 
 export function deleteQuestion(id) {
-  return async function (dispatch) {
+  return async function (dispatch, getState) {
     dispatch(questions.actions.setLoading(true));
-    await deleteQuestionApi(id);
-    const result = await fetchQuestions();
-    dispatch(questions.actions.setResults(result));
+    const response = await deleteQuestionApi(id);
+    if (response.ok) {
+      const state = getState().questions;
+      const data = state.results.filter(question => question.id !== id)
+      dispatch(questions.actions.setResults(data));
+    } else {
+      console.log('error', response)
+    }
     dispatch(questions.actions.setLoading(false));
   }
 }
 
-export function addQuestion(text, type){
+export function addQuestion(text, type) {
   return async function (dispatch) {
     dispatch(questions.actions.setLoading(true));
-    await addQuestionApi(text, type);
-    const result = await fetchQuestions();
-    dispatch(questions.actions.setResults(result));
+    const response = await addQuestionApi(text, type);
+    if (response.ok) {
+      const result = await fetchQuestions();
+      dispatch(questions.actions.setResults(result));
+    } else {
+      console.log('error', response)
+    }
     dispatch(questions.actions.setLoading(false));
   }
 }

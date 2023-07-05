@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {Fragment, useState} from "react";
 import {useDispatch} from "react-redux";
 import {addQuestion} from "../store/questions.js";
 import {Button, Card, Col, Container, Form, FormLabel, FormSelect, FormText, Row} from "react-bootstrap";
@@ -32,7 +32,7 @@ const QuestionForm = ({closeEditing}) => {
                     onChange={e => setQText(e.target.value)}
                   />
                 </Form.Label>
-            <FormLabel className="d-flex flex-column mb-3">
+            <Form.Label className="d-flex flex-column mb-3">
               Выберите тип вопроса
               <Form.Select
                 onChange={e => setQType(e.target.value)}
@@ -47,7 +47,7 @@ const QuestionForm = ({closeEditing}) => {
                   Множественный выбор
                 </option>
               </Form.Select>
-            </FormLabel>
+            </Form.Label>
             <Button variant="primary" size="sm" type="submit">Добавить вопрос</Button>
           </form>
         </Card>
