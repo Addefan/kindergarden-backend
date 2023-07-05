@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import QuerySet
 from django.forms import inlineformset_factory
+from django.http import QueryDict
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, ListView
@@ -76,18 +78,20 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return Session.objects.all()
 
     def get_success_url(self):
+        # there should be sessions list page
         return reverse("test_list")
 
     @classmethod
-    def create_formset(cls, full_info: Test.objects.optimize_for_full_info, data=None):
+    def create_formset(cls, questions: QuerySet, data: QueryDict = None):
+        questions_number = len(questions)
         form_set_class = inlineformset_factory(Session, Answer, form=AnswerForm, fields=("variants",),
-                                               formset=BaseAnswerFormSet, extra=len(full_info.questions.all()),
-                                               max_num=100)
-        formset = form_set_class(form_kwargs={"questions": create_questions_dict(full_info.questions.all())}, data=data)
+                                               formset=BaseAnswerFormSet, extra=questions_number,
+                                               max_num=questions_number)
+        formset = form_set_class(form_kwargs={"questions": create_questions_dict(questions)}, data=data)
         return formset
 
     def get_context_data(self, form=None, formset=None, child=None, **kwargs):
-        full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
+        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
         child = Child.objects.filter(pk=self.request.GET.get("child_id")).first() if not child else child
 
         form = SessionForm(data={
@@ -95,14 +99,14 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
             "started_at": get_current_datetime(),
             "child": child
         }) if not form else form
-        answer_form_set = self.create_formset(full_test_info) if not formset else formset
+        answer_formset = self.create_formset(questions=full_test_info.questions.all()) if not formset else formset
 
         additional_context = {
             "form": form,
             "test_name": full_test_info.name,
             "test_description": full_test_info.description,
             "test_uuid": full_test_info.hash,
-            "answer_form_set": answer_form_set,
+            "answer_form_set": answer_formset,
             "child": child,
         }
         context = super().get_context_data(**kwargs) | additional_context
@@ -110,18 +114,18 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
 
     def post(self, request, *args, **kwargs):
         form = self.get_form(self.get_form_class())
-        full_test_info = Test.objects.optimize_for_full_info(test_hash=self.kwargs["uuid"])
-        answer_form_set = self.create_formset(full_test_info, request.POST)
+        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
+        answer_formset = self.create_formset(questions=full_test_info.questions.all(), data=request.POST)
 
-        if form.is_valid() and answer_form_set.is_valid():
-            return self.form_valid(form, answer_form_set)
+        if form.is_valid() and answer_formset.is_valid():
+            return self.form_valid(form, answer_formset)
         else:
-            return self.form_invalid(form, answer_form_set)
+            return self.form_invalid(form, answer_formset)
 
-    def form_valid(self, form, formset):
+    def form_valid(self, form=SessionForm, formset=None):
         self.object = form.save(commit=False)
         self.object.ended_at = get_current_datetime()
-        prepare_results(session_object=self.object, formset=formset)
+        prepare_results(session_object=self.object, formset=formset)  # preparing program and result text
         self.object.save()
         for form in formset.forms:
             form.instance.session = self.object
@@ -129,7 +133,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
             form.save()
         return redirect(self.get_success_url())
 
-    def form_invalid(self, form, formset):
+    def form_invalid(self, form=SessionForm, formset=None):
         return self.render_to_response(
             self.get_context_data(
                 form=form,
