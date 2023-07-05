@@ -59,6 +59,7 @@ class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, ListView):
         return {
             **super().get_context_data(object_list=object_list, **kwargs),
             **self.get_fields_context_data(),
+            "query_params": dict(self.request.GET),
         }
 
 
