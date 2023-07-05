@@ -1,12 +1,16 @@
 import {useState} from "react";
+import {useDispatch} from "react-redux";
+import {addQuestion} from "../store/questions.js";
 
-const QuestionForm = ({closeEditing, addQuestion}) => {
+const QuestionForm = ({closeEditing}) => {
+
+  const dispatch = useDispatch();
   const [qText, setQText] = useState('');
   const [qType, setQType] = useState(1);
 
   const addQuestionInside = (e) => {
     e.preventDefault();
-    addQuestion(qText, qType);
+    dispatch(addQuestion(qText, qType));
     setQType(1);
     setQText('');
     closeEditing();
