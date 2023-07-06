@@ -81,7 +81,7 @@ class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, Pagination
         }
 
 
-class SessionDetailView(DynamicFieldsMixin, DetailView):
+class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
     context_object_name = "session"
     model = Session
     template_name = "testing_system/session_detail.html"
