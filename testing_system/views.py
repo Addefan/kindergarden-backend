@@ -83,11 +83,11 @@ class TestImportJSONView(IsNotParentTestMixin, View):
         json_file = self.request.FILES.get('json_file', None)
         if json_file:
             data = json.load(json_file)
-            is_load = import_json(data, self.request.user)
-            if is_load:
+            is_loaded_successfully = import_json(data, self.request.user)
+            if is_loaded_successfully:
                 messages.success(request, "Файл загружен")
             else:
-                messages.error(request, 'Не удалось  загрузить файл')
+                messages.error(request, "Не удалось  загрузить файл")
         else:
             messages.error(request, "Загрузите файл в формате json")
 

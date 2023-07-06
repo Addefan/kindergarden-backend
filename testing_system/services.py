@@ -19,16 +19,19 @@ def download_json(data):
 def import_json(data, user):
     is_load = True
     try:
-        questions_data = data.pop("questions")
         test = Test.objects.create(name=data["name"], description=data.get("description", ""), author=user)
-        for order, question_data in enumerate(questions_data):
+        questions_data = data.pop("questions")
+        order = 0
+        for question_data in questions_data:
             if question_data["type"] > 1:
                 continue
+            order += 1
             question_type = "select" if question_data["type"] == 0 else "multiselect"
-            variants_data = question_data.pop("answers")
             question = Question.objects.create(test=test, type=question_type, name=question_data["name"], order=order)
+            variants_data = question_data.pop("answers")
             for variant_data in variants_data:
-                Variant.objects.create(question=question, text=variant_data["value"], score=0, ind_edu_program_text="")
-    except KeyError as e:
+                Variant.objects.create(question=question, text=variant_data["value"],
+                                       score=variant_data.get("point_value", 0), ind_edu_program_text="")
+    except KeyError:
         is_load = False
     return is_load
