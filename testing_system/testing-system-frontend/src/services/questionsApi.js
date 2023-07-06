@@ -20,3 +20,13 @@ export async function addQuestionApi(text, type, variants) {
     }, body: JSON.stringify(question)
   });
 }
+
+export async function editQuestionApi(newQuestion) {
+  return await fetch(`http://localhost:8000/questions/${newQuestion.id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(newQuestion)
+  })
+}

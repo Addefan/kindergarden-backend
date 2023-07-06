@@ -1,5 +1,5 @@
 import {createSlice} from "@reduxjs/toolkit"
-import {addQuestionApi, deleteQuestionApi, fetchQuestions} from "../services/questionsApi.js";
+import {addQuestionApi, deleteQuestionApi, editQuestionApi, fetchQuestions} from "../services/questionsApi.js";
 
 
 const initialState = {
@@ -42,9 +42,9 @@ export function deleteQuestion(id) {
     dispatch(questions.actions.setLoading(true));
     const response = await deleteQuestionApi(id);
     if (response.ok) {
-      const state = getState().questions;
-      const data = state.results.filter(question => question.id !== id)
-      dispatch(questions.actions.setResults(data));
+      const response = await fetchQuestions();
+      const result = await response.json();
+      dispatch(questions.actions.setResults(result));
     } else {
       console.log('error', response)
     }
@@ -57,6 +57,21 @@ export function addQuestion(text, type, variants) {
     dispatch(questions.actions.setLoading(true));
     const response = await addQuestionApi(text, type, variants);
     if (response.ok) {
+      const response = await fetchQuestions();
+      const result = await response.json();
+      dispatch(questions.actions.setResults(result));
+    } else {
+      console.log('error', response)
+    }
+    dispatch(questions.actions.setLoading(false));
+  }
+}
+
+export function editQuestion(newQuestion){
+  return async function(dispatch, getState){
+    dispatch(questions.actions.setLoading(true));
+    const response = await editQuestionApi(newQuestion);
+    if (response.ok){
       const response = await fetchQuestions();
       const result = await response.json();
       dispatch(questions.actions.setResults(result));

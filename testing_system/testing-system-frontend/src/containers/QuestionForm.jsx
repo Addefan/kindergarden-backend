@@ -12,11 +12,10 @@ const QuestionForm = ({closeEditing}) => {
 
   const emptyVariant = {
     text: '',
-    score: 0,
-    id: Date.now()
+    score: 0
   }
 
-  const [qVariants, setQVariants] = useState([emptyVariant])
+  const [qVariants, setQVariants] = useState([{...emptyVariant, id: Date.now()}])
 
   const addQuestionInside = (e) => {
     e.preventDefault();
@@ -79,6 +78,7 @@ const QuestionForm = ({closeEditing}) => {
                   type='number'
                   className='border-radius-left-0 border-radius-right-0 w-35'
                   onChange={(e) => {variant.score = e.target.value}}
+                  step='0.5'
                   required/>
                 <Button className='border-radius-left-0' variant='outline-danger'
                         onClick={() => deleteVariant(variant.id)}>
