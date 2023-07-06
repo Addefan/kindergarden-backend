@@ -1,4 +1,5 @@
 from django import forms
+from django.core.validators import FileExtensionValidator
 from slugify import slugify
 
 from testing_system.models import Test
@@ -22,3 +23,13 @@ class TestForm(forms.ModelForm):
     class Meta:
         model = Test
         fields = ("name", "description", "slug",)
+
+
+class FileForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["json_file"].widget.attrs["class"] = "form-control my-3"
+        self.fields["json_file"].label = "Загрузите тест в формате json"
+
+    json_file = forms.FileField(validators=[FileExtensionValidator(allowed_extensions=["json"])])

@@ -2,13 +2,11 @@ import json
 
 from django.conf import settings
 from django.contrib import messages
-from django.shortcuts import redirect
 from django.urls import reverse
-from django.views import View
-from django.views.generic import CreateView, UpdateView, ListView, DetailView
+from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 
 from testing_system.filters import TestFilterSet
-from testing_system.forms import TestForm
+from testing_system.forms import TestForm, FileForm
 from testing_system.models import Test
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.serializers import TestExportImportSerializer
@@ -77,18 +75,19 @@ class TestExportJSONView(DetailView):
         return download_json(serialized_obj.data)
 
 
-class TestImportJSONView(IsNotParentTestMixin, View):
+class TestImportJSONView(IsNotParentTestMixin, FormView):
+    form_class = FileForm
+    template_name = "testing_system/import_form.html"
 
-    def post(self, request):
+    def get_success_url(self):
+        return reverse("import_json")
+
+    def form_valid(self, form):
         json_file = self.request.FILES.get('json_file', None)
-        if json_file:
-            data = json.load(json_file)
-            is_loaded_successfully = import_json(data, self.request.user)
-            if is_loaded_successfully:
-                messages.success(request, "Файл загружен")
-            else:
-                messages.error(request, "Не удалось  загрузить файл")
+        data = json.load(json_file)
+        is_loaded_successfully = import_json(data, self.request.user)
+        if is_loaded_successfully:
+            messages.success(self.request, "Файл загружен")
         else:
-            messages.error(request, "Загрузите файл в формате json")
-
-        return redirect("test_list")
+            messages.error(self.request, "Не удалось загрузить файл. Попробуйте еще раз")
+        return super().form_valid(form)

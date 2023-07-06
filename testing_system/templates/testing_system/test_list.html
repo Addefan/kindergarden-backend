@@ -11,20 +11,6 @@
     <div class="test-list-container container-fluid px-3 mx-4 my-3">
         <div class="row">
             <div class="col-md-3 my-3">
-                <form action="{% url 'import_json' %}" method="post" enctype="multipart/form-data"
-                      class="bg-white p-2 rounded rounded-2 mb-3">
-                    {% csrf_token %}
-                    <div class="text-center">
-                        <input class="form-control form-control-sm" name="json_file"
-                               type="file" accept=".json">
-                        {% if messages %}
-                            {% for message in messages %}
-                                    <div class="text text-center message {% if message.tags %}{{ message.tags }}{% endif %} mt-2">{{ message }} </div>
-                                {% endfor %}
-                        {% endif %}
-                        <button class="btn btn-primary btn-sm text mt-2" type="submit">Загрузить</button>
-                    </div>
-                </form>
                 <form class="bg-white p-2 rounded rounded-2 flex-row align-content-center justify-content-center">
                     {{ form.as_p }}
                     <label for="select_ordering">Сортировать по столбцу:</label>
