@@ -2,11 +2,9 @@
 {% load testing_system %}
 
 {% block conditions %}
-    <a class="link-underline link-underline-opacity-0 link-dark" href="{% url "session_detail" test_id=item.test_id session_id=item.id %}">
-        {% if field.name == "child" %}
-            {{ item|getattr:field.name|getattr:"credentials" }}
-        {% else %}
-            {{ item|getattr:field.name }}
-        {% endif %}
-    </a>
+    {% if field.name == "child" %}
+        {{ item|getattr:field.name|getattr:"credentials" }}
+    {% else %}
+        {{ item|getattr:field.name }}
+    {% endif %}
 {% endblock %}

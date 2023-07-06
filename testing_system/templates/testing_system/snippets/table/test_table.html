@@ -13,8 +13,8 @@
     {% endif %}
 {% endblock %}
 
-{% block extra_row_content %}
-        <div class="methods-column col py-2">
+{% block extra_col_content %}
+        <div class="methods-column col py-2 border-bottom">
             <a href="{# TODO insert link here #}" class="d-block badge bg-warning text-wrap">Изменить вопросы</a>
             <a href="{% url 'session_list' id=item.id %}" class="d-block badge bg-info text-wrap">Посмотреть ответы</a>
             <a href="{# TODO insert link here #}" class="d-block badge bg-primary text-wrap">Пройти тест</a>

@@ -1,3 +1,7 @@
+:root {
+    --row-hovered-background-color: #faf7f7;
+}
+
 .list-container {
     width: calc(100% - 24px) !important;
 }
@@ -21,4 +25,20 @@
 
 .left-aligned-text {
     text-align: left;
+}
+
+:not(.row-link) > .container-row:last-child .col {
+    border-bottom: none !important;
+}
+
+.row-link:hover .container-row {
+    background: var(--row-hovered-background-color);
+}
+
+.row-link:last-child .col {
+    border-bottom: none !important;
+}
+
+.row-link > .container-row > .col:last-child {
+    border-right: none !important;
 }

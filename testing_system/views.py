@@ -78,6 +78,7 @@ class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, Pagination
             **super(SessionListView, self).get_context_data(object_list=object_list, **kwargs),
             **self.get_fields_context_data(),
             **self.get_query_params(),
+            "is_row_as_link": True,
         }
 
 

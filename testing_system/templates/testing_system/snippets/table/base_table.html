@@ -3,23 +3,31 @@
 <div class="container round rounded-2 h-auto bg-white mb-4">
     <div class="row bg-primary-subtle rounded-top-2">
     {% for field in fields %}
-        <div class="col text-center align-middle py-2">{{ field.verbose_name }}</div>
+        <div class="header-col col text-center align-middle py-2">{{ field.verbose_name }}</div>
     {% endfor %}
     {% block extra_head_content %}
     {% endblock %}
     </div>
     {% for item in data %}
-        <div class="row">
+        {% if is_row_as_link %}
+            <a class="row-link text-decoration-none text-dark" href="{% url 'session_detail' test_id=item.test_id session_id=item.id %}">
+        {% endif %}
+
+        <div class="container-row row">
             {% for field in fields %}
-                <div class="col text-center">
+                <div class="col py-2 text-center border-end border-bottom">
                     <div class="d-inline-block left-aligned-text">
                         {% block conditions %}
                         {% endblock %}
                     </div>
                 </div>
             {% endfor %}
-            {% block extra_row_content %}
+            {% block extra_col_content %}
             {% endblock %}
         </div>
+
+        {% if is_row_as_link %}
+            </a>
+        {% endif %}
     {% endfor %}
 </div>
