@@ -12,7 +12,8 @@ from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet
 from testing_system.models import Test, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
-from testing_system.services import create_questions_dict, prepare_results, get_current_datetime
+from testing_system.services import create_questions_dict, get_current_datetime, bulk_create_answers, \
+    prepare_and_create_session
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -94,11 +95,9 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
         child = Child.objects.filter(pk=self.request.GET.get("child_id")).first() if not child else child
 
-        form = SessionForm(data={
-            "test": full_test_info.id,
-            "started_at": get_current_datetime(),
-            "child": child
-        }) if not form else form
+        form = SessionForm(
+            data={"test": full_test_info.id, "started_at": get_current_datetime(), "child": child}
+        ) if not form else form
         answer_formset = self.create_formset(questions=full_test_info.questions.all()) if not formset else formset
 
         additional_context = {
@@ -124,13 +123,8 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form=SessionForm, formset=None):
         self.object = form.save(commit=False)
-        self.object.ended_at = get_current_datetime()
-        prepare_results(session_object=self.object, formset=formset)  # preparing program and result text
-        self.object.save()
-        for form in formset.forms:
-            form.instance.session = self.object
-            form.instance.test = self.object.test
-            form.save()
+        prepare_and_create_session(session=self.object, formset=formset)  # preparing results and saving session
+        bulk_create_answers(session=self.object, formset=formset)
         return redirect(self.get_success_url())
 
     def form_invalid(self, form=SessionForm, formset=None):
