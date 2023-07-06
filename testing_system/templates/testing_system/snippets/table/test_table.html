@@ -2,23 +2,23 @@
 {% load testing_system %}
 
 {% block extra_head_content %}
-    <th class="text-center align-middle">Функции</th>
+    <div class="col text-center align-middle py-2">Функции</div>
 {% endblock %}
 
 {% block conditions %}
     {% if field.name == "name" %}
-        <a href="{% url 'test_update' id=item.id %}">{{ item.name }}</a>
+        <a href="{% url 'test_update' id=item.id %}" class="text-decoration-none">{{ item.name }}</a>
     {% else %}
         {{ item|getattr:field.name }}
     {% endif %}
 {% endblock %}
 
 {% block extra_row_content %}
-        <td class="methods-column">
+        <div class="methods-column col py-2">
             <a href="{# TODO insert link here #}" class="d-block badge bg-warning text-wrap">Изменить вопросы</a>
             <a href="{% url 'session_list' id=item.id %}" class="d-block badge bg-info text-wrap">Посмотреть ответы</a>
             <a href="{# TODO insert link here #}" class="d-block badge bg-primary text-wrap">Пройти тест</a>
             <a href="{# TODO insert link here #}" class="d-block badge bg-success text-wrap">Скачать ответы в XLSX</a>
             <a href="{# TODO insert link here #}" class="d-block badge bg-dark text-wrap">Экспорт теста</a>
-        </td>
+        </div>
 {% endblock %}

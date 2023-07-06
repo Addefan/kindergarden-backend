@@ -1,25 +1,25 @@
 {% load testing_system %}
 
-<table class="table table-responsive table-sm table-bordered bg-white">
-    <thead class="table-primary">
+<div class="container round rounded-2 h-auto bg-white mb-4">
+    <div class="row bg-primary-subtle rounded-top-2">
     {% for field in fields %}
-        <th class="text-center align-middle">{{ field.verbose_name }}</th>
+        <div class="col text-center align-middle py-2">{{ field.verbose_name }}</div>
     {% endfor %}
     {% block extra_head_content %}
     {% endblock %}
-    </thead>
-    <tbody>
+    </div>
     {% for item in data %}
-        <tr>
+        <div class="row">
             {% for field in fields %}
-                <td>
-                    {% block conditions %}
-                    {% endblock %}
-                </td>
+                <div class="col text-center">
+                    <div class="d-inline-block left-aligned-text">
+                        {% block conditions %}
+                        {% endblock %}
+                    </div>
+                </div>
             {% endfor %}
             {% block extra_row_content %}
             {% endblock %}
-        </tr>
+        </div>
     {% endfor %}
-    </tbody>
-</table>
+</div>

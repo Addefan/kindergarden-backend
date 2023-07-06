@@ -18,3 +18,7 @@
 .methods-column > a:hover {
     filter: brightness(70%);
 }
+
+.left-aligned-text {
+    text-align: left;
+}
