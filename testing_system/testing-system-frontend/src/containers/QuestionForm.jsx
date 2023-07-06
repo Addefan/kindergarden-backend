@@ -9,6 +9,7 @@ const QuestionForm = ({closeEditing}) => {
 
   const [qText, setQText] = useState('');
   const [qType, setQType] = useState(1);
+  const [isRequired, setIsRequired] = useState(false);
 
   const emptyVariant = {
     text: '',
@@ -19,7 +20,7 @@ const QuestionForm = ({closeEditing}) => {
 
   const addQuestionInside = (e) => {
     e.preventDefault();
-    dispatch(addQuestion(qText, qType, qVariants));
+    dispatch(addQuestion(qText, qType, qVariants, isRequired));
     setQType(1);
     setQText('');
     closeEditing();
@@ -70,14 +71,18 @@ const QuestionForm = ({closeEditing}) => {
                   as='input'
                   placeholder='Вариант ответа...'
                   className='border-radius-right-0'
-                  onChange={(e) => {variant.text = e.target.value}}
+                  onChange={(e) => {
+                    variant.text = e.target.value
+                  }}
                   required/>
                 <Form.Control
                   as='input'
                   placeholder='Балл...'
                   type='number'
                   className='border-radius-left-0 border-radius-right-0 w-35'
-                  onChange={(e) => {variant.score = e.target.value}}
+                  onChange={(e) => {
+                    variant.score = e.target.value
+                  }}
                   step='0.5'
                   required/>
                 <Button className='border-radius-left-0' variant='outline-danger'
@@ -86,6 +91,15 @@ const QuestionForm = ({closeEditing}) => {
                 </Button>
               </div>
             ))}
+            <Form.Check
+              type="switch"
+              id="is-required-question"
+              label="Обязательный вопрос"
+              checked={isRequired}
+              onChange={e => {
+                setIsRequired(e.target.checked)
+              }}
+            />
             <Button variant="outline-success" size='sm' onClick={addVariant}>Добавить вариант ответа</Button>
             <Button variant="primary" size="sm" type="submit">Добавить вопрос</Button>
           </form>

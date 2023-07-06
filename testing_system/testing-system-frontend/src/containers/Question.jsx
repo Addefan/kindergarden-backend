@@ -16,7 +16,6 @@ const Question = ({question}) => {
   }
   const saveQuestion = () => {
     const updatedQuestion = {...questionCopy, variants: variants};
-    console.log('saving', questionCopy)
     dispatch(editQuestion(updatedQuestion));
     setIsEditing(false);
   }
@@ -29,41 +28,21 @@ const Question = ({question}) => {
 
   return (
     <Card className="d-flex flex-column p-sm-2 gap-2">
-      {!isEditing && <h2>{questionCopy.text}</h2>}
-      {isEditing &&
-        <Form.Label className="d-flex flex-column">
-          Введите вопрос
-          <Form.Control as="textarea"
-                        placeholder="Вопрос"
-                        required
-                        value={questionCopy.text}
-                        onChange={e => {
-                          setQuestionCopy({...questionCopy, text: e.target.value})
-                        }}
-          />
-        </Form.Label>}
-      {!isEditing && <div>Тип вопроса: {qType}</div>}
-      {isEditing &&
-        <Form.Label className="d-flex flex-column">
-          Выберите тип вопроса
-          <Form.Select
-            value={questionCopy.type}
-            onChange={e => {
-              setQuestionCopy({...questionCopy, type: e.target.value})
-            }}
-            required>
-            <option
-              value='1'>
-              Выбор одного ответа
-            </option>
-            <option
-              value='2'>
-              Множественный выбор
-            </option>
-          </Form.Select>
-        </Form.Label>
-      }
       <Form className='mt-2 mb-2'>
+        {!isEditing && <h2>{questionCopy.text}</h2>}
+        {isEditing &&
+          <Form.Label className="d-flex flex-column">
+            Введите вопрос
+            <Form.Control as="textarea"
+                          placeholder="Вопрос"
+                          required
+                          value={questionCopy.text}
+                          onChange={e => {
+                            setQuestionCopy({...questionCopy, text: e.target.value})
+                          }}
+            />
+          </Form.Label>}
+        {variants && <div>Варианты ответов:</div>}
         {variants && variants.map(variant => (
           <div className='d-flex flex-row mb-2' key={variant.id}>
             {!isEditing &&
@@ -110,8 +89,41 @@ const Question = ({question}) => {
               </>}
           </div>
         ))}
-      </Form>
+        {!isEditing && <div>Тип вопроса: {qType}</div>}
+        {isEditing &&
+          <Form.Label className="d-flex flex-column">
+            Выберите тип вопроса
+            <Form.Select
+              value={questionCopy.type}
+              onChange={e => {
+                setQuestionCopy({...questionCopy, type: e.target.value})
+              }}
+              required>
+              <option
+                value='1'>
+                Выбор одного ответа
+              </option>
+              <option
+                value='2'>
+                Множественный выбор
+              </option>
+            </Form.Select>
+          </Form.Label>
+        }
 
+        {!isEditing && <div>Обязательный вопрос: {questionCopy.isRequired ? 'Да' : 'Нет'}</div>}
+        {isEditing &&
+          <Form.Check
+            type="switch"
+            id="is-required-question"
+            label="Обязательный вопрос"
+            checked={questionCopy.isRequired}
+            onChange={e => {
+              setQuestionCopy({...questionCopy, isRequired: e.target.checked})
+            }}
+          />
+        }
+      </Form>
       {!isEditing && <Button size='sm' variant='outline-primary' onClick={() => {
         setIsEditing(true)
       }}>Редактировать вопрос</Button>}

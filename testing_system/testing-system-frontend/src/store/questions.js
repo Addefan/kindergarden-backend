@@ -52,10 +52,10 @@ export function deleteQuestion(id) {
   }
 }
 
-export function addQuestion(text, type, variants) {
+export function addQuestion(text, type, variants, isRequired) {
   return async function (dispatch) {
     dispatch(questions.actions.setLoading(true));
-    const response = await addQuestionApi(text, type, variants);
+    const response = await addQuestionApi(text, type, variants, isRequired);
     if (response.ok) {
       const response = await fetchQuestions();
       const result = await response.json();
