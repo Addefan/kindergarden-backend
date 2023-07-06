@@ -34,6 +34,7 @@ const Question = ({question}) => {
           <Form.Label className="d-flex flex-column">
             Введите вопрос
             <Form.Control as="textarea"
+                          id={`question-${questionCopy.id}-text`}
                           placeholder="Вопрос"
                           required
                           value={questionCopy.text}
@@ -42,20 +43,31 @@ const Question = ({question}) => {
                           }}
             />
           </Form.Label>}
-        {variants && <div>Варианты ответов:</div>}
+        {variants.length !== 0 && <div>Варианты ответов:</div>}
         {variants && variants.map(variant => (
           <div className='d-flex flex-row mb-2' key={variant.id}>
             {!isEditing &&
               <>
-                <Form.Control as='input' value={variant.text} className='border-radius-right-0' readOnly/>
-                <Form.Control as='input' value={variant.score} type='number' className='border-radius-left-0 w-35'
-                              readOnly/>
+                <Form.Control
+                  as='input'
+                  id={`question-${questionCopy.id}-variant-${variant.id}-text`}
+                  value={variant.text}
+                  className='border-radius-right-0'
+                  readOnly/>
+                <Form.Control
+                  as='input'
+                  id={`question-${questionCopy.id}-variant-${variant.id}-score`}
+                  value={variant.score}
+                  type='number'
+                  className='border-radius-left-0 w-35'
+                  readOnly/>
               </>
             }
             {isEditing &&
               <>
                 <Form.Control
                   as='input'
+                  id={`question-${questionCopy.id}-variant-${variant.id}-text-edit`}
                   placeholder='Вариант ответа...'
                   className='border-radius-right-0'
                   value={variant.text}
@@ -69,6 +81,7 @@ const Question = ({question}) => {
                   required/>
                 <Form.Control
                   as='input'
+                  id={`question-${questionCopy.id}-variant-${variant.id}-score-edit`}
                   placeholder='Балл...'
                   type='number'
                   className='border-radius-left-0 border-radius-right-0 w-35'
@@ -89,39 +102,43 @@ const Question = ({question}) => {
               </>}
           </div>
         ))}
-        {!isEditing && <div>Тип вопроса: {qType}</div>}
-        {isEditing &&
-          <Form.Label className="d-flex flex-column">
-            Выберите тип вопроса
-            <Form.Select
-              value={questionCopy.type}
-              onChange={e => {
-                setQuestionCopy({...questionCopy, type: e.target.value})
-              }}
-              required>
-              <option
-                value='1'>
-                Выбор одного ответа
-              </option>
-              <option
-                value='2'>
-                Множественный выбор
-              </option>
-            </Form.Select>
-          </Form.Label>
+        {!isEditing &&
+          <>
+            <div>Тип вопроса: {qType}</div>
+            <div>Обязательный вопрос: {questionCopy.isRequired ? 'Да' : 'Нет'}</div>
+          </>
         }
-
-        {!isEditing && <div>Обязательный вопрос: {questionCopy.isRequired ? 'Да' : 'Нет'}</div>}
         {isEditing &&
-          <Form.Check
-            type="switch"
-            id="is-required-question"
-            label="Обязательный вопрос"
-            checked={questionCopy.isRequired}
-            onChange={e => {
-              setQuestionCopy({...questionCopy, isRequired: e.target.checked})
-            }}
-          />
+          <>
+            <Form.Label className="d-flex flex-column">
+              Выберите тип вопроса
+              <Form.Select
+                value={questionCopy.type}
+                id={`question-${questionCopy.id}-type-edit`}
+                onChange={e => {
+                  setQuestionCopy({...questionCopy, type: e.target.value})
+                }}
+                required>
+                <option
+                  value='1'>
+                  Выбор одного ответа
+                </option>
+                <option
+                  value='2'>
+                  Множественный выбор
+                </option>
+              </Form.Select>
+            </Form.Label>
+            <Form.Check
+              type="switch"
+              id={`question-${questionCopy.id}-is-required-edit`}
+              label="Обязательный вопрос"
+              checked={questionCopy.isRequired}
+              onChange={e => {
+                setQuestionCopy({...questionCopy, isRequired: e.target.checked})
+              }}
+            />
+          </>
         }
       </Form>
       {!isEditing && <Button size='sm' variant='outline-primary' onClick={() => {

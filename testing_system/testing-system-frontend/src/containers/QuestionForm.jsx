@@ -39,10 +39,11 @@ const QuestionForm = ({closeEditing}) => {
       <Button variant="danger" className="m-sm-2 w-25 " onClick={closeEditing}>Отменить создание</Button>
       <Container>
         <Card className="p-sm-3">
-          <form className="d-flex flex-column gap-2" onSubmit={addQuestionInside}>
+          <Form className="d-flex flex-column gap-2" onSubmit={addQuestionInside}>
             <Form.Label className="d-flex flex-column">
               Введите вопрос
               <Form.Control as="textarea"
+                            id="question-text"
                             placeholder="Вопрос"
                             required
                             value={qText}
@@ -52,6 +53,7 @@ const QuestionForm = ({closeEditing}) => {
             <Form.Label className="d-flex flex-column">
               Выберите тип вопроса
               <Form.Select
+                id='question-type'
                 onChange={e => setQType(e.target.value)}
                 required>
                 <option
@@ -69,6 +71,7 @@ const QuestionForm = ({closeEditing}) => {
               <div className='d-flex flex-row' key={variant.id}>
                 <Form.Control
                   as='input'
+                  id={`text-${variant.id}`}
                   placeholder='Вариант ответа...'
                   className='border-radius-right-0'
                   onChange={(e) => {
@@ -77,6 +80,7 @@ const QuestionForm = ({closeEditing}) => {
                   required/>
                 <Form.Control
                   as='input'
+                  id={`score-${variant.id}`}
                   placeholder='Балл...'
                   type='number'
                   className='border-radius-left-0 border-radius-right-0 w-35'
@@ -102,7 +106,7 @@ const QuestionForm = ({closeEditing}) => {
             />
             <Button variant="outline-success" size='sm' onClick={addVariant}>Добавить вариант ответа</Button>
             <Button variant="primary" size="sm" type="submit">Добавить вопрос</Button>
-          </form>
+          </Form>
         </Card>
       </Container>
     </>

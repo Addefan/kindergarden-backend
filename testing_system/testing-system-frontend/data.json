@@ -1,50 +1,27 @@
 {
   "questions": [
     {
-      "text": "Dolores omnis possimus reprehenderit. Eos ullam fugit iste nihil harum. Itaque non tempora ipsa placeat sint maiores culpa.\nMinima veniam at commodi soluta eius ducimus saepe necessitatibus voluptatem. Ex tempora quidem blanditiis dolorem. Soluta natus et molestiae nulla aliquid laborum exercitationem.\nLabore officiis aspernatur iure eos magni voluptatem deleniti. Eius nihil nobis aspernatur dolorum dolor quod. Totam quia at.",
+      "text": "Sequi delectus dolorum ab. Qui placeat suscipit. Rem consectetur ipsum laboriosam hic est animi ut facilis.\nPerspiciatis corporis neque magnam quis qui perferendis corporis. Occaecati explicabo deleniti itaque. Dolorem ipsa quia repellat debitis facere dolores.\nRem doloribus excepturi totam quis est. Excepturi debitis aliquam dolorem repudiandae nam. Reiciendis provident nostrum tenetur praesentium adipisci modi porro.",
       "type": "2",
       "variants": [
         {
-          "text": "Nostrum aspernatur odio voluptas molestiae praesentium.",
-          "score": "260",
-          "id": 1688678757967
+          "text": "Nesciunt consectetur quaerat perspiciatis aut nemo earum. Odio magnam aspernatur officia dolores aperiam exercitationem repellat nobis dignissimos. Occaecati eos quam facilis expedita.Provident ipsam fugiat alias quod sunt rerum harum optio. Enim hic mollitia hic odio quae repellat odio. Aperiam laborum officiis aspernatur adipisci eius.Cumque perferendis atque temporibus incidunt cupiditate blanditiis iure autem veniam. Eum nulla deserunt laborum reiciendis architecto nam sint. Natus dolor dolores sapiente consequuntur minus quisquam esse ipsum possimus.",
+          "score": "341",
+          "id": 1688680285421
         },
         {
-          "text": "Recusandae delectus dolores dolores adipisci laudantium repellat.",
-          "score": "623",
-          "id": 1688678855346
+          "text": "Error beatae consequuntur quos. Dignissimos tempore provident animi. Cumque ad reiciendis.Cupiditate cum ad facere in incidunt ea dignissimos temporibus. Deserunt totam unde quia consequuntur. Dolores architecto quae.Modi nulla dolorum cum consequatur natus perspiciatis. Provident commodi maxime quia perspiciatis eum aliquid consectetur. Ullam repellat blanditiis architecto totam nulla provident.",
+          "score": "602",
+          "id": 1688680310328
         },
         {
-          "text": "Provident mollitia cum similique tempora deleniti et repudiandae ad.",
-          "score": "6",
-          "id": 1688678857663
-        }
-      ],
-      "isRequired": true,
-      "id": 1
-    },
-    {
-      "text": "Voluptate rem ut. Praesentium velit veritatis sequi dolorem. Perferendis dolore nobis quaerat incidunt quae soluta.\nNemo iusto placeat veniam voluptas. Sit cum illum. Quam aliquam facilis nisi praesentium a iste ut.\nAccusantium maxime hic. Nam officiis quisquam iusto. Itaque doloribus non officia vel.",
-      "type": "1",
-      "variants": [
-        {
-          "text": "Quo molestias porro inventore eveniet.",
-          "score": "507",
-          "id": 1688678866013
-        },
-        {
-          "text": "Quos modi maxime omnis ipsum.",
-          "score": "583",
-          "id": 1688678880467
-        },
-        {
-          "text": "Exercitationem laboriosam error.",
-          "score": "186",
-          "id": 1688678881548
+          "text": "Maiores tempora dolor ad itaque ipsa quis. Dicta ipsum nesciunt praesentium laudantium excepturi consequuntur quibusdam doloribus recusandae. Dolor eaque sed magnam placeat.In perspiciatis velit dolorum nostrum repellendus vero. Similique minima beatae. Temporibus deserunt excepturi aut nulla consequuntur doloremque.Quaerat dicta amet ullam aliquam unde. Sint dicta optio voluptate voluptatibus accusantium est omnis. Magni earum beatae.",
+          "score": "346",
+          "id": 1688680310958
         }
       ],
       "isRequired": false,
-      "id": 2
+      "id": 1
     }
   ]
 }
