@@ -1,9 +1,20 @@
+{% load static %}
 {% load testing_system %}
 
 <div class="container round rounded-2 h-auto bg-white mb-4">
     <div class="row bg-primary-subtle rounded-top-2">
     {% for field in fields %}
-        <div class="header-col col text-center align-middle py-2">{{ field.verbose_name }}</div>
+        <div class="header-col d-flex justify-content-center col text-center align-middle py-2">
+            <span class="me-1">
+                {{ field.verbose_name }}
+            </span>
+            {% if field.name != "interpretation_text" %}
+                <div class="d-flex flex-column d-inline-flex justify-content-evenly">
+                    <img src="{% static 'testing_system/images/triangle-fill.svg' %}" alt="">
+                    <img style="transform: rotate(180deg);" src="{% static 'testing_system/images/triangle-fill.svg' %}" alt="">
+                </div>
+            {% endif %}
+        </div>
     {% endfor %}
     {% block extra_head_content %}
     {% endblock %}
