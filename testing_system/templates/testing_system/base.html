@@ -12,18 +12,7 @@
 <body>
 <div class="wrapper d-flex flex-column">
     {% if is_header_required|default_if_none:"true" == "true" %}
-        <nav class="header navbar bg-primary">
-            <div class="container-fluid px-4">
-                <a class="navbar-brand" href="#">
-                    <img src="{% static 'testing_system/images/logo_circle.png' %}"
-                         alt="Система тестирования" width="40" height="40" class="kindergarten-logo d-inline-block">
-                    <span class="ps-1">Система тестирования</span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-            </div>
-        </nav>
+        {% include "testing_system/snippets/header/header.html" %}
     {% endif %}
     <main class="main flex-grow-1">
         {% block body %}{% endblock %}
