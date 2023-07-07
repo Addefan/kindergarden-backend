@@ -2,7 +2,10 @@ from urllib.parse import urlencode
 from pathlib import Path
 
 from django import template
+from django.conf import settings
 from django.http import HttpRequest
+
+from testing_system.services.breadcrumbs import BreadcrumbsFactory
 
 register = template.Library()
 
@@ -45,21 +48,11 @@ def query_params_link(query_params: dict, **kwargs):
 
 
 @register.inclusion_tag(Path("testing_system") / "tags" / "breadcrumbs.html")
-def breadcrumbs(request: HttpRequest) -> dict[str, dict[str, str]]:
+def breadcrumbs(request: HttpRequest,
+                breadcrumbs_translation=settings.BREADCRUMBS_TRANSLATION) -> dict[str, dict[str, str]]:
     url_path: str = request.path
-    breadcrumbs_lookups = {
-        "tests": "Тесты",
-        "sessions": "Ответы",
-        "questions": "Вопросы",
-    }
-    url_path_list: list[str] = url_path.split("/")
-    breadcrumbs_dict = {}
-    curr_url = ""
-    for url in url_path_list:
-        if url == "":
-            continue
-        curr_url += f"/{url}"
-        if url == "testing_system":
-            continue
-        breadcrumbs_dict[curr_url] = breadcrumbs_lookups.get(url, url)
-    return {"breadcrumbs": breadcrumbs_dict, "current_url": request.path if request.path[-1] != "/" else request.path[:-1]}
+
+    breadcrumbs_mapping: dict = BreadcrumbsFactory(url_path, breadcrumbs_translation)
+
+    return {"breadcrumbs": breadcrumbs_mapping,
+            "current_url": url_path if url_path[-1] != "/" else url_path[:-1]}

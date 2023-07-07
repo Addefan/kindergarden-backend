@@ -230,6 +230,12 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 }
 CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
 
+BREADCRUMBS_TRANSLATION: dict[str, str] = {
+        "tests": "Тесты",
+        "sessions": "Ответы",
+        "questions": "Вопросы",
+    }
+
 sentry_sdk.init(
     dsn=env('SENTRY_DSN'),
     environment=env('SENTRY_ENVIRONMENT', 'staging'),
