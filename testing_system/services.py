@@ -32,6 +32,6 @@ def import_json(data, user):
             for variant_data in variants_data:
                 Variant.objects.create(question=question, text=variant_data["value"],
                                        score=variant_data.get("point_value", 0), ind_edu_program_text="")
-    except KeyError:
+    except (KeyError, TypeError):
         is_load = False
     return is_load

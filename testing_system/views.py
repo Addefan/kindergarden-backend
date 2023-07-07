@@ -89,5 +89,5 @@ class TestImportJSONView(IsNotParentTestMixin, FormView):
         if is_loaded_successfully:
             messages.success(self.request, "Файл загружен")
         else:
-            messages.error(self.request, "Не удалось загрузить файл. Попробуйте еще раз")
+            messages.error(self.request, "Не удалось загрузить документ. Проверьте, что загружаете необходимый файл.")
         return super().form_valid(form)
