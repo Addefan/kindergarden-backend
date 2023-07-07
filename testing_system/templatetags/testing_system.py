@@ -1,8 +1,8 @@
 from urllib.parse import urlencode
 from pathlib import Path
-from typing import Iterable
 
 from django import template
+from django.http import HttpRequest
 
 register = template.Library()
 
@@ -44,4 +44,22 @@ def query_params_link(query_params: dict, **kwargs):
     return {"query_params": get_parameters}
 
 
-
+@register.inclusion_tag(Path("testing_system") / "tags" / "breadcrumbs.html")
+def breadcrumbs(request: HttpRequest) -> dict[str, dict[str, str]]:
+    url_path: str = request.path
+    breadcrumbs_lookups = {
+        "tests": "Тесты",
+        "sessions": "Ответы",
+        "questions": "Вопросы",
+    }
+    url_path_list: list[str] = url_path.split("/")
+    breadcrumbs_dict = {}
+    curr_url = ""
+    for url in url_path_list:
+        if url == "":
+            continue
+        curr_url += f"/{url}"
+        if url == "testing_system":
+            continue
+        breadcrumbs_dict[curr_url] = breadcrumbs_lookups.get(url, url)
+    return {"breadcrumbs": breadcrumbs_dict, "current_url": request.path if request.path[-1] != "/" else request.path[:-1]}

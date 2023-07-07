@@ -1,16 +1,14 @@
+{% load testing_system %}
 {% load static %}
 
 <nav class="header navbar bg-primary">
     <div class="container-fluid px-4">
-        <a class="navbar-brand" href="">
+        <a class="navbar-brand" href="{% url 'main' %}">
             <img src="{% static 'testing_system/images/logo_circle.png' %}"
                  alt="Система тестирования" width="40" height="40" class="kindergarten-logo d-inline-block">
             <span class="ps-1">Система тестирования</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-        </div>
     </div>
 </nav>
+
+{% breadcrumbs request %}

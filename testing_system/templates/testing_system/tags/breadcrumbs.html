@@ -1,0 +1,18 @@
+{% if breadcrumbs|length > 1 %}
+    <nav aria-label="breadcrumb" class="bg-primary-subtle">
+      <ol class="breadcrumb ps-4 pt-2">
+          {% for url, name in breadcrumbs.items %}
+            <li {% if url == current_url %} aria-current="page" {% endif %}
+                    class="breadcrumb-item{% if url == current_url %} active{% endif %}">
+                {% if url != current_url %}
+                <a class="text-decoration-none" href="{{ url }}">
+                {% endif %}
+                    {{ name }}
+                {% if url != current_url %}
+                    </a>
+                {% endif %}
+            </li>
+          {% endfor %}
+      </ol>
+    </nav>
+{% endif %}
