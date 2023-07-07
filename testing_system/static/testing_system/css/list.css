@@ -3,7 +3,7 @@
 }
 
 .list-container {
-    width: calc(100% - 24px) !important;
+    width: calc(100% - 2rem) !important;
 }
 
 .methods-column {
