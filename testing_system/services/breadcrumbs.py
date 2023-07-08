@@ -68,7 +68,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
         breadcrumb = getattr(instance, label, label)
         return breadcrumb
 
-    def generate_breadcrumbs(self) -> dict[str, str]:
+    def generate_breadcrumbs(self) -> list[Breadcrumb]:
         """
         These rules must be followed by application URL patterns to use this method:
             1)Each static part of the url must match the application model
@@ -76,7 +76,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
             2)It's forbidden to use 2 dynamic url parts in a row. (`/abc/2/1/...` - no way!)
         """
         url_parts: list[str] = self.path.split("/")
-        breadcrumbs_mapping: dict = {}
+        breadcrumbs: list[Breadcrumb] = []
         curr_url: str = ""
 
         for i, url_part in enumerate(url_parts):
@@ -92,7 +92,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
             else:
                 if url_part == "create":
                     breadcrumb = f"{breadcrumb} {self.translator.get(url_parts[i - 1]).lower()}"
-            breadcrumbs_mapping[curr_url] = breadcrumb
+            breadcrumbs.append(Breadcrumb(url=curr_url, label=breadcrumb))
 
-        return breadcrumbs_mapping
+        return breadcrumbs
 
