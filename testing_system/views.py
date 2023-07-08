@@ -12,8 +12,7 @@ from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet
 from testing_system.models import Test, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
-from testing_system.services import create_questions_dict, get_current_datetime, bulk_create_answers, \
-    prepare_and_create_session
+from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -123,8 +122,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form=SessionForm, formset=None):
         self.object = form.save(commit=False)
-        prepare_and_create_session(session=self.object, formset=formset)  # preparing results and saving session
-        bulk_create_answers(session=self.object, formset=formset)
+        prepare_and_create_session(session=self.object, formset=formset)
         return redirect(self.get_success_url())
 
     def form_invalid(self, form=SessionForm, formset=None):
