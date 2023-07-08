@@ -5,7 +5,7 @@ from django import template
 from django.conf import settings
 from django.http import HttpRequest
 
-from testing_system.services.breadcrumbs import BreadcrumbsFactory
+from testing_system.services.breadcrumbs import BaseBreadcrumbsFactory, AbstractBreadcrumbsFactory
 
 register = template.Library()
 
@@ -47,12 +47,12 @@ def query_params_link(query_params: dict, **kwargs):
     return {"query_params": get_parameters}
 
 
-@register.inclusion_tag(Path("testing_system") / "tags" / "breadcrumbs.html")
-def breadcrumbs(request: HttpRequest,
-                breadcrumbs_translation=settings.BREADCRUMBS_TRANSLATION) -> dict[str, dict[str, str]]:
-    url_path: str = request.path
+@register.inclusion_tag(Path("testing_system") / "tags" / "breadcrumbs.html", takes_context=True)
+def breadcrumbs(context) -> dict[str, dict[str, str]]:
+    url_path: str = context['request'].path
 
-    breadcrumbs_mapping: dict = BreadcrumbsFactory(url_path, breadcrumbs_translation)
+    breadcrumbs_factory: AbstractBreadcrumbsFactory = BaseBreadcrumbsFactory(context, url_path)
+    breadcrumbs_mapping: dict = breadcrumbs_factory.generate_breadcrumbs()
 
     return {"breadcrumbs": breadcrumbs_mapping,
             "current_url": url_path if url_path[-1] != "/" else url_path[:-1]}

@@ -53,8 +53,7 @@ class BaseFilterMixin:
 
 
 class OrderingMixin:
-    # override this attributes
-    default_ordering_field: str = None
+    default_ordering_field: str = "id"
 
     def get_ordering(self) -> str:
         ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \

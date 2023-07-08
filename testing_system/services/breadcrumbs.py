@@ -1,24 +1,97 @@
-class BreadcrumbsFactory:
-    def __new__(cls, path: str, translator: dict[str, str]) -> dict:
-        path = path
-        translator = translator
-        return cls.generate_breadcrumbs(path, translator)
+from abc import ABC, abstractmethod
 
-    @classmethod
-    def generate_breadcrumbs(cls, path, translator) -> dict[str, str]:
-        url_path_list: list[str] = path.split("/")
+from django.conf import settings
+
+# don't remove this import
+from testing_system.models import *
+
+
+class Breadcrumb:
+    def __init__(self, url: str, label: str):
+        self.url = url
+        self.label = label
+
+    def __str__(self):
+        return self.label
+
+
+class AbstractBreadcrumbsFactory(ABC):
+    """
+    BreadcrumbFactory creates `Breadcrumb` class instances.
+    Derived classes should implement `generate_breadcrumbs()` method.
+    """
+    def __init__(self, context, path: str):
+        self._context = context
+        self.path = path
+
+    @property
+    def context(self):
+        return self._context
+
+    @abstractmethod
+    def generate_breadcrumbs(self):
+        pass
+
+
+class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
+    """
+    Implementation of `AbstractBreadcrumbsFactory` abstract class.
+    """
+    root = "testing_system"
+    translator = settings.BREADCRUMBS_TRANSLATION
+    dynamic_urls_rules = settings.BREADCRUMBS_DYNAMIC_URLS_RULES
+
+    def create_dynamic_url_label(self, url_parts: list[str], url_part: str, index: int) -> str:
+        """
+        The main idea to create dynamic url part label is to check previous one (it must be a static url).
+        Example:
+            `/tests/<slug: string>/` => `<slug: string>` - dynamic url part, `tests` - static url part.
+
+        Dynamic breadcrumbs generation algorithm consists of 2 cases:
+        1)If dynamic url part (e.g <int:id>) is the last one, its value will be used to get model instance.
+           Model (model_name) and its required field (label) are defined using `dynamic_urls_rules` variable.
+           Example:
+               url_path = `/tests/3/` => `3` is dynamic url part, and it's the last one,
+                so breadcrumb = context.get('test').name (required field - `name`)
+        2)Otherwise, the breadcrumb will be obtained by querying the database for an instance
+          of the class corresponding to the previous url part.
+          Example:
+              url_path = `tests/3/sessions` => `3` is dynamic url part, but it isn't the last one,
+               so breadcrumb = Test.objects.get(id=`3`).name (required_field - `name`, getter field - `id`)
+        """
+        model_name, label, getter_attribute = self.dynamic_urls_rules[url_parts[index - 1]]
+        if index == len(url_parts) - 1:
+            instance = self.context.get(model_name)
+        else:
+            model = globals().get(model_name.capitalize())
+            instance = model.objects.get(**{getter_attribute: url_part})
+        breadcrumb = getattr(instance, label, label)
+        return breadcrumb
+
+    def generate_breadcrumbs(self) -> dict[str, str]:
+        """
+        These rules must be followed by application URL patterns to use this method:
+            1)Each static part of the url must match the application model
+               or be added to the settings variable `BREADCRUMBS_TRANSLATION`
+            2)It's forbidden to use 2 dynamic url parts in a row. (`/abc/2/1/...` - no way!)
+        """
+        url_parts: list[str] = self.path.split("/")
         breadcrumbs_mapping: dict = {}
         curr_url: str = ""
 
-        for i, url in enumerate(url_path_list):
-            if url == "":
+        for i, url_part in enumerate(url_parts):
+            if url_part == "":
                 continue
-            curr_url += f"/{url}"
-            if url == "testing_system":
+            curr_url += f"/{url_part}"
+            if url_part == self.root:
                 continue
-            breadcrumb = translator.get(url, url)
-            if url == "create":
-                breadcrumb = f"{breadcrumb} {translator.get(url_path_list[i - 1]).lower()}"
+            breadcrumb = self.translator.get(url_part)
+
+            if breadcrumb is None:
+                breadcrumb = self.create_dynamic_url_label(url_parts, url_part, i)
+            else:
+                if url_part == "create":
+                    breadcrumb = f"{breadcrumb} {self.translator.get(url_parts[i - 1]).lower()}"
             breadcrumbs_mapping[curr_url] = breadcrumb
 
         return breadcrumbs_mapping

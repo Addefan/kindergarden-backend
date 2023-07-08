@@ -237,6 +237,11 @@ BREADCRUMBS_TRANSLATION: dict[str, str] = {
         "create": "Создать",
     }
 
+BREADCRUMBS_DYNAMIC_URLS_RULES: dict[str, list] = {
+    "tests": ["test", "name", "id"],
+    "sessions": ["session", "Тестовая сессия", "id"],
+}
+
 sentry_sdk.init(
     dsn=env('SENTRY_DSN'),
     environment=env('SENTRY_ENVIRONMENT', 'staging'),

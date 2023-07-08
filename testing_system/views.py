@@ -52,7 +52,6 @@ class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin,
     model = Test
     template_name = "testing_system/test_list.html"
     fields = ["name", "author", "created_at", "updated_at"]
-    default_ordering_field = "name"
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
@@ -67,11 +66,10 @@ class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, Pagination
     model = Session
     template_name = "testing_system/session_list.html"
     fields = ["child", "started_at", "interpretation_text"]
-    default_ordering_field = "child"
 
     def get_queryset(self):
         test_id = self.kwargs.get("id")
-        return super(SessionListView, self).get_queryset().filter(test_id=test_id)
+        return super(SessionListView, self).get_queryset().select_related("child").filter(test_id=test_id)
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
