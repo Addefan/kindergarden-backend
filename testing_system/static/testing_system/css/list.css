@@ -42,3 +42,7 @@
 .row-link > .container-row > .col:last-child {
     border-right: none !important;
 }
+
+.fa {
+    transform: translateY(-4%);
+}
