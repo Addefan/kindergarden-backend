@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {Fragment, useState} from "react";
 import {useDispatch} from "react-redux";
 import {addQuestion} from "../store/questions.js";
 import {Button, Card, Container, Form} from "react-bootstrap";
@@ -13,7 +13,8 @@ const QuestionForm = ({closeEditing}) => {
 
   const emptyVariant = {
     text: '',
-    score: 0
+    score: '',
+    adaptive_text: ''
   }
 
   const [qVariants, setQVariants] = useState([{...emptyVariant, id: Date.now()}])
@@ -31,6 +32,7 @@ const QuestionForm = ({closeEditing}) => {
   }
 
   const deleteVariant = (id) => {
+    console.log(qVariants)
     setQVariants([...qVariants.filter(variant => variant.id !== id)])
   }
 
@@ -50,6 +52,63 @@ const QuestionForm = ({closeEditing}) => {
                             onChange={e => setQText(e.target.value)}
               />
             </Form.Label>
+            <div>Варианты ответа:</div>
+            {qVariants.map((variant, index) => (
+              <Fragment key={variant.id}>
+                {qVariants.length > 1 && index !== 0 && <>
+                  <hr/>
+                </>}
+                <div className='d-flex flex-row'>
+                  <Form.Control
+                    as='input'
+                    id={`text-${variant.id}`}
+                    placeholder='Вариант ответа...'
+                    className='border-radius-right-0'
+                    value={variant.text}
+                    onChange={(e) => {
+                      const updatedVariant = {...variant, text: e.target.value};
+                      const updatedVariants = qVariants.map((v) =>
+                        v.id === variant.id ? updatedVariant : v
+                      );
+                      setQVariants(updatedVariants)
+                    }}
+                    required/>
+                  <Form.Control
+                    as='input'
+                    id={`score-${variant.id}`}
+                    placeholder='Балл...'
+                    type='number'
+                    className='border-radius-left-0 border-radius-right-0 w-35'
+                    value={variant.score}
+                    onChange={(e) => {
+                      const updatedVariant = {...variant, score: e.target.value};
+                      const updatedVariants = qVariants.map((v) =>
+                        v.id === variant.id ? updatedVariant : v
+                      );
+                      setQVariants(updatedVariants)
+                    }}
+                    step='0.5'
+                    required/>
+                  <Button className='border-radius-left-0' variant='outline-danger'
+                          onClick={() => deleteVariant(variant.id)}>
+                    <Trash/>
+                  </Button>
+                </div>
+                <Form.Control
+                  as='textarea'
+                  id={`adaptive-text-${variant.id}`}
+                  placeholder='Текст для адаптивной образовательной программы'
+                  value={variant.adaptive_text}
+                  onChange={(e) => {
+                    const updatedVariant = {...variant, adaptive_text: e.target.value};
+                    const updatedVariants = qVariants.map((v) =>
+                      v.id === variant.id ? updatedVariant : v
+                    );
+                    setQVariants(updatedVariants)
+                  }}
+                  required/>
+              </Fragment>
+            ))}
             <Form.Label className="d-flex flex-column">
               Выберите тип вопроса
               <Form.Select
@@ -67,34 +126,6 @@ const QuestionForm = ({closeEditing}) => {
                 </option>
               </Form.Select>
             </Form.Label>
-            {qVariants.map(variant => (
-              <div className='d-flex flex-row' key={variant.id}>
-                <Form.Control
-                  as='input'
-                  id={`text-${variant.id}`}
-                  placeholder='Вариант ответа...'
-                  className='border-radius-right-0'
-                  onChange={(e) => {
-                    variant.text = e.target.value
-                  }}
-                  required/>
-                <Form.Control
-                  as='input'
-                  id={`score-${variant.id}`}
-                  placeholder='Балл...'
-                  type='number'
-                  className='border-radius-left-0 border-radius-right-0 w-35'
-                  onChange={(e) => {
-                    variant.score = e.target.value
-                  }}
-                  step='0.5'
-                  required/>
-                <Button className='border-radius-left-0' variant='outline-danger'
-                        onClick={() => deleteVariant(variant.id)}>
-                  <Trash/>
-                </Button>
-              </div>
-            ))}
             <Form.Check
               type="switch"
               id="is-required-question"

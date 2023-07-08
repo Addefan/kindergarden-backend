@@ -11,6 +11,10 @@
   border-bottom-right-radius: 0;
 }
 
+.border-radius-default{
+  border-radius: 5px;
+}
+
 .w-35 {
   width: 35%;
 }
