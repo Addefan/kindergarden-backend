@@ -63,7 +63,7 @@ class OrderingMixin:
 
     def get_ordering_query_params(self) -> dict[str, str]:
         return {
-            "ordering": self.request.GET.get("ordering", "name"),
+            "ordering": self.request.GET.get("ordering", ""),
             "type": self.request.GET.get("type", "asc"),
         }
 

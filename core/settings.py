@@ -234,6 +234,7 @@ BREADCRUMBS_TRANSLATION: dict[str, str] = {
         "tests": "Тесты",
         "sessions": "Ответы",
         "questions": "Вопросы",
+        "create": "Создать",
     }
 
 sentry_sdk.init(

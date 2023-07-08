@@ -24,5 +24,5 @@ urlpatterns = [
     path("tests/create/", TestCreateView.as_view(), name="test_create"),
     path("tests/<int:id>/", TestUpdateView.as_view(), name="test_update"),
     path("tests/<int:id>/sessions/", SessionListView.as_view(), name="session_list"),
-    path("tests/<int:test_id>/sessions/<int:session_id>", SessionDetailView.as_view(), name="session_detail"),
+    path("tests/<int:test_id>/sessions/<int:session_id>/", SessionDetailView.as_view(), name="session_detail"),
 ]

@@ -10,8 +10,12 @@
             </div>
             {% if field.name != "interpretation_text" %}
                 <div class="ordering-arrows d-flex justify-content-center align-items-center gap-1">
-                    <i class="fa fa-long-arrow-up" aria-hidden="true" ></i>
-                    <i class="fa fa-long-arrow-down" aria-hidden="true"></i>
+                    <a href="{% query_params_link query_params ordering=field.name type="asc" %}">
+                        <i class="fa fa-long-arrow-up {% if ordering == field.name and type == "asc" %}text-primary{% else %}text-success{% endif %}" aria-hidden="true" ></i>
+                    </a>
+                    <a href="{% query_params_link query_params ordering=field.name type="desc" %}">
+                        <i class="fa fa-long-arrow-down {% if ordering == field.name and type == "desc" %}text-primary{% else %}text-danger{% endif %}" aria-hidden="true"></i>
+                    </a>
                 </div>
             {% endif %}
         </div>
