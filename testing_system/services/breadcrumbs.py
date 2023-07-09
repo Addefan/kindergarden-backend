@@ -97,7 +97,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
             if url_part == self.root:
                 continue
             options = self.get_model_meta_options(url_part)
-            breadcrumb = getattr(options, "verbose_name_plural", None) or self.translator.get(url_part)
+            breadcrumb = self.translator.get(url_part) or getattr(options, "verbose_name_plural", None)
 
             if breadcrumb is None:
                 breadcrumb = self.create_dynamic_url_label(url_parts, url_part, i)

@@ -7,8 +7,12 @@
     <link rel="stylesheet" href="{% static 'testing_system/css/list.css' %}?">
 {% endblock %}
 
+{% block header %}
+    Тесты
+{% endblock %}
+
 {% block body %}
-    <div class="list-container container-fluid px-2 mx-4 my-3 mx-auto">
+    <div class="list-container container-fluid px-2 mx-auto my-3 ">
         <div class="row">
             <div class="col-md-3 my-3">
                 {% include "testing_system/snippets/form_filter/test_form_filter.html" %}
