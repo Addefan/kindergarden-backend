@@ -231,11 +231,8 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
 
 BREADCRUMBS_TRANSLATION: dict[str, str] = {
-        "tests": "Тесты",
-        "sessions": "Ответы",
-        "questions": "Вопросы",
-        "create": "Создать",
-    }
+    "create": "Создать",
+}
 
 BREADCRUMBS_DYNAMIC_URLS_RULES: dict[str, list] = {
     "tests": ["test", "name", "id"],

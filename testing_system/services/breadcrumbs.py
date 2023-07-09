@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
+from typing import Optional
 
 from django.conf import settings
+from django.db.models.options import Options
 
 # don't remove this import
 from testing_system.models import *
@@ -68,6 +70,15 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
         breadcrumb = getattr(instance, label, label)
         return breadcrumb
 
+    @staticmethod
+    def get_model_meta_options(url_part: str) -> Optional[Options]:
+        """
+        Gets model options (class `Meta` content) using string corresponding to the class name.
+        Example:
+            get_model_meta_options('tests') = <Options for Test>
+        """
+        return getattr(globals().get(url_part[:-1].capitalize()), "_meta", None)
+
     def generate_breadcrumbs(self) -> list[Breadcrumb]:
         """
         These rules must be followed by application URL patterns to use this method:
@@ -85,13 +96,15 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
             curr_url += f"/{url_part}"
             if url_part == self.root:
                 continue
-            breadcrumb = self.translator.get(url_part)
+            options = self.get_model_meta_options(url_part)
+            breadcrumb = getattr(options, "verbose_name_plural", None) or self.translator.get(url_part)
 
             if breadcrumb is None:
                 breadcrumb = self.create_dynamic_url_label(url_parts, url_part, i)
             else:
-                if url_part == "create":
-                    breadcrumb = f"{breadcrumb} {self.translator.get(url_parts[i - 1]).lower()}"
+                previous_options = self.get_model_meta_options(url_parts[i - 1])
+                model_verbose_name = getattr(previous_options, "verbose_name", "").lower()
+                breadcrumb = f"{breadcrumb} {model_verbose_name}"
             breadcrumbs.append(Breadcrumb(url=curr_url, label=breadcrumb))
 
         return breadcrumbs
