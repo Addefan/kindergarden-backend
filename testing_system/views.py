@@ -123,6 +123,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form=SessionForm, formset=None):
         self.object = form.save(commit=False)
         prepare_and_create_session(session=self.object, formset=formset)
+
         return redirect(self.get_success_url())
 
     def form_invalid(self, form=SessionForm, formset=None):

@@ -1,4 +1,5 @@
 import datetime
+
 from typing import Any
 
 from django.db.models import QuerySet, Q
@@ -25,6 +26,7 @@ def create_questions_dict(qs: QuerySet) -> list:
 
 def prepare_and_create_session(session: Session, formset: BaseFormSet) -> None:
     """A function for preparing results from formset answers"""
+
     prepared_attributes = prepare_session_attributes(session, formset)
 
     session.score_count = prepared_attributes["score_count"]
@@ -39,6 +41,7 @@ def prepare_and_create_session(session: Session, formset: BaseFormSet) -> None:
 
 def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict[str, list[Any] | str | int]:
     """A method to create lists for bulk creating answers and individual education program"""
+
     answers = []
     answer_variants = []
     ind_edu_program_text = ""
@@ -58,6 +61,7 @@ def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict[s
 
     interpretation_range = InterpretationRanges.objects.filter(
         Q(score_from__lte=score_count) & Q(score_to__gte=score_count)).first()
+
     return {
         "answers": answers,
         "answer_variants": answer_variants,
