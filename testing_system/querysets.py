@@ -1,5 +1,7 @@
+import uuid
+
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, Sum
+from django.db.models import QuerySet, Sum, Prefetch
 from django.db.models.functions import Concat
 
 
@@ -17,7 +19,7 @@ class QuestionQuerySet(QuerySet):
         """
         Prefetches Question's answer variants using test_id for filtering Questions
         """
-        return self.prefetch_related("variant_set").filter(test_id=test_id)
+        return self.prefetch_related("variants").filter(test_id=test_id)
 
     def get_aggregated_variants(self) -> dict[int, QuerySet]:
         """

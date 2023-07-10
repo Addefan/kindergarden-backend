@@ -1,31 +1,28 @@
+import json
 from functools import cache
 
-import json
-
-from django.conf import settings
-from django.db.models import QuerySet
-from django.shortcuts import get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import QueryDict
+from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.views.generic import CreateView, UpdateView, ListView, DetailView
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 
-from testing_system.filters import TestFilterSet, SessionFilterSet
-from testing_system.mixins import DynamicFieldsMixin, BaseFilterOrderingMixin, PaginationMixin
-from testing_system.models import Test, Session, Question
 from children.models import Child
+from testing_system.filters import SessionFilterSet
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
+from testing_system.mixins import DynamicFieldsMixin, BaseFilterOrderingMixin, PaginationMixin
+from testing_system.models import Question
 from testing_system.models import Test, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
-from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json
+from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
+    download_json, import_json
 
 
 class TestMixin:
@@ -104,13 +101,13 @@ class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
     def get_object(self, queryset=None):
         test_id: int = self.kwargs.get("test_id")
         session_id: int = self.kwargs.get("session_id")
-        session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        session_queryset: QuerySet = self.model.objects.prefetch_related("answers")
         return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
 
     def get_context_data(self, **kwargs) -> dict:
         prefetched_variants: QuestionQuerySet = Question.objects.prefetch_variants(self.object.test.id)
         session_context_data: dict = {"questions": prefetched_variants,
-                                      "answers": self.get_object().answer_set.get_aggregated_answers(),
+                                      "answers": self.get_object().answers.get_aggregated_answers(),
                                       "variants": prefetched_variants.get_aggregated_variants()}
 
         return {
@@ -132,8 +129,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return Session.objects.all()
 
     def get_success_url(self):
-        # there should be sessions list page
-        return reverse("test_list")
+        return reverse("session_list", args=(self.object.test.id,))
 
     @classmethod
     def create_formset(cls, questions: QuerySet, data: QueryDict = None):
