@@ -3,7 +3,7 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Prefetch
+from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import QueryDict
 from django.shortcuts import redirect
@@ -14,7 +14,7 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, F
 from children.models import Child
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
-from testing_system.models import Test, Session, Answer, Question
+from testing_system.models import Test, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json, download_docx
@@ -96,7 +96,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return formset
 
     def get_context_data(self, form=None, formset=None, child=None, **kwargs):
-        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
+        full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
         child = Child.objects.filter(pk=self.request.GET.get("child_id")).first() if not child else child
 
         form = SessionForm(
@@ -117,7 +117,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
 
     def post(self, request, *args, **kwargs):
         form = self.get_form(self.get_form_class())
-        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
+        full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
         answer_formset = self.create_formset(questions=full_test_info.questions.all(), data=request.POST)
 
         if form.is_valid() and answer_formset.is_valid():
@@ -171,11 +171,7 @@ class TestImportJSONView(IsNotParentTestMixin, FormView):
 
 
 class TestExportDocxView(View):
-    slug_field = "id"
-    slug_url_kwarg = "id"
 
     def get(self, request, *args, **kwargs):
-        full_test_info = Test.objects.filter(id=self.kwargs["id"]).prefetch_related(
-            Prefetch("questions", queryset=Question.objects.prefetch_related("variants").all())
-        ).first()
+        full_test_info = Test.objects.get_test_with_full_info_by_id(test_id=self.kwargs["id"])
         return download_docx(full_test_info)

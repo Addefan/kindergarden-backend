@@ -1,12 +1,12 @@
 import json
 import datetime
 from tempfile import NamedTemporaryFile
-
-from typing import Any
+from docx import Document
+from docx.shared import Pt
 
 from django.db.models import QuerySet, Q
 from django.forms import BaseFormSet
-from docx import Document
+
 
 from testing_system.models import Test, Variant, Question, Session, Answer, InterpretationRanges
 
@@ -44,7 +44,7 @@ def prepare_and_create_session(session: Session, formset: BaseFormSet) -> None:
     Answer.variants.through.objects.bulk_create(prepared_attributes["answer_variants"])
 
 
-def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict[str, list[Any] | str | int]:
+def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
     """A method to create lists for bulk creating answers and individual education program"""
 
     answers = []
@@ -114,11 +114,16 @@ def download_docx(test):
     document.add_paragraph(test.description)
 
     for question in test.questions.all():
-        document.add_heading(question.name, 1)
-        for variant in question.variants.all():
-            document.add_paragraph(variant.text, style='List Bullet')
+        question_heading = document.add_heading(f"{question.name}", 1)
+        question_heading.paragraph_format.space_after = Pt(12)
 
-    document.add_page_break()
+        question_variants = question.variants.all().order_by("id")
+        for variant in question_variants:
+            variant_paragraph = document.add_paragraph(variant.text, style="List Bullet")
+            variant_paragraph.add_run("\nКоличество баллов: ").italic = True
+            variant_paragraph.add_run(str(variant.score))
+            variant_paragraph.add_run("\nРасшифровка: ").italic = True
+            variant_paragraph.add_run(f"{variant.ind_edu_program_text}\n")
 
     with NamedTemporaryFile(suffix=".docx", delete=False) as tmp:
         file_path = tmp.name
