@@ -101,13 +101,13 @@ class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
     def get_object(self, queryset=None):
         test_id: int = self.kwargs.get("test_id")
         session_id: int = self.kwargs.get("session_id")
-        session_queryset: QuerySet = self.model.objects.prefetch_related("answers")
+        session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
         return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
 
     def get_context_data(self, **kwargs) -> dict:
         prefetched_variants: QuestionQuerySet = Question.objects.prefetch_variants(self.object.test.id)
         session_context_data: dict = {"questions": prefetched_variants,
-                                      "answers": self.get_object().answers.get_aggregated_answers(),
+                                      "answers": self.get_object().answer_set.get_aggregated_answers(),
                                       "variants": prefetched_variants.get_aggregated_variants()}
 
         return {
