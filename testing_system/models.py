@@ -88,7 +88,8 @@ class AnswerVariant(models.Model):
 
 
 class InterpretationRanges(models.Model):
-    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
+    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест",
+                             related_name='interpretation_ranges')
     interpretation_text = models.TextField(verbose_name="Текст заключения")
     score_from = models.FloatField()
     score_to = models.FloatField()

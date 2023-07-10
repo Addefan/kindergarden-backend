@@ -1,18 +1,22 @@
+import json
+
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import QueryDict
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.views.generic import CreateView, UpdateView, ListView
+from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 
 from children.models import Child
 from testing_system.filters import TestFilterSet
-from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet
+from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.models import Test, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
-from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session
+from testing_system.serializers import TestExportImportSerializer
+from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -134,3 +138,32 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
                 child=form.cleaned_data["child"],
             )
         )
+
+
+class TestExportJSONView(DetailView):
+    model = Test
+    slug_field = "id"
+    slug_url_kwarg = "id"
+    serializer_class = TestExportImportSerializer
+
+    def get(self, request, *args, **kwargs):
+        serialized_obj = self.serializer_class(self.get_object())
+        return download_json(serialized_obj.data)
+
+
+class TestImportJSONView(IsNotParentTestMixin, FormView):
+    form_class = FileForm
+    template_name = "testing_system/import_form.html"
+
+    def get_success_url(self):
+        return reverse("import_json")
+
+    def form_valid(self, form):
+        json_file = self.request.FILES.get('json_file', None)
+        data = json.load(json_file)
+        is_loaded_successfully = import_json(data, self.request.user)
+        if is_loaded_successfully:
+            messages.success(self.request, "Файл загружен")
+        else:
+            messages.error(self.request, "Не удалось загрузить документ. Проверьте, что загружаете необходимый файл.")
+        return super().form_valid(form)

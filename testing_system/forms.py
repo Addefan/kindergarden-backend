@@ -1,5 +1,7 @@
 from django import forms
+from django.core.validators import FileExtensionValidator
 from django.forms import BaseFormSet
+
 from slugify import slugify
 
 from testing_system.mappings import QuestionFieldFactory
@@ -76,3 +78,13 @@ class BaseAnswerFormSet(BaseFormSet):
             "question_type": question["type"],
             "question_name": question["name"]
         }
+
+
+class FileForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["json_file"].widget.attrs["class"] = "form-control my-3"
+        self.fields["json_file"].label = "Загрузите тест в формате json"
+
+    json_file = forms.FileField(validators=[FileExtensionValidator(allowed_extensions=["json"])])
