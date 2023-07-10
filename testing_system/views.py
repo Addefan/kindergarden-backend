@@ -5,10 +5,12 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
-from django.http import QueryDict
+from django.http import QueryDict, HttpRequest
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
+from rest_framework.authtoken.models import Token
 
 from children.models import Child
 from testing_system.filters import TestFilterSet
@@ -18,6 +20,18 @@ from testing_system.permissions import IsNotParentTestMixin
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
+from users.enums import BaseUserRole
+
+
+class LoginCheckView(View):
+    def get(self, request: HttpRequest, *args, **kwargs):
+        token = request.GET.get("token", None)
+        if token:
+            token_object = Token.objects.filter(key=token).first()
+            if token_object and token_object.user.role != BaseUserRole.PARENT:
+                return redirect("test_list")
+
+        return redirect("/")
 
 
 class TestMixin:
