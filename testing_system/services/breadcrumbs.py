@@ -42,6 +42,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
     root = "testing_system"
     translator = settings.BREADCRUMBS_TRANSLATION
     dynamic_urls_rules = settings.BREADCRUMBS_DYNAMIC_URLS_RULES
+    breadcrumb_max_size = 40
 
     def create_dynamic_url_label(self, url_parts: list[str], url_part: str, index: int) -> str:
         """
@@ -61,13 +62,16 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
               url_path = `tests/3/sessions` => `3` is dynamic url part, but it isn't the last one,
                so breadcrumb = Test.objects.get(id=`3`).name (required_field - `name`, getter field - `id`)
         """
-        model_name, label, getter_attribute = self.dynamic_urls_rules[url_parts[index - 1]]
+        model_name, labels, getter_attribute = self.dynamic_urls_rules[url_parts[index - 1]]
         if index == len(url_parts) - 1:
             instance = self.context.get(model_name)
         else:
             model = globals().get(model_name.capitalize())
             instance = model.objects.get(**{getter_attribute: url_part})
-        breadcrumb = getattr(instance, label, label)
+        for label in labels.split("."):
+            instance = getattr(instance, label, label)
+        breadcrumb = instance
+
         return breadcrumb
 
     @staticmethod
@@ -105,6 +109,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
                 previous_options = self.get_model_meta_options(url_parts[i - 1])
                 model_verbose_name = getattr(previous_options, "verbose_name", "").lower()
                 breadcrumb = f"{breadcrumb} {model_verbose_name}"
+            breadcrumb = min(breadcrumb, breadcrumb[:self.breadcrumb_max_size] + "...", key=len)
             breadcrumbs.append(Breadcrumb(url=curr_url, label=breadcrumb))
 
         return breadcrumbs

@@ -18,22 +18,10 @@
             Получено баллов: <span class="fw-bold">{{ answers|get:question.id|get:"total_score"|default:0 }}</span>
         </p>
         <div class="ind-edu-program-texts">
+        {% if answers|get:question.id|get:"ind_edu_program_texts"|length > 0 %}
             <p class="fst-italic mb-2">Адаптивная образовательная программа:</p>
-            {% if answers|get:question.id|get:"ind_edu_program_texts"|length > 1 %}
-                <ul class="unordered-list mb-2">
-                {% for ind_edu_program_text in answers|get:question.id|get:"ind_edu_program_texts" %}
-                    <li>
-                        {{ ind_edu_program_text }}
-                    </li>
-                {% endfor %}
-                </ul>
-            {% else %}
-                {% for ind_edu_program_text in answers|get:question.id|get:"ind_edu_program_texts" %}
-                    <p class="px-4">
-                        {{ ind_edu_program_text }}
-                    </p>
-                {% endfor %}
-            {% endif %}
+        {% endif %}
+           {% include "testing_system/snippets/session/ind_edu_program_text_list.html" with texts=answers|get:question.id|get:"ind_edu_program_texts" %}
         </div>
         </li>
     {% endfor %}

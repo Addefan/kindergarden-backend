@@ -229,13 +229,13 @@ CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
 
 BREADCRUMBS_TRANSLATION: dict[str, str] = {
     "create": "Создать",
+    "import": "Импортировать",
     "sessions": "Ответы",
-    "import": "Импорт",
 }
 
 BREADCRUMBS_DYNAMIC_URLS_RULES: dict[str, list] = {
     "tests": ["test", "name", "id"],
-    "sessions": ["session", "Тестовая сессия", "id"],
+    "sessions": ["session", "child.credentials", "id"],
 }
 
 sentry_sdk.init(
