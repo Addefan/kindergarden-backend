@@ -13,16 +13,20 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.urls import path
+from django.urls import path, reverse_lazy
+from django.views.generic import RedirectView
 
-from testing_system.views import TestCreateView, TestUpdateView, TestListView, TestExportJSONView, TestImportJSONView, SessionCreateView, \
-    TestExportDocxView
+from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView,\
+    TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView
 
 
 urlpatterns = [
+    path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
     path("tests/", TestListView.as_view(), name="test_list"),
     path("tests/create/", TestCreateView.as_view(), name="test_create"),
     path("tests/<int:id>/", TestUpdateView.as_view(), name="test_update"),
+    path("tests/<int:id>/sessions/", SessionListView.as_view(), name="session_list"),
+    path("tests/<int:test_id>/sessions/<int:session_id>/", SessionDetailView.as_view(), name="session_detail"),
     path("tests/import", TestImportJSONView.as_view(), name="import_json"),
     path("tests/<int:id>/export.json", TestExportJSONView.as_view(), name="export_json"),
     path("tests/<int:id>/export.docx", TestExportDocxView.as_view(), name="export_docx"),

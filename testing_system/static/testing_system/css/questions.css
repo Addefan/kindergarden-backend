@@ -1,0 +1,21 @@
+.ordered-list-with-brackets {
+    counter-reset: item;
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.ordered-list-with-brackets > li {
+  display: block;
+  margin-bottom: .5rem;
+  margin-left: 1rem;
+}
+
+.ordered-list-with-brackets > li::before {
+  display: inline-block;
+  content: counter(item) ")";
+  counter-increment: item;
+}
+
+.unordered-list {
+    list-style-type: disc;
+}

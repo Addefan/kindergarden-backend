@@ -1,0 +1,25 @@
+{% extends "testing_system/snippets/table/base_table.html" %}
+{% load testing_system %}
+
+{% block extra_head_content %}
+    <div class="col text-center align-middle py-2">Функции</div>
+{% endblock %}
+
+{% block conditions %}
+    {% if field.name == "name" %}
+        <a href="{% url 'test_update' id=item.id %}" class="text-decoration-none">{{ item.name }}</a>
+    {% else %}
+        {{ item|getattr:field.name }}
+    {% endif %}
+{% endblock %}
+
+{% block extra_col_content %}
+        <div class="methods-column col py-2 border-bottom">
+            <a href="{# TODO insert link here #}" class="d-block badge bg-warning text-wrap">Изменить вопросы</a>
+            <a href="{% url 'session_list' id=item.id %}" class="d-block badge bg-info text-wrap">Посмотреть ответы</a>
+            <a href="{% url 'session_create' uuid=item.hash %}{# TODO прокинуть id ребенка #}" class="d-block badge bg-primary text-wrap">Пройти тест</a>
+            <a href="{# TODO insert link here #}" class="d-block badge bg-success text-wrap">Скачать ответы в XLSX</a>
+            <a href="{% url 'export_json' id=item.id %}" class="d-block badge bg-dark text-wrap">Экспорт теста в JSON</a>
+            <a href="{% url 'export_docx' id=item.id %}" class="d-block badge bg-secondary-subtle text-wrap text-dark">Экспорт теста в DOCX</a>
+        </div>
+{% endblock %}

@@ -1,24 +1,27 @@
 import json
+from functools import cache
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import QueryDict
+from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 
 from children.models import Child
-from testing_system.filters import TestFilterSet
+from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
-from testing_system.models import Test, Session, Answer
+from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
+from testing_system.models import Test, Session, Answer, Question
 from testing_system.permissions import IsNotParentTestMixin
+from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
-from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json, download_docx
-from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
+from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
+    download_json, import_json, download_docx
 
 
 class TestMixin:
@@ -38,8 +41,12 @@ class TestMixin:
         return self.initial
 
 
-class TestFilterMixin(BaseFilterMixin):
+class TestFilterOrderingMixin(BaseFilterOrderingMixin):
     filter_set_class = TestFilterSet
+
+
+class SessionFilterOrderingMixin(BaseFilterOrderingMixin):
+    filter_set_class = SessionFilterSet
 
 
 class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
@@ -50,24 +57,62 @@ class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
     ...
 
 
-class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
+class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
     fields = ["name", "author", "created_at", "updated_at"]
-    paginate_by = settings.DEFAULT_PAGE_SIZE
-
-    def get_ordering(self):
-        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
-                   + self.request.GET.get("ordering", "name")
-        return ordering
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
             **super().get_context_data(object_list=object_list, **kwargs),
-            "fields": self.get_fields_from_model(),
-            "ordering": self.request.GET.get("ordering", "name"),
-            "type": self.request.GET.get("type", "asc")
+            **self.get_fields_context_data(),
+            **self.get_query_params(),
+        }
+
+
+class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
+    context_object_name = "sessions"
+    model = Session
+    template_name = "testing_system/session_list.html"
+    fields = ["child", "started_at", "interpretation_text"]
+
+    def get_queryset(self):
+        test_id = self.kwargs.get("id")
+        return super(SessionListView, self).get_queryset().select_related("child").filter(test_id=test_id)
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return {
+            **super(SessionListView, self).get_context_data(object_list=object_list, **kwargs),
+            **self.get_fields_context_data(),
+            **self.get_query_params(),
+            "is_row_as_link": True,
+        }
+
+
+class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
+    context_object_name = "session"
+    model = Session
+    template_name = "testing_system/session_detail.html"
+    fields = ["child", "started_at", "test", "score_count"]
+
+    @cache
+    def get_object(self, queryset=None):
+        test_id: int = self.kwargs.get("test_id")
+        session_id: int = self.kwargs.get("session_id")
+        session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
+
+    def get_context_data(self, **kwargs) -> dict:
+        prefetched_variants: QuestionQuerySet = Question.objects.prefetch_variants(self.object.test.id)
+        session_context_data: dict = {"questions": prefetched_variants,
+                                      "answers": self.get_object().answer_set.get_aggregated_answers(),
+                                      "variants": prefetched_variants.get_aggregated_variants()}
+
+        return {
+            **super(SessionDetailView, self).get_context_data(**kwargs),
+            **self.get_fields_context_data(),
+            **session_context_data,
         }
 
 
@@ -83,8 +128,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return Session.objects.all()
 
     def get_success_url(self):
-        # there should be sessions list page
-        return reverse("test_list")
+        return reverse("session_list", args=(self.object.test.id,))
 
     @classmethod
     def create_formset(cls, questions: QuerySet, data: QueryDict = None):
@@ -112,7 +156,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
             "answer_form_set": answer_formset,
             "child": child,
         }
-        context = super().get_context_data(**kwargs) | additional_context
+        context = super().get_context_data(**kwargs) | additional_context | {"is_header_required": "false"}
         return context
 
     def post(self, request, *args, **kwargs):

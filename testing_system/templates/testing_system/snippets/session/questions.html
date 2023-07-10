@@ -1,0 +1,29 @@
+{% extends "testing_system/snippets/session/base_container.html" %}
+
+{% load testing_system %}
+
+{% block content %}
+    <h3>Ответы</h3>
+    <ol class="list-group list-group-numbered">
+    {% for question in questions %}
+            <li class="list-group-item">{{ question.name }}
+            <ol class="mt-2 ordered-list-with-brackets">
+                {% for variant in variants|get:question.id %}
+                    <li class="{% if variant.id in answers|get:question.id|get:"answers" %}fw-bold{% endif %}">
+                        {{ variant.text }}
+                    </li>
+                {% endfor %}
+            </ol>
+        <p class="fst-italic">
+            Получено баллов: <span class="fw-bold">{{ answers|get:question.id|get:"total_score"|default:0 }}</span>
+        </p>
+        <div class="ind-edu-program-texts">
+        {% if answers|get:question.id|get:"ind_edu_program_texts"|length > 0 %}
+            <p class="fst-italic mb-2">Адаптивная образовательная программа:</p>
+        {% endif %}
+           {% include "testing_system/snippets/session/ind_edu_program_text_list.html" with texts=answers|get:question.id|get:"ind_edu_program_texts" %}
+        </div>
+        </li>
+    {% endfor %}
+    </ol>
+{% endblock %}

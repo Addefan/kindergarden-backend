@@ -4,6 +4,7 @@ from django.db import models
 from django.db.models import Prefetch, QuerySet
 
 from .enums import QuestionType
+from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet
 
 
 class TestQuerySet(QuerySet):
@@ -34,11 +35,12 @@ class Test(models.Model):
     class Meta:
         verbose_name = "Тест"
         verbose_name_plural = "Тесты"
-        ordering = ["name"]
 
 
 class Question(models.Model):
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="questions")
+    objects = QuestionQuerySet.as_manager()
+
     order = models.IntegerField(verbose_name="Номер")
     name = models.TextField(verbose_name="Формулировка")
     type = models.CharField(choices=QuestionType.choices, max_length=15, default=QuestionType.SELECT,
@@ -64,9 +66,11 @@ class Variant(models.Model):
 
 
 class Session(models.Model):
+    objects = SessionQuerySet.as_manager()
+
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
-    started_at = models.DateTimeField()
-    ended_at = models.DateTimeField(null=True, blank=True)
+    started_at = models.DateTimeField(verbose_name="Дата прохождения теста")
+    ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     interpretation_text = models.TextField(verbose_name="Текст заключения")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
@@ -78,6 +82,8 @@ class Session(models.Model):
 
 
 class Answer(models.Model):
+    objects = AnswerQuerySet.as_manager()
+
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     variants = models.ManyToManyField("Variant", through="AnswerVariant")
