@@ -4,9 +4,10 @@ import json
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth import login as log_in, logout as log_out
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import Http404
+from django.http import Http404, JsonResponse, HttpResponseRedirect
 from django.shortcuts import redirect
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 from drf_excel.fields import XLSXListField
 from drf_excel.renderers import XLSXRenderer
 from drf_excel.utilities import get_attribute, XLSXStyle, set_cell_style
@@ -27,10 +28,13 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from urllib.parse import urlencode
 
+from django.conf import settings
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten.models import Lesson
+from users.services.unienv import login_with_unienv_user_profile, get_profile, get_token, get_redirect_uri
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.models import RegistrationCode, AccountConfirm
@@ -39,6 +43,31 @@ from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerial
     SpecialistTimetableExportExcelSerializer
 from users.services import update_specialist_experience
 from users.tasks import send_smtp
+
+
+def get_authorization_start_url(request) -> HttpResponseRedirect:
+    params = {
+        "response_type": "code",
+        "client_id": settings.UNIENV_CLIENT_ID,
+        "redirect_uri": get_redirect_uri(request)
+    }
+
+    query_string = urlencode(params)
+    authorization_url = f"{settings.UNIENV_HOST}/oauth/authorize/?{query_string}"
+
+    return HttpResponseRedirect(authorization_url)
+
+
+@csrf_exempt
+def oauth_callback(request) -> HttpResponseRedirect:
+    code = request.GET.get('code')
+
+    if code:
+        token = get_token(request, code)
+        profile = get_profile(token)
+        login_with_unienv_user_profile(request, profile)
+
+        return HttpResponseRedirect(f'{settings.FRONTEND_HOST}/groups/')
 
 
 class AuthViewSet(viewsets.GenericViewSet):

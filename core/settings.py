@@ -13,11 +13,8 @@ import os
 from os import getenv as env
 from pathlib import Path
 
-import httpx
 import sentry_sdk
-from celery.schedules import crontab
 from corsheaders.defaults import default_headers
-from httpx import Client
 from sentry_sdk.integrations.django import DjangoIntegration
 
 from dotenv import load_dotenv
@@ -256,3 +253,8 @@ LOGGING = {
         },
     },
 }
+
+# KFU OAuth settings
+UNIENV_CLIENT_ID = env("UNIENV_CLIENT_ID")
+UNIENV_CLIENT_SECRET = env("UNIENV_CLIENT_SECRET")
+UNIENV_HOST = env("UNIENV_HOST", "https://uenv-core.kpfu.ru")
