@@ -7,10 +7,17 @@ from .enums import QuestionType
 
 
 class TestQuerySet(QuerySet):
-    def get_test_with_full_info(self, test_hash: uuid.uuid4):
-        return self.filter(hash=test_hash).prefetch_related(
-            Prefetch("questions", queryset=Question.objects.prefetch_related("variants").all())
+
+    def get_test_with_full_info(self, variant_queryset, **kwargs):
+        return self.filter(**kwargs).prefetch_related(
+            Prefetch("questions", queryset=Question.objects.prefetch_related(variant_queryset).all())
         ).first()
+
+    def get_test_with_full_info_by_hash(self, test_hash: uuid.uuid4):
+        return self.get_test_with_full_info(hash=test_hash, variant_queryset="variants")
+
+    def get_test_with_full_info_by_id(self, test_id):
+        return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants", queryset=Variant.objects.order_by("id").all()))
 
 
 class Test(models.Model):

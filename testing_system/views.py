@@ -8,6 +8,7 @@ from django.forms import inlineformset_factory
 from django.http import QueryDict
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 
 from children.models import Child
@@ -16,7 +17,7 @@ from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFo
 from testing_system.models import Test, Session, Answer
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.serializers import TestExportImportSerializer
-from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json
+from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json, download_docx
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -95,7 +96,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return formset
 
     def get_context_data(self, form=None, formset=None, child=None, **kwargs):
-        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
+        full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
         child = Child.objects.filter(pk=self.request.GET.get("child_id")).first() if not child else child
 
         form = SessionForm(
@@ -116,7 +117,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
 
     def post(self, request, *args, **kwargs):
         form = self.get_form(self.get_form_class())
-        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
+        full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
         answer_formset = self.create_formset(questions=full_test_info.questions.all(), data=request.POST)
 
         if form.is_valid() and answer_formset.is_valid():
@@ -167,3 +168,10 @@ class TestImportJSONView(IsNotParentTestMixin, FormView):
         else:
             messages.error(self.request, "Не удалось загрузить документ. Проверьте, что загружаете необходимый файл.")
         return super().form_valid(form)
+
+
+class TestExportDocxView(View):
+
+    def get(self, request, *args, **kwargs):
+        full_test_info = Test.objects.get_test_with_full_info_by_id(test_id=self.kwargs["id"])
+        return download_docx(full_test_info)

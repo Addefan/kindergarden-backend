@@ -1,8 +1,8 @@
 import json
 import datetime
 from tempfile import NamedTemporaryFile
-
-from typing import Any
+from docx import Document
+from docx.shared import Pt
 
 from django.db.models import QuerySet, Q
 from django.forms import BaseFormSet
@@ -104,3 +104,28 @@ def import_json(data, user):
     except (KeyError, TypeError):
         is_load = False
     return is_load
+
+
+def download_docx(test):
+    document = Document()
+    document.add_heading(test.name, 0)
+    document.add_paragraph(test.description)
+
+    for question in test.questions.all():
+        question_heading = document.add_heading(f"{question.name}", 1)
+        question_heading.paragraph_format.space_after = Pt(12)
+
+        for variant in question.variants.all():
+            variant_paragraph = document.add_paragraph(variant.text, style="List Bullet")
+            variant_paragraph.add_run("\nКоличество баллов: ").italic = True
+            variant_paragraph.add_run(str(variant.score))
+            variant_paragraph.add_run("\nИнтерпретация: ").italic = True
+            variant_paragraph.add_run(f"{variant.ind_edu_program_text}\n")
+
+    with NamedTemporaryFile(suffix=".docx", delete=False) as tmp:
+        file_path = tmp.name
+        document.save(file_path)
+
+    response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+
+    return response
