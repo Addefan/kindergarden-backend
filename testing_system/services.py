@@ -6,6 +6,7 @@ from typing import Any
 
 from django.db.models import QuerySet, Q
 from django.forms import BaseFormSet
+from docx import Document
 
 from testing_system.models import Test, Variant, Question, Session, Answer, InterpretationRanges
 
@@ -104,3 +105,25 @@ def import_json(data, user):
     except (KeyError, TypeError):
         is_load = False
     return is_load
+
+
+def download_docx(test):
+    document = Document()
+    document.add_heading(test.name, 0)
+
+    document.add_paragraph(test.description)
+
+    for question in test.questions.all():
+        document.add_heading(question.name, 1)
+        for variant in question.variants.all():
+            document.add_paragraph(variant.text, style='List Bullet')
+
+    document.add_page_break()
+
+    with NamedTemporaryFile(suffix=".docx", delete=False) as tmp:
+        file_path = tmp.name
+        document.save(file_path)
+
+    response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+
+    return response

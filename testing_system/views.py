@@ -3,20 +3,21 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Prefetch
 from django.forms import inlineformset_factory
 from django.http import QueryDict
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 
 from children.models import Child
 from testing_system.filters import TestFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
-from testing_system.models import Test, Session, Answer
+from testing_system.models import Test, Session, Answer, Question
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.serializers import TestExportImportSerializer
-from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json
+from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json, download_docx
 from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
 
 
@@ -167,3 +168,14 @@ class TestImportJSONView(IsNotParentTestMixin, FormView):
         else:
             messages.error(self.request, "Не удалось загрузить документ. Проверьте, что загружаете необходимый файл.")
         return super().form_valid(form)
+
+
+class TestExportDocxView(View):
+    slug_field = "id"
+    slug_url_kwarg = "id"
+
+    def get(self, request, *args, **kwargs):
+        full_test_info = Test.objects.filter(id=self.kwargs["id"]).prefetch_related(
+            Prefetch("questions", queryset=Question.objects.prefetch_related("variants").all())
+        ).first()
+        return download_docx(full_test_info)
