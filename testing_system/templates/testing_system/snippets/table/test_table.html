@@ -20,6 +20,6 @@
             <a href="{% url 'session_create' uuid=item.hash %}{# TODO прокинуть id ребенка #}" class="d-block badge bg-primary text-wrap">Пройти тест</a>
             <a href="{# TODO insert link here #}" class="d-block badge bg-success text-wrap">Скачать ответы в XLSX</a>
             <a href="{% url 'export_json' id=item.id %}" class="d-block badge bg-dark text-wrap">Экспорт теста в JSON</a>
-            <a href="{# TODO insert link here #}" class="d-block badge bg-secondary-subtle text-wrap text-dark">Экспорт теста в DOCX</a>
+            <a href="{% url 'export_docx' id=item.id %}" class="d-block badge bg-secondary-subtle text-wrap text-dark">Экспорт теста в DOCX</a>
         </div>
 {% endblock %}

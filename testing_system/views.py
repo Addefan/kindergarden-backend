@@ -1,7 +1,6 @@
 import json
 from functools import cache
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
@@ -14,19 +13,15 @@ from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 
 from children.models import Child
-from testing_system.filters import SessionFilterSet
-from testing_system.filters import TestFilterSet
+from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
-from testing_system.mixins import DynamicFieldsMixin, BaseFilterOrderingMixin, PaginationMixin
-from testing_system.models import Question
-from testing_system.models import Test, Session, Answer
+from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
+from testing_system.models import Test, Session, Answer, Question
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
-    download_json, import_json
-from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json, download_docx
-from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
+    download_json, import_json, download_docx
 
 
 class TestMixin:
