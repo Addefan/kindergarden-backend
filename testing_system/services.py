@@ -39,7 +39,7 @@ def prepare_and_create_session(session: Session, formset: BaseFormSet) -> None:
     Answer.variants.through.objects.bulk_create(prepared_attributes["answer_variants"])
 
 
-def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict[str, list[Any] | str | int]:
+def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
     """A method to create lists for bulk creating answers and individual education program"""
 
     answers = []
