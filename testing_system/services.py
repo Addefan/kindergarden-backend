@@ -109,19 +109,17 @@ def import_json(data, user):
 def download_docx(test):
     document = Document()
     document.add_heading(test.name, 0)
-
     document.add_paragraph(test.description)
 
     for question in test.questions.all():
         question_heading = document.add_heading(f"{question.name}", 1)
         question_heading.paragraph_format.space_after = Pt(12)
 
-        question_variants = question.variants.all().order_by("id")
-        for variant in question_variants:
+        for variant in question.variants.all():
             variant_paragraph = document.add_paragraph(variant.text, style="List Bullet")
             variant_paragraph.add_run("\nКоличество баллов: ").italic = True
             variant_paragraph.add_run(str(variant.score))
-            variant_paragraph.add_run("\nРасшифровка: ").italic = True
+            variant_paragraph.add_run("\nИнтерпретация: ").italic = True
             variant_paragraph.add_run(f"{variant.ind_edu_program_text}\n")
 
     with NamedTemporaryFile(suffix=".docx", delete=False) as tmp:
