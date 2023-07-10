@@ -7,7 +7,6 @@ from docx.shared import Pt
 from django.db.models import QuerySet, Q
 from django.forms import BaseFormSet
 
-
 from testing_system.models import Test, Variant, Question, Session, Answer, InterpretationRanges
 
 from django.http import FileResponse
