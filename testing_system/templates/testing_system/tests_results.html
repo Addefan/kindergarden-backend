@@ -1,0 +1,12 @@
+{% extends "testing_system/base.html" %}
+{% load testing_system %}
+
+{% block body %}
+    {% for test, session in tests|zip:sessions %}
+        {% if session %}
+                <div>Дата прохождения: {{ session.started_at }} теста {{ test.name }}</div>
+        {% else %}
+            <div>Это тестирование не было пройдено</div>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

@@ -38,6 +38,11 @@ def split(obj: str, separator: str):
     return obj.split(separator)
 
 
+@register.filter(name="zip")
+def zip_arrays(list1: list, list2: list):
+    return zip(list1, list2)
+
+
 @register.inclusion_tag(Path("testing_system") / "tags" / "query_params_link.html")
 def query_params_link(query_params: dict, **kwargs):
     """

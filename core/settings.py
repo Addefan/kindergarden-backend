@@ -230,6 +230,7 @@ CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
 BREADCRUMBS_TRANSLATION: dict[str, str] = {
     "create": "Создать",
     "import": "Импортировать",
+    "results": "Результаты",
     "sessions": "Ответы",
 }
 

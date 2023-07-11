@@ -68,7 +68,7 @@ class Variant(models.Model):
 class Session(models.Model):
     objects = SessionQuerySet.as_manager()
 
-    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
+    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="sessions")
     started_at = models.DateTimeField(verbose_name="Дата прохождения теста")
     ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
