@@ -16,9 +16,8 @@ Including another URLconf
 from django.urls import path, reverse_lazy
 from django.views.generic import RedirectView
 
-from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView,\
-    TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView
-
+from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
+    TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers
 
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
@@ -31,4 +30,5 @@ urlpatterns = [
     path("tests/<int:id>/export.json", TestExportJSONView.as_view(), name="export_json"),
     path("tests/<int:id>/export.docx", TestExportDocxView.as_view(), name="export_docx"),
     path("run_test/<str:uuid>/", SessionCreateView.as_view(), name="session_create"),
+    path('download-answers/<int:test_id>/', download_test_answers, name='download_answers'),
 ]
