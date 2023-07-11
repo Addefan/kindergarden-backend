@@ -2,11 +2,30 @@
 {% load testing_system %}
 
 {% block body %}
-    {% for test, session in tests|zip:sessions %}
-        {% if session %}
-                <div>Дата прохождения: {{ session.started_at }} теста {{ test.name }}</div>
-        {% else %}
-            <div>Это тестирование не было пройдено</div>
-        {% endif %}
-    {% endfor %}
+    <div class="container-fluid my-3">
+        <div class="title text-center mb-4">
+            <h3>Результаты тестирований</h3>
+        </div>
+
+        {% for test, session in tests|zip:sessions %}
+            <div class="rounded-2 rounded container bg-white mx-auto w-75 m-3 p-4 h-auto">
+                <h5 class="mb-3">{{ test.name }}</h5>
+            <hr class="my-3">
+                {% if session %}
+                    <div class="row">
+                        <div class="col-md-9 mb-2">
+                            <div><b>Заключение: </b>{{ session.interpretation_text }}</div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <div><b>Количество баллов:</b> {{ session.score_count }}</div>
+                        </div>
+                        <div class="mb-1"><b>Адаптивная образовательная программа</b></div>
+                        <div>{{ session.ind_edu_program_text }}</div>
+                    </div>
+                {% else %}
+                    <div>Тестирование не было пройдено</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
 {% endblock %}
