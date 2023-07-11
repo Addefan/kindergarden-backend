@@ -230,8 +230,10 @@ def download_test_answers(request, test_id):
         'test', 'test__questions',
     ).all()
 
+    file_name = test.slug if test.slug else test_id
+
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    response["Content-Disposition"] = f'attachment; filename="{test.name}_answers.xlsx"'
+    response["Content-Disposition"] = f'attachment; filename="{file_name}_answers.xlsx"'
 
     workbook = Workbook()
     sheet = workbook.active
@@ -257,7 +259,7 @@ def download_test_answers(request, test_id):
 
     for session in sessions:
         child = session.child
-        full_name = ' '.join([child.first_name, child.last_name, child.patronymic])
+        full_name = ' '.join([child.last_name, child.first_name, child.patronymic])
 
         sheet.cell(row=row_num, column=1, value=full_name)
         sheet.cell(row=row_num, column=2, value=session.started_at.strftime("%d %B %Y"))
