@@ -10,10 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 import os
+import sentry_sdk
+
 from os import getenv as env
 from pathlib import Path
-
-import sentry_sdk
 from corsheaders.defaults import default_headers
 from sentry_sdk.integrations.django import DjangoIntegration
 
@@ -226,6 +226,18 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
     'is_secure': os.environ.get("CELERY_BROKER_IS_SECURE", 'false').lower() == 'true'
 }
 CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
+
+BREADCRUMBS_TRANSLATION: dict[str, str] = {
+    "create": "Создать",
+    "import": "Импортировать",
+    "results": "Результаты",
+    "sessions": "Ответы",
+}
+
+BREADCRUMBS_DYNAMIC_URLS_RULES: dict[str, list] = {
+    "tests": ["test", "name", "id"],
+    "sessions": ["session", "child.credentials", "id"],
+}
 
 sentry_sdk.init(
     dsn=env('SENTRY_DSN'),

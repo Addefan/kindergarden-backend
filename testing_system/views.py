@@ -1,25 +1,33 @@
 import json
+from functools import cache
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
+from django.http import HttpResponse
 from django.http import QueryDict, HttpRequest
+from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
+from openpyxl.styles import Alignment
+from openpyxl.utils import get_column_letter
+from openpyxl.workbook import Workbook
 from rest_framework.authtoken.models import Token
 
 from children.models import Child
-from testing_system.filters import TestFilterSet
+from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
-from testing_system.models import Test, Session, Answer
+from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
+from testing_system.models import Test, Session, Answer, Question, AnswerVariant
 from testing_system.permissions import IsNotParentTestMixin
+from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
-from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, download_json, import_json
-from testing_system.utils import BaseFilterMixin, DynamicFieldsMixin
+from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
+    download_json, import_json, download_docx
 from users.enums import BaseUserRole
 
 
@@ -51,8 +59,12 @@ class TestMixin:
         return self.initial
 
 
-class TestFilterMixin(BaseFilterMixin):
+class TestFilterOrderingMixin(BaseFilterOrderingMixin):
     filter_set_class = TestFilterSet
+
+
+class SessionFilterOrderingMixin(BaseFilterOrderingMixin):
+    filter_set_class = SessionFilterSet
 
 
 class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
@@ -63,7 +75,7 @@ class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
     ...
 
 
-class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
+class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
@@ -78,9 +90,53 @@ class TestListView(TestFilterMixin, DynamicFieldsMixin, ListView):
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
             **super().get_context_data(object_list=object_list, **kwargs),
-            "fields": self.get_fields_from_model(),
-            "ordering": self.request.GET.get("ordering", "name"),
-            "type": self.request.GET.get("type", "asc")
+            **self.get_fields_context_data(),
+            **self.get_query_params(),
+        }
+
+
+class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
+    context_object_name = "sessions"
+    model = Session
+    template_name = "testing_system/session_list.html"
+    fields = ["child", "started_at", "interpretation_text"]
+
+    def get_queryset(self):
+        test_id = self.kwargs.get("id")
+        return super(SessionListView, self).get_queryset().select_related("child").filter(test_id=test_id)
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return {
+            **super(SessionListView, self).get_context_data(object_list=object_list, **kwargs),
+            **self.get_fields_context_data(),
+            **self.get_query_params(),
+            "is_row_as_link": True,
+        }
+
+
+class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
+    context_object_name = "session"
+    model = Session
+    template_name = "testing_system/session_detail.html"
+    fields = ["child", "started_at", "test", "score_count"]
+
+    @cache
+    def get_object(self, queryset=None):
+        test_id: int = self.kwargs.get("test_id")
+        session_id: int = self.kwargs.get("session_id")
+        session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
+
+    def get_context_data(self, **kwargs) -> dict:
+        prefetched_variants: QuestionQuerySet = Question.objects.prefetch_variants(self.object.test.id)
+        session_context_data: dict = {"questions": prefetched_variants,
+                                      "answers": self.get_object().answer_set.get_aggregated_answers(),
+                                      "variants": prefetched_variants.get_aggregated_variants()}
+
+        return {
+            **super(SessionDetailView, self).get_context_data(**kwargs),
+            **self.get_fields_context_data(),
+            **session_context_data,
         }
 
 
@@ -96,8 +152,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return Session.objects.all()
 
     def get_success_url(self):
-        # there should be sessions list page
-        return reverse("test_list")
+        return reverse("session_list", args=(self.object.test.id,))
 
     @classmethod
     def create_formset(cls, questions: QuerySet, data: QueryDict = None):
@@ -109,7 +164,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         return formset
 
     def get_context_data(self, form=None, formset=None, child=None, **kwargs):
-        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
+        full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
         child = Child.objects.filter(pk=self.request.GET.get("child_id")).first() if not child else child
 
         form = SessionForm(
@@ -125,12 +180,12 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
             "answer_form_set": answer_formset,
             "child": child,
         }
-        context = super().get_context_data(**kwargs) | additional_context
+        context = super().get_context_data(**kwargs) | additional_context | {"is_header_required": "false"}
         return context
 
     def post(self, request, *args, **kwargs):
         form = self.get_form(self.get_form_class())
-        full_test_info = Test.objects.get_test_with_full_info(test_hash=self.kwargs["uuid"])
+        full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
         answer_formset = self.create_formset(questions=full_test_info.questions.all(), data=request.POST)
 
         if form.is_valid() and answer_formset.is_valid():
@@ -181,3 +236,91 @@ class TestImportJSONView(IsNotParentTestMixin, FormView):
         else:
             messages.error(self.request, "Не удалось загрузить документ. Проверьте, что загружаете необходимый файл.")
         return super().form_valid(form)
+
+
+class TestExportDocxView(View):
+
+    def get(self, request, *args, **kwargs):
+        full_test_info = Test.objects.get_test_with_full_info_by_id(test_id=self.kwargs["id"])
+        return download_docx(full_test_info)
+
+
+def download_test_answers(request, test_id):
+    test = Test.objects.only("name").get(id=test_id)
+    sessions = test.sessions.order_by('started_at').select_related("child").prefetch_related(
+        'test', 'test__questions',
+    ).all()
+
+    file_name = test.slug if test.slug else test_id
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Content-Disposition"] = f'attachment; filename="{file_name}_answers.xlsx"'
+
+    workbook = Workbook()
+    sheet = workbook.active
+
+    headers = [
+        "ФИО ребенка",
+        "Дата прохождения",
+        "Название тестирования",
+        "Количество полученных баллов",
+        "Текст заключения",
+        "Текст адаптивной образовательной программы",
+        "Вопрос",
+        "Ответ",
+    ]
+
+    for col_num, header in enumerate(headers, 1):
+        col_letter = get_column_letter(col_num)
+        cell = sheet.cell(row=1, column=col_num, value=header)
+        cell.alignment = Alignment(horizontal="center")  # выравнивание header'а по центру
+        sheet.column_dimensions[col_letter].width = len(header) + 2
+
+    row_num = 2
+
+    for session in sessions:
+        child = session.child
+        full_name = ' '.join([child.last_name, child.first_name, child.patronymic])
+
+        sheet.cell(row=row_num, column=1, value=full_name)
+        sheet.cell(row=row_num, column=2, value=session.started_at.strftime("%d %B %Y"))
+        sheet.cell(row=row_num, column=3, value=session.test.name)
+        sheet.cell(row=row_num, column=4, value=session.score_count)
+        sheet.cell(row=row_num, column=5, value=session.interpretation_text)
+        sheet.cell(row=row_num, column=6, value=session.ind_edu_program_text)
+
+        questions = session.test.questions.prefetch_related('variants')
+        answers = session.answer_set.filter(test=session.test)
+
+        for question in questions:
+            answer_texts = []
+            for answer in answers:
+                user_answer_variants = AnswerVariant.objects.filter(answer=answer, variant__question=question)
+                variant_texts = [variant.variant_text for variant in user_answer_variants]
+                answer_texts.extend(variant_texts)
+
+            answer_text = ';'.join(answer_texts)
+
+            sheet.cell(row=row_num, column=7, value=question.name).alignment = Alignment(horizontal='left')
+            sheet.cell(row=row_num, column=8, value=answer_text).alignment = Alignment(horizontal='left')
+
+            row_num += 1
+
+        row_num += 1  # пустая строка между сессиями
+
+    for col_num in range(1, len(headers) + 1):
+        col_letter = get_column_letter(col_num)
+        column = sheet.column_dimensions[col_letter]
+        column.alignment = Alignment(horizontal="left")  # выравнивание контента по левому краю
+
+    workbook.save(response)
+
+    return response
+
+
+class TestResultsView(ListView):
+    context_object_name = "tests"
+    template_name = "testing_system/tests_results.html"
+
+    def get_queryset(self):
+        return Test.objects.only("name").get_test_with_sessions(child_id=self.request.GET.get("child_id"))

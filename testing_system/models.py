@@ -4,13 +4,25 @@ from django.db import models
 from django.db.models import Prefetch, QuerySet
 
 from .enums import QuestionType
+from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet
 
 
 class TestQuerySet(QuerySet):
-    def get_test_with_full_info(self, test_hash: uuid.uuid4):
-        return self.filter(hash=test_hash).prefetch_related(
-            Prefetch("questions", queryset=Question.objects.prefetch_related("variants").all())
+
+    def get_test_with_full_info(self, variant_queryset, **kwargs):
+        return self.filter(**kwargs).prefetch_related(
+            Prefetch("questions", queryset=Question.objects.prefetch_related(variant_queryset).all())
         ).first()
+
+    def get_test_with_full_info_by_hash(self, test_hash: uuid.uuid4):
+        return self.get_test_with_full_info(hash=test_hash, variant_queryset="variants")
+
+    def get_test_with_full_info_by_id(self, test_id):
+        return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants", queryset=Variant.objects.order_by("id").all()))
+
+    def get_test_with_sessions(self, child_id):
+        return self.prefetch_related(
+            Prefetch("sessions", queryset=Session.objects.filter(child_id=child_id).order_by('-ended_at')))
 
 
 class Test(models.Model):
@@ -27,11 +39,12 @@ class Test(models.Model):
     class Meta:
         verbose_name = "Тест"
         verbose_name_plural = "Тесты"
-        ordering = ["name"]
 
 
 class Question(models.Model):
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="questions")
+    objects = QuestionQuerySet.as_manager()
+
     order = models.IntegerField(verbose_name="Номер")
     name = models.TextField(verbose_name="Формулировка")
     type = models.CharField(choices=QuestionType.choices, max_length=15, default=QuestionType.SELECT,
@@ -57,9 +70,11 @@ class Variant(models.Model):
 
 
 class Session(models.Model):
-    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
-    started_at = models.DateTimeField()
-    ended_at = models.DateTimeField(null=True, blank=True)
+    objects = SessionQuerySet.as_manager()
+
+    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="sessions")
+    started_at = models.DateTimeField(verbose_name="Дата прохождения теста")
+    ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     interpretation_text = models.TextField(verbose_name="Текст заключения")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
@@ -71,6 +86,8 @@ class Session(models.Model):
 
 
 class Answer(models.Model):
+    objects = AnswerQuerySet.as_manager()
+
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     variants = models.ManyToManyField("Variant", through="AnswerVariant")
