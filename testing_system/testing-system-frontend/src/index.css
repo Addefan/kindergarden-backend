@@ -18,3 +18,7 @@
 .w-35 {
   width: 35%;
 }
+
+.cursor-grab {
+  cursor: grab;
+}

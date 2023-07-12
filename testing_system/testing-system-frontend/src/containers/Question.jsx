@@ -1,14 +1,16 @@
-import React, {useState} from "react";
+import React, {Fragment, useState} from "react";
 import {useDispatch} from "react-redux";
 import {deleteQuestion, editQuestion} from "../store/questions.js";
 import {Button, Card, Form, Table} from "react-bootstrap";
 import {Trash} from "react-bootstrap-icons";
 
-const Question = ({question}) => {
+const Question = ({question, idx}) => {
   const [isEditing, setIsEditing] = useState(false);
   const [questionCopy, setQuestionCopy] = useState(question);
-  const [variants, setVariants] = useState(question.variants);
+  const [variants, setVariants] = useState(question.variants.map(v => v));
+  const [lastDraggableVariant, setLastDraggableVariant] = useState(null);
   const dispatch = useDispatch()
+
 
   const deleteVariant = (id) => {
     const updatedVariants = variants.filter((variant) => variant.id !== id);
@@ -26,12 +28,42 @@ const Question = ({question}) => {
 
   const qType = questionCopy.type === '1' ? 'Выбор одного ответа' : "Множественный выбор"
 
+  function dragStartHandler(e, variant) {
+    setLastDraggableVariant(variant);
+  }
+
+  function dragEndHandler(e) {
+  }
+
+  function dragOverHandler(e) {
+    e.preventDefault()
+  }
+
+  function dragDropHandler(e, variant) {
+    e.preventDefault()
+    setVariants(variants.map(v => {
+      if (v.id === variant.id) {
+        return {...v, order: lastDraggableVariant.order}
+      } else if (v.id === lastDraggableVariant.id) {
+        return {...v, order: variant.order}
+      }
+      return v
+    }));
+  }
+
+  const sortVariants = (a, b) => {
+    if (a.order > b.order)
+      return 1
+    else
+      return -1
+  }
+
   return (
-    <Card className="d-flex flex-column p-sm-3 gap-2">
+    <>
       <Form className='p-sm-3'>
         {!isEditing &&
           <>
-            <h2>{questionCopy.text}</h2>
+            <h2>{idx + 1}. {questionCopy.text}</h2>
             <Table hover responsive>
               <thead>
               <tr>
@@ -42,8 +74,10 @@ const Question = ({question}) => {
               </tr>
               </thead>
               <tbody>
-              {variants && variants.map((variant, index) => (
-                <tr key={variant.id}>
+              {variants && variants.sort(sortVariants).map((variant, index) => (
+                <tr key={variant.id}
+
+                >
                   <td>{index + 1}</td>
                   <td>{variant.text}</td>
                   <td>{variant.adaptive_text}</td>
@@ -70,62 +104,68 @@ const Question = ({question}) => {
               />
             </Form.Label>
             {variants.length !== 0 && <div>Варианты ответа:</div>}
-            {variants && variants.map((variant, index) => (
-              <>
-                {variants.length > 1 && index !== 0 && <>
-                  <hr/>
-                </>}
-                <div className='d-flex flex-row mb-2' key={variant.id}>
-
+            {variants && variants.sort(sortVariants).map((variant, index) => (
+              <Fragment key={variant.id}>
+                <Card
+                  draggable
+                  className='cursor-grab p-sm-3'
+                  onDragStart={(e) => dragStartHandler(e, variant)}
+                  onDragLeave={(e) => dragEndHandler(e)}
+                  onDragEnd={(e) => dragEndHandler(e)}
+                  onDragOver={(e) => dragOverHandler(e)}
+                  onDrop={(e) => dragDropHandler(e, variant)}
+                >
+                  <div className='d-flex flex-row mb-2'>
+                    <Form.Control
+                      as='input'
+                      id={`question-${questionCopy.id}-variant-${variant.id}-text-edit`}
+                      placeholder='Вариант ответа...'
+                      className='border-radius-right-0'
+                      value={variant.text}
+                      onChange={(e) => {
+                        const updatedVariant = {...variant, text: e.target.value};
+                        const updatedVariants = variants.map((v) =>
+                          v.id === variant.id ? updatedVariant : v
+                        );
+                        setVariants(updatedVariants);
+                      }}
+                      required/>
+                    <Form.Control
+                      as='input'
+                      id={`question-${questionCopy.id}-variant-${variant.id}-score-edit`}
+                      placeholder='Балл...'
+                      type='number'
+                      className='border-radius-left-0 border-radius-right-0 w-35'
+                      value={variant.score}
+                      onChange={(e) => {
+                        const updatedVariant = {...variant, score: e.target.value};
+                        const updatedVariants = variants.map((v) =>
+                          v.id === variant.id ? updatedVariant : v
+                        );
+                        setVariants(updatedVariants);
+                      }}
+                      step='0.5'
+                      required/>
+                    <Button className='border-radius-left-0' variant='outline-danger'
+                            onClick={() => deleteVariant(variant.id)}>
+                      <Trash/>
+                    </Button>
+                  </div>
                   <Form.Control
-                    as='input'
-                    id={`question-${questionCopy.id}-variant-${variant.id}-text-edit`}
-                    placeholder='Вариант ответа...'
-                    className='border-radius-right-0'
-                    value={variant.text}
+                    as='textarea'
+                    id={`question-${questionCopy.id}-variant-${variant.id}-adaptive-text-edit`}
+                    placeholder='Текст для адаптивной образовательной программы'
+                    value={variant.adaptive_text}
                     onChange={(e) => {
-                      const updatedVariant = {...variant, text: e.target.value};
+                      const updatedVariant = {...variant, adaptive_text: e.target.value};
                       const updatedVariants = variants.map((v) =>
                         v.id === variant.id ? updatedVariant : v
                       );
-                      setVariants(updatedVariants);
+                      setVariants(updatedVariants)
                     }}
                     required/>
-                  <Form.Control
-                    as='input'
-                    id={`question-${questionCopy.id}-variant-${variant.id}-score-edit`}
-                    placeholder='Балл...'
-                    type='number'
-                    className='border-radius-left-0 border-radius-right-0 w-35'
-                    value={variant.score}
-                    onChange={(e) => {
-                      const updatedVariant = {...variant, score: e.target.value};
-                      const updatedVariants = variants.map((v) =>
-                        v.id === variant.id ? updatedVariant : v
-                      );
-                      setVariants(updatedVariants);
-                    }}
-                    step='0.5'
-                    required/>
-                  <Button className='border-radius-left-0' variant='outline-danger'
-                          onClick={() => deleteVariant(variant.id)}>
-                    <Trash/>
-                  </Button>
-                </div>
-                <Form.Control
-                  as='textarea'
-                  id={`question-${questionCopy.id}-variant-${variant.id}-adaptive-text-edit`}
-                  placeholder='Текст для адаптивной образовательной программы'
-                  value={variant.adaptive_text}
-                  onChange={(e) => {
-                    const updatedVariant = {...variant, adaptive_text: e.target.value};
-                    const updatedVariants = variants.map((v) =>
-                      v.id === variant.id ? updatedVariant : v
-                    );
-                    setVariants(updatedVariants)
-                  }}
-                  required/>
-              </>
+                </Card>
+              </Fragment>
             ))}
             <Form.Label className="d-flex flex-column">
               Выберите тип вопроса
@@ -175,7 +215,7 @@ const Question = ({question}) => {
       }
       <Button className="" size="sm" variant="outline-danger" onClick={() => dispatch(deleteQuestion(question.id))}>Удалить
         вопрос</Button>
-    </Card>
+    </>
   )
 }
 
