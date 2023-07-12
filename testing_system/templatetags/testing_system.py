@@ -2,8 +2,6 @@ from urllib.parse import urlencode
 from pathlib import Path
 
 from django import template
-from django.conf import settings
-from django.http import HttpRequest
 
 from testing_system.services.breadcrumbs import BaseBreadcrumbsFactory, AbstractBreadcrumbsFactory, Breadcrumb
 
@@ -36,11 +34,6 @@ def get(obj: dict, attr_name: str):
 @register.filter(name="split")
 def split(obj: str, separator: str):
     return obj.split(separator)
-
-
-@register.filter(name="zip")
-def zip_arrays(list1: list, list2: list):
-    return zip(list1, list2)
 
 
 @register.inclusion_tag(Path("testing_system") / "tags" / "query_params_link.html")

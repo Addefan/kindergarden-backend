@@ -3,7 +3,7 @@ from functools import cache
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Prefetch
+from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import QueryDict
 from django.shortcuts import get_object_or_404
@@ -223,24 +223,7 @@ class TestExportDocxView(View):
 
 class TestsResultsView(ListView):
     context_object_name = "tests"
-    model=Test
     template_name = "testing_system/tests_results.html"
 
     def get_queryset(self):
-        child_id = self.request.GET.get("child_id")
-        tests = Test.objects.prefetch_related(
-            Prefetch("sessions", queryset=Session.objects.filter(child_id=child_id).order_by('-ended_at')))
-        self.last_sessions = []
-        for test in tests:
-            sessions = test.sessions.all()
-            if sessions:
-                self.last_sessions.append(sessions[0])
-            else:
-                self.last_sessions.append(None)
-        return tests
-
-    def get_context_data(self, *, object_list=None, **kwargs):
-        return {
-            **super(TestsResultsView, self).get_context_data(object_list=object_list, **kwargs),
-            "sessions": self.last_sessions,
-        }
+        return Test.objects.only("name").get_test_with_sessions(child_id=self.request.GET.get("child_id"))

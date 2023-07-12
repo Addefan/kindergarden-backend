@@ -20,6 +20,10 @@ class TestQuerySet(QuerySet):
     def get_test_with_full_info_by_id(self, test_id):
         return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants", queryset=Variant.objects.order_by("id").all()))
 
+    def get_test_with_sessions(self, child_id):
+        return self.prefetch_related(
+            Prefetch("sessions", queryset=Session.objects.filter(child_id=child_id).order_by('-ended_at')))
+
 
 class Test(models.Model):
     objects = TestQuerySet.as_manager()
