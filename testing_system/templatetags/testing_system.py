@@ -2,8 +2,6 @@ from urllib.parse import urlencode
 from pathlib import Path
 
 from django import template
-from django.conf import settings
-from django.http import HttpRequest
 
 from testing_system.services.breadcrumbs import BaseBreadcrumbsFactory, AbstractBreadcrumbsFactory, Breadcrumb
 
