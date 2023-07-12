@@ -144,8 +144,10 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = 'users.BaseUser'
+# TODO add frontend page
 LOGIN_URL = "/admin/login"
-LOGIN_EXEMPT_URLS = []
+LOGIN_EXEMPT_URLS = [r"^run_test/(?P<uuid>[^/]+)/$", "^start/$"]
+PARENT_EXEMPT_URLS = [r"^results/$"]
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
