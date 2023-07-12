@@ -1,11 +1,30 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
-from django.conf import settings
 from django.db.models.options import Options
 
 # don't remove this import
 from testing_system.models import *
+
+"""
+<url_part>: <translation>,
+"""
+BREADCRUMBS_TRANSLATION: dict[str, str] = {
+    "create": "Создать",
+    "import": "Импортировать",
+    "results": "Результаты",
+    "start": "Начать",
+}
+
+BREADCRUMBS_EXCEPTIONS: list[str] = []
+
+"""
+<url_part>: [<model_name>, <field or fields chain>, <model instance getter field>]
+"""
+BREADCRUMBS_DYNAMIC_URLS_RULES: dict[str, list] = {
+    "tests": ["test", "name", "id"],
+    "sessions": ["session", "child.credentials", "id"],
+}
 
 
 class Breadcrumb:
@@ -40,8 +59,9 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
     Implementation of `AbstractBreadcrumbsFactory` abstract class.
     """
     root = "testing_system"
-    translator = settings.BREADCRUMBS_TRANSLATION
-    dynamic_urls_rules = settings.BREADCRUMBS_DYNAMIC_URLS_RULES
+    translator = BREADCRUMBS_TRANSLATION
+    dynamic_urls_rules = BREADCRUMBS_DYNAMIC_URLS_RULES
+    exceptions = BREADCRUMBS_EXCEPTIONS
     breadcrumb_max_size = 40
 
     def create_dynamic_url_label(self, url_parts: list[str], url_part: str, index: int) -> str:
@@ -105,7 +125,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
 
             if breadcrumb is None:
                 breadcrumb = self.create_dynamic_url_label(url_parts, url_part, i)
-            else:
+            elif url_part not in self.exceptions:
                 previous_options = self.get_model_meta_options(url_parts[i - 1])
                 model_verbose_name = getattr(previous_options, "verbose_name", "").lower()
                 breadcrumb = f"{breadcrumb} {model_verbose_name}"
