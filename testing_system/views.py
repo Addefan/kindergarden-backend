@@ -6,8 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
-from django.shortcuts import get_object_or_404
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect 
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
@@ -295,3 +294,11 @@ def download_test_answers(request, test_id):
     workbook.save(response)
 
     return response
+
+
+class TestResultsView(ListView):
+    context_object_name = "tests"
+    template_name = "testing_system/tests_results.html"
+
+    def get_queryset(self):
+        return Test.objects.only("name").get_test_with_sessions(child_id=self.request.GET.get("child_id"))

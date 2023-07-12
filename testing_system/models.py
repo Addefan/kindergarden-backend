@@ -20,6 +20,10 @@ class TestQuerySet(QuerySet):
     def get_test_with_full_info_by_id(self, test_id):
         return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants", queryset=Variant.objects.order_by("id").all()))
 
+    def get_test_with_sessions(self, child_id):
+        return self.prefetch_related(
+            Prefetch("sessions", queryset=Session.objects.filter(child_id=child_id).order_by('-ended_at')))
+
 
 class Test(models.Model):
     objects = TestQuerySet.as_manager()
@@ -68,7 +72,7 @@ class Variant(models.Model):
 class Session(models.Model):
     objects = SessionQuerySet.as_manager()
 
-    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
+    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="sessions")
     started_at = models.DateTimeField(verbose_name="Дата прохождения теста")
     ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
