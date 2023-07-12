@@ -225,7 +225,7 @@ class TestExportDocxView(View):
 
 def download_test_answers(request, test_id):
     test = Test.objects.only("name").get(id=test_id)
-    sessions = test.session_set.order_by('started_at').select_related("child").prefetch_related(
+    sessions = test.sessions.order_by('started_at').select_related("child").prefetch_related(
         'test', 'test__questions',
     ).all()
 
