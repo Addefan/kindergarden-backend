@@ -1,18 +1,22 @@
 import json
 from functools import cache
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
-from django.http import QueryDict, HttpResponse
-from django.shortcuts import get_object_or_404, redirect 
+from django.http import HttpResponse
+from django.http import QueryDict, HttpRequest
+from django.shortcuts import get_object_or_404
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
+from rest_framework.authtoken.models import Token
 
 from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet
@@ -24,6 +28,18 @@ from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
+from users.enums import BaseUserRole
+
+
+class LoginCheckView(View):
+    def get(self, request: HttpRequest, *args, **kwargs):
+        token = request.GET.get("token", None)
+        if token:
+            token_object = Token.objects.filter(key=token).first()
+            if token_object and token_object.user.role != BaseUserRole.PARENT:
+                return redirect("test_list")
+
+        return redirect("/")
 
 
 class TestMixin:
@@ -64,6 +80,12 @@ class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin,
     model = Test
     template_name = "testing_system/test_list.html"
     fields = ["name", "author", "created_at", "updated_at"]
+    paginate_by = settings.DEFAULT_PAGE_SIZE
+
+    def get_ordering(self):
+        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
+                   + self.request.GET.get("ordering", "name")
+        return ordering
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
