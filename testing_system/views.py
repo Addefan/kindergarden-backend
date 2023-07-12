@@ -5,18 +5,20 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
-from django.http import QueryDict
-from django.shortcuts import get_object_or_404
-from django.shortcuts import redirect
+from django.http import QueryDict, HttpResponse
+from django.shortcuts import get_object_or_404, redirect 
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
+from openpyxl.styles import Alignment
+from openpyxl.utils import get_column_letter
+from openpyxl.workbook import Workbook
 
 from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
-from testing_system.models import Test, Session, Answer, Question
+from testing_system.models import Test, Session, Answer, Question, AnswerVariant
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
@@ -219,6 +221,79 @@ class TestExportDocxView(View):
     def get(self, request, *args, **kwargs):
         full_test_info = Test.objects.get_test_with_full_info_by_id(test_id=self.kwargs["id"])
         return download_docx(full_test_info)
+
+
+def download_test_answers(request, test_id):
+    test = Test.objects.only("name").get(id=test_id)
+    sessions = test.session_set.order_by('started_at').select_related("child").prefetch_related(
+        'test', 'test__questions',
+    ).all()
+
+    file_name = test.slug if test.slug else test_id
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Content-Disposition"] = f'attachment; filename="{file_name}_answers.xlsx"'
+
+    workbook = Workbook()
+    sheet = workbook.active
+
+    headers = [
+        "ФИО ребенка",
+        "Дата прохождения",
+        "Название тестирования",
+        "Количество полученных баллов",
+        "Текст заключения",
+        "Текст адаптивной образовательной программы",
+        "Вопрос",
+        "Ответ",
+    ]
+
+    for col_num, header in enumerate(headers, 1):
+        col_letter = get_column_letter(col_num)
+        cell = sheet.cell(row=1, column=col_num, value=header)
+        cell.alignment = Alignment(horizontal="center")  # выравнивание header'а по центру
+        sheet.column_dimensions[col_letter].width = len(header) + 2
+
+    row_num = 2
+
+    for session in sessions:
+        child = session.child
+        full_name = ' '.join([child.last_name, child.first_name, child.patronymic])
+
+        sheet.cell(row=row_num, column=1, value=full_name)
+        sheet.cell(row=row_num, column=2, value=session.started_at.strftime("%d %B %Y"))
+        sheet.cell(row=row_num, column=3, value=session.test.name)
+        sheet.cell(row=row_num, column=4, value=session.score_count)
+        sheet.cell(row=row_num, column=5, value=session.interpretation_text)
+        sheet.cell(row=row_num, column=6, value=session.ind_edu_program_text)
+
+        questions = session.test.questions.prefetch_related('variants')
+        answers = session.answer_set.filter(test=session.test)
+
+        for question in questions:
+            answer_texts = []
+            for answer in answers:
+                user_answer_variants = AnswerVariant.objects.filter(answer=answer, variant__question=question)
+                variant_texts = [variant.variant_text for variant in user_answer_variants]
+                answer_texts.extend(variant_texts)
+
+            answer_text = ';'.join(answer_texts)
+
+            sheet.cell(row=row_num, column=7, value=question.name).alignment = Alignment(horizontal='left')
+            sheet.cell(row=row_num, column=8, value=answer_text).alignment = Alignment(horizontal='left')
+
+            row_num += 1
+
+        row_num += 1  # пустая строка между сессиями
+
+    for col_num in range(1, len(headers) + 1):
+        col_letter = get_column_letter(col_num)
+        column = sheet.column_dimensions[col_letter]
+        column.alignment = Alignment(horizontal="left")  # выравнивание контента по левому краю
+
+    workbook.save(response)
+
+    return response
 
 
 class TestResultsView(ListView):
