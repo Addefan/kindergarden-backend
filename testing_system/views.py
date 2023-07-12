@@ -221,7 +221,7 @@ class TestExportDocxView(View):
         return download_docx(full_test_info)
 
 
-class TestsResultsView(ListView):
+class TestResultsView(ListView):
     context_object_name = "tests"
     template_name = "testing_system/tests_results.html"
 
