@@ -3,7 +3,6 @@ from functools import cache
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import HttpResponse
@@ -23,7 +22,6 @@ from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant
-from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
@@ -67,11 +65,11 @@ class SessionFilterOrderingMixin(BaseFilterOrderingMixin):
     filter_set_class = SessionFilterSet
 
 
-class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
+class TestCreateView(TestMixin, CreateView):
     ...
 
 
-class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
+class TestUpdateView(TestMixin, UpdateView):
     ...
 
 
@@ -109,7 +107,7 @@ class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, Pagination
         }
 
 
-class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
+class SessionDetailView(DynamicFieldsMixin, DetailView):
     context_object_name = "session"
     model = Session
     template_name = "testing_system/session_detail.html"
@@ -215,7 +213,7 @@ class TestExportJSONView(DetailView):
         return download_json(serialized_obj.data)
 
 
-class TestImportJSONView(IsNotParentTestMixin, FormView):
+class TestImportJSONView(FormView):
     form_class = FileForm
     template_name = "testing_system/import_form.html"
 
