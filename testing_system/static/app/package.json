@@ -4,11 +4,13 @@
   "description": "Package to recompile Bootstrap with KFU brand colors",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "sass scss/variables.scss:dist/css/bootstrap.min.css --style=compressed"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "bootstrap": "^5.3.0"
+    "bootstrap": "^5.3.0",
+    "sass": "^1.63.6"
   }
 }
