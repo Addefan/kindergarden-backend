@@ -15,7 +15,6 @@ import sentry_sdk
 from os import getenv as env
 from pathlib import Path
 from corsheaders.defaults import default_headers
-from django.contrib.auth import REDIRECT_FIELD_NAME
 from sentry_sdk.integrations.django import DjangoIntegration
 
 from dotenv import load_dotenv
@@ -149,7 +148,7 @@ AUTH_USER_MODEL = 'users.BaseUser'
 # Login
 LOGIN_URL = "/admin/login/"
 # TODO add test session create for unauthorized child
-LOGIN_EXEMPT_URLS = ["^start/$"]
+LOGIN_EXEMPT_URLS = [r"^start/$"]
 PARENT_EXEMPT_URLS = [r"^results/$"]
 
 # Password validation

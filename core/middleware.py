@@ -2,9 +2,7 @@ from re import Pattern
 from typing import Union
 
 from django.conf import settings
-from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.utils.deprecation import MiddlewareMixin
 from django.utils.http import urlencode
@@ -31,7 +29,7 @@ class LoginAndPermissionsRequiredMiddleware(MiddlewareMixin):
 
     @staticmethod
     def does_path_match_urls(path: str, urls: list[Pattern]) -> bool:
-        return any(m.match(path) for m in urls)
+        return any(url.match(path) for url in urls)
 
     def process_request(self, request):
         assert hasattr(request, 'user'), "LoginAndPermissionsRequiredMiddleware\
@@ -46,12 +44,13 @@ class LoginAndPermissionsRequiredMiddleware(MiddlewareMixin):
         if not path.startswith(self.root) or path == settings.LOGIN_URL:
             return
 
-        path: str = path.split(self.root)[1].lstrip("/")
+        path: str = path.split(self.root)[1]
         user: BaseUser = request.user
 
         if not user.is_authenticated and not self.does_path_match_urls(path, EXEMPT_URLS):
             return redirect(f"{settings.LOGIN_URL}?{urlencode(redirect_page)}")
-        elif getattr(user, "role", None) == BaseUserRole.PARENT:
+
+        if getattr(user, "role", None) == BaseUserRole.PARENT:
             if not self.does_path_match_urls(path, PARENT_EXEMPT_URLS):
                 raise PermissionDenied()
 
