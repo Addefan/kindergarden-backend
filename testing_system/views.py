@@ -135,7 +135,7 @@ class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
         }
 
 
-class SessionCreateView(LoginRequiredMixin, CreateView):
+class SessionCreateView(CreateView):
     template_name = "testing_system/session_create.html"
     form_class = SessionForm
 

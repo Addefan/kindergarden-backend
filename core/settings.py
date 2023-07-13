@@ -15,6 +15,7 @@ import sentry_sdk
 from os import getenv as env
 from pathlib import Path
 from corsheaders.defaults import default_headers
+from django.contrib.auth import REDIRECT_FIELD_NAME
 from sentry_sdk.integrations.django import DjangoIntegration
 
 from dotenv import load_dotenv
@@ -101,7 +102,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    "core.middleware.UserIsNotParentMiddleware",
+    "core.middleware.LoginAndPermissionsRequiredMiddleware",
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -144,9 +145,11 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = 'users.BaseUser'
-# TODO add frontend page
-LOGIN_URL = "/admin/login"
-LOGIN_EXEMPT_URLS = [r"^run_test/(?P<uuid>[^/]+)/$", "^start/$"]
+
+# Login
+LOGIN_URL = "/admin/login/"
+# TODO add test session create for unauthorized child
+LOGIN_EXEMPT_URLS = ["^start/$"]
 PARENT_EXEMPT_URLS = [r"^results/$"]
 
 # Password validation
