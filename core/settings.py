@@ -101,7 +101,6 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    "core.middleware.LoginAndPermissionsRequiredMiddleware",
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -145,11 +144,8 @@ DATABASES = {
 
 AUTH_USER_MODEL = 'users.BaseUser'
 
-# Login
+# Login parameters
 LOGIN_URL = "/admin/login/"
-# TODO add test session create for unauthorized child
-LOGIN_EXEMPT_URLS = [r"^start/$"]
-PARENT_EXEMPT_URLS = [r"^results/$"]
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
