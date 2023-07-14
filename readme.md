@@ -28,7 +28,13 @@
             * `email - super@super.com, password - qwerty123`
         * Родитель
             * `email - t.testov@gmail.com, password - qwerty123`
-7. Запустить скрипт `manage.py` с параметром `runserver`
+7. Запустить скрипт `manage.py` с параметром `collectstatic`
+8. Собрать стили _Bootstrap:_
+
+   - `cd testing_system/static/app` - перемещение в директорию
+   - `npm install` - установка пакетов
+   - `npm run build` - сборка файла со стилями
+9. Запустить скрипт `manage.py` с параметром `runserver`
 
 Документация к API (пути):
 
