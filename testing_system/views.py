@@ -25,7 +25,7 @@ from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant
-from testing_system.permissions import IsNotParentTestMixin, IsChildParentTestMixin, is_child_parent_test
+from testing_system.permissions import IsNotParentTestMixin, IsChildParentTestMixin, is_not_parent_test
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
@@ -244,7 +244,7 @@ class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
         return download_docx(full_test_info)
 
 
-@user_passes_test(lambda user: is_child_parent_test(user))
+@user_passes_test(lambda user: is_not_parent_test(user))
 @login_required
 def download_test_answers(request, test_id):
     test = Test.objects.only("name").get(id=test_id)
