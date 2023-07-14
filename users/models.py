@@ -60,7 +60,7 @@ class BaseUser(AbstractUser):
     def credentials(self):
         return f"{self.last_name or ''} {self.first_name or ''} {self.patronymic or ''}".strip()
 
-    def is_user_child_parent(self, child: Union[str, int]) -> bool:
+    def is_child_parent(self, child: Union[str, int]) -> bool:
         user_children: QuerySet = self.child_set.values_list("id", flat=True)
         is_parent: bool = int(child) in user_children
         return is_parent
