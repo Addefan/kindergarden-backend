@@ -3,7 +3,9 @@ from functools import cache
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import HttpResponse
@@ -23,7 +25,7 @@ from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant
-from testing_system.permissions import IsNotParentTestMixin
+from testing_system.permissions import IsNotParentTestMixin, IsChildParentTestMixin, is_not_parent_test
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
@@ -67,25 +69,21 @@ class SessionFilterOrderingMixin(BaseFilterOrderingMixin):
     filter_set_class = SessionFilterSet
 
 
-class TestCreateView(IsNotParentTestMixin, TestMixin, CreateView):
+class TestCreateView(LoginRequiredMixin, IsNotParentTestMixin, TestMixin, CreateView):
     ...
 
 
-class TestUpdateView(IsNotParentTestMixin, TestMixin, UpdateView):
+class TestUpdateView(LoginRequiredMixin, IsNotParentTestMixin, TestMixin, UpdateView):
     ...
 
 
-class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
+class TestListView(LoginRequiredMixin, IsNotParentTestMixin, TestFilterOrderingMixin,
+                   DynamicFieldsMixin, PaginationMixin, ListView):
     context_object_name = "tests"
     model = Test
     template_name = "testing_system/test_list.html"
     fields = ["name", "author", "created_at", "updated_at"]
     paginate_by = settings.DEFAULT_PAGE_SIZE
-
-    def get_ordering(self):
-        ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
-                   + self.request.GET.get("ordering", "name")
-        return ordering
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
@@ -95,7 +93,8 @@ class TestListView(TestFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin,
         }
 
 
-class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView):
+class SessionListView(LoginRequiredMixin, IsNotParentTestMixin, SessionFilterOrderingMixin,
+                      DynamicFieldsMixin, PaginationMixin, ListView):
     context_object_name = "sessions"
     model = Session
     template_name = "testing_system/session_list.html"
@@ -114,7 +113,7 @@ class SessionListView(SessionFilterOrderingMixin, DynamicFieldsMixin, Pagination
         }
 
 
-class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
+class SessionDetailView(LoginRequiredMixin, IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
     context_object_name = "session"
     model = Session
     template_name = "testing_system/session_detail.html"
@@ -140,7 +139,7 @@ class SessionDetailView(IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
         }
 
 
-class SessionCreateView(LoginRequiredMixin, CreateView):
+class SessionCreateView(CreateView):
     template_name = "testing_system/session_create.html"
     form_class = SessionForm
 
@@ -209,7 +208,7 @@ class SessionCreateView(LoginRequiredMixin, CreateView):
         )
 
 
-class TestExportJSONView(DetailView):
+class TestExportJSONView(LoginRequiredMixin, IsNotParentTestMixin, DetailView):
     model = Test
     slug_field = "id"
     slug_url_kwarg = "id"
@@ -220,7 +219,7 @@ class TestExportJSONView(DetailView):
         return download_json(serialized_obj.data)
 
 
-class TestImportJSONView(IsNotParentTestMixin, FormView):
+class TestImportJSONView(LoginRequiredMixin, IsNotParentTestMixin, FormView):
     form_class = FileForm
     template_name = "testing_system/import_form.html"
 
@@ -238,13 +237,15 @@ class TestImportJSONView(IsNotParentTestMixin, FormView):
         return super().form_valid(form)
 
 
-class TestExportDocxView(View):
+class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
 
     def get(self, request, *args, **kwargs):
         full_test_info = Test.objects.get_test_with_full_info_by_id(test_id=self.kwargs["id"])
         return download_docx(full_test_info)
 
 
+@user_passes_test(lambda user: is_not_parent_test(user))
+@login_required
 def download_test_answers(request, test_id):
     test = Test.objects.only("name").get(id=test_id)
     sessions = test.sessions.order_by('started_at').select_related("child").prefetch_related(
@@ -318,7 +319,7 @@ def download_test_answers(request, test_id):
     return response
 
 
-class TestResultsView(ListView):
+class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
     context_object_name = "tests"
     template_name = "testing_system/tests_results.html"
 
