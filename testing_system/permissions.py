@@ -1,4 +1,3 @@
-from abc import ABC
 from typing import Union
 
 from django.contrib.auth.mixins import UserPassesTestMixin

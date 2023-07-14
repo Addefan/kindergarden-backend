@@ -1,7 +1,4 @@
 import re
-from re import Pattern, compile
-
-from django.conf import settings
 
 
 def clean_value(value: str) -> str:

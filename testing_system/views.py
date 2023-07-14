@@ -245,6 +245,7 @@ class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
 
 
 @user_passes_test(lambda user: is_child_parent_test(user))
+@login_required
 def download_test_answers(request, test_id):
     test = Test.objects.only("name").get(id=test_id)
     sessions = test.sessions.order_by('started_at').select_related("child").prefetch_related(
