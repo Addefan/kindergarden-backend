@@ -1,5 +1,6 @@
 stages:
   - deploy
+  - test
 
 deploy_prod:
   stage: deploy
@@ -14,6 +15,18 @@ deploy_prod:
     VIRTUAL_HOST: api-asd.kpfu.ru
   only:
     - master
+
+test_python:
+  stage: test
+  script:
+    - docker-compose -f docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
+  after_script:
+    - docker-compose -f docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} down -v
+  except:
+    refs:
+      - tags
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /\[skip[ _-]tests?\]/i
 
 deploy_cloud:
   image: atnartur/yc:latest
@@ -43,38 +56,38 @@ deploy_cloud:
     # обновляем контейнер и прокидываем переменные окружения с параметрами подключения к БД
     # (они должны быть также установлены в Gitlab CI Variables)
     - >
-        yc serverless container revision deploy
-        --environment DB_NAME=$DB_NAME
-        --environment DB_USER=$DB_USER
-        --environment DB_HOST=$DB_HOST
-        --environment DB_PASSWORD=$DB_PASSWORD
-        --environment EMAIL_PORT=$EMAIL_PORT
-        --environment DEFAULT_PAGE_SIZE=$DEFAULT_PAGE_SIZE
-        --environment SURVEYS_HOST=$SURVEYS_HOST
-        --environment SECRET_KEY=$SECRET_KEY
-        --environment EMAIL_HOST=$EMAIL_HOST
-        --environment DEBUG=True
-        --environment BROKER_URL=$YC_CELERY_BROKER_URL
-        --environment BACKEND_HOST=https://d5dun3qc2t02jg4uhfo2.apigw.yandexcloud.net
-        --environment FRONTEND_HOST=$FRONTEND_HOST
-        --environment EMAIL_HOST_PASSWORD=$EMAIL_HOST_PASSWORD
-        --environment SURVEYS_LOGIN=$SURVEYS_LOGIN
-        --environment EMAIL_HOST_USER=$EMAIL_HOST_USER
-        --environment MAX_PAGE_SIZE=$MAX_PAGE_SIZE
-        --environment SURVEYS_PASSWORD=$SURVEYS_PASSWORD
-        --environment CELERY_YANDEX_SERVERLESS_KEY=$CELERY_YANDEX_SERVERLESS_KEY
-        --environment CELERY_BROKER_IS_SECURE=$CELERY_BROKER_IS_SECURE
-        --environment SENTRY_DSN=$SENTRY_DSN
-        --environment UNIENV_HOST=$UNIENV_HOST
-        --environment UNIENV_CLIENT_ID=$UNIENV_CLIENT_ID
-        --environment UNIENV_CLIENT_SECRET=$UNIENV_CLIENT_SECRET
-        --image $YANDEX_CLOUD_REGISTRY/kindergarden:latest 
-        --container-name $YANDEX_CONTAINER_NAME
-        --service-account-id $SERVICE_ACCOUNT_ID
-        --memory 256MB
-        --core-fraction 5
-        --execution-timeout 30s
-        > /dev/null
+      yc serverless container revision deploy
+      --environment DB_NAME=$DB_NAME
+      --environment DB_USER=$DB_USER
+      --environment DB_HOST=$DB_HOST
+      --environment DB_PASSWORD=$DB_PASSWORD
+      --environment EMAIL_PORT=$EMAIL_PORT
+      --environment DEFAULT_PAGE_SIZE=$DEFAULT_PAGE_SIZE
+      --environment SURVEYS_HOST=$SURVEYS_HOST
+      --environment SECRET_KEY=$SECRET_KEY
+      --environment EMAIL_HOST=$EMAIL_HOST
+      --environment DEBUG=True
+      --environment BROKER_URL=$YC_CELERY_BROKER_URL
+      --environment BACKEND_HOST=https://d5dun3qc2t02jg4uhfo2.apigw.yandexcloud.net
+      --environment FRONTEND_HOST=$FRONTEND_HOST
+      --environment EMAIL_HOST_PASSWORD=$EMAIL_HOST_PASSWORD
+      --environment SURVEYS_LOGIN=$SURVEYS_LOGIN
+      --environment EMAIL_HOST_USER=$EMAIL_HOST_USER
+      --environment MAX_PAGE_SIZE=$MAX_PAGE_SIZE
+      --environment SURVEYS_PASSWORD=$SURVEYS_PASSWORD
+      --environment CELERY_YANDEX_SERVERLESS_KEY=$CELERY_YANDEX_SERVERLESS_KEY
+      --environment CELERY_BROKER_IS_SECURE=$CELERY_BROKER_IS_SECURE
+      --environment SENTRY_DSN=$SENTRY_DSN
+      --environment UNIENV_HOST=$UNIENV_HOST
+      --environment UNIENV_CLIENT_ID=$UNIENV_CLIENT_ID
+      --environment UNIENV_CLIENT_SECRET=$UNIENV_CLIENT_SECRET
+      --image $YANDEX_CLOUD_REGISTRY/kindergarden:latest 
+      --container-name $YANDEX_CONTAINER_NAME
+      --service-account-id $SERVICE_ACCOUNT_ID
+      --memory 256MB
+      --core-fraction 5
+      --execution-timeout 30s
+      > /dev/null
     - yc serverless trigger delete --name celery > /dev/null || echo
     - >
       yc serverless trigger create message-queue

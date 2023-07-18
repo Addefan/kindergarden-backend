@@ -4,6 +4,7 @@ from typing import Iterable
 
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry, CHANGE
+from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from rest_framework.authtoken.models import TokenProxy
@@ -79,7 +80,7 @@ class BaseUserResource(resources.ModelResource):
 
 
 @admin.register(BaseUser)
-class UserAdmin(ImportExportModelAdmin):
+class UserAdmin(UserAdmin, ImportExportModelAdmin):
     fieldsets = None
     list_display_links = ('id', 'email', 'first_name', 'last_name')
     resource_class = BaseUserResource
@@ -95,6 +96,18 @@ class UserAdmin(ImportExportModelAdmin):
     inlines = [ChildInline, ParentInline]
     list_filter = ('role',)
     actions = [generate_password]
+
+    fieldsets = (
+        (None, {'fields': ('email', 'password')}),
+        ('Личная информация', {'fields': ('username', 'first_name', 'last_name', 'patronymic')}),
+        ('Разрешения', {'fields': ('is_email_confirmed', 'role')}),
+    )
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('email', 'password1', 'password2', 'is_email_confirmed', 'role'),
+        }),
+    )
 
     @admin.display(description='Входил ли пользователь в систему', boolean=True)
     def authorized_at_least_ones(self, obj: BaseUser):
