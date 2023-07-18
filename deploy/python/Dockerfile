@@ -8,7 +8,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY . .
-#RUN chmod +x deploy/wait-for-it.sh
+RUN chmod +x deploy/wait-for-it.sh
 
 RUN python manage.py collectstatic --no-input
 

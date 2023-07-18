@@ -12,6 +12,20 @@ from users.utils import get_tomorrow
 
 
 class UserManager(BaseUserManager):
+    def create_user(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError("Поле email должно быть не пустым")
+        if not password:
+            raise ValueError("Поле password должно быть не пустым")
+        user = self.model(
+            email=self.normalize_email(email),
+            **extra_fields
+        )
+        user.set_password(password)
+        user.is_email_confirmed = False  # is_active property will be responding with True
+        user.save(using=self._db)
+        return user
+
     def create_superuser(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError("Поле email должно быть не пустым")
@@ -35,7 +49,7 @@ class BaseUser(AbstractUser):
     last_name = models.CharField(max_length=255, null=False, blank=False, verbose_name="Фамилия")
     is_email_confirmed = models.BooleanField(default=False, verbose_name="Почта подтверждена")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
-    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль",)
+    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль")
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
