@@ -2,7 +2,7 @@ import React, {useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux"
 import "../index.css"
 import Question from "./Question.jsx";
-import {loadQuestions, selectIsLoading, selectResults, setResults} from "../store/questions.js";
+import {editQuestion, loadQuestions, selectIsLoading, selectResults, setResults} from "../store/questions.js";
 import {Button, Card, Container} from "react-bootstrap";
 import QuestionForm from "./QuestionForm.jsx";
 
@@ -42,9 +42,13 @@ function CreateQuestions() {
     e.preventDefault()
     dispatch(setResults(questions.map(q => {
       if (q.id === question.id) {
-        return {...q, order: lastDraggableQuestion.order}
+        const newQuestion = {...q, order: lastDraggableQuestion.order}
+        dispatch(editQuestion(newQuestion))
+        return newQuestion
       } else if (q.id === lastDraggableQuestion.id) {
-        return {...q, order: question.order}
+        const newQuestion = {...q, order: question.order}
+        dispatch(editQuestion(newQuestion))
+        return newQuestion
       }
       return q
     })));
@@ -60,7 +64,7 @@ function CreateQuestions() {
   const getQuestionOrder = () => {
     let order = 0
     questions.forEach(question => {
-        if (question.order && question.order > order)
+      if (question.order && question.order > order)
         order = question.order;
     })
     return order + 1
@@ -72,25 +76,27 @@ function CreateQuestions() {
       <h1 className="p-sm-3">Вопросы</h1>
       {isLoading && <h3>Загрузка...</h3>}
       {questions.length === 0 && <h3>Здесь пока что нет вопросов</h3>}
-      <Container className="d-flex flex-column p-sm-2 gap-2">
-        {questions.slice().sort(sortQuestions).map((question, index) => (
-          <Card
-            className="d-flex flex-column p-sm-3 gap-2"
-            key={question.id}
-            draggable
-            onDragStart={(e) => dragStartHandler(e, question)}
-            onDragLeave={(e) => dragEndHandler(e)}
-            onDragEnd={(e) => dragEndHandler(e)}
-            onDragOver={(e) => dragOverHandler(e)}
-            onDrop={(e) => dragDropHandler(e, question)}
-          >
-            <Question
-              question={question}
-              idx={index}
-            />
-          </Card>
-        ))}
-      </Container>
+      {questions.length !== 0 &&
+        <div className="d-flex flex-column p-sm-2 gap-2 w-100">
+          {questions.slice().sort(sortQuestions).map((question, index) => (
+            <Card
+              className="d-flex flex-column p-sm-3 gap-2"
+              key={question.id}
+              draggable
+              onDragStart={(e) => dragStartHandler(e, question)}
+              onDragLeave={(e) => dragEndHandler(e)}
+              onDragEnd={(e) => dragEndHandler(e)}
+              onDragOver={(e) => dragOverHandler(e)}
+              onDrop={(e) => dragDropHandler(e, question)}
+            >
+              <Question
+                question={question}
+                idx={index}
+              />
+            </Card>
+          ))}
+        </div>
+      }
       {isEditingQuestion && <QuestionForm
         closeEditing={closeEditing}
         questionOrder={getQuestionOrder()}

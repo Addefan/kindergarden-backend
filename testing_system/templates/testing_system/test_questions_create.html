@@ -1,0 +1,23 @@
+{% extends 'testing_system/base.html' %}
+
+{% load static %}
+
+{% block styles %}
+  {{ block.super }}
+{#  <link rel="stylesheet" href="{% static 'testing_system/css/create_questions.css' %}">#}
+{% endblock %}
+
+
+{% block title %}
+  Создание теста
+{% endblock %}
+
+{% block body %}
+  {{ test_id|json_script:"test-id" }}
+  {% csrf_token %}
+  <!-- div that the JavaScript framework will render in -->
+  <div id="root"></div>
+
+  <!-- bundle file with our JavaScript application logic -->
+  <script src="{% static 'testing_system/js/js-bundle.js' %}"></script>
+{% endblock %}

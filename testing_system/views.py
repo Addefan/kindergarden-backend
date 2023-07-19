@@ -6,7 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
@@ -14,6 +14,10 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, F
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet
 
 from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet
@@ -22,7 +26,7 @@ from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, Dyna
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
-from testing_system.serializers import TestExportImportSerializer
+from testing_system.serializers import TestExportImportSerializer, QuestionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 
@@ -295,3 +299,24 @@ def download_test_answers(request, test_id):
     workbook.save(response)
 
     return response
+
+
+class QuestionViewSet(ModelViewSet):
+    serializer_class = QuestionSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        return Question.objects.filter(test_id=self.kwargs.get('test_id'))
+
+    def create(self, request, *args, **kwargs):
+        test_id = self.kwargs.get('test_id')
+        request.data['test_id'] = test_id
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+
+def create_test_questions_view(request, test_id):
+    return render(request, 'testing_system/test_questions_create.html', context={'test_id': test_id})

@@ -71,7 +71,7 @@ export function addQuestion(text, type, variants, isRequired, order) {
 }
 
 export function editQuestion(newQuestion){
-  return async function(dispatch, getState){
+  return async function(dispatch){
     dispatch(questions.actions.setLoading(true));
     const response = await editQuestionApi(newQuestion);
     if (response.ok){

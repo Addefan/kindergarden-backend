@@ -4,9 +4,11 @@ from testing_system.models import Test, InterpretationRanges, Question, Variant
 
 
 class VariantSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(required=False)
+
     class Meta:
         model = Variant
-        fields = ["text", "score", "ind_edu_program_text"]
+        exclude = ['question']
 
 
 class QuestionSerializer(serializers.ModelSerializer):
@@ -14,7 +16,38 @@ class QuestionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Question
-        fields = ["name", "order", "type", "variants"]
+        fields = ["name", "order", "type", "variants", "is_required", "test", "id"]
+
+    def create(self, validated_data):
+        variants_data = validated_data.pop('variants', [])
+        question = Question.objects.create(**validated_data)
+
+        for variant_data in variants_data:
+            Variant.objects.create(question=question, **variant_data)
+
+        return question
+
+    def update(self, instance, validated_data):
+        variants_data = validated_data.pop('variants', [])
+        variants_data_dict = dict((v.id, v) for v in instance.variants.all())
+        instance = super().update(instance, validated_data)
+
+        for variant_data in variants_data:
+            if 'id' in variant_data:
+                variant = variants_data_dict.pop(variant_data['id'])
+                variant_data.pop('id')
+                for key in variant_data.keys():
+                    setattr(variant, key, variant_data[key])
+
+                variant.save()
+            else:
+                Variant.objects.create(question=instance, **variant_data)
+
+        if len(variants_data_dict) > 0:
+            for item in variants_data_dict.values():
+                item.delete()
+
+        return instance
 
 
 class InterpretationRangesSerializer(serializers.ModelSerializer):

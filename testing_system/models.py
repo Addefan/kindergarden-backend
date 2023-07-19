@@ -45,6 +45,7 @@ class Question(models.Model):
     name = models.TextField(verbose_name="Формулировка")
     type = models.CharField(choices=QuestionType.choices, max_length=15, default=QuestionType.SELECT,
                             verbose_name="Тип")
+    is_required = models.BooleanField(verbose_name="Обязательный вопрос")
 
     class Meta:
         verbose_name = "Вопрос"
@@ -56,6 +57,7 @@ class Variant(models.Model):
     text = models.TextField(verbose_name="Текст")
     score = models.FloatField(verbose_name="Балл")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
+    order = models.IntegerField(verbose_name="Порядковый номер")
 
     def __str__(self):
         return self.text.capitalize()
