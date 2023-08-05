@@ -1,13 +1,14 @@
+
 export async function fetchQuestions() {
   const test_id = document.querySelector('#test-id').textContent;
-  return await fetch(`http://127.0.0.1:8000/testing_system/tests/${test_id}/questions/`, {
+  return await fetch(`/testing_system/tests/${test_id}/questions/`, {
     method: "GET"
   })
 }
 
 export async function deleteQuestionApi(id) {
   const test_id = document.querySelector('#test-id').textContent;
-  return await fetch(`http://127.0.0.1:8000/testing_system/tests/${test_id}/questions/${id}/`, {
+  return await fetch(`/testing_system/tests/${test_id}/questions/${id}/`, {
     method: "DELETE"
   })
 }
@@ -21,7 +22,7 @@ export async function addQuestionApi(text, type, variants, isRequired, order) {
       return v
     }), is_required: isRequired, order: order, test: test_id
   }
-  return await fetch(`http://127.0.0.1:8000/testing_system/tests/${test_id}/questions/`, {
+  return await fetch(`/testing_system/tests/${test_id}/questions/`, {
     method: "POST", headers: {
       "Content-Type": "application/json",
     }, body: JSON.stringify(question)
@@ -36,7 +37,7 @@ export async function editQuestionApi(newQuestion) {
       return v
     })
   }
-  return await fetch(`http://127.0.0.1:8000/testing_system/tests/${test_id}/questions/${newQuestion.id}/`, {
+  return await fetch(`/testing_system/tests/${test_id}/questions/${newQuestion.id}/`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",

@@ -24,8 +24,6 @@ from testing_system.views import TestCreateView, TestUpdateView, TestListView, S
 router = SimpleRouter()
 router.register(r'questions', QuestionViewSet, basename='question')
 
-print(router.urls)
-
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
     path("tests/", TestListView.as_view(), name="test_list"),

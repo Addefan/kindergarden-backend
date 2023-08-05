@@ -95,7 +95,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
               />
             </Form.Label>
             <div>Варианты ответа:</div>
-            {qVariants.sort(sortVariants).map((variant, index) => (
+            {qVariants.sort(sortVariants).map(variant => (
               <Fragment key={variant.id}>
                 <Card
                   draggable

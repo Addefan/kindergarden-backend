@@ -9,7 +9,7 @@ export default defineConfig({
       output: {
         entryFileNames: `assets/js-bundle.js`,
         chunkFileNames: `assets/js-bundle.js`,
-        assetFileNames: `assets/[name].[ext]`
+        assetFileNames: `assets/ts-css.[ext]`
       }
     }
   }
