@@ -1,4 +1,4 @@
-FROM node:16.15-alpine
+FROM node:16.15-alpine AS node
 
 WORKDIR /app/testing-system-frontend
 
