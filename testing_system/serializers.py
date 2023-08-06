@@ -53,7 +53,7 @@ class QuestionSerializer(serializers.ModelSerializer):
 class InterpretationRangesSerializer(serializers.ModelSerializer):
     class Meta:
         model = InterpretationRanges
-        fields = ["interpretation_text", "score_from", "score_to"]
+        fields = ["interpretation_text", "score_from", "score_to", 'test', 'id']
 
 
 class TestExportImportSerializer(serializers.ModelSerializer):

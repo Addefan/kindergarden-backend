@@ -19,10 +19,13 @@ from rest_framework.routers import SimpleRouter
 
 from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
-    create_test_questions_view, QuestionViewSet
+    create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet
 
-router = SimpleRouter()
-router.register(r'questions', QuestionViewSet, basename='question')
+question_router = SimpleRouter()
+question_router.register(r'questions', QuestionViewSet, basename='question')
+
+range_router = SimpleRouter()
+range_router.register(r'ranges', InterpretationRangesViewSet, basename='range')
 
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
@@ -30,7 +33,8 @@ urlpatterns = [
     path("tests/create/", TestCreateView.as_view(), name="test_create"),
     path("tests/<int:id>/", TestUpdateView.as_view(), name="test_update"),
     path("tests/<int:test_id>/questions/create", create_test_questions_view, name="test_questions_create"),
-    path("tests/<int:test_id>/", include(router.urls)),
+    path("tests/<int:test_id>/", include(question_router.urls)),
+    path("tests/<int:test_id>/", include(range_router.urls)),
     path("tests/<int:id>/sessions/", SessionListView.as_view(), name="session_list"),
     path("tests/<int:test_id>/sessions/<int:session_id>/", SessionDetailView.as_view(), name="session_detail"),
     path("tests/import", TestImportJSONView.as_view(), name="import_json"),

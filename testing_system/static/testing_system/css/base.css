@@ -6,9 +6,9 @@ body {
     background-color: var(--main-bg-color);
 }
 
-.container {
-    height: 100vh;
-}
+/*.container {*/
+/*    height: 100vh;*/
+/*}*/
 
 .error-message {
     font-size: 13px;

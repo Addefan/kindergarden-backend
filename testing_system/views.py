@@ -23,10 +23,10 @@ from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
-from testing_system.models import Test, Session, Answer, Question, AnswerVariant
+from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
-from testing_system.serializers import TestExportImportSerializer, QuestionSerializer
+from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 
@@ -320,3 +320,11 @@ class QuestionViewSet(ModelViewSet):
 
 def create_test_questions_view(request, test_id):
     return render(request, 'testing_system/test_questions_create.html', context={'test_id': test_id})
+
+
+class InterpretationRangesViewSet(ModelViewSet):
+    serializer_class = InterpretationRangesSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        return InterpretationRanges.objects.filter(test_id=self.kwargs.get('test_id'))

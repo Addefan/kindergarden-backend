@@ -27,8 +27,8 @@ COPY . .
 RUN python manage.py collectstatic --no-input
 
 
-COPY --from=node app/testing-system-frontend/dist/assets/js-bundle.js /app/static/testing_system/js/js-bundle.js
-COPY --from=node app/testing-system-frontend/dist/assets/ts-css.css /app/static/testing_system/css/ts-css.css
+COPY --from=node /app/testing-system-frontend/dist/assets/js-bundle.js /app/static/testing_system/js/js-bundle.js
+COPY --from=node /app/testing-system-frontend/dist/assets/ts-css.css /app/static/testing_system/css/ts-css.css
 
 
 CMD python manage.py migrate && ./deploy/gunicorn_start.sh
