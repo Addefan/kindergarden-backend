@@ -37,7 +37,7 @@
                 </div>
             </form>
             {% if object %}
-                <div class="text-end mt-3"><button class="btn btn-outline-primary">Перейти к вопросам <span class="bi bi-arrow-right"></span></button></div>
+              <div class="text-end mt-3"><button onclick="location.href = '{% url 'test_questions_create' object.id %}'" class="btn btn-outline-primary">Перейти к вопросам<span class="bi bi-arrow-right"></span></button></div>
             {% endif %}
         </div>
     </div>

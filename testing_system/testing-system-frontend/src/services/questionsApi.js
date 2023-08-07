@@ -1,20 +1,28 @@
+// document.querySelector('#test-id').textContent
 export async function fetchQuestions() {
-  return await fetch("http://localhost:8000/questions", {
+  const test_id = document.querySelector('#test-id').textContent;
+  return await fetch(`/testing_system/tests/${test_id}/questions/`, {
     method: "GET"
   })
 }
 
 export async function deleteQuestionApi(id) {
-  return await fetch(`http://localhost:8000/questions/${id}`, {
+  const test_id = document.querySelector('#test-id').textContent;
+  return await fetch(`/testing_system/tests/${test_id}/questions/${id}/`, {
     method: "DELETE"
   })
 }
 
 export async function addQuestionApi(text, type, variants, isRequired, order) {
+  const test_id =  document.querySelector('#test-id').textContent;
+  const qType = type === "1" ? "select" : "multiselect";
   const question = {
-    text: text, type: type, variants: variants, isRequired: isRequired, order: order
+    name: text, type: qType, variants: variants.map((v) => {
+      delete v.id
+      return v
+    }), is_required: isRequired, order: order, test: test_id
   }
-  return await fetch('http://localhost:8000/questions', {
+  return await fetch(`/testing_system/tests/${test_id}/questions/`, {
     method: "POST", headers: {
       "Content-Type": "application/json",
     }, body: JSON.stringify(question)
@@ -22,11 +30,18 @@ export async function addQuestionApi(text, type, variants, isRequired, order) {
 }
 
 export async function editQuestionApi(newQuestion) {
-  return await fetch(`http://localhost:8000/questions/${newQuestion.id}`, {
+  const test_id = document.querySelector('#test-id').textContent;
+  const question = {
+    ...newQuestion, variants: newQuestion.variants.map((v) => {
+      delete v.id
+      return v
+    })
+  }
+  return await fetch(`/testing_system/tests/${test_id}/questions/${newQuestion.id}/`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(newQuestion)
+    body: JSON.stringify(question)
   })
 }

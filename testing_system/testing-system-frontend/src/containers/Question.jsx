@@ -22,11 +22,20 @@ const Question = ({question, idx}) => {
     setIsEditing(false);
   }
 
-  const addVariant = () => {
-    setVariants([...variants, {text: '', score: 0, adaptive_text: '', id: Date.now()}])
+  const getOrder = () => {
+    let order = 0
+    variants.forEach(variant => {
+      if (variant.order && variant.order > order)
+        order = variant.order;
+    })
+    return order + 1
   }
 
-  const qType = questionCopy.type === '1' ? 'Выбор одного ответа' : "Множественный выбор"
+  const addVariant = () => {
+    setVariants([...variants, {text: '', score: 0, ind_edu_program_text: '', order: getOrder(), id: Date.now()}])
+  }
+
+  const qType = questionCopy.type === 'select' ? 'Выбор одного ответа' : "Множественный выбор"
 
   function dragStartHandler(e, variant) {
     setLastDraggableVariant(variant);
@@ -63,7 +72,7 @@ const Question = ({question, idx}) => {
       <Form className='p-sm-3'>
         {!isEditing &&
           <>
-            <h2>{idx + 1}. {questionCopy.text}</h2>
+            <h2>{idx + 1}. {questionCopy.name}</h2>
             <Table hover responsive>
               <thead>
               <tr>
@@ -80,35 +89,36 @@ const Question = ({question, idx}) => {
                 >
                   <td>{index + 1}</td>
                   <td>{variant.text}</td>
-                  <td>{variant.adaptive_text}</td>
+                  <td>{variant.ind_edu_program_text}</td>
                   <td>{variant.score}</td>
                 </tr>
               ))}
               </tbody>
             </Table>
             <div>Тип вопроса: {qType}</div>
-            <div>Обязательный вопрос: {questionCopy.isRequired ? 'Да' : 'Нет'}</div>
-          </>}
+            <div>Обязательный вопрос: {questionCopy.is_required ? 'Да' : 'Нет'}</div>
+          </>
+        }
         {isEditing &&
           <>
             <Form.Label className="d-flex flex-column">
               Введите вопрос
               <Form.Control as="textarea"
-                            id={`question-${questionCopy.id}-text`}
+                            id={`question-${questionCopy.id}-name`}
                             placeholder="Вопрос"
                             required
-                            value={questionCopy.text}
+                            value={questionCopy.name}
                             onChange={e => {
-                              setQuestionCopy({...questionCopy, text: e.target.value})
+                              setQuestionCopy({...questionCopy, name: e.target.value})
                             }}
               />
             </Form.Label>
             {variants.length !== 0 && <div>Варианты ответа:</div>}
-            {variants && variants.sort(sortVariants).map((variant, index) => (
+            {variants && variants.sort(sortVariants).map((variant) => (
               <Fragment key={variant.id}>
                 <Card
                   draggable
-                  className='cursor-grab p-sm-3'
+                  className='cursor-grab mb-sm-2 p-sm-2'
                   onDragStart={(e) => dragStartHandler(e, variant)}
                   onDragLeave={(e) => dragEndHandler(e)}
                   onDragEnd={(e) => dragEndHandler(e)}
@@ -155,9 +165,9 @@ const Question = ({question, idx}) => {
                     as='textarea'
                     id={`question-${questionCopy.id}-variant-${variant.id}-adaptive-text-edit`}
                     placeholder='Текст для адаптивной образовательной программы'
-                    value={variant.adaptive_text}
+                    value={variant.ind_edu_program_text}
                     onChange={(e) => {
-                      const updatedVariant = {...variant, adaptive_text: e.target.value};
+                      const updatedVariant = {...variant, ind_edu_program_text: e.target.value};
                       const updatedVariants = variants.map((v) =>
                         v.id === variant.id ? updatedVariant : v
                       );
@@ -177,11 +187,11 @@ const Question = ({question, idx}) => {
                 }}
                 required>
                 <option
-                  value='1'>
+                  value='select'>
                   Выбор одного ответа
                 </option>
                 <option
-                  value='2'>
+                  value='multiselect'>
                   Множественный выбор
                 </option>
               </Form.Select>
@@ -190,9 +200,9 @@ const Question = ({question, idx}) => {
               type="switch"
               id={`question-${questionCopy.id}-is-required-edit`}
               label="Обязательный вопрос"
-              checked={questionCopy.isRequired}
+              checked={questionCopy.is_required}
               onChange={e => {
-                setQuestionCopy({...questionCopy, isRequired: e.target.checked})
+                setQuestionCopy({...questionCopy, is_required: e.target.checked})
               }}
             />
           </>

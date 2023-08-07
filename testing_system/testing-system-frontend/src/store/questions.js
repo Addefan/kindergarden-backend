@@ -20,7 +20,7 @@ export const questions = createSlice({
   }
 })
 
-const { actions, reducer } = questions
+const { actions } = questions
 export const { setLoading, setResults } = actions
 
 export const selectIsLoading = (state) => state.questions.isLoading
@@ -41,7 +41,7 @@ export function loadQuestions() {
 }
 
 export function deleteQuestion(id) {
-  return async function (dispatch, getState) {
+  return async function (dispatch) {
     dispatch(questions.actions.setLoading(true));
     const response = await deleteQuestionApi(id);
     if (response.ok) {
@@ -71,7 +71,7 @@ export function addQuestion(text, type, variants, isRequired, order) {
 }
 
 export function editQuestion(newQuestion){
-  return async function(dispatch, getState){
+  return async function(dispatch){
     dispatch(questions.actions.setLoading(true));
     const response = await editQuestionApi(newQuestion);
     if (response.ok){

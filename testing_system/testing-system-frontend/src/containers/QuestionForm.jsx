@@ -8,7 +8,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
   const dispatch = useDispatch();
 
   const [qText, setQText] = useState('');
-  const [qType, setQType] = useState(1);
+  const [qType, setQType] = useState('select');
   const [lastDraggableVariant, setLastDraggableVariant] = useState(null);
   const [isRequired, setIsRequired] = useState(false);
 
@@ -16,7 +16,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
   const emptyVariant = {
     text: '',
     score: '',
-    adaptive_text: '',
+    ind_edu_program_text: '',
     order: 0
   }
 
@@ -48,7 +48,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
   const addQuestionInside = (e) => {
     e.preventDefault();
     dispatch(addQuestion(qText, qType, qVariants, isRequired, questionOrder));
-    setQType(1);
+    setQType('select');
     setQText('');
     closeEditing();
   }
@@ -95,11 +95,11 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
               />
             </Form.Label>
             <div>Варианты ответа:</div>
-            {qVariants.sort(sortVariants).map((variant, index) => (
+            {qVariants.sort(sortVariants).map(variant => (
               <Fragment key={variant.id}>
                 <Card
                   draggable
-                  className='cursor-grab p-sm-3'
+                  className='cursor-grab p-sm-3 gap-2'
                   onDragStart={(e) => dragStartHandler(e, variant)}
                   onDragLeave={(e) => dragEndHandler(e)}
                   onDragEnd={(e) => dragEndHandler(e)}
@@ -143,11 +143,11 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                   </div>
                   <Form.Control
                     as='textarea'
-                    id={`adaptive-text-${variant.id}`}
+                    id={`ind-edu-program-text-${variant.id}`}
                     placeholder='Текст для адаптивной образовательной программы'
-                    value={variant.adaptive_text}
+                    value={variant.ind_edu_program_text}
                     onChange={(e) => {
-                      const updatedVariant = {...variant, adaptive_text: e.target.value};
+                      const updatedVariant = {...variant, ind_edu_program_text: e.target.value};
                       const updatedVariants = qVariants.map((v) =>
                         v.id === variant.id ? updatedVariant : v
                       );
@@ -164,12 +164,12 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                 onChange={e => setQType(e.target.value)}
                 required>
                 <option
-                  value={1}
+                  value='select'
                   defaultValue>
                   Выбор одного ответа
                 </option>
                 <option
-                  value={2}>
+                  value='multiselect'>
                   Множественный выбор
                 </option>
               </Form.Select>

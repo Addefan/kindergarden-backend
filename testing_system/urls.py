@@ -13,12 +13,19 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.urls import path, reverse_lazy
+from django.urls import path, reverse_lazy, include
 from django.views.generic import RedirectView
+from rest_framework.routers import SimpleRouter
 
 from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
-    TestResultsView, LoginCheckView
+    create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView
+
+question_router = SimpleRouter()
+question_router.register(r'questions', QuestionViewSet, basename='question')
+
+range_router = SimpleRouter()
+range_router.register(r'ranges', InterpretationRangesViewSet, basename='range')
 
 
 urlpatterns = [
@@ -27,6 +34,9 @@ urlpatterns = [
     path("tests/", TestListView.as_view(), name="test_list"),
     path("tests/create/", TestCreateView.as_view(), name="test_create"),
     path("tests/<int:id>/", TestUpdateView.as_view(), name="test_update"),
+    path("tests/<int:test_id>/questions/create", create_test_questions_view, name="test_questions_create"),
+    path("tests/<int:test_id>/", include(question_router.urls)),
+    path("tests/<int:test_id>/", include(range_router.urls)),
     path("tests/<int:id>/sessions/", SessionListView.as_view(), name="session_list"),
     path("tests/<int:test_id>/sessions/<int:session_id>/", SessionDetailView.as_view(), name="session_detail"),
     path("tests/import", TestImportJSONView.as_view(), name="import_json"),
