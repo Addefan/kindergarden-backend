@@ -84,9 +84,9 @@ deploy_cloud:
       --image $YANDEX_CLOUD_REGISTRY/kindergarden:latest 
       --container-name $YANDEX_CONTAINER_NAME
       --service-account-id $SERVICE_ACCOUNT_ID
-      --memory 256MB
+      --memory 1024MB
       --core-fraction 5
-      --execution-timeout 30s
+      --execution-timeout 60s
       > /dev/null
     - yc serverless trigger delete --name celery > /dev/null || echo
     - >
