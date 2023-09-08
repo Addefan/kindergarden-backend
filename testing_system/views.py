@@ -289,7 +289,7 @@ def download_test_answers(request, test_id):
 
     for session in sessions:
         child = session.child
-        full_name = ' '.join([child.last_name, child.first_name, child.patronymic])
+        full_name = ' '.join([child.last_name or "", child.first_name or "", child.patronymic or ""])
 
         sheet.cell(row=row_num, column=1, value=full_name)
         sheet.cell(row=row_num, column=2, value=session.started_at.strftime("%d %B %Y"))
