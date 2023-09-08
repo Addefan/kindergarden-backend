@@ -19,13 +19,17 @@ from rest_framework.routers import SimpleRouter
 
 from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
-    create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView
+    create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
+    TestViewSet
 
 question_router = SimpleRouter()
 question_router.register(r'questions', QuestionViewSet, basename='question')
 
 range_router = SimpleRouter()
 range_router.register(r'ranges', InterpretationRangesViewSet, basename='range')
+
+test_router = SimpleRouter()
+test_router.register(r'tests', TestViewSet, basename='test')
 
 
 urlpatterns = [
@@ -45,4 +49,5 @@ urlpatterns = [
     path("run_test/<str:uuid>/", SessionCreateView.as_view(), name="session_create"),
     path('download-answers/<int:test_id>/', download_test_answers, name='download_answers'),
     path("results/", TestResultsView.as_view(), name="tests_results"),
+    path("api/", include(test_router.urls)),
 ]
