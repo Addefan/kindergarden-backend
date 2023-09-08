@@ -90,7 +90,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
             instance = model.objects.get(**{getter_attribute: url_part})
         for label in labels.split("."):
             instance = getattr(instance, label, label)
-        breadcrumb = instance
+        breadcrumb = instance[0].capitalize() + instance[1:]
 
         return breadcrumb
 
