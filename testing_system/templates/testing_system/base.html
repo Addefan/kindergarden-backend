@@ -8,6 +8,7 @@
         <link rel="stylesheet" href="{% static 'app/dist/css/bootstrap.min.css' %}?">
         <link rel="stylesheet" href="{% static 'testing_system/css/base.css' %}?">
         <link rel="stylesheet" href="{% static 'testing_system/css/font-awesome-4.7.0/css/font-awesome.min.css' %}">
+        <link rel="stylesheet" href="{% static 'testing_system/css/bootstrap-select.min.css' %}">
     {% endblock %}
     <title>{% block title %}Система тестирования{% endblock %}</title>
 </head>
@@ -23,6 +24,8 @@
     </main>
     {% block scripts %}
         <script src="{% static 'testing_system/js/bootstrap.bundle.min.js' %}"></script>
+        <script src="{% static 'testing_system/js/jquery-3.7.1.min.js' %}"></script>
+        <script src="{% static 'testing_system/js/bootstrap-select.min.js' %}"></script>
     {% endblock %}
 </div>
 </body>

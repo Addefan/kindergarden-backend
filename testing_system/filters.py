@@ -4,6 +4,7 @@ import django_filters
 from django import forms
 from django.db.models import Q, QuerySet
 
+from kindergarten.models import Group
 from testing_system.models import Test, Session
 from testing_system.querysets import SessionQuerySet
 from testing_system.services.db import select_related
@@ -57,6 +58,14 @@ class SessionFilterSet(django_filters.FilterSet):
                                                               "type": "datetime-local",
                                                               "class": "form-control"
                                                           }))
+    group = django_filters.ModelMultipleChoiceFilter(field_name="child__group__name",
+                                                     to_field_name="name",
+                                                     label=Group._meta.verbose_name,
+                                                     queryset=Group.objects.all(),
+                                                     widget=forms.SelectMultiple(attrs={
+                                                         "class": "selectpicker form-control",
+                                                         "title": "Ничего не выбрано",
+                                                     }))
 
     def filter_children(self, queryset: SessionQuerySet, name, value):
         cleaned_value: str = clean_value(value)
@@ -70,7 +79,7 @@ class SessionFilterSet(django_filters.FilterSet):
     @select_related("child")
     def filter_queryset(self, queryset: QuerySet) -> QuerySet:
         return super(SessionFilterSet, self).filter_queryset(queryset)
-    
+
     class Meta:
         model = Session
-        fields = ["started_at", "child"]
+        fields = ["started_at", "child", "group"]
