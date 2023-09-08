@@ -20,10 +20,9 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, F
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
-from rest_framework import status
+from rest_framework import status, viewsets, mixins
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
 from rest_framework.authtoken.models import Token
 
 from children.models import Child
@@ -35,7 +34,8 @@ from testing_system.permissions import IsNotParentTestMixin, IsChildParentTestMi
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
-from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer
+from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
+    TestListSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from users.enums import BaseUserRole
@@ -327,7 +327,7 @@ def download_test_answers(request, test_id):
     return response
 
 
-class QuestionViewSet(ModelViewSet):
+class QuestionViewSet(viewsets.ModelViewSet):
     serializer_class = QuestionSerializer
     permission_classes = [AllowAny]
 
@@ -348,7 +348,7 @@ def create_test_questions_view(request, test_id):
     return render(request, 'testing_system/test_questions_create.html', context={'test_id': test_id})
 
 
-class InterpretationRangesViewSet(ModelViewSet):
+class InterpretationRangesViewSet(viewsets.ModelViewSet):
     serializer_class = InterpretationRangesSerializer
     permission_classes = [AllowAny]
 
@@ -362,3 +362,10 @@ class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
 
     def get_queryset(self):
         return Test.objects.only("name").get_test_with_sessions(child_id=self.request.GET.get("child_id"))
+
+
+class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    serializer_class = TestListSerializer
+
+    def get_queryset(self):
+        return Test.objects.all()
