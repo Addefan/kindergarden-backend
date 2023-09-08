@@ -15,7 +15,7 @@ def get_attr(obj, attr_name):
 
     Example: {% if block|getattr:"editable" %}
     """
-    return getattr(obj, attr_name, "")
+    return getattr(obj, attr_name, None)
 
 
 @register.filter(name="get")

@@ -106,11 +106,12 @@ class SessionListView(LoginRequiredMixin, IsNotParentTestMixin, SessionFilterOrd
     context_object_name = "sessions"
     model = Session
     template_name = "testing_system/session_list.html"
-    fields = ["child", "started_at", "interpretation_text"]
+    fields = ["child.group", "child", "started_at", "interpretation_text"]
 
     def get_queryset(self):
         test_id = self.kwargs.get("id")
-        return super(SessionListView, self).get_queryset().select_related("child").filter(test_id=test_id)
+        return super(SessionListView, self).get_queryset().select_related("child").\
+            select_related("child__group").filter(test_id=test_id)
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
