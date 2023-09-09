@@ -49,10 +49,10 @@ def query_params_link(query_params: dict, **kwargs):
          query_params = {"a": 1, "b": 7, "c": "r"}, kwargs = {"d": 6, "a": 4, "c": ""} =>
          => query_params_link(query_params, kwargs) = "?a=4&b=7&d=6"
     """
-    query_params = {key: value[0] for key, value in query_params.items()}
+    query_params = {key: value for key, value in query_params.items()}
     query_params |= kwargs
     query_params = {key: value for key, value in query_params.items() if value != ""}
-    get_parameters: str = f"?{urlencode(query_params)}"
+    get_parameters: str = f"?{urlencode(query_params, True)}"
     return {"query_params": get_parameters}
 
 
