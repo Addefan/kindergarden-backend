@@ -81,6 +81,6 @@ class SessionFilterSet(django_filters.FilterSet):
 class TestChildFilter(BaseFilterBackend):
     def get_schema_fields(self, view):
         fields = [
-            coreapi.Field(name="child_id", description="Child ID fot tests getting", required=True, location="query")
+            coreapi.Field(name="child_id", description="Child ID for tests getting", required=True, location="query")
         ]
         return fields

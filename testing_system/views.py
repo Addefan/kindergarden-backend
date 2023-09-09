@@ -378,3 +378,6 @@ class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
         passed_tests = Session.objects.filter(child_id=child_id).values_list("test_id", flat=True).distinct()
         return Test.objects.annotate(is_passed=Case(When(id__in=passed_tests, then=True), default=False)).all()
+
+    def filter_queryset(self, queryset):
+        return self.get_queryset()
