@@ -63,7 +63,7 @@ def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
         answers.append(form.instance)
         for variant in form.cleaned_data["variants"]:
             ind_edu_program_text += variant.ind_edu_program_text + "." \
-                if variant.ind_edu_program_text[-1] not in "!?." else ""
+                if len(variant.ind_edu_program_text) > 0 and variant.ind_edu_program_text[-1] not in "!?." else ""
             score_count += variant.score
             answer_variants.append(
                 Answer.variants.through(answer=form.instance, variant=variant, variant_text=variant.text)
