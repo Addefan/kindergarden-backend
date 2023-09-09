@@ -1,3 +1,4 @@
+import operator
 import re
 
 import django_filters
@@ -5,6 +6,7 @@ from django import forms
 from django.db.models import Q, QuerySet
 
 from kindergarten.models import Group
+from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
 from testing_system.querysets import SessionQuerySet
 from testing_system.services.db import select_related
@@ -50,7 +52,7 @@ class TestFilterSet(django_filters.FilterSet):
 
 
 class SessionFilterSet(django_filters.FilterSet):
-    child = django_filters.CharFilter(label="ФИО ребенка", method="filter_children",
+    child = django_filters.CharFilter(label="ФИО ребенка", method="filter_by_children",
                                       widget=forms.TextInput(attrs={"class": "form-control"}))
     started_at = django_filters.DateTimeFromToRangeFilter(field_name="started_at",
                                                           label=Session.started_at.field.verbose_name,
@@ -58,16 +60,33 @@ class SessionFilterSet(django_filters.FilterSet):
                                                               "type": "datetime-local",
                                                               "class": "form-control"
                                                           }))
-    group = django_filters.ModelMultipleChoiceFilter(field_name="child__group__name",
-                                                     to_field_name="name",
-                                                     label=Group._meta.verbose_name,
-                                                     queryset=Group.objects.all(),
-                                                     widget=forms.SelectMultiple(attrs={
-                                                         "class": "selectpicker form-control",
-                                                         "title": "Ничего не выбрано",
-                                                     }))
+    group = GroupMultipleChoiceFilter(field_name="child__group__name",
+                                      label=Group._meta.verbose_name_plural,
+                                      queryset=Group.objects.all(),
+                                      method="filter_by_group",
+                                      widget=forms.SelectMultiple(attrs={
+                                          "class": "selectpicker form-control",
+                                          "title": "Ничего не выбрано",
+                                      }), null_value="", null_label="Без группы")
 
-    def filter_children(self, queryset: SessionQuerySet, name, value):
+    def filter_by_group(self, queryset: SessionQuerySet, name, value):
+        if not value:
+            return queryset
+
+        has_none: bool = "" in value
+        if has_none:
+            value.remove("")
+        value = list(map(operator.attrgetter("name"), value))
+
+        lookup_generator = LookupGenerator("in")
+        lookup = lookup_generator.generate_lookup(name)
+        filter_lookup = Q(**{lookup: value})
+        if has_none:
+            filter_lookup |= Q(**{LookupGenerator("isnull").generate_lookup("child__group"): True})
+        print("filter_lookup:", filter_lookup)
+        return queryset.filter(filter_lookup)
+
+    def filter_by_children(self, queryset: SessionQuerySet, name, value):
         cleaned_value: str = clean_value(value)
 
         lookup_expr = "icontains"
