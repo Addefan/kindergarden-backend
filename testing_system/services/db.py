@@ -70,7 +70,7 @@ def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
             )
 
     interpretation_range = InterpretationRanges.objects.filter(
-        Q(score_from__lte=score_count) & Q(score_to__gte=score_count)).first()
+        Q(test_id=session.test.id) & Q(score_from__lte=score_count) & Q(score_to__gte=score_count)).first()
 
     return {
         "answers": answers,
