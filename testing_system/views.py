@@ -3,6 +3,7 @@ from functools import cache
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
@@ -22,12 +23,14 @@ from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
+from rest_framework.views import APIView
 
 from children.models import Child
-from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter
+from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant
@@ -42,12 +45,16 @@ from testing_system.services import create_questions_dict, get_current_datetime,
 from users.enums import BaseUserRole
 
 
-class LoginCheckView(View):
-    def get(self, request: HttpRequest, *args, **kwargs):
+class LoginCheckView(GenericAPIView):
+    filter_backends = (AuthTokenCheckFilter,)
+    permission_classes = []
+
+    def get(self, request, *args, **kwargs):
         token = request.GET.get("token", None)
         if token:
             token_object = Token.objects.filter(key=token).first()
             if token_object and token_object.user.role != BaseUserRole.PARENT:
+                login(request, token_object.user, backend="django.contrib.auth.backends.ModelBackend")
                 return redirect("test_list")
 
         return redirect("/")
