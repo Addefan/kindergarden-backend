@@ -1,5 +1,27 @@
 import datetime
 
+from django.contrib.auth import login
+from rest_framework.authtoken.models import Token
+
+from users.enums import BaseUserRole
+
 
 def get_current_datetime():
     return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def check_user_token(request):
+    token = request.GET.get("token", None)
+    if token:
+        token_object = Token.objects.filter(key=token).first()
+        if token_object and token_object.user.role != BaseUserRole.PARENT:
+            return token_object
+    return None
+
+
+def login_user(request):
+    token_object = check_user_token(request)
+    if token_object:
+        login(request, token_object.user, backend="django.contrib.auth.backends.ModelBackend")
+        return True
+    return False

@@ -3,7 +3,6 @@ from functools import cache
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When
@@ -22,7 +21,6 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.authtoken.models import Token
 
 from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter
@@ -36,7 +34,7 @@ from testing_system.serializers import TestExportImportSerializer, QuestionSeria
     TestListSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
-from users.enums import BaseUserRole
+from testing_system.services.utils import login_user
 
 
 class LoginCheckView(GenericAPIView):
@@ -44,14 +42,21 @@ class LoginCheckView(GenericAPIView):
     permission_classes = []
 
     def get(self, request, *args, **kwargs):
-        token = request.GET.get("token", None)
-        if token:
-            token_object = Token.objects.filter(key=token).first()
-            if token_object and token_object.user.role != BaseUserRole.PARENT:
-                login(request, token_object.user, backend="django.contrib.auth.backends.ModelBackend")
-                return redirect("test_list")
-
+        is_login = login_user(request)
+        if is_login:
+            return redirect("test_list")
         return redirect("/")
+
+
+class AuthUserView(GenericAPIView):
+    filter_backends = (AuthTokenCheckFilter,)
+    permission_classes = []
+
+    def get(self, request, *args, **kwargs):
+        is_login = login_user(request)
+        if is_login:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_401_UNAUTHORIZED)
 
 
 class TestMixin:
