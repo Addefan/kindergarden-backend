@@ -3,15 +3,11 @@ from functools import cache
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
-from django.http import HttpResponse
-from django.http import QueryDict, HttpRequest
-from django.shortcuts import get_object_or_404
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
@@ -27,14 +23,12 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
-from rest_framework.views import APIView
 
 from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
-from testing_system.models import Test, Session, Answer, Question, AnswerVariant
-from testing_system.permissions import IsNotParentTestMixin, IsChildParentTestMixin, is_not_parent_test
+from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
