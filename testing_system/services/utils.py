@@ -15,13 +15,13 @@ def check_user_token(request):
     if token:
         token_object = Token.objects.filter(key=token).first()
         if token_object and token_object.user.role != BaseUserRole.PARENT:
-            return True, token_object
-    return False, None
+            return token_object
+    return None
 
 
 def login_user(request):
-    is_token_valid, token_object = check_user_token(request)
-    if is_token_valid:
+    token_object = check_user_token(request)
+    if token_object:
         login(request, token_object.user, backend="django.contrib.auth.backends.ModelBackend")
         return True
     return False
