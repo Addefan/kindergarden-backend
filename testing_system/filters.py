@@ -84,3 +84,11 @@ class TestChildFilter(BaseFilterBackend):
             coreapi.Field(name="child_id", description="Child ID for tests getting", required=True, location="query")
         ]
         return fields
+
+
+class AuthTokenCheckFilter(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        fields = [
+            coreapi.Field(name="token", description="Token from DRF", required=True, location="query")
+        ]
+        return fields
