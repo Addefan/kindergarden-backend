@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
 from django.http import HttpResponse
 from django.http import QueryDict, HttpRequest
@@ -21,12 +21,13 @@ from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 
 from children.models import Child
-from testing_system.filters import TestFilterSet, SessionFilterSet
+from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant
@@ -366,6 +367,17 @@ class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
 
 class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = TestListSerializer
+    filter_backends = (TestChildFilter,)
 
     def get_queryset(self):
-        return Test.objects.all()
+        child_id = self.request.query_params.get("child_id", None)
+        if not child_id:
+            raise ValidationError({"child_id": "query parameter is required"})
+        elif not Child.objects.filter(id=child_id).exists():
+            raise ValidationError({"child_id": f"no child with id={child_id}"})
+
+        passed_tests = Session.objects.filter(child_id=child_id).values_list("test_id", flat=True).distinct()
+        return Test.objects.annotate(is_passed=Case(When(id__in=passed_tests, then=True), default=False)).all()
+
+    def filter_queryset(self, queryset):
+        return self.get_queryset()

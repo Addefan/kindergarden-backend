@@ -1,8 +1,10 @@
 import re
 
+import coreapi
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet
+from rest_framework.filters import BaseFilterBackend
 
 from testing_system.models import Test, Session
 from testing_system.querysets import SessionQuerySet
@@ -74,3 +76,11 @@ class SessionFilterSet(django_filters.FilterSet):
     class Meta:
         model = Session
         fields = ["started_at", "child"]
+
+
+class TestChildFilter(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        fields = [
+            coreapi.Field(name="child_id", description="Child ID for tests getting", required=True, location="query")
+        ]
+        return fields
