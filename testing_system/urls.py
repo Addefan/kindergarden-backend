@@ -20,7 +20,7 @@ from rest_framework.routers import SimpleRouter
 from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
     create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
-    TestViewSet
+    TestViewSet, AuthUserView
 
 question_router = SimpleRouter()
 question_router.register(r'questions', QuestionViewSet, basename='question')
@@ -35,6 +35,7 @@ test_router.register(r'tests', TestViewSet, basename='test')
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
     path("login/", LoginCheckView.as_view(), name="login_check"),
+    path("auth/", AuthUserView.as_view(), name="auth_user"),
     path("tests/", TestListView.as_view(), name="test_list"),
     path("tests/create/", TestCreateView.as_view(), name="test_create"),
     path("tests/<int:id>/", TestUpdateView.as_view(), name="test_update"),
