@@ -63,14 +63,14 @@ def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
         answers.append(form.instance)
         for variant in form.cleaned_data["variants"]:
             ind_edu_program_text += variant.ind_edu_program_text + "." \
-                if variant.ind_edu_program_text[-1] not in "!?." else ""
+                if len(variant.ind_edu_program_text) > 0 and variant.ind_edu_program_text[-1] not in "!?." else ""
             score_count += variant.score
             answer_variants.append(
                 Answer.variants.through(answer=form.instance, variant=variant, variant_text=variant.text)
             )
 
     interpretation_range = InterpretationRanges.objects.filter(
-        Q(score_from__lte=score_count) & Q(score_to__gte=score_count)).first()
+        Q(test_id=session.test.id) & Q(score_from__lte=score_count) & Q(score_to__gte=score_count)).first()
 
     return {
         "answers": answers,
