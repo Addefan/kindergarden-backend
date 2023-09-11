@@ -83,7 +83,6 @@ class SessionFilterSet(django_filters.FilterSet):
         filter_lookup = Q(**{lookup: value})
         if has_none:
             filter_lookup |= Q(**{LookupGenerator("isnull").generate_lookup("child__group"): True})
-        print("filter_lookup:", filter_lookup)
         return queryset.filter(filter_lookup)
 
     def filter_by_children(self, queryset: SessionQuerySet, name, value):

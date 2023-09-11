@@ -40,7 +40,7 @@ def split(obj: str, separator: str):
 def query_params_link(query_params: dict, **kwargs):
     """
     Merges GET request parameters,
-    doesn't provide for case of using multiple values for one query parameter(a=1&a=2&a=3...)
+    handles case of using multiple values for one query parameter(a=1&a=2&a=3...)
     Example:
         query_params_link({"a": 1, "b": 7, "c": 8}, d=5, b=11) = "?a=1&b=11&c=8&d=5"
     If you need to remove some get parameters from request,
