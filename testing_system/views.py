@@ -33,7 +33,7 @@ from testing_system.models import Test, Session, Answer, Question, AnswerVariant
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer
+    TestListSerializer, SessionAggregatedByChildSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -393,9 +393,11 @@ class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class SessionAggregatedByChildListAPIView(ListAPIView):
+    permission_classes = [AllowAny]
     queryset = Child.objects.prefetch_related("session_set").prefetch_related("session_set__test").annotate(
-        credentials=Concat("last_name", V(" "), "first_name", V(" "),
-                           "patronymic")).values("credentials").annotate(
+        full_name=Concat("last_name", V(" "), "first_name", V(" "),
+                         "patronymic")).values("full_name").annotate(
         results=ArrayAgg(JSONObject(result=F("session__interpretation_text"),
                                     score=F("session__score_count"),
                                     title=F("session__test__name"))))
+    serializer_class = SessionAggregatedByChildSerializer

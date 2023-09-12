@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from testing_system.models import Test, InterpretationRanges, Question, Variant
+from testing_system.drf_fields import SessionListField
+from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -71,3 +72,9 @@ class TestListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Test
         fields = ["name", "hash", "description", "is_passed"]
+
+
+class SessionAggregatedByChildSerializer(serializers.Serializer):
+    full_name = serializers.CharField()
+    results = SessionListField()
+
