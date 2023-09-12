@@ -5,9 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, Case, When, F, Value as V
-from django.db.models.functions import Concat, JSONObject
+from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -15,6 +13,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
+from django_filters import rest_framework
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
@@ -25,11 +24,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from children.models import Child
-from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter
+from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
+    SessionListAggregatedByChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
-from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
+from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
@@ -392,12 +392,24 @@ class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         return self.get_queryset()
 
 
-class SessionAggregatedByChildListAPIView(ListAPIView):
+class SessionListAggregatedByChildAPIView(ListAPIView):
+    # TODO remove permission_classes
     permission_classes = [AllowAny]
-    queryset = Child.objects.prefetch_related("session_set").prefetch_related("session_set__test").annotate(
-        full_name=Concat("last_name", V(" "), "first_name", V(" "),
-                         "patronymic")).values("full_name").annotate(
-        results=ArrayAgg(JSONObject(result=F("session__interpretation_text"),
-                                    score=F("session__score_count"),
-                                    title=F("session__test__name"))))
     serializer_class = SessionAggregatedByChildSerializer
+    filter_backends = (rest_framework.DjangoFilterBackend,)
+    filterset_class = SessionListAggregatedByChildFilter
+
+    def get_queryset(self):
+        return Child.objects.prefetch_related("session_set").prefetch_related("session_set__test")
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        queryset = queryset.fetch_sessions_aggregated_by_children()
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
