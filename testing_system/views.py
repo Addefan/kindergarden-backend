@@ -5,7 +5,9 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Case, When
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.db.models import QuerySet, Case, When, F, Value as V
+from django.db.models.functions import Concat, JSONObject
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -18,7 +20,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import GenericAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
@@ -117,7 +119,7 @@ class SessionListView(LoginRequiredMixin, IsNotParentTestMixin, SessionFilterOrd
 
     def get_queryset(self):
         test_id = self.kwargs.get("id")
-        return super(SessionListView, self).get_queryset().select_related("child").\
+        return super(SessionListView, self).get_queryset().select_related("child"). \
             select_related("child__group").filter(test_id=test_id)
 
     def get_context_data(self, *, object_list=None, **kwargs):
@@ -388,3 +390,12 @@ class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     def filter_queryset(self, queryset):
         return self.get_queryset()
+
+
+class SessionAggregatedByChildListAPIView(ListAPIView):
+    queryset = Child.objects.prefetch_related("session_set").prefetch_related("session_set__test").annotate(
+        credentials=Concat("last_name", V(" "), "first_name", V(" "),
+                           "patronymic")).values("credentials").annotate(
+        results=ArrayAgg(JSONObject(result=F("session__interpretation_text"),
+                                    score=F("session__score_count"),
+                                    title=F("session__test__name"))))
