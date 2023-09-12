@@ -15,7 +15,7 @@ def get_attr(obj, attr_name):
 
     Example: {% if block|getattr:"editable" %}
     """
-    return getattr(obj, attr_name, "")
+    return getattr(obj, attr_name, None)
 
 
 @register.filter(name="get")
@@ -40,7 +40,7 @@ def split(obj: str, separator: str):
 def query_params_link(query_params: dict, **kwargs):
     """
     Merges GET request parameters,
-    doesn't provide for case of using multiple values for one query parameter(a=1&a=2&a=3...)
+    handles case of using multiple values for one query parameter(a=1&a=2&a=3...)
     Example:
         query_params_link({"a": 1, "b": 7, "c": 8}, d=5, b=11) = "?a=1&b=11&c=8&d=5"
     If you need to remove some get parameters from request,
@@ -49,10 +49,10 @@ def query_params_link(query_params: dict, **kwargs):
          query_params = {"a": 1, "b": 7, "c": "r"}, kwargs = {"d": 6, "a": 4, "c": ""} =>
          => query_params_link(query_params, kwargs) = "?a=4&b=7&d=6"
     """
-    query_params = {key: value[0] for key, value in query_params.items()}
+    query_params = {key: value for key, value in query_params.items()}
     query_params |= kwargs
     query_params = {key: value for key, value in query_params.items() if value != ""}
-    get_parameters: str = f"?{urlencode(query_params)}"
+    get_parameters: str = f"?{urlencode(query_params, True)}"
     return {"query_params": get_parameters}
 
 

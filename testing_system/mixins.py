@@ -1,4 +1,5 @@
-from typing import Iterable
+import re
+from typing import Iterable, Optional
 
 from django.conf import settings
 from django.db.models import Model, QuerySet
@@ -8,8 +9,21 @@ from django_filters.filterset import BaseFilterSet
 
 class DynamicFieldsMixin:
     # override these attributes
-    fields: Iterable[Field] = []
+    fields: Iterable[str] = []
     model: Model = Model
+
+    def parse_field_string(self, fields_sequence: str) -> Field:
+        """
+        Parses string to get fields:
+        'child.group' -> <django.db.models.fields.related.ForeignKey: group>
+        """
+        fields_list: list[str] = fields_sequence.split(".")
+        model = self.model
+
+        for i in range(len(fields_list) - 1):
+            model = getattr(getattr(getattr(model, fields_list[i]), "field"), "related_model")
+
+        return getattr(model, fields_list[-1]).field
 
     def get_fields_from_model(self) -> list[Field]:
         """
@@ -18,7 +32,7 @@ class DynamicFieldsMixin:
         'author' -> Test.author.field,
         ...
         """
-        return list(map(lambda x: getattr(self.model, x).field, self.fields))
+        return list(map(self.parse_field_string, self.fields))
 
     def get_fields_context_data(self) -> dict[str, list[Field]]:
         return {
@@ -58,6 +72,10 @@ class OrderingMixin:
     def get_ordering(self) -> str:
         ordering = ("" if self.request.GET.get("type", "asc") == "asc" else "-") \
                    + self.request.GET.get("ordering", self.default_ordering_field)
+
+        if parsed_ordering_string := re.match(r"(?P<desc>-*)group", ordering):
+            ordering = parsed_ordering_string.groupdict().get("desc") + "child__group__name"
+
         return ordering
 
     def get_ordering_query_params(self) -> dict[str, str]:
