@@ -1,9 +1,11 @@
 import operator
 import re
 
+import coreapi
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet
+from rest_framework.filters import BaseFilterBackend
 
 from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
@@ -101,3 +103,19 @@ class SessionFilterSet(django_filters.FilterSet):
     class Meta:
         model = Session
         fields = ["started_at", "child", "group"]
+
+
+class TestChildFilter(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        fields = [
+            coreapi.Field(name="child_id", description="Child ID for tests getting", required=True, location="query")
+        ]
+        return fields
+
+
+class AuthTokenCheckFilter(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        fields = [
+            coreapi.Field(name="token", description="Token from DRF", required=True, location="query")
+        ]
+        return fields

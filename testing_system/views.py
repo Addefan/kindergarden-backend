@@ -5,12 +5,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import PermissionDenied
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
-from django.http import HttpResponse
-from django.http import QueryDict, HttpRequest
-from django.shortcuts import get_object_or_404
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
@@ -20,36 +16,47 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, F
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
-from rest_framework import status
+from rest_framework import status, viewsets, mixins
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.authtoken.models import Token
 
 from children.models import Child
-from testing_system.filters import TestFilterSet, SessionFilterSet
+from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
-from testing_system.models import Test, Session, Answer, Question, AnswerVariant
-from testing_system.permissions import IsNotParentTestMixin, IsChildParentTestMixin, is_not_parent_test
+from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
-from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer
+from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
+    TestListSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
-from users.enums import BaseUserRole
+from testing_system.services.utils import login_user
 
 
-class LoginCheckView(View):
-    def get(self, request: HttpRequest, *args, **kwargs):
-        token = request.GET.get("token", None)
-        if token:
-            token_object = Token.objects.filter(key=token).first()
-            if token_object and token_object.user.role != BaseUserRole.PARENT:
-                return redirect("test_list")
+class LoginCheckView(GenericAPIView):
+    filter_backends = (AuthTokenCheckFilter,)
+    permission_classes = []
 
+    def get(self, request, *args, **kwargs):
+        is_login = login_user(request)
+        if is_login:
+            return redirect("test_list")
         return redirect("/")
+
+
+class AuthUserView(GenericAPIView):
+    filter_backends = (AuthTokenCheckFilter,)
+    permission_classes = []
+
+    def get(self, request, *args, **kwargs):
+        is_login = login_user(request)
+        if is_login:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_401_UNAUTHORIZED)
 
 
 class TestMixin:
@@ -290,7 +297,7 @@ def download_test_answers(request, test_id):
 
     for session in sessions:
         child = session.child
-        full_name = ' '.join([child.last_name, child.first_name, child.patronymic])
+        full_name = ' '.join([child.last_name or "", child.first_name or "", child.patronymic or ""])
 
         sheet.cell(row=row_num, column=1, value=full_name)
         sheet.cell(row=row_num, column=2, value=session.started_at.strftime("%d %B %Y"))
@@ -328,7 +335,7 @@ def download_test_answers(request, test_id):
     return response
 
 
-class QuestionViewSet(ModelViewSet):
+class QuestionViewSet(viewsets.ModelViewSet):
     serializer_class = QuestionSerializer
     permission_classes = [AllowAny]
 
@@ -349,7 +356,7 @@ def create_test_questions_view(request, test_id):
     return render(request, 'testing_system/test_questions_create.html', context={'test_id': test_id})
 
 
-class InterpretationRangesViewSet(ModelViewSet):
+class InterpretationRangesViewSet(viewsets.ModelViewSet):
     serializer_class = InterpretationRangesSerializer
     permission_classes = [AllowAny]
 
@@ -363,3 +370,21 @@ class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
 
     def get_queryset(self):
         return Test.objects.only("name").get_test_with_sessions(child_id=self.request.GET.get("child_id"))
+
+
+class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    serializer_class = TestListSerializer
+    filter_backends = (TestChildFilter,)
+
+    def get_queryset(self):
+        child_id = self.request.query_params.get("child_id", None)
+        if not child_id:
+            raise ValidationError({"child_id": "query parameter is required"})
+        elif not Child.objects.filter(id=child_id).exists():
+            raise ValidationError({"child_id": f"no child with id={child_id}"})
+
+        passed_tests = Session.objects.filter(child_id=child_id).values_list("test_id", flat=True).distinct()
+        return Test.objects.annotate(is_passed=Case(When(id__in=passed_tests, then=True), default=False)).all()
+
+    def filter_queryset(self, queryset):
+        return self.get_queryset()

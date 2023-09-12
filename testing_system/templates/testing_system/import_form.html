@@ -2,37 +2,42 @@
 {% load static %}
 
 {% block styles %}
-    {{ block.super }}
-    <link rel="stylesheet" href="{% static 'testing_system/css/import_form.css' %}?">
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'testing_system/css/import_form.css' %}?">
 {% endblock %}
 
 {% block body %}
-    <div class="container">
-        <div class="row">
-            <div class="d-flex align-items-center">
-                <div class="w-50 mx-auto">
-                    <form action="{% url 'import_json' %}" method="post" enctype="multipart/form-data"
-                          class="bg-white p-5 pb-4 rounded rounded-2 mb-3">
-                        <h3 class="mb-4">Импорт тестов</h3>
-                        {% csrf_token %}
-                        {% for field in form %}
-                            {{ field.label_tag }}
-                            {{ field }}
-                                {% for error in form.json_file.errors %}
-                                    <div class="text text-center message error mt-2">{{ error }}</div>
-                                {% endfor %}
-                            {% if messages %}
-                                {% for message in messages %}
-                                    <div class="text text-center message {% if message.tags %}{{ message.tags }}{% endif %} mt-2">{{ message }} </div>
-                                {% endfor %}
-                            {% endif %}
-                        {% endfor %}
-                        <div class="text-center">
-                            <button class="btn btn-primary text mt-2" type="submit">Загрузить</button>
-                        </div>
-                    </form>
-                </div>
+<div class="container">
+    <div class="row">
+        <div class="d-flex align-items-center">
+            <div class="w-50 mx-auto">
+                <form action="{% url 'import_json' %}" method="post" enctype="multipart/form-data"
+                      class="bg-white p-5 pb-4 rounded rounded-2 mb-3">
+                    <h3 class="mb-4">Импорт тестов</h3>
+                    {% csrf_token %}
+                    {% for field in form %}
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% for error in form.json_file.errors %}
+                    <div class="text text-center message error mt-2">{{ error }}</div>
+                    {% endfor %}
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="text text-center message {% if message.tags %}{{ message.tags }}{% endif %} mt-2">
+                        {{ message }}</div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endfor %}
+                    <div class="text-center">
+                        <button id="submit-button" class="btn btn-primary text mt-2" type="submit">Загрузить</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'testing_system/js/import_form.js' %}"></script>
 {% endblock %}
