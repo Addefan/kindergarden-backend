@@ -1,6 +1,12 @@
 {% extends 'testing_system/base.html' %}
+{% load static %}
 
 {% block title %}Тестирование{% endblock %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'testing_system/css/session.css' %}?">
+{% endblock %}
 
 {% block body %}
     <div class="mx-auto w-50 mt-3 container">
@@ -46,7 +52,7 @@
                 </div>
             </form>
         {% else %}
-            <div class="w-50 mt-5" style="position: absolute; top: 40%">
+            <div class="w-50 mt-5 no-child-id">
                 <div class="text-center bg-white rounded border border-danger py-3">
                     {{ child_id_error }}
                 </div>
