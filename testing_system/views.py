@@ -413,7 +413,6 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
          }
          ]
     """
-    permission_classes = [AllowAny]
     serializer_class = SessionAggregatedByChildSerializer
     filter_backends = (rest_framework.DjangoFilterBackend,)
     filterset_class = SessionListAggregatedByChildFilter
