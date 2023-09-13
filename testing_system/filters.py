@@ -1,5 +1,4 @@
 import operator
-import re
 
 import coreapi
 import django_filters
@@ -9,7 +8,7 @@ from rest_framework.filters import BaseFilterBackend
 from django_filters import rest_framework as filters, NumberFilter
 
 from kindergarten.models import Group
-from testing_system.filter_fields import GroupMultipleChoiceFilter
+from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
 from testing_system.querysets import SessionQuerySet
 from testing_system.services.db import select_related

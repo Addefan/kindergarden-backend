@@ -375,8 +375,6 @@ class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
 
 
 class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
-    # TODO remove permission_classes
-    permission_classes = [AllowAny]
     serializer_class = TestListSerializer
     filter_backends = (TestChildFilter,)
 
@@ -395,7 +393,26 @@ class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class SessionListAggregatedByChildAPIView(ListAPIView):
-    # TODO remove permission_classes
+    """
+    Returns a list of all sessions aggregated by children.
+    Example:
+         [
+         {
+            "full_name": "bulat sabirov",
+            "results": {
+                "a": {"score": 20, "result": "b", "date": <datetime>},
+                "c": {"score": 10, "result": "d", "date": <datetime>}
+            }
+         },
+        {
+            "full_name": "at sabi",
+            "results": [
+                "f": {"score": 16, "result": "g", "date": <datetime>},
+                "t": {"score": 14, "result": "x", "date": <datetime>}
+            }
+         }
+         ]
+    """
     permission_classes = [AllowAny]
     serializer_class = SessionAggregatedByChildSerializer
     filter_backends = (rest_framework.DjangoFilterBackend,)
@@ -419,7 +436,8 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
 
 
 class DiagnoticsListAPIView(ListAPIView):
-    # TODO remove permission_classes
-    permission_classes = [AllowAny]
+    """
+    Returns a list of all diagnotics (Test model)
+    """
     queryset = Test.objects.order_by("name")
     serializer_class = TestSerializer

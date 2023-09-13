@@ -20,7 +20,7 @@ from rest_framework.routers import SimpleRouter
 from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
     create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
-    TestViewSet, AuthUserView, SessionListAggregatedByChildAPIView
+    TestViewSet, AuthUserView, SessionListAggregatedByChildAPIView, DiagnoticsListAPIView
 
 question_router = SimpleRouter()
 question_router.register(r'questions', QuestionViewSet, basename='question')
@@ -50,5 +50,6 @@ urlpatterns = [
     path('download-answers/<int:test_id>/', download_test_answers, name='download_answers'),
     path("results/", TestResultsView.as_view(), name="tests_results"),
     path("api/sessions/", SessionListAggregatedByChildAPIView.as_view(), name="session_list_aggregated_by_child"),
+    path("api/diagnotics/", DiagnoticsListAPIView.as_view(), name="diagnotics_list"),
     path("api/", include(test_router.urls)),
 ]

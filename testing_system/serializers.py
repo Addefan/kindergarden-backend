@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
-from testing_system.drf_fields import SessionListField
-from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
+from testing_system.fields import SessionListField
+from testing_system.models import Test, InterpretationRanges, Question, Variant
 
 
 class VariantSerializer(serializers.ModelSerializer):
