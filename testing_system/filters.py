@@ -1,11 +1,11 @@
 import operator
-import re
 
 import coreapi
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet
 from rest_framework.filters import BaseFilterBackend
+from django_filters import rest_framework as filters, NumberFilter
 
 from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
@@ -119,3 +119,12 @@ class AuthTokenCheckFilter(BaseFilterBackend):
             coreapi.Field(name="token", description="Token from DRF", required=True, location="query")
         ]
         return fields
+
+
+class SessionListAggregatedByChildFilter(filters.FilterSet):
+    group = NumberFilter(field_name="group_id")
+    child = NumberFilter(field_name="id")
+    diagnotics = NumberFilter(field_name="session__test_id")
+
+    class Meta:
+        fields = ["group", "child", "diagnotics"]
