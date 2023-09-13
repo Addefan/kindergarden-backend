@@ -53,10 +53,11 @@ class AuthUserView(GenericAPIView):
     permission_classes = []
 
     def get(self, request, *args, **kwargs):
+        next_url = request.GET.get("next", "/")
         is_login = login_user(request)
         if is_login:
-            return Response(status=status.HTTP_204_NO_CONTENT)
-        return Response(status=status.HTTP_401_UNAUTHORIZED)
+            return redirect(next_url)
+        return redirect(f"{settings.LOGIN_URL}?next={next_url}")
 
 
 class TestMixin:
