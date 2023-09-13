@@ -72,11 +72,10 @@ class TestExportImportSerializer(serializers.ModelSerializer):
         fields = ["name", "description", "interpretation_ranges", "questions"]
 
 
-class TestListSerializer(serializers.ModelSerializer):
+class TestListSerializer(TestSerializer):
     is_passed = serializers.BooleanField(read_only=True)
 
-    class Meta:
-        model = Test
+    class Meta(TestSerializer.Meta):
         fields = ["name", "hash", "description", "is_passed"]
 
 

@@ -434,7 +434,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
         return Response(serializer.data)
 
 
-class DiagnoticsListAPIView(ListAPIView):
+class DiagnosticsListAPIView(ListAPIView):
     """
     Returns a list of all diagnotics (Test model)
     """
