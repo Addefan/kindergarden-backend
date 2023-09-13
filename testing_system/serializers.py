@@ -12,6 +12,12 @@ class VariantSerializer(serializers.ModelSerializer):
         exclude = ['question']
 
 
+class TestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Test
+        fields = ["id", "name"]
+
+
 class QuestionSerializer(serializers.ModelSerializer):
     variants = VariantSerializer(many=True)
 

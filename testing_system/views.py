@@ -33,7 +33,7 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionAggregatedByChildSerializer
+    TestListSerializer, SessionAggregatedByChildSerializer, TestSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -375,6 +375,8 @@ class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
 
 
 class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    # TODO remove permission_classes
+    permission_classes = [AllowAny]
     serializer_class = TestListSerializer
     filter_backends = (TestChildFilter,)
 
@@ -400,7 +402,8 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     filterset_class = SessionListAggregatedByChildFilter
 
     def get_queryset(self):
-        return Child.objects.prefetch_related("session_set").prefetch_related("session_set__test")
+        return Child.objects.prefetch_related("session_set")\
+            .prefetch_related("session_set__test")
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -413,3 +416,10 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
         queryset = queryset.fetch_sessions_aggregated_by_children()
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+
+class DiagnoticsListAPIView(ListAPIView):
+    # TODO remove permission_classes
+    permission_classes = [AllowAny]
+    queryset = Test.objects.order_by("name")
+    serializer_class = TestSerializer
