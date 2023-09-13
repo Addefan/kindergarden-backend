@@ -24,6 +24,15 @@
                     </a>
                 </li>
             </ul>
+            {% if user.is_authenticated %}
+                <div class="navbar-nav ms-auto">
+                    <a href="https://ds.ya.uenv.ru/profile/" target="_blank" class="nav-link">
+                        {{ user.last_name }}
+                        {% if user.first_name %}{{ user.first_name|slice:1 }}.{% endif %}
+                        {% if user.patronymic %}{{ user.patronymic|slice:1 }}.{% endif %}
+                    </a>
+                </div>
+            {% endif %}
         </div>
     </div>
 </nav>
