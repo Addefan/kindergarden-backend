@@ -180,7 +180,7 @@ class SessionCreateView(CreateView):
     def get_context_data(self, form=None, formset=None, child=None, **kwargs):
         additional_context = {}
 
-        child_id = self.request.GET.get("child_id", None)
+        child_id = self.request.GET.get("child_id")
         if not child_id:
             additional_context |= {"child_id_error": "Данные о ребенке не были переданы (параметр 'child_id')",}
         else:
