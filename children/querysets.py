@@ -10,4 +10,5 @@ class ChildQuerySet(QuerySet):
                              "patronymic")).values("full_name").annotate(
             results=ArrayAgg(JSONObject(result=F("session__interpretation_text"),
                                         score=F("session__score_count"),
-                                        title=F("session__test__name"))))
+                                        title=F("session__test__name"),
+                                        date=F("session__started_at"))))

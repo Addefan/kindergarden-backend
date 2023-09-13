@@ -11,12 +11,14 @@ class SessionListField(serializers.JSONField):
         is serialized into {'a': {'score': 1, 'result': 'c'},
          'b': {'score': 2, 'result': 'd'}}
     """
+
     def to_representation(self, value):
         representation: OrderedDict = OrderedDict()
 
         for test_result in value:
-            representation[test_result.pop("title")] = test_result
+            title = test_result.get("title")
+            if (title not in representation) or \
+                    (title in representation and test_result["date"] > representation[title]["date"]):
+                representation[test_result.pop("title")] = test_result
 
         return representation
-
-
