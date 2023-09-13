@@ -182,22 +182,29 @@ class SessionCreateView(CreateView):
         return formset
 
     def get_context_data(self, form=None, formset=None, child=None, **kwargs):
-        full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
-        child = Child.objects.filter(pk=self.request.GET.get("child_id")).first() if not child else child
+        additional_context = {}
 
-        form = SessionForm(
-            data={"test": full_test_info.id, "started_at": get_current_datetime(), "child": child}
-        ) if not form else form
-        answer_formset = self.create_formset(questions=full_test_info.questions.all()) if not formset else formset
+        child_id = self.request.GET.get("child_id")
+        if not child_id:
+            additional_context |= {"child_id_error": "Данные о ребенке не были переданы (параметр 'child_id')",}
+        else:
+            full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
+            child = Child.objects.filter(pk=child_id).first() if not child else child
 
-        additional_context = {
-            "form": form,
-            "test_name": full_test_info.name,
-            "test_description": full_test_info.description,
-            "test_uuid": full_test_info.hash,
-            "answer_form_set": answer_formset,
-            "child": child,
-        }
+            form = SessionForm(
+                data={"test": full_test_info.id, "started_at": get_current_datetime(), "child": child}
+            ) if not form else form
+            answer_formset = self.create_formset(questions=full_test_info.questions.all()) if not formset else formset
+
+            additional_context |= {
+                "form": form,
+                "test_name": full_test_info.name,
+                "test_description": full_test_info.description,
+                "test_uuid": full_test_info.hash,
+                "answer_form_set": answer_formset,
+                "child": child,
+            }
+
         context = super().get_context_data(**kwargs) | additional_context | {"is_header_required": "false"}
         return context
 
