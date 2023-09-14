@@ -127,9 +127,9 @@ export const InterpretationRanges = () => {
                                 type='submit'
                                 variant='outline-success'
                                 onClick={() => {
-                                  if (range.score_from !== ''
-                                      && range.score_to !== ''
-                                      && range.interpretation_text !== '')
+                                  if (range.score_from
+                                      && range.score_to
+                                      && range.interpretation_text)
                                   {
                                   const updatedRange = {...range, isEditing: false};
                                   const updatedRanges = ranges.map(r =>
