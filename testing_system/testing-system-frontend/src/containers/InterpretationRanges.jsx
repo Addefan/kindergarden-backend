@@ -1,4 +1,4 @@
-import React, {Fragment, useEffect, useState} from 'react';
+import React, {Fragment, useEffect} from 'react';
 import {Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import {Check, Pencil, Trash} from "react-bootstrap-icons";
 import {useDispatch, useSelector} from "react-redux";
@@ -127,23 +127,28 @@ export const InterpretationRanges = () => {
                                 type='submit'
                                 variant='outline-success'
                                 onClick={() => {
+                                  if (range.score_from !== ''
+                                      && range.score_to !== ''
+                                      && range.interpretation_text !== '')
+                                  {
                                   const updatedRange = {...range, isEditing: false};
                                   const updatedRanges = ranges.map(r =>
                                     r.id === range.id ? updatedRange : r
                                   )
                                   dispatch(setResults(updatedRanges))
                                   if (range.is_created) {
-                                    const updatedRange = {...range, is_created: false};
+                                    const updatedRange = {...range, is_created: false, isEditing: false};
                                     const updatedRanges = ranges.map(r =>
                                       r.id === range.id ? updatedRange : r
                                     )
+                                    dispatch(setResults(updatedRanges))
                                     dispatch(addRange(updatedRange.score_from,
                                       updatedRange.score_to,
-                                      updatedRange.interpretation_text))
+                                      updatedRange.interpretation_text, updatedRange.id))
                                   } else {
                                     dispatch(editRange(updatedRange))
                                   }
-                                }}>
+                                }}}>
                           <Check/>
                         </Button>
                       }
