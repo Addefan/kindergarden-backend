@@ -24,13 +24,13 @@ class TestFilterSet(django_filters.FilterSet):
                                                           label=Test.created_at.field.verbose_name,
                                                           widget=forms.SplitDateTimeWidget(
                                                               attrs={"type": "datetime-local",
-                                                                     "class": "form-control"}
+                                                                     "class": "form-control mb-2"}
                                                           ))
     updated_at = django_filters.DateTimeFromToRangeFilter(field_name="updated_at",
                                                           label=Test.updated_at.field.verbose_name,
                                                           widget=forms.SplitDateTimeWidget(
                                                               attrs={"type": "datetime-local",
-                                                                     "class": "form-control"}
+                                                                     "class": "form-control mb-2"}
                                                           ))
     name = django_filters.CharFilter(field_name="name", lookup_expr="icontains",
                                      label=Test.name.field.verbose_name,

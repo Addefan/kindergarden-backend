@@ -23,6 +23,26 @@
     filter: brightness(70%);
 }
 
+.play-link {
+    background-color: #11903a;
+}
+
+.edit-link {
+    background-color: #115590;
+}
+
+.show-link {
+    background-color: #0c4c65;
+}
+
+.dropdown-link {
+    font-size: 14px;
+}
+
+.dropdown-link:hover {
+    text-decoration: underline;
+}
+
 .left-aligned-text {
     text-align: left;
 }
