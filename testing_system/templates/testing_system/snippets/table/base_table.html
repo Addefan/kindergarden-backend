@@ -15,14 +15,14 @@
                     {% else %}
                         <a href="{% query_params_link query_params ordering=field.name type="asc" %}">
                     {% endif %}
-                        <i class="fa fa-long-arrow-up {% if ordering == field.name and type == "asc" %}text-primary{% else %}text-success{% endif %}" aria-hidden="true" ></i>
+                        <i class="fa fa-long-arrow-up {% if ordering == field.name and type == "asc" %}text-info{% else %}text-dark{% endif %} mx-1" aria-hidden="true" ></i>
                         </a>
                     {% if ordering == field.name and type == "desc" %}
                         <a href="{% query_params_link query_params ordering="" type="" %}">
                     {% else %}
                     <a href="{% query_params_link query_params ordering=field.name type="desc" %}">
                     {% endif %}
-                        <i class="fa fa-long-arrow-down {% if ordering == field.name and type == "desc" %}text-primary{% else %}text-danger{% endif %}" aria-hidden="true"></i>
+                        <i class="fa fa-long-arrow-down {% if ordering == field.name and type == "desc" %}text-info{% else %}text-dark{% endif %} mt-1" aria-hidden="true"></i>
                     </a>
                 </div>
             {% endif %}
