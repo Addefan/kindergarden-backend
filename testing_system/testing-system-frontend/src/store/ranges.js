@@ -32,6 +32,7 @@ export function loadRanges() {
     const response = await fetchRanges();
     if (response.ok) {
       const data = await response.json()
+      data.sort((a, b) => a.id > b.id ? 1 : -1)
       dispatch(ranges.actions.setResults(data));
     } else {
       console.log('error', response)
@@ -52,16 +53,19 @@ export function deleteRange(id) {
   }
 }
 
-export function addRange(from, to, adaptive_text) {
-  return async function (dispatch) {
-    dispatch(ranges.actions.setLoading(true));
-    const response = await addRangeApi(from, to, adaptive_text);
-    if (response.ok) {
-    } else {
-      console.log('error', response)
+export function addRange(from, to, adaptive_text, idAddedRange) {
+    return async function (dispatch, getState) {
+        dispatch(ranges.actions.setLoading(true));
+        const response = await addRangeApi(from, to, adaptive_text);
+        if (response.ok) {
+            const data = await response.json()
+            const currentRanges = selectRanges(getState()).filter((range) => range.id !== idAddedRange)
+            dispatch(ranges.actions.setResults([...currentRanges, data]));
+        } else {
+            console.log('error', response)
+        }
+        dispatch(ranges.actions.setLoading(false));
     }
-    dispatch(ranges.actions.setLoading(false));
-  }
 }
 
 export function editRange(newRange){
