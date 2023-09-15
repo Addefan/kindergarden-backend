@@ -426,3 +426,12 @@ class GroupAbsence(models.Model):
 
     def __str__(self):
         return f"Причина отсутствия на занятии в группе [{self.child}, {self.date}, {self.reasons}]"
+
+
+class Menu(models.Model):
+    date = models.DateField()
+
+
+class MenuDish(models.Model):
+    name = models.CharField(max_length=127)
+    menu = models.ForeignKey(Menu, on_delete=models.CASCADE, related_name="dishes")
