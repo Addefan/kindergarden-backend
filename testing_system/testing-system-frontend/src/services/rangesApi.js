@@ -8,7 +8,7 @@ export async function fetchRanges() {
 
 export async function deleteRangeApi(id) {
   const test_id = document.querySelector('#test-id').textContent;
-  return await fetch(`http://127.0.0.1:8000/testing_system/tests/${test_id}/ranges/${id}/`, {
+  return await fetch(`/testing_system/tests/${test_id}/ranges/${id}/`, {
     method: "DELETE"
   })
 }
