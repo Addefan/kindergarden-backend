@@ -80,11 +80,9 @@ class TestListSerializer(TestSerializer):
         fields = ["name", "hash", "description", "is_passed"]
 
 
-class SessionAggregatedByChildSerializer(serializers.ModelSerializer):
+class SessionListAggregatedByChildSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
     full_name = serializers.CharField()
     results = SessionListField()
 
-    class Meta:
-        model = Child
-        fields = ["id", "full_name", "results"]
 
