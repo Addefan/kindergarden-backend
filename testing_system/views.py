@@ -33,7 +33,7 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionAggregatedByChildSerializer, TestSerializer
+    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -406,6 +406,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     Example:
          [
          {
+            "id": 1,
             "full_name": "bulat sabirov",
             "results": {
                 "a": {"score": 20, "result": "b", "date": <datetime>},
@@ -413,6 +414,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
             }
          },
         {
+            "id": 2,
             "full_name": "at sabi",
             "results": [
                 "f": {"score": 16, "result": "g", "date": <datetime>},
@@ -421,7 +423,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
          }
          ]
     """
-    serializer_class = SessionAggregatedByChildSerializer
+    serializer_class = SessionListAggregatedByChildSerializer
     filter_backends = (rest_framework.DjangoFilterBackend,)
     filterset_class = SessionListAggregatedByChildFilter
 
