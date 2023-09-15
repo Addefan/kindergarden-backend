@@ -398,6 +398,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     Example:
          [
          {
+            "id": 1,
             "full_name": "bulat sabirov",
             "results": {
                 "a": {"score": 20, "result": "b", "date": <datetime>},
@@ -405,6 +406,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
             }
          },
         {
+            "id": 2,
             "full_name": "at sabi",
             "results": [
                 "f": {"score": 16, "result": "g", "date": <datetime>},
