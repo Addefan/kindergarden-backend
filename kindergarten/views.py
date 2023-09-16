@@ -33,7 +33,7 @@ from kindergarten.group_and_course_serializers import GroupSerializer, Dashboard
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity, EducationalArea
+    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity, EducationalArea, Menu, MenuDish
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
     CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
@@ -45,7 +45,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
     LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
-    LessonUpdateSerializer
+    LessonUpdateSerializer, MenuSerializer, MenuDishSerializer, MenuCreatingSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -877,3 +877,18 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
 class EducationalAreaViewSet(viewsets.ModelViewSet):
     serializer_class = EducationalAreaSerializer
     queryset = EducationalArea.objects.all()
+
+
+class MenuViewSet(viewsets.ModelViewSet):
+    http_method_names = ["get", "post", "put", "delete"]
+
+    def get_queryset(self):
+        return Menu.objects.prefetch_related("dishes").all()
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return MenuCreatingSerializer
+        return MenuSerializer
+
+    class Meta:
+        model = Menu
