@@ -6,7 +6,7 @@ from children.serializers import ChildSerializer, NotNestedChildSerializer, NotN
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork, Group, LessonComment, GroupAbsence, OrganizedEducationalActivity, Menu, MenuDish
+    HomeWorkMark, Lesson, HomeWork, Group, LessonComment, GroupAbsence, OrganizedEducationalActivity, Menu, Dish
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
@@ -418,9 +418,15 @@ class GroupAbsenceSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class MenuDishSerializer(serializers.ModelSerializer):
+class DishSerializer(serializers.ModelSerializer):
     class Meta:
-        model = MenuDish
+        model = Dish
+        fields = "__all__"
+
+
+class MenuDishSerializer(DishSerializer):
+    class Meta:
+        model = Dish
         fields = ["id", "name"]
 
 
@@ -440,7 +446,7 @@ class MenuCreatingSerializer(MenuSerializer):
         if dishes:
             dish_objects = []
             for dish in dishes:
-                dish_objects.append(MenuDish(**dish | {"menu": menu}))
-            MenuDish.objects.bulk_create(dish_objects)
+                dish_objects.append(Dish(**dish | {"menu": menu}))
+            Dish.objects.bulk_create(dish_objects)
 
         return menu
