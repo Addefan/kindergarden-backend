@@ -432,6 +432,6 @@ class Menu(models.Model):
     date = models.DateField()
 
 
-class MenuDish(models.Model):
+class Dish(models.Model):
     name = models.CharField(max_length=127)
     menu = models.ForeignKey(Menu, on_delete=models.CASCADE, related_name="dishes")
