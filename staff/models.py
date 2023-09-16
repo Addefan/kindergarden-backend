@@ -77,7 +77,8 @@ class GovernmentAchievements(models.Model):
 
 
 class PedagogicalCertification(models.Model):
-    specialist = models.ForeignKey("Specialist", on_delete=models.CASCADE, verbose_name="Специалист")
+    specialist = models.ForeignKey("Specialist", on_delete=models.CASCADE, verbose_name="Специалист",
+                                   related_name="pedagogical_certifications")
     year = models.IntegerField(verbose_name="Год прохождения")
     category = models.CharField(max_length=25, choices=CategoryChoices.choices, verbose_name="Категория")
 

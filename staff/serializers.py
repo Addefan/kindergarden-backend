@@ -1,7 +1,9 @@
+import operator
+
 from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
-from staff.models import Specialist, GovernmentAchievements, Results, Feedback
+from staff.models import Specialist, GovernmentAchievements, Results, Feedback, PedagogicalCertification
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
 
@@ -33,10 +35,17 @@ class ResultsSerializer(serializers.ModelSerializer):
         return data
 
 
+class PedagogicalCertificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PedagogicalCertification
+        exclude = []
+
+
 class SpecialistSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     governmentachievements_set = GovernmentAchievementsSerializer(many=True)
     results_set = ResultsSerializer(many=True)
+    pedagogical_certifications = PedagogicalCertificationSerializer(many=True, read_only=True)
 
     def create(self, validated_data):
         validated_data['user'] = self.context['request'].user
@@ -83,7 +92,6 @@ class NotNestedSpecialistSmallSerializer(serializers.ModelSerializer):
 
 
 class NotNestedSpecialistShortSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Specialist
         fields = "__all__"
