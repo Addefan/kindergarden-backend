@@ -1,5 +1,7 @@
 from django.db import models
 
+from staff.choices import CategoryChoices
+
 
 class Specialist(models.Model):
     user = models.OneToOneField("users.BaseUser", on_delete=models.CASCADE, verbose_name='Пользователь')
@@ -72,6 +74,12 @@ class GovernmentAchievements(models.Model):
     specialist = models.ForeignKey('Specialist', on_delete=models.CASCADE, verbose_name='Специалист')
     key = models.TextField(verbose_name="Тип")
     value = models.TextField(verbose_name="Информация")
+
+
+class PedagogicalCertification(models.Model):
+    specialist = models.ForeignKey("Specialist", on_delete=models.CASCADE, verbose_name="Специалист")
+    year = models.IntegerField(verbose_name="Год прохождения")
+    category = models.CharField(max_length=25, choices=CategoryChoices.choices, verbose_name="Категория")
 
 
 class Results(models.Model):
