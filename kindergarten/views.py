@@ -37,7 +37,7 @@ from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, Vbm
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
     CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
-    LessonCommentPermissions, AbsencePermissions
+    LessonCommentPermissions, AbsencePermissions, MenuPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
@@ -879,11 +879,15 @@ class EducationalAreaViewSet(viewsets.ModelViewSet):
     queryset = EducationalArea.objects.all()
 
 
-class MenuViewSet(viewsets.ModelViewSet):
+class MenuPermissionsMixin:
+    permission_classes = [IsAuthenticated, MenuPermissions]
+
+
+class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
     http_method_names = ["get", "post", "put", "delete"]
 
     def get_queryset(self):
-        return Menu.objects.prefetch_related("dishes").all()
+        return Menu.objects.prefetch_related("dishes").order_by("-date")
 
     def get_serializer_class(self):
         if self.action in ["list", "retrieve", "create"]:
@@ -894,7 +898,7 @@ class MenuViewSet(viewsets.ModelViewSet):
         model = Menu
 
 
-class MenuDishViewSet(viewsets.ModelViewSet):
+class MenuDishViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
     serializer_class = DishSerializer
     http_method_names = ["get", "post", "put", "delete"]
     queryset = Dish.objects.all()
