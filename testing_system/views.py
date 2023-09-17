@@ -7,12 +7,12 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
-from django.http import QueryDict, HttpResponse
+from django.http import QueryDict, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
-from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
+from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
 from django_filters import rest_framework
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
@@ -109,6 +109,11 @@ class TestListView(LoginRequiredMixin, IsNotParentTestMixin, TestFilterOrderingM
             **self.get_fields_context_data(),
             **self.get_query_params(),
         }
+
+
+class TestDeleteView(TestMixin, DeleteView):
+    def get_success_url(self):
+        return reverse("test_list")
 
 
 class SessionListView(LoginRequiredMixin, IsNotParentTestMixin, SessionFilterOrderingMixin,
