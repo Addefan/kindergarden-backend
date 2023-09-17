@@ -20,8 +20,6 @@ class SessionListField(serializers.JSONField):
             if title is None:
                 continue
 
-            if (title not in representation) or \
-                    (title in representation and test_result["date"] > representation[title]["date"]):
-                representation[test_result.pop("title")] = test_result
+            representation[test_result.pop("title")] = test_result
 
         return representation

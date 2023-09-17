@@ -1,13 +1,19 @@
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, F, Value as V, Case, When
+from django.db.models import QuerySet, F, Value as V, Case, When, Subquery, Max, Q
 from django.db.models.functions import Concat, JSONObject
+
+from testing_system.models import Session
 
 
 class ChildQuerySet(QuerySet):
     def fetch_sessions_aggregated_by_children(self) -> QuerySet:
+        subquery: Subquery = Subquery(Session.objects.values("child_id", "test_id")
+                                      .annotate(started_at=Max("started_at")).values("started_at"))
+
         return self.annotate(
             full_name=Concat("last_name", V(" "), "first_name", V(" "),
-                             "patronymic")).values("full_name").annotate(
+                             "patronymic")).values("full_name").filter(Q(session__started_at__isnull=True) |
+                                                                       Q(session__started_at__in=subquery)).annotate(
             results=ArrayAgg(Case(When(session__test__name__isnull=False,
                                        then=JSONObject(result=F("session__interpretation_text"),
                                                        score=F("session__score_count"),
