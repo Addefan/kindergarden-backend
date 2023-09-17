@@ -894,14 +894,8 @@ class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
             return MenuCreatingSerializer
         return MenuSerializer
 
-    class Meta:
-        model = Menu
-
 
 class MenuDishViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
     serializer_class = DishSerializer
     http_method_names = ["get", "post", "put", "delete"]
     queryset = Dish.objects.all()
-
-    class Meta:
-        model = Dish

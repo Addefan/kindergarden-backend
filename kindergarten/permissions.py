@@ -274,4 +274,5 @@ class AbsencePermissions(GroupVisitPermissions):
 
 class MenuPermissions(ParentPermissionMixin):
     parent_actions = ('retrieve', 'list',)
+    parent_unsafe_actions = tuple()
     specialist_actions = ('retrieve', 'list', 'create', 'update', 'partial_update', 'destroy',)
