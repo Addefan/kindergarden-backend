@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from core.defaults.pagination import DefaultPagination
-from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
+from core.defaults.permissions import IsSpecialist
 from staff.filters import FeedbackFilterSet
 from staff.models import Feedback, PedagogicalCertification
 from staff.permissions import FeedbackPermissions
@@ -56,7 +56,7 @@ class FeedBackViewSet(viewsets.ModelViewSet):
 class PedagogicalCertificationViewSet(viewsets.ModelViewSet):
     serializer_class = PedagogicalCertificationSerializer
     model = PedagogicalCertification
-    permission_classes = (IsSpecialist, )
+    permission_classes = (IsSpecialist,)
 
     def get_queryset(self):
         return self.model.objects.filter(specialist=self.request.user.specialist)

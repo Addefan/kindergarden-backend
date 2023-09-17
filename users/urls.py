@@ -1,14 +1,11 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from staff.views import PedagogicalCertificationViewSet
 from users import views
 
 router = DefaultRouter(trailing_slash=True)
 
 router.register('auth', views.AuthViewSet, basename='auth')
-router.register('pedagogical_certifications', PedagogicalCertificationViewSet,
-                basename='pedagogical_certifications')
 
 urlpatterns = [
     path('', include(router.urls)),
