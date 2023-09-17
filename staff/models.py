@@ -93,3 +93,16 @@ class Feedback(models.Model):
     class Meta:
         verbose_name = 'Комментарий к детям'
         verbose_name_plural = 'Комментарии к детям'
+
+
+class Event(models.Model):
+    title = models.CharField(max_length=255, verbose_name="Название")
+    description = models.TextField(verbose_name="Описание")
+    started_at = models.DateTimeField(verbose_name="Дата и время начала")
+    ended_at = models.DateTimeField(verbose_name="Дата и время окончания")
+    specialist = models.ForeignKey("Specialist", on_delete=models.CASCADE,
+                                   verbose_name="Специалист", null=False, related_name='events')
+
+    class Meta:
+        verbose_name = "Мероприятие"
+        verbose_name_plural = "Мероприятия"
