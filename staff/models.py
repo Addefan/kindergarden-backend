@@ -101,7 +101,7 @@ class Event(models.Model):
     started_at = models.DateTimeField(verbose_name="Дата и время начала")
     ended_at = models.DateTimeField(verbose_name="Дата и время окончания")
     specialist = models.ForeignKey("Specialist", on_delete=models.CASCADE,
-                                   verbose_name="Специалист", null=False, related_name='events')
+                                   verbose_name="Специалист", related_name='events')
 
     class Meta:
         verbose_name = "Мероприятие"

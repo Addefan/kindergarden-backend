@@ -57,9 +57,8 @@ class EventViewSet(viewsets.ModelViewSet):
     serializer_class = EventSerializer
     pagination_class = DefaultPagination
 
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated, IsSpecialist]
+    permission_classes = [IsSpecialist]
 
     def get_queryset(self):
-        specialist = Specialist.objects.filter(user=self.request.user).first()
+        specialist = Specialist.objects.get(user=self.request.user)
         return Event.objects.filter(specialist_id=specialist.id)

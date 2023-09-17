@@ -115,6 +115,6 @@ class EventSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "description", "started_at", "ended_at"]
 
     def create(self, validated_data):
-        specialist = Specialist.objects.filter(user=self.context["request"].user).first()
+        specialist = Specialist.objects.get(user=self.context["request"].user)
         validated_data["specialist_id"] = specialist.id
         return Event.objects.create(**validated_data)
