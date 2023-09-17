@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
-from staff.models import Specialist, GovernmentAchievements, Results, Feedback
+from staff.models import Specialist, GovernmentAchievements, Results, Feedback, Event
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
 
@@ -107,3 +107,14 @@ class FeedbackViewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Feedback
         fields = '__all__'
+
+
+class EventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Event
+        fields = ["id", "title", "description", "started_at", "ended_at"]
+
+    def create(self, validated_data):
+        specialist = Specialist.objects.filter(user=self.context["request"].user).first()
+        validated_data["specialist_id"] = specialist.id
+        return Event.objects.create(**validated_data)

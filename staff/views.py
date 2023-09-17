@@ -6,10 +6,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from core.defaults.pagination import DefaultPagination
+from core.defaults.permissions import IsSpecialist
 from staff.filters import FeedbackFilterSet
-from staff.models import Feedback
+from staff.models import Feedback, Specialist, Event
 from staff.permissions import FeedbackPermissions
-from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer
+from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, EventSerializer
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
@@ -50,3 +51,15 @@ class FeedBackViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
+
+class EventViewSet(viewsets.ModelViewSet):
+    serializer_class = EventSerializer
+    pagination_class = DefaultPagination
+
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated, IsSpecialist]
+
+    def get_queryset(self):
+        specialist = Specialist.objects.filter(user=self.request.user).first()
+        return Event.objects.filter(specialist_id=specialist.id)
