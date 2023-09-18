@@ -270,3 +270,9 @@ class LessonCommentPermissions(permissions.NoPermissions):
 class AbsencePermissions(GroupVisitPermissions):
     parent_permissions = ('list', 'retrieve')
     designated_actions = ('list', 'retrieve', 'count', 'create', 'update', 'partial_update', 'destroy')
+
+
+class MenuPermissions(ParentPermissionMixin):
+    parent_actions = ('retrieve', 'list',)
+    parent_unsafe_actions = tuple()
+    specialist_actions = ('retrieve', 'list', 'create', 'update', 'partial_update', 'destroy',)
