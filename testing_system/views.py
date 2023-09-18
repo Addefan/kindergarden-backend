@@ -7,12 +7,12 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
-from django.http import QueryDict, HttpResponse
+from django.http import QueryDict, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
-from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
+from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
 from django_filters import rest_framework
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
@@ -33,7 +33,7 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionAggregatedByChildSerializer, TestSerializer
+    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -109,6 +109,11 @@ class TestListView(LoginRequiredMixin, IsNotParentTestMixin, TestFilterOrderingM
             **self.get_fields_context_data(),
             **self.get_query_params(),
         }
+
+
+class TestDeleteView(TestMixin, DeleteView):
+    def get_success_url(self):
+        return reverse("test_list")
 
 
 class SessionListView(LoginRequiredMixin, IsNotParentTestMixin, SessionFilterOrderingMixin,
@@ -406,6 +411,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     Example:
          [
          {
+            "id": 1,
             "full_name": "bulat sabirov",
             "results": {
                 "a": {"score": 20, "result": "b", "date": <datetime>},
@@ -413,6 +419,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
             }
          },
         {
+            "id": 2,
             "full_name": "at sabi",
             "results": [
                 "f": {"score": 16, "result": "g", "date": <datetime>},
@@ -421,7 +428,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
          }
          ]
     """
-    serializer_class = SessionAggregatedByChildSerializer
+    serializer_class = SessionListAggregatedByChildSerializer
     filter_backends = (rest_framework.DjangoFilterBackend,)
     filterset_class = SessionListAggregatedByChildFilter
 
