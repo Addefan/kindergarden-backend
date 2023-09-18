@@ -110,9 +110,11 @@ class FeedbackViewSerializer(serializers.ModelSerializer):
 
 
 class EventSerializer(serializers.ModelSerializer):
+    specialist = serializers.SlugRelatedField(read_only=True, slug_field='user_id')
+
     class Meta:
         model = Event
-        fields = ["id", "title", "description", "started_at", "ended_at"]
+        fields = ["id", "title", "description", "started_at", "ended_at", "specialist"]
 
     def create(self, validated_data):
         specialist = Specialist.objects.get(user=self.context["request"].user)

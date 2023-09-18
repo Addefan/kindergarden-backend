@@ -60,5 +60,7 @@ class EventViewSet(viewsets.ModelViewSet):
     permission_classes = [IsSpecialist]
 
     def get_queryset(self):
+        if self.action == "list" or self.action == "retrieve":
+            return Event.objects.all()
         specialist = Specialist.objects.get(user=self.request.user)
         return Event.objects.filter(specialist_id=specialist.id)
