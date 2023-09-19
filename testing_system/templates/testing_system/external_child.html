@@ -1,0 +1,35 @@
+{% extends 'testing_system/base.html' %}
+{% load static %}
+
+{% block styles %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'testing_system/css/test.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="container d-flex align-items-center justify-content-center">
+    <div class="w-50 mx-auto text-center">
+        <form action="{% url 'external_child' %}" method="post" class="bg-white p-3 rounded rounded-2 text-center">
+            <div class="mb-2 row">
+                <h3 class="text-center">Введите информацию о ребёнке</h3>
+            </div>
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-floating mb-3 ">
+                <b>{{ field.label_tag }}</b>
+                <p class="mt-3">{{ field }}</p>
+                {% if field.errors.0 %}
+                <script>
+                    document.querySelector(#id_{{ field.name }}).classList.add('is-invalid');
+                </script>
+                <p class="text-danger text-center error-message mt-1">{{ field.errors.0 }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div class="text-center mt-4">
+                <button class="btn btn-primary mx-auto">Пройти тестирование</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

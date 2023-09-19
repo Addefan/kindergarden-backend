@@ -16,6 +16,7 @@ BREADCRUMBS_TRANSLATION: dict[str, str] = {
     "start": "Начать",
     "years": "Возраст",
     "subject_areas": "Области",
+    "external_child": "Внешний пользователь",
 }
 
 BREADCRUMBS_EXCEPTIONS: list[str] = []

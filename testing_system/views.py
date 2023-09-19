@@ -24,6 +24,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from children.models import Child
+from children.forms import ChildForm
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
     SessionListAggregatedByChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
@@ -471,3 +472,14 @@ class SubjectAreasView(View):
 
 def years(request):
     return render(request, 'testing_system/years.html')
+
+
+def external_child(request):
+    if request.method == 'POST':
+        form = ChildForm(request.POST)
+        if form.is_valid():
+            child = form.save()
+    else:
+        form = ChildForm()
+
+    return render(request, 'testing_system/external_child.html', {'form': form})

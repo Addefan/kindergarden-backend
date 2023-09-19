@@ -21,7 +21,7 @@ from testing_system.views import TestCreateView, TestUpdateView, TestListView, S
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
     create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
     TestViewSet, AuthUserView, SessionListAggregatedByChildAPIView, DiagnosticsListAPIView, TestDeleteView, \
-    SubjectAreasView, years
+    SubjectAreasView, years, external_child
 
 question_router = SimpleRouter()
 question_router.register(r'questions', QuestionViewSet, basename='question')
@@ -55,5 +55,6 @@ urlpatterns = [
     path("api/diagnostics/", DiagnosticsListAPIView.as_view(), name="diagnostics_list"),
     path("api/", include(test_router.urls)),
     path("years/", years, name="years"),
+    path("external_child/", external_child, name="external_child"),
     path("subject_areas/", SubjectAreasView.as_view(), name="subject_areas")
 ]
