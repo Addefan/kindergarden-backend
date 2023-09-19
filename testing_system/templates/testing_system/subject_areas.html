@@ -10,14 +10,14 @@
 {% block body %}
 <div class="list-container container-fluid px-2 mx-auto my-3">
     <h1>Выберете область</h1>
-    {% for test in tests %}
+    {% for test_url in test_urls %}
     {% if forloop.counter0|divisibleby:3 %}
     <div class="row">
         {% endif %}
         <div class="container">
-            <a href="{{ test.url }}" class="url-t">
+            <a href="{{ test_url.url }}" class="test-link">
                 <div class="square">
-                    <p class="age">{{ test.name }}</p>
+                    <span class="test-name">{{ test_url.test_name }}</span>
                 </div>
             </a>
         </div>
