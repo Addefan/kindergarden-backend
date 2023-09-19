@@ -3,7 +3,7 @@ import operator
 from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
-from staff.models import Specialist, GovernmentAchievements, Results, Feedback, PedagogicalCertification
+from staff.models import Specialist, GovernmentAchievements, Results, Feedback, PedagogicalCertification, Event
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
 
@@ -115,3 +115,11 @@ class FeedbackViewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Feedback
         fields = '__all__'
+
+
+class EventSerializer(serializers.ModelSerializer):
+    specialist = serializers.SlugRelatedField(read_only=True, slug_field='user_id')
+
+    class Meta:
+        model = Event
+        fields = "__all__"

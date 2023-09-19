@@ -8,9 +8,9 @@ from rest_framework.response import Response
 from core.defaults.pagination import DefaultPagination
 from core.defaults.permissions import IsSpecialist
 from staff.filters import FeedbackFilterSet
-from staff.models import Feedback, PedagogicalCertification
+from staff.models import Feedback, PedagogicalCertification, Event
 from staff.permissions import FeedbackPermissions
-from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer
+from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, EventSerializer
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
@@ -60,3 +60,16 @@ class PedagogicalCertificationViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return self.model.objects.filter(specialist=self.request.user.specialist)
+
+
+class EventViewSet(viewsets.ModelViewSet):
+    serializer_class = EventSerializer
+    pagination_class = DefaultPagination
+
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        if self.action == "list" or self.action == "retrieve":
+            return Event.objects.all()
+        specialist = Specialist.objects.get(user=self.request.user)
+        return Event.objects.filter(specialist_id=specialist.id)
