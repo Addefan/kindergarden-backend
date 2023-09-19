@@ -1,0 +1,30 @@
+{% extends "testing_system/base.html" %}
+{% load testing_system %}
+{% load static %}
+
+{% block styles %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'testing_system/css/subject_areas.css' %}?">
+{% endblock %}
+
+{% block body %}
+<div class="list-container container-fluid px-2 mx-auto my-3">
+    <h1>Выберете область</h1>
+    {% for test in tests %}
+    {% if forloop.counter0|divisibleby:3 %}
+    <div class="row">
+        {% endif %}
+        <div class="container">
+            <a href="{{ test.url }}" class="url-t">
+                <div class="square">
+                    <p class="age">{{ test.name }}</p>
+                </div>
+            </a>
+        </div>
+        {% if forloop.counter|divisibleby:3 or forloop.last %}
+        <!-- Закрыть div после 3-го блока или на последнем элементе -->
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

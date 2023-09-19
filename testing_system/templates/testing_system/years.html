@@ -1,0 +1,76 @@
+{% extends "testing_system/base.html" %}
+{% load testing_system %}
+{% load static %}
+
+{% block styles %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'testing_system/css/years.css' %}?">
+{% endblock %}
+
+{% block body %}
+<div class="list-container container-fluid px-2 mx-auto my-3">
+    <h1>Выберете возраст</h1>
+    <div class="container">
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">1-3 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">4-5 лет</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">3-4 года</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">5-6 лет</p>
+            </div>
+        </a>
+        <a href="{% url 'subject_areas' %}" class="url-t">
+            <div class="square">
+                <p class="age">6-7 лет</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

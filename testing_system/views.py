@@ -191,7 +191,7 @@ class SessionCreateView(CreateView):
 
         child_id = self.request.GET.get("child_id")
         if not child_id:
-            additional_context |= {"child_id_error": "Данные о ребенке не были переданы (параметр 'child_id')",}
+            additional_context |= {"child_id_error": "Данные о ребенке не были переданы (параметр 'child_id')", }
         else:
             full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
             child = Child.objects.filter(pk=child_id).first() if not child else child
@@ -433,7 +433,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     filterset_class = SessionListAggregatedByChildFilter
 
     def get_queryset(self):
-        return Child.objects.prefetch_related("session_set")\
+        return Child.objects.prefetch_related("session_set") \
             .prefetch_related("session_set__test")
 
     def list(self, request, *args, **kwargs):
@@ -455,3 +455,19 @@ class DiagnosticsListAPIView(ListAPIView):
     """
     queryset = Test.objects.order_by("name")
     serializer_class = TestSerializer
+
+
+class SubjectAreasView(View):
+    def get(self, request):
+        tests = Test.objects.all()
+        context = {'tests': tests}
+
+        test_urls = [{'url': reverse('session_create', kwargs={'uuid': test.hash}), 'test_name': test.name} for test in
+                     tests]
+        context['test_urls'] = test_urls
+
+        return render(request, 'testing_system/subject_areas.html', context)
+
+
+def years(request):
+    return render(request, 'testing_system/years.html')
