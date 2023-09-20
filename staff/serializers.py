@@ -1,8 +1,8 @@
-import operator
-
+from django.db.models import Count
 from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
+from staff.choices import CategoryChoices
 from staff.models import Specialist, GovernmentAchievements, Results, Feedback, PedagogicalCertification, Event
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
@@ -39,6 +39,11 @@ class PedagogicalCertificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = PedagogicalCertification
         exclude = []
+
+
+class PedagogicalCertificationStatsSerializer(serializers.Serializer):
+    category = serializers.ChoiceField(choices=CategoryChoices.choices, read_only=True)
+    quantity = serializers.IntegerField(read_only=True)
 
 
 class SpecialistSerializer(serializers.ModelSerializer):

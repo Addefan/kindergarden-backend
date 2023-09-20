@@ -1,16 +1,20 @@
+from django.db.models import Count
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import viewsets
+from rest_framework import viewsets, views, status
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from core.defaults.pagination import DefaultPagination
-from core.defaults.permissions import IsSpecialist
+from core.defaults.permissions import IsSpecialist, IsSuperuser, IsSupervisor
 from staff.filters import FeedbackFilterSet
-from staff.models import Feedback, PedagogicalCertification, Event
+from staff.models import Feedback, PedagogicalCertification, Event, Specialist
 from staff.permissions import FeedbackPermissions
-from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, EventSerializer
+from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, \
+    EventSerializer, PedagogicalCertificationStatsSerializer
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
@@ -60,6 +64,17 @@ class PedagogicalCertificationViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return self.model.objects.filter(specialist=self.request.user.specialist)
+
+
+class PedagogicalCertificationStatsView(GenericAPIView):
+    permission_classes = (IsSuperuser,)
+    serializer_class = PedagogicalCertificationStatsSerializer
+
+    def get(self, request, *args, **kwargs):
+        queryset = PedagogicalCertification.objects.values("category").annotate(quantity=Count("id"))
+        serializers = PedagogicalCertificationStatsSerializer(queryset, many=True)
+
+        return Response(serializers.data)
 
 
 class EventViewSet(viewsets.ModelViewSet):
