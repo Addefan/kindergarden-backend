@@ -463,8 +463,10 @@ class SubjectAreasView(View):
         tests = Test.objects.all()
         context = {'tests': tests}
 
-        test_urls = [{'url': reverse('session_create', kwargs={'uuid': test.hash}), 'test_name': test.name} for test in
-                     tests]
+        child_id = request.session.get('child_id')
+
+        test_urls = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
+                      'test_name': test.name} for test in tests]
         context['test_urls'] = test_urls
 
         return render(request, 'testing_system/subject_areas.html', context)
@@ -479,6 +481,8 @@ def external_child(request):
         form = ChildForm(request.POST)
         if form.is_valid():
             child = form.save()
+            request.session['child_id'] = child.id
+            return redirect('subject_areas')
     else:
         form = ChildForm()
 
