@@ -1,20 +1,28 @@
 from django.db.models import Count
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import viewsets, views, status
+from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from core.defaults.pagination import DefaultPagination
-from core.defaults.permissions import IsSpecialist, IsSuperuser, IsSupervisor
+from core.defaults.permissions import IsSpecialist, IsSuperuser
 from staff.filters import FeedbackFilterSet
 from staff.models import Feedback, PedagogicalCertification, Event, Specialist
 from staff.permissions import FeedbackPermissions
 from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, \
-    EventSerializer, PedagogicalCertificationStatsSerializer
+    EventSerializer, PedagogicalCertificationStatsSerializer, SpecialistSerializer, SpecialistBaseInfoSerializer
+
+
+class SpecialistViewSet(viewsets.ModelViewSet):
+    serializer_class = SpecialistBaseInfoSerializer
+    http_method_names = ("get",)
+    permission_classes = (IsSuperuser,)
+
+    def get_queryset(self):
+        return Specialist.objects.all()
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):

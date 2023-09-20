@@ -6,6 +6,7 @@ from staff.views import PedagogicalCertificationViewSet, PedagogicalCertificatio
 
 router = DefaultRouter(trailing_slash=True)
 
+router.register('specialists', views.SpecialistViewSet, basename='specialists')
 router.register('feedback', views.FeedBackViewSet, basename='feedback')
 router.register('event', views.EventViewSet, basename='events')
 router.register('pedagogical_certifications', PedagogicalCertificationViewSet,

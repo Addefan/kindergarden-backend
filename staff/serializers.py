@@ -80,6 +80,19 @@ class SpecialistSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+    working_groups = serializers.SerializerMethodField("get_groups", read_only=True)
+
+    def get_groups(self, obj):
+        return obj.group_set.values("name")
+
+    class Meta:
+        model = Specialist
+        fields = ["id", "first_name", "last_name", "university_degree", "overall_exp_years_count", "working_groups"]
+
+
 class NotNestedSpecialistSerializer(serializers.ModelSerializer):
     user = NotNestedUserSerializer()
 
