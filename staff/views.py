@@ -22,7 +22,7 @@ class SpecialistViewSet(viewsets.ModelViewSet):
     permission_classes = (IsSuperuser,)
 
     def get_queryset(self):
-        return Specialist.objects.all()
+        return Specialist.objects.prefetch_related("pedagogical_certifications").prefetch_related("group_set").all()
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
