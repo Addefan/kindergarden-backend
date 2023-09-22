@@ -49,13 +49,14 @@
 
 h1 {
     text-align: center;
+    margin-top: 30px;
 }
 
 .row {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    margin-top: 40px;
+    margin-top: 50px;
 }
 
 .container {
@@ -70,12 +71,13 @@ h1 {
 .square {
     width: 450px;
     height: 100px;
-    background-color: blue;
+    background-color: #285d9c;
     margin: 5px;
     display: flex;
     justify-content: center;
     align-items: center;
     overflow: hidden;
+    border-radius: 10px;
 }
 
 .url-t {
