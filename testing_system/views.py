@@ -410,22 +410,22 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     Returns a list of all sessions aggregated by children.
     Example:
          [
-         {
+          {
             "id": 1,
             "full_name": "bulat sabirov",
             "results": {
                 "a": {"score": 20, "result": "b", "date": <datetime>},
                 "c": {"score": 10, "result": "d", "date": <datetime>}
             }
-         },
-        {
+          },
+          {
             "id": 2,
             "full_name": "at sabi",
             "results": [
                 "f": {"score": 16, "result": "g", "date": <datetime>},
                 "t": {"score": 14, "result": "x", "date": <datetime>}
             }
-         }
+          }
          ]
     """
     serializer_class = SessionListAggregatedByChildSerializer
