@@ -49,25 +49,18 @@
 
 h1 {
     text-align: center;
-}
-
-.container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 60vh;
-    flex-direction: row;
-    flex-wrap: wrap;
+    margin-top: 30px;
 }
 
 .square {
     width: 200px;
     height: 100px;
-    background-color: blue;
+    background-color: #285d9c;
     margin: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
+    border-radius: 10px;
 }
 
 .url-t {
