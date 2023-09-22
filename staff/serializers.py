@@ -90,10 +90,10 @@ class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
     profile_completeness = serializers.SerializerMethodField("get_profile_completeness")
 
     def get_groups(self, obj):
-        return obj.group_set.values_list("name", flat=True)
+        return [group.name for group in obj.group_set.all()]
 
     def get_pedagogical_certifications(self, obj):
-        return obj.pedagogical_certifications.values_list("year", flat=True)
+        return [pc.year for pc in obj.pedagogical_certifications.all()]
 
     def get_profile_completeness(self, obj):
         not_null_fields = len(list(filter(lambda x: bool(x) or isinstance(x, int), model_to_dict(obj).values())))

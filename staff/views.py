@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
@@ -9,11 +9,12 @@ from rest_framework.response import Response
 
 from core.defaults.pagination import DefaultPagination
 from core.defaults.permissions import IsSpecialist, IsSuperuser
+from kindergarten.models import Group
 from staff.filters import FeedbackFilterSet
 from staff.models import Feedback, PedagogicalCertification, Event, Specialist
 from staff.permissions import FeedbackPermissions
 from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, \
-    EventSerializer, PedagogicalCertificationStatsSerializer, SpecialistSerializer, SpecialistBaseInfoSerializer
+    EventSerializer, PedagogicalCertificationStatsSerializer, SpecialistBaseInfoSerializer
 
 
 class SpecialistViewSet(viewsets.ModelViewSet):
@@ -22,7 +23,12 @@ class SpecialistViewSet(viewsets.ModelViewSet):
     permission_classes = (IsSuperuser,)
 
     def get_queryset(self):
-        return Specialist.objects.prefetch_related("pedagogical_certifications").prefetch_related("group_set").all()
+        q = Specialist.objects.select_related("user")\
+            .prefetch_related(Prefetch("group_set", queryset=Group.objects.only("name")))\
+            .prefetch_related(Prefetch(
+                "pedagogical_certifications", queryset=PedagogicalCertification.objects.only("year")
+            )).all()
+        return q
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
