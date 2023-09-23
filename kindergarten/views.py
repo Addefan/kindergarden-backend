@@ -1,6 +1,6 @@
 from calendar import monthrange
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
@@ -28,7 +28,7 @@ from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
     VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
-    CourseTaskMarkFilterSet, LessonCommentFilterSet, GroupAbsenceFilterSet
+    CourseTaskMarkFilterSet, LessonCommentFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
@@ -45,10 +45,11 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
     LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
-    LessonUpdateSerializer, MenuSerializer, MenuDishSerializer, MenuCreatingSerializer, DishSerializer
+    LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
-from staff.models import Specialist
+from staff.models import Specialist, Event
+from staff.serializers import EventSerializer
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
@@ -899,3 +900,40 @@ class MenuDishViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
     serializer_class = DishSerializer
     http_method_names = ["get", "post", "put", "delete"]
     queryset = Dish.objects.all()
+
+
+class ReportView(views.APIView):
+
+    def get(self, request, *args, **kwargs):
+        start_date, end_date = request.GET.get("start_date", None), request.GET.get("end_date", None)
+        if start_date and end_date:
+            start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+            end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+            menu = Menu.objects.prefetch_related("dishes").filter(date__gte=start_date, date__lte=end_date)
+            events = Event.objects.filter(started_at__gte=start_date, started_at__lte=end_date)
+            visits_count = GroupVisit.objects.filter(status="П", date__gte=start_date, date__lte=end_date)
+            missing_count = GroupVisit.objects.filter(status="Н", date__gte=start_date, date__lte=end_date)
+
+            data = []
+            temp_date = start_date
+            while temp_date <= end_date:
+                visits_count_per_day = list(filter(lambda x: x.date == temp_date, visits_count))
+                missing_count_per_day = list(filter(lambda x: x.date == temp_date, missing_count))
+                menu_per_day = list(filter(lambda x: x.date == temp_date, menu))
+                events_per_day = list(filter(lambda x: x.started_at.date() == temp_date, events))
+                data.append(
+                    {
+                        "date": temp_date,
+                        "visits_count": len(visits_count_per_day),
+                        "missing_count": len(missing_count_per_day),
+                        "menu": MenuCreatingSerializer(menu_per_day, many=True).data,
+                        "events": EventSerializer(events_per_day, many=True).data
+                    }
+                )
+                temp_date += timedelta(days=1)
+            return Response(data)
+
+
+
+
+
