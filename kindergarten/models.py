@@ -3,7 +3,6 @@ import datetime
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
-# Create your models here.
 from django.db.models import Q
 
 
