@@ -103,7 +103,8 @@ class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Specialist
         fields = ["id", "first_name", "last_name", "fam_sup_center", "working_groups", "university_degree",
-                  "overall_exp_years_count", "pedagogical_certifications", "profile_completeness"]
+                  "overall_exp_years_count", "kpfu_employee_page_url", "pedagogical_certifications",
+                  "profile_completeness"]
 
 
 class NotNestedSpecialistSerializer(serializers.ModelSerializer):

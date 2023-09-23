@@ -1,3 +1,4 @@
+from django.db.models import Prefetch, Count
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
@@ -13,7 +14,7 @@ from staff.filters import FeedbackFilterSet
 from staff.models import Feedback, PedagogicalCertification, Event, Specialist
 from staff.permissions import FeedbackPermissions
 from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, \
-    EventSerializer, SpecialistBaseInfoSerializer
+    EventSerializer, SpecialistBaseInfoSerializer, PedagogicalCertificationStatsSerializer
 
 
 class SpecialistViewSet(viewsets.ModelViewSet):
@@ -22,12 +23,9 @@ class SpecialistViewSet(viewsets.ModelViewSet):
     permission_classes = (IsSuperuser,)
 
     def get_queryset(self):
-        q = Specialist.objects.select_related("user")\
+        return Specialist.objects.select_related("user")\
             .prefetch_related(Prefetch("group_set", queryset=Group.objects.only("name")))\
-            .prefetch_related(Prefetch(
-                "pedagogical_certifications", queryset=PedagogicalCertification.objects.only("year")
-            )).all()
-        return q
+            .prefetch_related("pedagogical_certifications").all()
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
