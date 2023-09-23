@@ -1,4 +1,3 @@
-from django.db.models import Count, Prefetch
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
@@ -14,7 +13,7 @@ from staff.filters import FeedbackFilterSet
 from staff.models import Feedback, PedagogicalCertification, Event, Specialist
 from staff.permissions import FeedbackPermissions
 from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, \
-    EventSerializer, PedagogicalCertificationStatsSerializer, SpecialistBaseInfoSerializer
+    EventSerializer, SpecialistBaseInfoSerializer
 
 
 class SpecialistViewSet(viewsets.ModelViewSet):
@@ -100,5 +99,4 @@ class EventViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if self.action == "list" or self.action == "retrieve":
             return Event.objects.all()
-        specialist = Specialist.objects.get(user=self.request.user)
-        return Event.objects.filter(specialist_id=specialist.id)
+        return Event.objects.filter(specialist=Specialist.objects.get(user=self.request.user))
