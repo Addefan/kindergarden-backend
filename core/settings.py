@@ -70,6 +70,7 @@ AUTHENTICATION_BACKENDS = (
 INSTALLED_APPS = [
     'object_tools',
     'core.apps.OverrideAdminConfig',  # overrides templates titles and site name in admin panel
+    'consultations',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
