@@ -1,5 +1,3 @@
-import operator
-
 from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
@@ -127,3 +125,9 @@ class EventSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data["specialist"] = Specialist.objects.get(user=self.context["request"].user)
         return Event.objects.create(**validated_data)
+
+
+class EventWithoutUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Event
+        exclude = ["specialist"]

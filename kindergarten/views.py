@@ -11,7 +11,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.openapi import Parameter
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import views, status, viewsets, mixins
+from rest_framework import views, status, viewsets, mixins, generics
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -24,6 +24,7 @@ from rest_framework.generics import get_object_or_404
 from children.models import Child
 from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
+from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
@@ -45,11 +46,10 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
     LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
-    LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer
+    LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer, ReportSerializer
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist, Event
-from staff.serializers import EventSerializer
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
@@ -902,38 +902,62 @@ class MenuDishViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
     queryset = Dish.objects.all()
 
 
-class ReportView(views.APIView):
+class ReportView(generics.ListAPIView):
+    serializer_class = ReportSerializer
+    pagination_class = DefaultPagination
 
-    def get(self, request, *args, **kwargs):
-        start_date, end_date = request.GET.get("start_date", None), request.GET.get("end_date", None)
-        if start_date and end_date:
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
+        try:
             start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
             end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
-            menu = Menu.objects.prefetch_related("dishes").filter(date__gte=start_date, date__lte=end_date)
-            events = Event.objects.filter(started_at__gte=start_date, started_at__lte=end_date)
-            visits_count = GroupVisit.objects.filter(status="П", date__gte=start_date, date__lte=end_date)
-            missing_count = GroupVisit.objects.filter(status="Н", date__gte=start_date, date__lte=end_date)
+        except ValueError:
+            return []
 
-            data = []
-            temp_date = start_date
-            while temp_date <= end_date:
-                visits_count_per_day = list(filter(lambda x: x.date == temp_date, visits_count))
-                missing_count_per_day = list(filter(lambda x: x.date == temp_date, missing_count))
-                menu_per_day = list(filter(lambda x: x.date == temp_date, menu))
-                events_per_day = list(filter(lambda x: x.started_at.date() == temp_date, events))
-                data.append(
-                    {
-                        "date": temp_date,
-                        "visits_count": len(visits_count_per_day),
-                        "missing_count": len(missing_count_per_day),
-                        "menu": MenuCreatingSerializer(menu_per_day, many=True).data,
-                        "events": EventSerializer(events_per_day, many=True).data
-                    }
-                )
-                temp_date += timedelta(days=1)
-            return Response(data)
+        menu = Menu.objects.prefetch_related("dishes").filter(date__gte=start_date, date__lte=end_date)
+        events = Event.objects.filter(started_at__gte=start_date, started_at__lte=end_date)
+        visits_count = GroupVisit.objects.filter(status="П", date__gte=start_date, date__lte=end_date)
+        missing_count = GroupVisit.objects.filter(status="Н", date__gte=start_date, date__lte=end_date)
 
+        queryset = []
+        temp_date = start_date
+        while temp_date <= end_date:
+            visits_count_per_day = list(filter(lambda x: x.date == temp_date, visits_count))
+            missing_count_per_day = list(filter(lambda x: x.date == temp_date, missing_count))
+            menu_per_day = list(filter(lambda x: x.date == temp_date, menu))
+            events_per_day = list(filter(lambda x: x.started_at.date() == temp_date, events))
+            queryset.append(
+                {
+                    "date": temp_date,
+                    "visits_count": len(visits_count_per_day),
+                    "missing_count": len(missing_count_per_day),
+                    "menu": menu_per_day,
+                    "events": events_per_day
+                }
+            )
+            temp_date += timedelta(days=1)
+        return queryset
 
-
-
-
+    @swagger_auto_schema(
+        operation_description='Report per days for specialist',
+        manual_parameters=[openapi.Parameter("start_date", openapi.IN_QUERY,
+                                             description="Дата начала отчета в формате %Y-%m-%d",
+                                             type=openapi.TYPE_STRING),
+                           openapi.Parameter("end_date", openapi.IN_QUERY,
+                                             description="Дата окончания отчета в формате %Y-%m-%d",
+                                             type=openapi.TYPE_STRING)],
+        responses={
+            200: openapi.Response('Successful response', ReportSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        if len(queryset) == 0:
+            return Response(ExceptionSerializer(
+                {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}).data,
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(self.get_serializer(queryset, many=True).data, status=status.HTTP_200_OK)

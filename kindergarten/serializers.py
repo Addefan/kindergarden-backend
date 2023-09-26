@@ -2,16 +2,16 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from children.models import Child
-from children.serializers import ChildSerializer, NotNestedChildSerializer, NotNestedChildSimpleSerializer
+from children.serializers import NotNestedChildSimpleSerializer
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork, Group, LessonComment, GroupAbsence, OrganizedEducationalActivity, Menu, Dish
+    HomeWorkMark, Lesson, HomeWork, LessonComment, GroupAbsence, Menu, Dish
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
-    NotNestedSpecialistShortSerializer
-from users.serializers import NotNestedUserSerializer, OrganizedEducationalActivitySerializer, EducationalAreaSerializer
+    NotNestedSpecialistShortSerializer, EventWithoutUserSerializer
+from users.serializers import NotNestedUserSerializer, EducationalAreaSerializer
 
 
 class InterpretationSerializer(serializers.Serializer):
@@ -450,3 +450,11 @@ class MenuCreatingSerializer(MenuSerializer):
             Dish.objects.bulk_create(dish_objects)
 
         return menu
+
+
+class ReportSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    visits_count = serializers.IntegerField(min_value=0)
+    missing_count = serializers.IntegerField(min_value=0)
+    menu = MenuCreatingSerializer(many=True)
+    events = EventWithoutUserSerializer(many=True)
