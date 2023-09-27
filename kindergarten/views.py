@@ -51,7 +51,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
     LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
     LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer, ReportSerializer
-from kindergarten.services import get_queryset_for_report
+from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
