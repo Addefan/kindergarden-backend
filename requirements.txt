@@ -98,3 +98,5 @@ python-slugify~=8.0.1
 pytest==7.4.0
 pytest-django==4.5.2
 python-docx==0.8.11
+
+DateTimeRange~=2.1.0
