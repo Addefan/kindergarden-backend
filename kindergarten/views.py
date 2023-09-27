@@ -985,7 +985,7 @@ class ReportDownloadXLSX(views.APIView):
             sheet.column_dimensions[col_letter].width = len(header) + 10
 
         row_num = 2
-        for index, query in enumerate(queryset):
+        for index in range(len(queryset)):
             menu = queryset[index]["menu"]
             text_menu = ""
             if len(menu) > 0:
