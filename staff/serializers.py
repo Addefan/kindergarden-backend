@@ -85,9 +85,8 @@ class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="user.first_name", read_only=True)
     last_name = serializers.CharField(source="user.last_name", read_only=True)
     working_groups = serializers.SerializerMethodField("get_groups", read_only=True)
-    fam_sup_center = serializers.BooleanField(default=True)  # does he/she works in family support center
     pedagogical_certifications = serializers.SerializerMethodField("get_pedagogical_certifications", read_only=True)
-    profile_completeness = serializers.SerializerMethodField("get_profile_completeness")
+    profile_completeness = serializers.SerializerMethodField("get_profile_completeness", read_only=True)
 
     def get_groups(self, obj):
         return [group.name for group in obj.group_set.all()]
@@ -102,7 +101,7 @@ class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Specialist
-        fields = ["id", "first_name", "last_name", "fam_sup_center", "working_groups", "university_degree",
+        fields = ["id", "first_name", "last_name", "is_in_fam_sup_center", "working_groups", "university_degree",
                   "overall_exp_years_count", "kpfu_employee_page_url", "pedagogical_certifications",
                   "profile_completeness"]
 
