@@ -5,7 +5,7 @@ from django.http import Http404
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets, mixins
+from rest_framework import viewsets, mixins, views, status
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -14,8 +14,9 @@ from rest_framework.response import Response
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
 from children.permissions import ChildInfoPermissions, ApplicationPermissions, ChildPermissions
 from children.serializers import ChildSerializer, AnamnesisSerializer, BirthCertificateSerializer, \
-    MedicalDataSerializer, ApplicationSerializer, ChildRetrieveSerializer, SearchSerializer
+    MedicalDataSerializer, ApplicationSerializer, ChildRetrieveSerializer, SearchSerializer, ChildCountSerializer
 from core.defaults.pagination import DefaultPagination
+from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
 from kindergarten.models import GroupVisit
 from management.models import Holiday
@@ -240,3 +241,19 @@ class ChildSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
         }
         serializer = self.get_serializer(queryset)
         return Response(serializer.data)
+
+
+class CountChild(views.APIView):
+    permission_classes = [IsSpecialist]
+
+    @swagger_auto_schema(
+        operation_description='Get child count in kindergarten',
+        responses={
+            200: openapi.Response('Successful response', ChildCountSerializer),
+            401: openapi.Response('Invalid credentials response'),
+            403: openapi.Response('Access denied, not specialist'),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        count_child = Child.objects.count()
+        return Response(ChildCountSerializer({"child_count": count_child}).data, status=status.HTTP_200_OK)

@@ -127,3 +127,7 @@ class ChildSearchSerializer(serializers.ModelSerializer):
 class SearchSerializer(serializers.Serializer):
     children = ChildSearchSerializer(read_only=True, many=True)
     holidays = HolidaySerializer(many=True, read_only=True)
+
+
+class ChildCountSerializer(serializers.Serializer):
+    child_count = serializers.IntegerField(min_value=0)

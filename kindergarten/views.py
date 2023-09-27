@@ -928,7 +928,8 @@ class ReportView(generics.ListAPIView):
         responses={
             200: openapi.Response('Successful response', ReportSerializer),
             400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response'),
+            403: openapi.Response('Access denied, not specialist'),
         }
     )
     def get(self, request, *args, **kwargs):
@@ -958,7 +959,8 @@ class ReportDownloadXLSX(views.APIView):
         responses={
             200: openapi.Response('Successful response'),
             400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response'),
+            403: openapi.Response('Access denied, not specialist'),
         }
     )
     def get(self, request, *args, **kwargs):
