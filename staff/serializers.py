@@ -1,6 +1,9 @@
+from django.db.models import Count
+from django.forms import model_to_dict
 from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
+from staff.choices import CategoryChoices
 from staff.models import Specialist, GovernmentAchievements, Results, Feedback, PedagogicalCertification, Event
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
@@ -39,6 +42,11 @@ class PedagogicalCertificationSerializer(serializers.ModelSerializer):
         exclude = []
 
 
+class PedagogicalCertificationStatsSerializer(serializers.Serializer):
+    category = serializers.ChoiceField(choices=CategoryChoices.choices, read_only=True)
+    quantity = serializers.IntegerField(read_only=True)
+
+
 class SpecialistSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     governmentachievements_set = GovernmentAchievementsSerializer(many=True)
@@ -71,6 +79,32 @@ class SpecialistSerializer(serializers.ModelSerializer):
     class Meta:
         model = Specialist
         fields = '__all__'
+
+
+class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+    working_groups = serializers.SerializerMethodField("get_groups", read_only=True)
+    fam_sup_center = serializers.BooleanField(default=True)  # does he/she works in family support center
+    pedagogical_certifications = serializers.SerializerMethodField("get_pedagogical_certifications", read_only=True)
+    profile_completeness = serializers.SerializerMethodField("get_profile_completeness")
+
+    def get_groups(self, obj):
+        return [group.name for group in obj.group_set.all()]
+
+    def get_pedagogical_certifications(self, obj):
+        return [pc.year for pc in obj.pedagogical_certifications.all()]
+
+    def get_profile_completeness(self, obj):
+        not_null_fields = len(list(filter(lambda x: bool(x) or isinstance(x, int), model_to_dict(obj).values())))
+        fields = len(obj._meta.fields)
+        return round(not_null_fields / fields * 100, 2)
+
+    class Meta:
+        model = Specialist
+        fields = ["id", "first_name", "last_name", "fam_sup_center", "working_groups", "university_degree",
+                  "overall_exp_years_count", "kpfu_employee_page_url", "pedagogical_certifications",
+                  "profile_completeness"]
 
 
 class NotNestedSpecialistSerializer(serializers.ModelSerializer):
