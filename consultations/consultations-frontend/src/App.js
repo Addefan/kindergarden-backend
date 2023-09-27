@@ -1,11 +1,16 @@
+import {Button} from "react-bootstrap";
+
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <h1>Инициализация React подприложения</h1>
-      </header>
-    </div>
-  );
+    return (
+        <div className="App">
+            <header className="App-header">
+                <p className="text-center">Инициализация React подприложения</p>
+                <Button as="a" variant="primary">
+                    Button as link
+                </Button>
+            </header>
+        </div>
+    );
 }
 
 export default App;
