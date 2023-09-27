@@ -130,4 +130,4 @@ class SearchSerializer(serializers.Serializer):
 
 
 class ChildCountSerializer(serializers.Serializer):
-    child_count = serializers.IntegerField(min_value=0)
+    children_count = serializers.IntegerField(min_value=0)

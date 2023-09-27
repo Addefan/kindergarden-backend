@@ -941,7 +941,7 @@ class ReportView(generics.ListAPIView):
         return Response(self.get_serializer(queryset, many=True).data, status=status.HTTP_200_OK)
 
 
-class ReportDownloadXLSX(views.APIView):
+class ReportDownloadXLSXView(views.APIView):
     permission_classes = [IsSpecialist]
 
     def get_queryset(self):

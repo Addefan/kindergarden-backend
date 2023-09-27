@@ -243,7 +243,7 @@ class ChildSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
         return Response(serializer.data)
 
 
-class CountChild(views.APIView):
+class CountChildView(views.APIView):
     permission_classes = [IsSpecialist]
 
     @swagger_auto_schema(
@@ -256,4 +256,4 @@ class CountChild(views.APIView):
     )
     def get(self, request, *args, **kwargs):
         count_child = Child.objects.count()
-        return Response(ChildCountSerializer({"child_count": count_child}).data, status=status.HTTP_200_OK)
+        return Response(ChildCountSerializer({"children_count": count_child}).data, status=status.HTTP_200_OK)
