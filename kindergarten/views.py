@@ -47,6 +47,7 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
     LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
     LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer, ReportSerializer
+from kindergarten.services import is_date
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist, Event
@@ -910,11 +911,10 @@ class ReportView(generics.ListAPIView):
 
     def get_queryset(self):
         start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
-        try:
-            start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
-            end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
-        except ValueError:
+        if not is_date(start_date, "%Y-%m-%d") or not is_date(end_date, "%Y-%m-%d"):
             return []
+        start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
 
         menu = Menu.objects.prefetch_related("dishes").filter(date__gte=start_date, date__lte=end_date)
         events = Event.objects.filter(started_at__gte=start_date, started_at__lte=end_date)

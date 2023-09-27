@@ -1,3 +1,5 @@
+from datetime import datetime
+
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
     "2": [[0, 11], [11, 38], [38, 48]],
@@ -222,3 +224,11 @@ def vbmapp_interpretation_percent(points: float = 0.0, level: int = 1, digits_am
     max_points = LEVEL_POINTS[str(level)][-1][-1]
     percent = round((points * 100) / max_points, digits_amount)
     return percent
+
+
+def is_date(date: str, format: str) -> bool:
+    try:
+        res = bool(datetime.strptime(date, format))
+    except ValueError:
+        res = False
+    return res
