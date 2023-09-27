@@ -11,10 +11,10 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
     start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
     end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
 
-    menu = Menu.objects.prefetch_related("dishes").filter(date__gte=start_date, date__lte=end_date)
-    events = Event.objects.filter(started_at__gte=start_date, started_at__lte=end_date + timedelta(days=1))
-    visits_count = GroupVisit.objects.filter(status="П", date__gte=start_date, date__lte=end_date)
-    missing_count = GroupVisit.objects.filter(status="Н", date__gte=start_date, date__lte=end_date)
+    menu = Menu.objects.prefetch_related("dishes").filter(date__range=[start_date, end_date])
+    events = Event.objects.filter(started_at__range=[start_date, end_date + timedelta(days=1)])
+    visits_count = GroupVisit.objects.filter(status="П", date__range=[start_date, end_date])
+    missing_count = GroupVisit.objects.filter(status="Н", date__range=[start_date, end_date])
 
     queryset = []
     temp_date = start_date

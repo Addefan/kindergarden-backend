@@ -12,5 +12,5 @@ router.register('children_search', views.ChildSearchView, basename='children')
 
 urlpatterns = [
     path('', include(router.urls)),
-    path("childCount/", views.CountChild.as_view(), name="count_child"),
+    path("children/count/", views.CountChild.as_view(), name="count_children"),
 ]
