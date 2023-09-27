@@ -1,14 +1,15 @@
-import {Button} from "react-bootstrap";
+import MyButton from "./components/UI/button/MyButton";
 
 function App() {
     return (
         <div className="App">
-            <header className="App-header">
-                <p className="text-center">Инициализация React подприложения</p>
-                <Button as="a" variant="primary">
-                    Button as link
-                </Button>
-            </header>
+            <div className="text-center">
+                <div className="col-12">
+                    <MyButton className="center-block">
+                        Запись на консультацию
+                    </MyButton>
+                </div>
+            </div>
         </div>
     );
 }

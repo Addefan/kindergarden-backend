@@ -1,0 +1,22 @@
+.myBtnBase {
+    padding: 5px 15px;
+    color: white;
+    font-size: 14px;
+    background: transparent;
+    cursor: pointer;
+    border: 1px solid;
+    border-radius: 5px;
+}
+
+.myBtn {
+    /* Использование базового класса для стандартной кнопки */
+    composes: myBtnBase;
+    background: #285d9c;
+}
+
+.myBtnActive {
+    /* Использование базового класса для активной кнопки */
+    composes: myBtnBase;
+    border: 2px solid red;
+
+}
