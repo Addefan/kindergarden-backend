@@ -2,6 +2,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
 
+from consultations.enums import SignupType
 from staff.models import Specialist
 
 
@@ -12,5 +13,6 @@ class Consultation(models.Model):
     child_age = models.IntegerField(validators=(MinValueValidator(0), MaxValueValidator(8)))
     reason = models.TextField(blank=True, null=True)
     specialist = models.ForeignKey(Specialist, on_delete=models.CASCADE, related_name="consultations")
+    type = models.CharField(choices=SignupType.choices, max_length=31, default=SignupType.consultation)
     start_time = models.DateTimeField(blank=True, null=True)
     end_time = models.DateTimeField(blank=True, null=True)
