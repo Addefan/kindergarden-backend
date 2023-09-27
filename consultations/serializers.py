@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from consultations.models import Consultation
+from staff.models import Specialist
 
 
 class ConsultationSerializer(serializers.ModelSerializer):
@@ -8,3 +9,12 @@ class ConsultationSerializer(serializers.ModelSerializer):
         model = Consultation
         fields = ("id", "full_name", "phone_number", "email", "child_age", "reason", "specialist",
                   "start_time", "end_time",)
+
+
+class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+
+    class Meta:
+        model = Specialist
+        fields = ["first_name", "last_name",]

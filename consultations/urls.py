@@ -7,7 +7,7 @@ router = DefaultRouter(trailing_slash=True)
 
 router.register("consultations", views.ConsultationViewSet, basename="consultations")
 
-
 urlpatterns = [
     path("", include(router.urls)),
+    path("consultations/availableTimes", views.SpecialistsAvailableTimeView.as_view(), name="available_times"),
 ]
