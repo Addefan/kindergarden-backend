@@ -1,16 +1,20 @@
 from calendar import monthrange
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime
 
+import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Count, Q
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.openapi import Parameter
 from drf_yasg.utils import swagger_auto_schema
+from openpyxl.styles import Alignment
+from openpyxl.utils import get_column_letter
+from openpyxl.workbook import Workbook
 from rest_framework import views, status, viewsets, mixins, generics
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
@@ -47,10 +51,10 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
     LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
     LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer, ReportSerializer
-from kindergarten.services import is_date
+from kindergarten.services import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
-from staff.models import Specialist, Event
+from staff.models import Specialist
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
@@ -911,42 +915,15 @@ class ReportView(generics.ListAPIView):
 
     def get_queryset(self):
         start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
-        if not is_date(start_date, "%Y-%m-%d") or not is_date(end_date, "%Y-%m-%d"):
-            return []
-        start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
-        end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
-
-        menu = Menu.objects.prefetch_related("dishes").filter(date__gte=start_date, date__lte=end_date)
-        events = Event.objects.filter(started_at__gte=start_date, started_at__lte=end_date)
-        visits_count = GroupVisit.objects.filter(status="П", date__gte=start_date, date__lte=end_date)
-        missing_count = GroupVisit.objects.filter(status="Н", date__gte=start_date, date__lte=end_date)
-
-        queryset = []
-        temp_date = start_date
-        while temp_date <= end_date:
-            visits_count_per_day = list(filter(lambda x: x.date == temp_date, visits_count))
-            missing_count_per_day = list(filter(lambda x: x.date == temp_date, missing_count))
-            menu_per_day = list(filter(lambda x: x.date == temp_date, menu))
-            events_per_day = list(filter(lambda x: x.started_at.date() == temp_date, events))
-            queryset.append(
-                {
-                    "date": temp_date,
-                    "visits_count": len(visits_count_per_day),
-                    "missing_count": len(missing_count_per_day),
-                    "menu": menu_per_day,
-                    "events": events_per_day
-                }
-            )
-            temp_date += timedelta(days=1)
-        return queryset
+        return get_queryset_for_report(start_date, end_date)
 
     @swagger_auto_schema(
         operation_description='Report per days for specialist',
         manual_parameters=[openapi.Parameter("start_date", openapi.IN_QUERY,
-                                             description="Дата начала отчета в формате %Y-%m-%d",
+                                             description="Дата начала отчета в формате YYYY-MM-DD",
                                              type=openapi.TYPE_STRING),
                            openapi.Parameter("end_date", openapi.IN_QUERY,
-                                             description="Дата окончания отчета в формате %Y-%m-%d",
+                                             description="Дата окончания отчета в формате YYYY-MM-DD",
                                              type=openapi.TYPE_STRING)],
         responses={
             200: openapi.Response('Successful response', ReportSerializer),
@@ -961,3 +938,76 @@ class ReportView(generics.ListAPIView):
                 {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}).data,
                             status=status.HTTP_400_BAD_REQUEST)
         return Response(self.get_serializer(queryset, many=True).data, status=status.HTTP_200_OK)
+
+
+class ReportDownloadXLSX(views.APIView):
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
+        return get_queryset_for_report(start_date, end_date)
+
+    @swagger_auto_schema(
+        operation_description='Download report per day in .xlsx',
+        manual_parameters=[openapi.Parameter("start_date", openapi.IN_QUERY,
+                                             description="Дата начала отчета в формате YYYY-MM-DD",
+                                             type=openapi.TYPE_STRING),
+                           openapi.Parameter("end_date", openapi.IN_QUERY,
+                                             description="Дата окончания отчета в формате YYYY-MM-DD",
+                                             type=openapi.TYPE_STRING)],
+        responses={
+            200: openapi.Response('Successful response'),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        if len(queryset) == 0:
+            return Response(ExceptionSerializer(
+                {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}).data,
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        start_date, end_date = request.GET.get("start_date", ""), request.GET.get("end_date", "")
+        response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        response["Content-Disposition"] = f"attachment; filename=report_{start_date}_{end_date}.xlsx"
+
+        workbook = Workbook()
+        sheet = workbook.active
+        headers = ["Дата", "Присутствующие", "Отсутствующие по болезни и другим причинам", "Меню на определенную дату",
+                   "Запланированные мероприятия"]
+        for col_num, header in enumerate(headers, 1):
+            cell = sheet.cell(row=1, column=col_num, value=header)
+            cell.alignment = Alignment(horizontal="center")
+            col_letter = get_column_letter(col_num)
+            sheet.column_dimensions[col_letter].width = len(header) + 10
+
+        row_num = 2
+        for index, query in enumerate(queryset):
+            menu = queryset[index]["menu"]
+            text_menu = ""
+            if len(menu) > 0:
+                dishes = menu[0].dishes.all()
+                for dish in dishes:
+                    text_menu += f"{dish.name}\n"
+
+            events = queryset[index]["events"]
+            text_events = ""
+            for event in events:
+                event_datetime = event.started_at.astimezone(pytz.timezone("Europe/Moscow"))
+                text_events += f"{datetime.strftime(event_datetime, '%H:%M')} - {event.title}\n"
+
+            sheet.cell(row=row_num, column=1, value=datetime.strftime(queryset[index]["date"], "%d.%m.%Y"))
+            sheet.cell(row=row_num, column=2, value=queryset[index]["visits_count"])
+            sheet.cell(row=row_num, column=3, value=queryset[index]["missing_count"])
+            menu_cell = sheet.cell(row=row_num, column=4, value=text_menu)
+            menu_cell.alignment = Alignment(wrapText=True)
+            events_cell = sheet.cell(row=row_num, column=5, value=text_events)
+            events_cell.alignment = Alignment(wrapText=True)
+
+            row_num += 1
+
+        workbook.save(response)
+
+        return response
+

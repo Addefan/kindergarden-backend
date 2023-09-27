@@ -36,4 +36,5 @@ urlpatterns = [
     path('lesson/<int:pk>/educational_activities/',
          views.LessonViewSet.as_view({'get': 'get_educational_activities', 'post': 'post_educational_activities'})),
     path("report/", views.ReportView.as_view(), name="report_by_days"),
+    path("report/download/", views.ReportDownloadXLSX.as_view(), name="download_report"),
 ]
