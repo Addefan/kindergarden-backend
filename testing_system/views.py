@@ -460,14 +460,12 @@ class DiagnosticsListAPIView(ListAPIView):
 
 class SubjectAreasView(View):
     def get(self, request):
-        tests = Test.objects.all()
-        context = {'tests': tests}
-
         child_id = request.session.get('child_id')
 
-        test_urls = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
-                      'test_name': test.name} for test in tests]
-        context['test_urls'] = test_urls
+        tests = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
+                      'test_name': test.name} for test in Test.objects.all()]
+
+        context = {'tests': tests}
 
         return render(request, 'testing_system/subject_areas.html', context)
 
