@@ -14,7 +14,10 @@ class TestForm(forms.ModelForm):
         self.label_suffix = ""
         self.fields["slug"].required = False
         for attr, value in self.fields.items():
-            self.fields[attr].widget.attrs.update({"class": "form-control", "placeholder": "placeholder"})
+            if attr == "is_main":
+                self.fields[attr].widget.attrs.update({"class": "form-check-input"})
+            else:
+                self.fields[attr].widget.attrs.update({"class": "form-control", "placeholder": "placeholder"})
 
     def save(self, *args, **kwargs):
         self.instance.author = self.initial["author"]
@@ -25,7 +28,7 @@ class TestForm(forms.ModelForm):
 
     class Meta:
         model = Test
-        fields = ("name", "description", "slug",)
+        fields = ("name", "description", "slug", "is_main", )
 
 
 class SessionForm(forms.ModelForm):
