@@ -21,11 +21,10 @@ function App() {
                         Запись на консультацию
                     </MyButton>
                     <MyModal title={"Заявление на консультацию"}
-                             show={showModalForm}
                              handleClose={closeModal}
-                             handleConfirm={confirmModal}
+                             show={showModalForm}
                     >
-                        <FormCreateConsultation/>
+                        <FormCreateConsultation handleConfirm={confirmModal}/>
                     </MyModal>
                 </div>
             </div>

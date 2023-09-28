@@ -2,7 +2,7 @@ import React, {useState} from "react";
 import Modal from 'react-bootstrap/Modal';
 import MyButton from "../button/MyButton";
 import {Form} from "react-bootstrap";
-const MyModal = ({title, show, handleClose, handleConfirm, children}) => {
+const MyModal = ({title, show, handleClose, children}) => {
 
     const closeFunction = () => handleClose(false);
     return (
@@ -16,14 +16,6 @@ const MyModal = ({title, show, handleClose, handleConfirm, children}) => {
             <Modal.Body>
                 {children}
             </Modal.Body>
-            <Modal.Footer>
-                <MyButton onClick={() => handleClose(false)}>
-                    Закрыть
-                </MyButton>
-                <MyButton onClick={() => handleConfirm()}>
-                    Отправить
-                </MyButton>
-            </Modal.Footer>
         </Modal>
     )
 }

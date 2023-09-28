@@ -1,7 +1,8 @@
 import React from "react";
 import {Col, Container, Form, Row} from "react-bootstrap";
+import MyButton from "./UI/button/MyButton";
 
-const FormCreateConsultation = () => {
+const FormCreateConsultation = ({handleConfirm}) => {
     return (
         <div>
             <Container>
@@ -57,6 +58,17 @@ const FormCreateConsultation = () => {
                                 <Form.Control as="textarea" rows={5}/>
                             </Form.Group>
                         </Col>
+                    </Row>
+                    <Row className="mt-3">
+                            <Col>
+                                <p className="small">Нажимая кнопку отправить, вы соглашаетесь с
+                                    <a href={""}> условиями на обработку персональных данных</a></p>
+                            </Col>
+                            <Col className="d-flex align-items-center justify-content-end">
+                                <MyButton className="w-75 float-end">
+                                    Отправить
+                                </MyButton>
+                            </Col>
                     </Row>
                 </Form>
             </Container>
