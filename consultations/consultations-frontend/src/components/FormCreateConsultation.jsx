@@ -1,0 +1,66 @@
+import React from "react";
+import {Col, Container, Form, Row} from "react-bootstrap";
+
+const FormCreateConsultation = () => {
+    return (
+        <div>
+            <Container>
+                <Form>
+                    <Row>
+                        <Col>
+                            <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
+                                <Form.Label>Фамилия, Имя, Отчество</Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Введите ФИО"
+                                    autoFocus
+                                />
+                            </Form.Group>
+                        </Col>
+                        <Col>
+                            <Form.Group
+                                className="mb-3"
+                                controlId="exampleForm.ControlTextarea1"
+                            >
+                                <Form.Label>Контактный телефон</Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Введине номер"
+                                />
+                            </Form.Group>
+                        </Col>
+                    </Row>
+                    <Row>
+                        <Col>
+                            <Form.Group>
+                                <Form.Label>Электронная почта</Form.Label>
+                                <Form.Control
+                                    type="email"
+                                    placeholder="name@example.com"
+                                />
+                            </Form.Group>
+                        </Col>
+                        <Col>
+                            <Form.Group>
+                                <Form.Label>Возраст ребенка</Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Введите возраст ребенка"
+                                />
+                            </Form.Group>
+                        </Col>
+                    </Row>
+                    <Row className="mt-3">
+                        <Col>
+                            <Form.Group>
+                                <Form.Label>Причина обращения</Form.Label>
+                                <Form.Control as="textarea" rows={5}/>
+                            </Form.Group>
+                        </Col>
+                    </Row>
+                </Form>
+            </Container>
+        </div>
+    )
+}
+export default FormCreateConsultation
