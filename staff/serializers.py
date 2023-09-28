@@ -3,6 +3,8 @@ import operator
 from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
+from staff.choices import CategoryChoices
+from staff.fields import CategoryChoiceField
 from staff.models import Specialist, GovernmentAchievements, Results, Feedback, PedagogicalCertification
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
@@ -36,7 +38,7 @@ class ResultsSerializer(serializers.ModelSerializer):
 
 
 class PedagogicalCertificationSerializer(serializers.ModelSerializer):
-    category = serializers.CharField(source="get_category_display")
+    category = CategoryChoiceField(choices=CategoryChoices)
 
     class Meta:
         model = PedagogicalCertification
