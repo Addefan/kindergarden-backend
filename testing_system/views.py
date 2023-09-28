@@ -462,10 +462,12 @@ class SubjectAreasView(View):
     def get(self, request):
         child_id = request.session.get('child_id')
 
-        tests = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
-                      'test_name': test.name} for test in Test.objects.all()]
+        tests = Test.objects.filter(is_main=True)
 
-        context = {'tests': tests}
+        tests_data = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
+                       'test_name': test.name} for test in tests]
+
+        context = {'tests': tests_data}
 
         return render(request, 'testing_system/subject_areas.html', context)
 
