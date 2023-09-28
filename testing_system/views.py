@@ -472,8 +472,8 @@ class SubjectAreasView(View):
         return render(request, 'testing_system/subject_areas.html', context)
 
 
-def years(request):
-    return render(request, 'testing_system/years.html')
+def external(request):
+    return render(request, 'testing_system/external.html')
 
 
 def external_child(request):

@@ -1,15 +1,13 @@
-{% extends "testing_system/base.html" %}
 {% load testing_system %}
 {% load static %}
 
 {% block styles %}
-{{ block.super }}
-<link rel="stylesheet" href="{% static 'testing_system/css/years.css' %}?">
+<link rel="stylesheet" href="{% static 'testing_system/css/external.css' %}?">
 {% endblock %}
 
 {% block body %}
 <div class="list-container container-fluid px-2 mx-auto my-3">
-    <h1>Выбор возрастной категории</h1>
+    <h1>Выберите возрастную категорию ребенка</h1>
     <div class="container">
         <a href="{% url 'external_child' %}" class="url-t">
             <div class="square">

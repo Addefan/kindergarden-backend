@@ -14,7 +14,7 @@ BREADCRUMBS_TRANSLATION: dict[str, str] = {
     "import": "Импортировать",
     "results": "Результаты",
     "start": "Начать",
-    "years": "Возраст",
+    "external": "Возраст",
     "subject_areas": "Области",
     "external_child": "Внешний пользователь",
 }
