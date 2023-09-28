@@ -477,13 +477,12 @@ def external(request):
 
 
 def external_child(request):
+    form = ChildForm()
     if request.method == 'POST':
         form = ChildForm(request.POST)
         if form.is_valid():
             child = form.save()
             request.session['child_id'] = child.id
             return redirect('subject_areas')
-    else:
-        form = ChildForm()
 
     return render(request, 'testing_system/external_child.html', {'form': form})

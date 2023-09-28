@@ -1,9 +1,11 @@
-{% extends 'testing_system/base.html' %}
 {% load static %}
 
 {% block styles %}
-{{ block.super }}
-<link rel="stylesheet" href="{% static 'testing_system/css/external_child.css' %}">
+        <link rel="stylesheet" href="{% static 'app/dist/css/bootstrap.min.css' %}?">
+        <link rel="stylesheet" href="{% static 'testing_system/css/base.css' %}?">
+        <link rel="stylesheet" href="{% static 'testing_system/css/font-awesome-4.7.0/css/font-awesome.min.css' %}">
+        <link rel="stylesheet" href="{% static 'testing_system/css/bootstrap-select.min.css' %}">
+        <link rel="stylesheet" href="{% static 'testing_system/css/external_child.css' %}">
 {% endblock %}
 
 {% block body %}
