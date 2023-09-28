@@ -36,6 +36,8 @@ class ResultsSerializer(serializers.ModelSerializer):
 
 
 class PedagogicalCertificationSerializer(serializers.ModelSerializer):
+    category = serializers.CharField(source="get_category_display")
+
     class Meta:
         model = PedagogicalCertification
         exclude = []
