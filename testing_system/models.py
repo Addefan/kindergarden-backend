@@ -35,7 +35,7 @@ class Test(models.Model):
     author = models.ForeignKey("users.BaseUser", on_delete=models.CASCADE, verbose_name="Автор")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата изменения")
-    is_main = models.BooleanField(null=True, verbose_name="Основной тест")
+    is_main = models.BooleanField(default=False, verbose_name="Основной тест")
 
     class Meta:
         verbose_name = "Тест"
