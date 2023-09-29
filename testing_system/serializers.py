@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from children.models import Child
 from testing_system.fields import SessionListField
-from testing_system.models import Test, InterpretationRanges, Question, Variant
+from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -86,3 +86,9 @@ class SessionListAggregatedByChildSerializer(serializers.Serializer):
     results = SessionListField()
 
 
+class RadarChartSerializer(serializers.ModelSerializer):
+    test_name = serializers.CharField(source="test.name")
+
+    class Meta:
+        model = Session
+        fields = ["test_name", "started_at", "score_count",]

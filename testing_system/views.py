@@ -34,7 +34,7 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer
+    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer, RadarChartSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -484,3 +484,12 @@ def external_child(request):
             return redirect('subject_areas')
 
     return render(request, 'testing_system/external_child.html', {'form': form})
+
+
+class RadarChartView(viewsets.ModelViewSet):
+    serializer_class = RadarChartSerializer
+    http_method_names = ["get"]
+
+    def get_queryset(self):
+        return Session.objects.filter(child_id=1).select_related("test")\
+            .filter(test__is_main=True).filter(started_at__month__in=[5, 9, 12]).all()
