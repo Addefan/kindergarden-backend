@@ -28,6 +28,7 @@ from children.forms import ChildForm
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
     SessionListAggregatedByChildFilter, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
+from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
 from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
@@ -503,8 +504,9 @@ class RadarChartView(ChildIdChecker, GenericAPIView):
     def get_queryset(self):
         child_id = self.check_child_id()
 
+        # add 'Q(started_at__month__in=[5, 9, 12]' if it's the only needed months
         queryset = Session.objects.filter(
-            Q(child_id=child_id) & Q(test__is_main=True) & Q(started_at__month__in=[5, 9, 12])
+            Q(child_id=child_id) & Q(test__is_main=True)
         ).select_related("test").order_by("test__name", "-started_at")
 
         return queryset
@@ -515,13 +517,12 @@ class RadarChartView(ChildIdChecker, GenericAPIView):
         splitted_sessions = {}
         for session in queryset:
             serialized_session = self.get_serializer_class()(session)
-            if session.test.name not in splitted_sessions:
-                splitted_sessions[session.test.name] = {}
-                splitted_sessions[session.test.name][session.started_at.month] = [serialized_session.data]
-            else:
-                if session.started_at.month not in splitted_sessions[session.test.name]:
-                    splitted_sessions[session.test.name][session.started_at.month] = [serialized_session.data]
-                else:
-                    splitted_sessions[session.test.name][session.started_at.month].append(serialized_session.data)
+
+            name = session.test.name
+            month = months_generalization[session.started_at.month]  # getting month generalization (one of three)
+
+            splitted_sessions.setdefault(name, {})
+            splitted_sessions[name].setdefault(month, [])
+            splitted_sessions[name][month].append(serialized_session.data)
 
         return Response(splitted_sessions)
