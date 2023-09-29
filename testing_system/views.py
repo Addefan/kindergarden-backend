@@ -462,16 +462,19 @@ class SubjectAreasView(View):
     def get(self, request):
         child_id = request.session.get('child_id')
 
-        tests = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
-                      'test_name': test.name} for test in Test.objects.all()]
+        tests = Test.objects.filter(is_main=True)
 
-        context = {'tests': tests}
+        tests_data = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
+                       'test_name': test.name} for test in tests]
+
+        context = {'tests': tests_data}
 
         return render(request, 'testing_system/subject_areas.html', context)
 
 
 def external(request):
-    return render(request, 'testing_system/external.html')
+    age_ranges = ["1-3 года", "3-4 года", "4-5 лет", "5-6 лет", "6-7 лет"]
+    return render(request, 'testing_system/external.html', {'age_ranges': age_ranges})
 
 
 def external_child(request):
