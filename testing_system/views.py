@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
-from django.http import QueryDict, HttpResponse, HttpResponseRedirect
+from django.http import QueryDict, HttpResponse, HttpResponseRedirect, Http404
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -26,7 +26,7 @@ from rest_framework.response import Response
 from children.models import Child
 from children.forms import ChildForm
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
-    SessionListAggregatedByChildFilter
+    SessionListAggregatedByChildFilter, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
@@ -388,16 +388,26 @@ class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
         return Test.objects.only("name").get_test_with_sessions(child_id=self.request.GET.get("child_id"))
 
 
-class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
-    serializer_class = TestListSerializer
-    filter_backends = (TestChildFilter,)
-
-    def get_queryset(self):
+class ChildIdChecker:
+    def check_child_id(self):
         child_id = self.request.query_params.get("child_id", None)
         if not child_id:
             raise ValidationError({"child_id": "query parameter is required"})
         elif not Child.objects.filter(id=child_id).exists():
             raise ValidationError({"child_id": f"no child with id={child_id}"})
+
+        return child_id
+
+    def filter_queryset(self, queryset):
+        return self.get_queryset()
+
+
+class TestViewSet(ChildIdChecker, mixins.ListModelMixin, viewsets.GenericViewSet):
+    serializer_class = TestListSerializer
+    filter_backends = (TestChildFilter,)
+
+    def get_queryset(self):
+        child_id = self.check_child_id()
 
         passed_tests = Session.objects.filter(child_id=child_id).values_list("test_id", flat=True).distinct()
         return Test.objects.annotate(is_passed=Case(When(id__in=passed_tests, then=True), default=False)).all()
@@ -486,10 +496,13 @@ def external_child(request):
     return render(request, 'testing_system/external_child.html', {'form': form})
 
 
-class RadarChartView(viewsets.ModelViewSet):
+class RadarChartView(ChildIdChecker, viewsets.ModelViewSet):
     serializer_class = RadarChartSerializer
     http_method_names = ["get"]
+    filter_backends = [RadarChartChildFilter]
 
     def get_queryset(self):
-        return Session.objects.filter(child_id=1).select_related("test")\
+        child_id = self.check_child_id()
+
+        return Session.objects.filter(child_id=child_id).select_related("test")\
             .filter(test__is_main=True).filter(started_at__month__in=[5, 9, 12]).all()

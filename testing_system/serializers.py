@@ -91,4 +91,4 @@ class RadarChartSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Session
-        fields = ["test_name", "started_at", "score_count",]
+        fields = ["test_name", "started_at", "score_count"]
