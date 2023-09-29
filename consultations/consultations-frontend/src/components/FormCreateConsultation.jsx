@@ -37,7 +37,7 @@ const FormCreateConsultation = ({handleConfirm}) => {
                                 <Form.Label>Электронная почта</Form.Label>
                                 <Form.Control
                                     type="email"
-                                    placeholder="name@example.com"
+                                    placeholder="Введите почту"
                                 />
                             </Form.Group>
                         </Col>
@@ -55,7 +55,9 @@ const FormCreateConsultation = ({handleConfirm}) => {
                         <Col>
                             <Form.Group>
                                 <Form.Label>Причина обращения</Form.Label>
-                                <Form.Control as="textarea" rows={5}/>
+                                <Form.Control as="textarea"
+                                              placeholder="Введите причину обращения"
+                                              rows={5}/>
                             </Form.Group>
                         </Col>
                     </Row>
@@ -65,7 +67,7 @@ const FormCreateConsultation = ({handleConfirm}) => {
                                     <a href={""}> условиями на обработку персональных данных</a></p>
                             </Col>
                             <Col className="d-flex align-items-center justify-content-end">
-                                <MyButton className="w-75 float-end">
+                                <MyButton type="button" className="w-75 float-end" onClick={() => handleConfirm()}>
                                     Отправить
                                 </MyButton>
                             </Col>
