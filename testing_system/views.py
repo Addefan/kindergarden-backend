@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Case, When
+from django.db.models import QuerySet, Case, When, Q
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse, HttpResponseRedirect, Http404
 from django.shortcuts import get_object_or_404, render
@@ -496,16 +496,32 @@ def external_child(request):
     return render(request, 'testing_system/external_child.html', {'form': form})
 
 
-class RadarChartView(ChildIdChecker, viewsets.ModelViewSet):
+class RadarChartView(ChildIdChecker, GenericAPIView):
     serializer_class = RadarChartSerializer
-    http_method_names = ["get"]
     filter_backends = [RadarChartChildFilter]
 
     def get_queryset(self):
         child_id = self.check_child_id()
 
-        queryset = Session.objects.filter(child_id=child_id).select_related("test")\
-            .filter(test__is_main=True).filter(started_at__month__in=[5, 9, 12])\
-            .order_by("test__name", "-started_at")
+        queryset = Session.objects.filter(
+            Q(child_id=child_id) & Q(test__is_main=True) & Q(started_at__month__in=[5, 9, 12])
+        ).select_related("test").order_by("test__name", "-started_at")
 
         return queryset
+    
+    def get(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+
+        splitted_sessions = {}
+        for session in queryset:
+            serialized_session = self.get_serializer_class()(session)
+            if session.test.name not in splitted_sessions:
+                splitted_sessions[session.test.name] = {}
+                splitted_sessions[session.test.name][session.started_at.month] = [serialized_session.data]
+            else:
+                if session.started_at.month not in splitted_sessions[session.test.name]:
+                    splitted_sessions[session.test.name][session.started_at.month] = [serialized_session.data]
+                else:
+                    splitted_sessions[session.test.name][session.started_at.month].append(serialized_session.data)
+
+        return Response(splitted_sessions)

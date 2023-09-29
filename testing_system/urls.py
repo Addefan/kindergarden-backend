@@ -52,7 +52,7 @@ urlpatterns = [
     path('download-answers/<int:test_id>/', download_test_answers, name='download_answers'),
     path("results/", TestResultsView.as_view(), name="tests_results"),
     path("api/sessions/", SessionListAggregatedByChildAPIView.as_view(), name="session_list_aggregated_by_child"),
-    path("api/radarChart/", RadarChartView.as_view({"get": "list"}), name="child_radar_chart"),
+    path("api/radarChart/", RadarChartView.as_view(), name="child_radar_chart"),
     path("api/diagnostics/", DiagnosticsListAPIView.as_view(), name="diagnostics_list"),
     path("api/", include(test_router.urls)),
     path("external/", external, name="external"),
