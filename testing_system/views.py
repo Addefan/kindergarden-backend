@@ -473,7 +473,8 @@ class SubjectAreasView(View):
 
 
 def external(request):
-    return render(request, 'testing_system/external.html')
+    age_ranges = ["1-3 года", "3-4 года", "4-5 лет", "5-6 лет", "6-7 лет"]
+    return render(request, 'testing_system/external.html', {'age_ranges': age_ranges})
 
 
 def external_child(request):
