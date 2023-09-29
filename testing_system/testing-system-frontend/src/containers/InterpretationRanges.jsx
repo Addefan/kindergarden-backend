@@ -119,7 +119,10 @@ export const InterpretationRanges = () => {
                                   )
                                   dispatch(setResults(updatedRanges))
                                 }}>
-                          <Pencil/>
+                          <div className="w-custom">
+                            <span className="me-2">Изменить</span>
+                            <Pencil/>
+                          </div>
                         </Button>
                       }
                       {range.isEditing &&
@@ -149,7 +152,10 @@ export const InterpretationRanges = () => {
                                     dispatch(editRange(updatedRange))
                                   }
                                 }}}>
-                          <Check/>
+                          <div className="w-custom">
+                            <span className="me-1">Сохранить</span>
+                            <Check/> {/* Измените размер по вашему усмотрению */}
+                          </div>
                         </Button>
                       }
                     </Col>
