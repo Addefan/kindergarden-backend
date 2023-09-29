@@ -87,8 +87,9 @@ class SessionListAggregatedByChildSerializer(serializers.Serializer):
 
 
 class RadarChartSerializer(serializers.ModelSerializer):
+    test_id = serializers.IntegerField(source="test.id")
     test_name = serializers.CharField(source="test.name")
 
     class Meta:
         model = Session
-        fields = ["test_name", "started_at", "score_count"]
+        fields = ["id", "test_id", "test_name", "started_at", "score_count"]

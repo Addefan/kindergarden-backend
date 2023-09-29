@@ -399,7 +399,7 @@ class ChildIdChecker:
         return child_id
 
     def filter_queryset(self, queryset):
-        return self.get_queryset()
+        return queryset
 
 
 class TestViewSet(ChildIdChecker, mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -504,5 +504,8 @@ class RadarChartView(ChildIdChecker, viewsets.ModelViewSet):
     def get_queryset(self):
         child_id = self.check_child_id()
 
-        return Session.objects.filter(child_id=child_id).select_related("test")\
-            .filter(test__is_main=True).filter(started_at__month__in=[5, 9, 12]).all()
+        queryset = Session.objects.filter(child_id=child_id).select_related("test")\
+            .filter(test__is_main=True).filter(started_at__month__in=[5, 9, 12])\
+            .order_by("test__name", "-started_at")
+
+        return queryset
