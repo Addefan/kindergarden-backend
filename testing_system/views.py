@@ -7,12 +7,12 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
-from django.http import QueryDict, HttpResponse
+from django.http import QueryDict, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
-from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView
+from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
 from django_filters import rest_framework
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
@@ -24,6 +24,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from children.models import Child
+from children.forms import ChildForm
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
     SessionListAggregatedByChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
@@ -111,6 +112,11 @@ class TestListView(LoginRequiredMixin, IsNotParentTestMixin, TestFilterOrderingM
         }
 
 
+class TestDeleteView(TestMixin, DeleteView):
+    def get_success_url(self):
+        return reverse("test_list")
+
+
 class SessionListView(LoginRequiredMixin, IsNotParentTestMixin, SessionFilterOrderingMixin,
                       DynamicFieldsMixin, PaginationMixin, ListView):
     context_object_name = "sessions"
@@ -186,7 +192,7 @@ class SessionCreateView(CreateView):
 
         child_id = self.request.GET.get("child_id")
         if not child_id:
-            additional_context |= {"child_id_error": "Данные о ребенке не были переданы (параметр 'child_id')",}
+            additional_context |= {"child_id_error": "Данные о ребенке не были переданы (параметр 'child_id')", }
         else:
             full_test_info = Test.objects.get_test_with_full_info_by_hash(test_hash=self.kwargs["uuid"])
             child = Child.objects.filter(pk=child_id).first() if not child else child
@@ -405,22 +411,22 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     Returns a list of all sessions aggregated by children.
     Example:
          [
-         {
+          {
             "id": 1,
             "full_name": "bulat sabirov",
             "results": {
                 "a": {"score": 20, "result": "b", "date": <datetime>},
                 "c": {"score": 10, "result": "d", "date": <datetime>}
             }
-         },
-        {
+          },
+          {
             "id": 2,
             "full_name": "at sabi",
             "results": [
                 "f": {"score": 16, "result": "g", "date": <datetime>},
                 "t": {"score": 14, "result": "x", "date": <datetime>}
             }
-         }
+          }
          ]
     """
     serializer_class = SessionListAggregatedByChildSerializer
@@ -428,7 +434,7 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
     filterset_class = SessionListAggregatedByChildFilter
 
     def get_queryset(self):
-        return Child.objects.prefetch_related("session_set")\
+        return Child.objects.prefetch_related("session_set") \
             .prefetch_related("session_set__test")
 
     def list(self, request, *args, **kwargs):
@@ -450,3 +456,34 @@ class DiagnosticsListAPIView(ListAPIView):
     """
     queryset = Test.objects.order_by("name")
     serializer_class = TestSerializer
+
+
+class SubjectAreasView(View):
+    def get(self, request):
+        child_id = request.session.get('child_id')
+
+        tests = Test.objects.filter(is_main=True)
+
+        tests_data = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
+                       'test_name': test.name} for test in tests]
+
+        context = {'tests': tests_data}
+
+        return render(request, 'testing_system/subject_areas.html', context)
+
+
+def external(request):
+    age_ranges = ["1-3 года", "3-4 года", "4-5 лет", "5-6 лет", "6-7 лет"]
+    return render(request, 'testing_system/external.html', {'age_ranges': age_ranges})
+
+
+def external_child(request):
+    form = ChildForm()
+    if request.method == 'POST':
+        form = ChildForm(request.POST)
+        if form.is_valid():
+            child = form.save()
+            request.session['child_id'] = child.id
+            return redirect('subject_areas')
+
+    return render(request, 'testing_system/external_child.html', {'form': form})

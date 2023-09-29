@@ -77,7 +77,7 @@ class TestListSerializer(TestSerializer):
     is_passed = serializers.BooleanField(read_only=True)
 
     class Meta(TestSerializer.Meta):
-        fields = ["name", "hash", "description", "is_passed"]
+        fields = ["name", "hash", "description", "is_passed", "is_main"]
 
 
 class SessionListAggregatedByChildSerializer(serializers.Serializer):

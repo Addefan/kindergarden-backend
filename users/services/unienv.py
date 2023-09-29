@@ -4,6 +4,8 @@ from django.conf import settings
 from django.contrib.auth import login
 from django.urls import reverse
 
+from staff.models import Specialist
+from users.enums import BaseUserRole
 from users.models import BaseUser
 
 
@@ -42,9 +44,10 @@ def login_with_unienv_user_profile(request, unienv_user_profile: dict) -> None:
     last_name = unienv_user_profile.get("last_name")
     middle_name = unienv_user_profile.get("middle_name")
     email = unienv_user_profile.get("email")
+    kpfu_employee_page_url = unienv_user_profile.get("kpfu_employee_page_url")
 
     if role != "student":
-        user, _ = BaseUser.objects.get_or_create(
+        user, is_created = BaseUser.objects.get_or_create(
             email=email,
             defaults={
                 'first_name': first_name,
@@ -52,4 +55,11 @@ def login_with_unienv_user_profile(request, unienv_user_profile: dict) -> None:
                 'patronymic': middle_name,
                 'role': role,
             })
+
+        if role == BaseUserRole.SPECIALIST:
+            Specialist.objects.update_or_create(user=user,
+                                                defaults={
+                                                    "kpfu_employee_page_url": kpfu_employee_page_url
+                                                })
+
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
