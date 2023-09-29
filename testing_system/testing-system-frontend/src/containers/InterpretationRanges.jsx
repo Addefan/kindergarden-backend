@@ -11,6 +11,7 @@ import {
   selectRanges,
   setResults
 } from "../store/ranges.js";
+import checkRangesIntersection from "../utils/checkRangesIntersection.js";
 
 export const InterpretationRanges = () => {
   const dispatch = useDispatch();
@@ -39,7 +40,6 @@ export const InterpretationRanges = () => {
   }
 
   return (
-    <>
       <Container className="d-flex flex-column align-items-center mb-5 mt-5">
         <Card className="d-flex flex-column p-sm-3 gap-2 w-100">
           {!isLoading && <>
@@ -132,7 +132,8 @@ export const InterpretationRanges = () => {
                                 onClick={() => {
                                   if (range.score_from
                                       && range.score_to
-                                      && range.interpretation_text)
+                                      && range.interpretation_text
+                                      && checkRangesIntersection(range.score_from, range.score_to, ranges))
                                   {
                                   const updatedRange = {...range, isEditing: false};
                                   const updatedRanges = ranges.map(r =>
@@ -185,6 +186,5 @@ export const InterpretationRanges = () => {
           {isLoading && <h3>Загрузка...</h3>}
         </Card>
       </Container>
-    </>
   )
 }
