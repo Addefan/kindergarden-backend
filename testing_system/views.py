@@ -20,8 +20,10 @@ from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
+from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from children.models import Child
 from children.forms import ChildForm
@@ -34,7 +36,8 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer
+    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer, \
+    SessionDetailsAggregatedByChildSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -406,7 +409,7 @@ class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         return self.get_queryset()
 
 
-class SessionListAggregatedByChildAPIView(ListAPIView):
+class SessionAggregatedByChildAPIView(ListAPIView):
     """
     Returns a list of all sessions aggregated by children.
     Example:
@@ -429,11 +432,21 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
           }
          ]
     """
-    serializer_class = SessionListAggregatedByChildSerializer
     filter_backends = (rest_framework.DjangoFilterBackend,)
     filterset_class = SessionListAggregatedByChildFilter
 
+    def get_serializer_class(self):
+        if self.request.GET.get("diagnostics"):
+            return SessionDetailsAggregatedByChildSerializer
+        return SessionListAggregatedByChildSerializer
+
     def get_queryset(self):
+        if self.request.GET.get("diagnostics"):
+            return Child.objects.prefetch_related("session_set").prefetch_related(
+                "session_set__answer_set").prefetch_related("session_set__answer_set__answervariant_set"). \
+                prefetch_related("session_set__answer_set__variant_set"). \
+                prefetch_related("session_set__answer_set__variant_set__question_set")
+
         return Child.objects.prefetch_related("session_set") \
             .prefetch_related("session_set__test")
 
@@ -445,7 +458,11 @@ class SessionListAggregatedByChildAPIView(ListAPIView):
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        queryset = queryset.fetch_sessions_aggregated_by_children()
+        if self.request.GET.get("diagnostics"):
+            queryset = queryset.fetch_session_details_aggregated_by_children(self.request.GET.get("diagnostics"))
+        else:
+            queryset = queryset.fetch_sessions_aggregated_by_children()
+
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
@@ -463,7 +480,7 @@ class SubjectAreasView(View):
         child_id = request.session.get('child_id')
 
         tests = [{'url': reverse('session_create', kwargs={'uuid': test.hash}) + f'?child_id={child_id}',
-                      'test_name': test.name} for test in Test.objects.all()]
+                  'test_name': test.name} for test in Test.objects.all()]
 
         context = {'tests': tests}
 

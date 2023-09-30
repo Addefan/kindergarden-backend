@@ -124,7 +124,6 @@ class AuthTokenCheckFilter(BaseFilterBackend):
 class SessionListAggregatedByChildFilter(filters.FilterSet):
     group = NumberFilter(field_name="group_id")
     child = NumberFilter(field_name="id")
-    diagnostics = NumberFilter(field_name="session__test_id")
 
     class Meta:
-        fields = ["group", "child", "diagnostics"]
+        fields = ["group", "child"]
