@@ -389,7 +389,7 @@ class TestResultsView(LoginRequiredMixin, IsChildParentTestMixin, ListView):
         return Test.objects.only("name").get_test_with_sessions(child_id=self.request.GET.get("child_id"))
 
 
-class ChildIdChecker:
+class ChildIdParamCheckingMixin:
     def check_child_id(self):
         child_id = self.request.query_params.get("child_id", None)
         if not child_id:
@@ -403,7 +403,7 @@ class ChildIdChecker:
         return queryset
 
 
-class TestViewSet(ChildIdChecker, mixins.ListModelMixin, viewsets.GenericViewSet):
+class TestViewSet(ChildIdParamCheckingMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = TestListSerializer
     filter_backends = (TestChildFilter,)
 
@@ -497,7 +497,7 @@ def external_child(request):
     return render(request, 'testing_system/external_child.html', {'form': form})
 
 
-class ChildSessionsRadarChartView(ChildIdChecker, GenericAPIView):
+class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
     serializer_class = GroupedByTestRadarChartSessionSerializer
     filter_backends = [RadarChartChildFilter]
 
