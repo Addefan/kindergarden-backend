@@ -1,15 +1,16 @@
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, F, Value as V, Case, When, Subquery, Max, Q
-from django.db.models.functions import Concat, JSONObject
+from django.db.models import QuerySet, F, Case, When, Subquery, Q
+from django.db.models.functions import JSONObject
 
+from core.utils.db_utils import ConcatWS
 from testing_system.models import Session
 
 
 class ChildQuerySet(QuerySet):
     def annotate_full_name(self):
         return self.annotate(
-            full_name=Concat("last_name", V(" "), "first_name", V(" "),
-                             "patronymic")).values("full_name")
+            full_name=ConcatWS("last_name", "first_name",
+                               "patronymic")).values("full_name")
 
     def fetch_sessions_aggregated_by_children(self) -> QuerySet:
         subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
