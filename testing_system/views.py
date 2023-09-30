@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When, Q
 from django.forms import inlineformset_factory
-from django.http import QueryDict, HttpResponse, HttpResponseRedirect, Http404
+from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -35,7 +35,7 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer, RadarChartSerializer
+    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer, GroupedByTestRadarChartSessionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -497,8 +497,8 @@ def external_child(request):
     return render(request, 'testing_system/external_child.html', {'form': form})
 
 
-class RadarChartView(ChildIdChecker, GenericAPIView):
-    serializer_class = RadarChartSerializer
+class ChildSessionsRadarChartView(ChildIdChecker, GenericAPIView):
+    serializer_class = GroupedByTestRadarChartSessionSerializer
     filter_backends = [RadarChartChildFilter]
 
     def get_queryset(self):
@@ -510,19 +510,25 @@ class RadarChartView(ChildIdChecker, GenericAPIView):
         ).select_related("test").order_by("test__name", "-started_at")
 
         return queryset
-    
+
     def get(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
 
         splitted_sessions = {}
         for session in queryset:
-            serialized_session = self.get_serializer_class()(session)
-
             name = session.test.name
             month = months_generalization[session.started_at.month]  # getting month generalization (one of three)
 
             splitted_sessions.setdefault(name, {})
             splitted_sessions[name].setdefault(month, [])
-            splitted_sessions[name][month].append(serialized_session.data)
+            splitted_sessions[name][month].append(session)
 
-        return Response(splitted_sessions)
+        result = []
+        for test_name in splitted_sessions:
+            month_grouped = []
+            for month in splitted_sessions[test_name]:
+                month_grouped.append({"month": month, "sessions": splitted_sessions[test_name][month]})
+            result.append({"test_name": test_name, "sessions_grouped_by_month": month_grouped})
+        result = self.get_serializer_class()(many=True, instance=result)
+
+        return Response(result.data)
