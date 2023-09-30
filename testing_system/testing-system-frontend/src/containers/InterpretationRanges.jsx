@@ -11,7 +11,7 @@ import {
   selectRanges,
   setResults
 } from "../store/ranges.js";
-import checkRangesIntersection from "../utils/checkRangesIntersection.js";
+import { checkRangesIntersection } from '../utils/checkRangesIntersection.js';
 
 export const InterpretationRanges = () => {
   const dispatch = useDispatch();
@@ -130,10 +130,12 @@ export const InterpretationRanges = () => {
                                 type='submit'
                                 variant='outline-success'
                                 onClick={() => {
-                                  if (range.score_from
-                                      && range.score_to
+                                  console.log(checkRangesIntersection(range.score_from, range.score_to, ranges))
+                                  if (range.score_from && range.score_from >=0
+                                      && range.score_to && range.score_to >0
                                       && range.interpretation_text
-                                      && checkRangesIntersection(range.score_from, range.score_to, ranges))
+                                      && range.score_from < range.score_to
+                                      && !checkRangesIntersection(range.score_from, range.score_to,ranges.filter((rangeFromRanges) => range.id !== rangeFromRanges.id)))
                                   {
                                   const updatedRange = {...range, isEditing: false};
                                   const updatedRanges = ranges.map(r =>
