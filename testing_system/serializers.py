@@ -92,3 +92,5 @@ class SessionListAggregatedByChildSerializer(BaseSessionAggregatedByChildSeriali
 
 class SessionDetailsAggregatedByChildSerializer(BaseSessionAggregatedByChildSerializer):
     results = SessionDetailsField()
+    score = serializers.IntegerField(source='session__score_count')
+    result = serializers.CharField(source='session__interpretation_text')

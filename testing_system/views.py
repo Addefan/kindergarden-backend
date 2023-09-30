@@ -28,7 +28,7 @@ from rest_framework.viewsets import GenericViewSet
 from children.models import Child
 from children.forms import ChildForm
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
-    SessionListAggregatedByChildFilter
+    SessionAggregatedByChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
@@ -433,7 +433,7 @@ class SessionAggregatedByChildAPIView(ListAPIView):
          ]
     """
     filter_backends = (rest_framework.DjangoFilterBackend,)
-    filterset_class = SessionListAggregatedByChildFilter
+    filterset_class = SessionAggregatedByChildFilter
 
     def get_serializer_class(self):
         if self.request.GET.get("diagnostics"):
@@ -452,8 +452,8 @@ class SessionAggregatedByChildAPIView(ListAPIView):
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
-
         page = self.paginate_queryset(queryset)
+
         if page is not None:
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
@@ -463,6 +463,7 @@ class SessionAggregatedByChildAPIView(ListAPIView):
         else:
             queryset = queryset.fetch_sessions_aggregated_by_children()
 
+        queryset = queryset.order_by("full_name")
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
