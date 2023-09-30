@@ -1,11 +1,13 @@
 import operator
 
 import coreapi
+import coreschema
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet
+from django_filters import NumberFilter
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
-from django_filters import rest_framework as filters, NumberFilter
 
 from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
@@ -121,9 +123,24 @@ class AuthTokenCheckFilter(BaseFilterBackend):
         return fields
 
 
-class SessionAggregatedByChildFilter(filters.FilterSet):
+class SessionAggregatedByChildFilter(django_filters.FilterSet):
     group = NumberFilter(field_name="group_id")
     child = NumberFilter(field_name="id")
 
     class Meta:
         fields = ["group", "child"]
+
+
+class SessionFilterBackend(DjangoFilterBackend):
+    def get_schema_fields(self, view):
+        return [
+            coreapi.Field(name="group", description="Kingergarten children group ID",
+                          required=False, location="query",
+                          schema=coreschema.Integer()),
+            coreapi.Field(name="child", description="Child ID",
+                          required=False, location="query",
+                          schema=coreschema.Integer()),
+            coreapi.Field(name="diagnostics", description="Diagnostics ID",
+                          required=False, location="query",
+                          schema=coreschema.Integer())
+        ]

@@ -7,28 +7,25 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When
 from django.forms import inlineformset_factory
-from django.http import QueryDict, HttpResponse, HttpResponseRedirect
+from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
-from django_filters import rest_framework
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
-from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.viewsets import GenericViewSet
 
-from children.models import Child
 from children.forms import ChildForm
+from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
-    SessionAggregatedByChildFilter
+    SessionAggregatedByChildFilter, SessionFilterBackend
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
@@ -411,33 +408,15 @@ class TestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 class SessionAggregatedByChildAPIView(ListAPIView):
     """
-    Returns a list of all sessions aggregated by children.
-    Example:
-         [
-          {
-            "id": 1,
-            "full_name": "bulat sabirov",
-            "results": {
-                "a": {"score": 20, "result": "b", "date": <datetime>},
-                "c": {"score": 10, "result": "d", "date": <datetime>}
-            }
-          },
-          {
-            "id": 2,
-            "full_name": "at sabi",
-            "results": [
-                "f": {"score": 16, "result": "g", "date": <datetime>},
-                "t": {"score": 14, "result": "x", "date": <datetime>}
-            }
-          }
-         ]
+    Returns a list of all sessions aggregated by children either session details aggregated by children.
     """
-    filter_backends = (rest_framework.DjangoFilterBackend,)
+    filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
 
     def get_serializer_class(self):
         if self.request.GET.get("diagnostics"):
             return SessionDetailsAggregatedByChildSerializer
+
         return SessionListAggregatedByChildSerializer
 
     def get_queryset(self):
@@ -470,9 +449,9 @@ class SessionAggregatedByChildAPIView(ListAPIView):
 
 class DiagnosticsListAPIView(ListAPIView):
     """
-    Returns a list of all diagnotics (Test model)
+    Returns a list of all main diagnotics (Test model)
     """
-    queryset = Test.objects.order_by("name")
+    queryset = Test.objects.order_by("name").filter(is_main=True)
     serializer_class = TestSerializer
 
 
