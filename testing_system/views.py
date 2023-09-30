@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Case, When, Q
+from django.db.models import QuerySet, Case, When, Q, Prefetch
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -505,9 +505,10 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         child_id = self.check_child_id()
 
         # add 'Q(started_at__month__in=[5, 9, 12]' if it's the only needed months
-        queryset = Session.objects.filter(
-            Q(child_id=child_id) & Q(test__is_main=True)
-        ).select_related("test").order_by("test__name", "-started_at")
+        queryset = Session.objects.filter(Q(child_id=child_id) & Q(test__is_main=True)).select_related("test")\
+            .prefetch_related(
+                Prefetch("test__interpretation_ranges", queryset=InterpretationRanges.objects.order_by("score_to").all())
+        ).order_by("test__name", "-started_at")
 
         return queryset
 
@@ -521,6 +522,10 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
 
             splitted_sessions.setdefault(name, {})
             splitted_sessions[name].setdefault(month, [])
+            for i, inter_range in enumerate(session.test.interpretation_ranges.all()):
+                if inter_range.score_from <= session.score_count <= inter_range.score_to:
+                    session.level = i + 1
+                    break
             splitted_sessions[name][month].append(session)
 
         result = []
