@@ -153,7 +153,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                       );
                       setQVariants(updatedVariants)
                     }}
-                    required/>
+                    />
                 </Card>
               </Fragment>
             ))}
