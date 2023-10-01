@@ -128,3 +128,11 @@ class SessionListAggregatedByChildFilter(filters.FilterSet):
 
     class Meta:
         fields = ["group", "child", "diagnostics"]
+
+
+class RadarChartChildFilter(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        fields = [
+            coreapi.Field(name="child_id", description="Child ID for DB", required=True, location="query")
+        ]
+        return fields
