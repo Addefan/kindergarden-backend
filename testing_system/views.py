@@ -13,7 +13,6 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
-from django_filters import rest_framework
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
@@ -23,10 +22,10 @@ from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from children.models import Child
 from children.forms import ChildForm
+from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
-    SessionListAggregatedByChildFilter, RadarChartChildFilter
+    SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
@@ -35,7 +34,9 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionListAggregatedByChildSerializer, TestSerializer, GroupedByTestRadarChartSessionSerializer
+    TestListSerializer, SessionListAggregatedByChildSerializer, SessionDetailsAggregatedByChildSerializer, \
+    TestSerializer, \
+    GroupedByTestRadarChartSessionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -417,55 +418,52 @@ class TestViewSet(ChildIdParamCheckingMixin, mixins.ListModelMixin, viewsets.Gen
         return self.get_queryset()
 
 
-class SessionListAggregatedByChildAPIView(ListAPIView):
+class SessionAggregatedByChildAPIView(ListAPIView):
     """
-    Returns a list of all sessions aggregated by children.
-    Example:
-         [
-          {
-            "id": 1,
-            "full_name": "bulat sabirov",
-            "results": {
-                "a": {"score": 20, "result": "b", "date": <datetime>},
-                "c": {"score": 10, "result": "d", "date": <datetime>}
-            }
-          },
-          {
-            "id": 2,
-            "full_name": "at sabi",
-            "results": [
-                "f": {"score": 16, "result": "g", "date": <datetime>},
-                "t": {"score": 14, "result": "x", "date": <datetime>}
-            }
-          }
-         ]
+    Returns a list of all sessions aggregated by children either session details aggregated by children.
     """
-    serializer_class = SessionListAggregatedByChildSerializer
-    filter_backends = (rest_framework.DjangoFilterBackend,)
-    filterset_class = SessionListAggregatedByChildFilter
+    filter_backends = (SessionFilterBackend,)
+    filterset_class = SessionAggregatedByChildFilter
+
+    def get_serializer_class(self):
+        if self.request.GET.get("diagnostics"):
+            return SessionDetailsAggregatedByChildSerializer
+
+        return SessionListAggregatedByChildSerializer
 
     def get_queryset(self):
+        if self.request.GET.get("diagnostics"):
+            return Child.objects.prefetch_related("session_set").prefetch_related(
+                "session_set__answer_set").prefetch_related("session_set__answer_set__answervariant_set"). \
+                prefetch_related("session_set__answer_set__variant_set"). \
+                prefetch_related("session_set__answer_set__variant_set__question_set")
+
         return Child.objects.prefetch_related("session_set") \
             .prefetch_related("session_set__test")
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
-
         page = self.paginate_queryset(queryset)
+
         if page is not None:
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        queryset = queryset.fetch_sessions_aggregated_by_children()
+        if self.request.GET.get("diagnostics"):
+            queryset = queryset.fetch_session_details_aggregated_by_children(self.request.GET.get("diagnostics"))
+        else:
+            queryset = queryset.fetch_sessions_aggregated_by_children()
+
+        queryset = queryset.order_by("full_name")
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
 
 class DiagnosticsListAPIView(ListAPIView):
     """
-    Returns a list of all diagnotics (Test model)
+    Returns a list of all main diagnotics (Test model)
     """
-    queryset = Test.objects.order_by("name")
+    queryset = Test.objects.order_by("name").filter(is_main=True)
     serializer_class = TestSerializer
 
 

@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
-from children.models import Child
 from testing_system.fields import SessionListField
+from testing_system.fields.serializers import SessionDetailsField
 from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 
@@ -80,10 +80,19 @@ class TestListSerializer(TestSerializer):
         fields = ["name", "hash", "description", "is_passed", "is_main"]
 
 
-class SessionListAggregatedByChildSerializer(serializers.Serializer):
+class BaseAggregatedByChildSessionsSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     full_name = serializers.CharField()
+
+
+class SessionListAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
     results = SessionListField()
+
+
+class SessionDetailsAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
+    results = SessionDetailsField()
+    score = serializers.IntegerField(source='session__score_count')
+    result = serializers.CharField(source='session__interpretation_text')
 
 
 class RadarChartSessionSerializer(serializers.ModelSerializer):

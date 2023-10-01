@@ -1,7 +1,7 @@
 import uuid
 
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, Sum, Prefetch
+from django.db.models import QuerySet, Sum, Prefetch, Max
 from django.db.models.functions import Concat
 
 
@@ -12,6 +12,9 @@ class SessionQuerySet(QuerySet):
         """
         return self.annotate(credentials=Concat("child__last_name", "child__first_name",
                                                 "child__patronymic"))
+
+    def fetch_sessions_aggregated_by_time(self) -> QuerySet:
+        return self.values("child_id", "test_id").annotate(started_at=Max("started_at")).values("started_at")
 
 
 class QuestionQuerySet(QuerySet):
