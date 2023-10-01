@@ -3,8 +3,7 @@ from rest_framework import serializers
 from children.models import Child
 from testing_system.fields import SessionListField
 from testing_system.fields.serializers import SessionDetailsField
-from testing_system.models import Test, InterpretationRanges, Question, Variant
-
+from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 class VariantSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(required=False)
@@ -78,7 +77,7 @@ class TestListSerializer(TestSerializer):
     is_passed = serializers.BooleanField(read_only=True)
 
     class Meta(TestSerializer.Meta):
-        fields = ["name", "hash", "description", "is_passed"]
+        fields = ["name", "hash", "description", "is_passed", "is_main"]
 
 
 class BaseAggregatedByChildSessionsSerializer(serializers.Serializer):
@@ -94,3 +93,23 @@ class SessionDetailsAggregatedByChildSerializer(BaseAggregatedByChildSessionsSer
     results = SessionDetailsField()
     score = serializers.IntegerField(source='session__score_count')
     result = serializers.CharField(source='session__interpretation_text')
+
+
+class RadarChartSessionSerializer(serializers.ModelSerializer):
+    test_id = serializers.IntegerField(source="test.id")
+    test_name = serializers.CharField(source="test.name")
+    level = serializers.IntegerField(default=1)
+
+    class Meta:
+        model = Session
+        fields = ["id", "test_id", "test_name", "started_at", "score_count", "level",]
+
+
+class GroupedByMonthRadarChartSessionSerializer(serializers.Serializer):
+    month = serializers.IntegerField(max_value=12, min_value=1)
+    sessions = RadarChartSessionSerializer(many=True, read_only=True)
+
+
+class GroupedByTestRadarChartSessionSerializer(serializers.Serializer):
+    test_name = serializers.CharField(max_length=500)
+    sessions_grouped_by_month = GroupedByMonthRadarChartSessionSerializer(many=True, read_only=True)

@@ -1,17 +1,18 @@
 {% load static %}
 
 {% block styles %}
-        <link rel="stylesheet" href="{% static 'app/dist/css/bootstrap.min.css' %}?">
-        <link rel="stylesheet" href="{% static 'testing_system/css/base.css' %}?">
-        <link rel="stylesheet" href="{% static 'testing_system/css/font-awesome-4.7.0/css/font-awesome.min.css' %}">
-        <link rel="stylesheet" href="{% static 'testing_system/css/bootstrap-select.min.css' %}">
-        <link rel="stylesheet" href="{% static 'testing_system/css/external_child.css' %}">
+<link rel="stylesheet" href="{% static 'app/dist/css/bootstrap.min.css' %}?">
+<link rel="stylesheet" href="{% static 'testing_system/css/base.css' %}?">
+<link rel="stylesheet" href="{% static 'testing_system/css/font-awesome-4.7.0/css/font-awesome.min.css' %}">
+<link rel="stylesheet" href="{% static 'testing_system/css/bootstrap-select.min.css' %}">
+<link rel="stylesheet" href="{% static 'testing_system/css/external_child.css' %}">
 {% endblock %}
 
 {% block body %}
 <div class="container d-flex align-items-center justify-content-center">
     <div class="w-50 mx-auto text-center">
-        <form action="{% url 'external_child' %}" method="post" class="bg-white p-3 rounded rounded-2 text-center myspace">
+        <form action="{% url 'external_child' %}" method="post"
+              class="bg-white p-3 rounded rounded-2 text-center myspace">
             <div class="mb-2 row">
                 <h3 class="text-center">Заполните информацию о ребенке</h3>
             </div>
@@ -57,4 +58,14 @@
         </form>
     </div>
 </div>
+<script>
+    var currentDate = new Date();
+
+    var minDate = new Date(currentDate);
+    minDate.setFullYear(currentDate.getFullYear() - 1);
+
+    var minDateFormatted = minDate.toISOString().split('T')[0];
+
+    document.querySelector('#birthdate').setAttribute('max', minDateFormatted);
+</script>
 {% endblock %}

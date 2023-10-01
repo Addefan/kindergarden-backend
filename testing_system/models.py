@@ -18,7 +18,9 @@ class TestQuerySet(QuerySet):
         return self.get_test_with_full_info(hash=test_hash, variant_queryset="variants")
 
     def get_test_with_full_info_by_id(self, test_id):
-        return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants", queryset=Variant.objects.order_by("id").all()))
+        return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants",
+                                                                                  queryset=Variant.objects.order_by(
+                                                                                      "id").all()))
 
     def get_test_with_sessions(self, child_id):
         return self.prefetch_related(
@@ -61,7 +63,8 @@ class Variant(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, verbose_name="Вопрос", related_name="variants")
     text = models.TextField(verbose_name="Текст")
     score = models.FloatField(verbose_name="Балл")
-    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
+    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы", null=True,
+                                            blank=True)
     order = models.IntegerField(verbose_name="Порядковый номер")
 
     def __str__(self):

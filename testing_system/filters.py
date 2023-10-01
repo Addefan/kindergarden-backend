@@ -62,7 +62,7 @@ class SessionFilterSet(django_filters.FilterSet):
                                                           label=Session.started_at.field.verbose_name,
                                                           widget=forms.SplitDateTimeWidget(attrs={
                                                               "type": "datetime-local",
-                                                              "class": "form-control"
+                                                              "class": "form-control mb-2"
                                                           }))
     group = GroupMultipleChoiceFilter(field_name="child__group__name",
                                       label=Group._meta.verbose_name_plural,
@@ -144,3 +144,11 @@ class SessionFilterBackend(DjangoFilterBackend):
                           required=False, location="query",
                           schema=coreschema.Integer())
         ]
+
+
+class RadarChartChildFilter(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        fields = [
+            coreapi.Field(name="child_id", description="Child ID for DB", required=True, location="query")
+        ]
+        return fields

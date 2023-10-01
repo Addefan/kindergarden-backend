@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from children.serializers import NotNestedChildSerializer
 from staff.choices import CategoryChoices
+from staff.fields import CategoryChoiceField
 from staff.models import Specialist, GovernmentAchievements, Results, Feedback, PedagogicalCertification, Event
 from users.serializers import UserSerializer, NotNestedUserSerializer
 
@@ -37,6 +38,8 @@ class ResultsSerializer(serializers.ModelSerializer):
 
 
 class PedagogicalCertificationSerializer(serializers.ModelSerializer):
+    category = CategoryChoiceField(choices=CategoryChoices)
+
     class Meta:
         model = PedagogicalCertification
         exclude = []
