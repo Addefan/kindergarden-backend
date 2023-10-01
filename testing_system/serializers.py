@@ -81,16 +81,16 @@ class TestListSerializer(TestSerializer):
         fields = ["name", "hash", "description", "is_passed"]
 
 
-class BaseSessionAggregatedByChildSerializer(serializers.Serializer):
+class BaseAggregatedByChildSessionsSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     full_name = serializers.CharField()
 
 
-class SessionListAggregatedByChildSerializer(BaseSessionAggregatedByChildSerializer):
+class SessionListAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
     results = SessionListField()
 
 
-class SessionDetailsAggregatedByChildSerializer(BaseSessionAggregatedByChildSerializer):
+class SessionDetailsAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
     results = SessionDetailsField()
     score = serializers.IntegerField(source='session__score_count')
     result = serializers.CharField(source='session__interpretation_text')
