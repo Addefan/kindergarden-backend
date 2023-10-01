@@ -11,6 +11,7 @@ import {
   selectRanges,
   setResults
 } from "../store/ranges.js";
+import { checkRangesIntersection } from '../utils/checkRangesIntersection.js';
 
 export const InterpretationRanges = () => {
   const dispatch = useDispatch();
@@ -39,7 +40,6 @@ export const InterpretationRanges = () => {
   }
 
   return (
-    <>
       <Container className="d-flex flex-column align-items-center mb-5 mt-5">
         <Card className="d-flex flex-column p-sm-3 gap-2 w-100">
           {!isLoading && <>
@@ -119,7 +119,10 @@ export const InterpretationRanges = () => {
                                   )
                                   dispatch(setResults(updatedRanges))
                                 }}>
-                          <Pencil/>
+                          <div className="w-custom">
+                            <span className="me-2">Изменить</span>
+                            <Pencil/>
+                          </div>
                         </Button>
                       }
                       {range.isEditing &&
@@ -127,9 +130,11 @@ export const InterpretationRanges = () => {
                                 type='submit'
                                 variant='outline-success'
                                 onClick={() => {
-                                  if (range.score_from
-                                      && range.score_to
-                                      && range.interpretation_text)
+                                  if (range.score_from && range.score_from >=0
+                                      && range.score_to && range.score_to >0
+                                      && range.interpretation_text
+                                      && range.score_from < range.score_to
+                                      && !checkRangesIntersection(range.score_from, range.score_to,ranges.filter((rangeFromRanges) => range.id !== rangeFromRanges.id)))
                                   {
                                   const updatedRange = {...range, isEditing: false};
                                   const updatedRanges = ranges.map(r =>
@@ -149,7 +154,10 @@ export const InterpretationRanges = () => {
                                     dispatch(editRange(updatedRange))
                                   }
                                 }}}>
-                          <Check/>
+                          <div className="w-custom">
+                            <span className="me-1">Сохранить</span>
+                            <Check/>
+                          </div>
                         </Button>
                       }
                     </Col>
@@ -179,6 +187,5 @@ export const InterpretationRanges = () => {
           {isLoading && <h3>Загрузка...</h3>}
         </Card>
       </Container>
-    </>
   )
 }
