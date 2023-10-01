@@ -34,7 +34,9 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionListAggregatedByChildSerializer,  SessionDetailsAggregatedByChildSerializer, TestSerializer, \    GroupedByTestRadarChartSessionSerializer
+    TestListSerializer, SessionListAggregatedByChildSerializer, SessionDetailsAggregatedByChildSerializer, \
+    TestSerializer, \
+    GroupedByTestRadarChartSessionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user

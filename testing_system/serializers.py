@@ -1,9 +1,9 @@
 from rest_framework import serializers
 
-from children.models import Child
 from testing_system.fields import SessionListField
 from testing_system.fields.serializers import SessionDetailsField
 from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
+
 
 class VariantSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(required=False)
