@@ -130,7 +130,6 @@ export const InterpretationRanges = () => {
                                 type='submit'
                                 variant='outline-success'
                                 onClick={() => {
-                                  console.log(checkRangesIntersection(range.score_from, range.score_to, ranges))
                                   if (range.score_from && range.score_from >=0
                                       && range.score_to && range.score_to >0
                                       && range.interpretation_text
@@ -157,7 +156,7 @@ export const InterpretationRanges = () => {
                                 }}}>
                           <div className="w-custom">
                             <span className="me-1">Сохранить</span>
-                            <Check/> {/* Измените размер по вашему усмотрению */}
+                            <Check/>
                           </div>
                         </Button>
                       }
