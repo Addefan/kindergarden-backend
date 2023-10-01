@@ -60,7 +60,7 @@ class SessionFilterSet(django_filters.FilterSet):
                                                           label=Session.started_at.field.verbose_name,
                                                           widget=forms.SplitDateTimeWidget(attrs={
                                                               "type": "datetime-local",
-                                                              "class": "form-control"
+                                                              "class": "form-control mb-2"
                                                           }))
     group = GroupMultipleChoiceFilter(field_name="child__group__name",
                                       label=Group._meta.verbose_name_plural,
