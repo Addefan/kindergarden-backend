@@ -80,19 +80,33 @@ class TestListSerializer(TestSerializer):
         fields = ["name", "hash", "description", "is_passed", "is_main"]
 
 
-class BaseAggregatedByChildSessionsSerializer(serializers.Serializer):
+class SessionListAggregatedByChildSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     full_name = serializers.CharField()
-
-
-class SessionListAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
     results = SessionListField()
 
 
-class SessionDetailsAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
-    results = SessionDetailsField()
-    score = serializers.IntegerField(source='session__score_count')
-    result = serializers.CharField(source='session__interpretation_text')
+class ChildVariantSerializer(serializers.ListSerializer):
+    child = serializers.CharField()
+    id = serializers.IntegerField()
+    score = serializers.FloatField()
+    
+    def to_representation(self, data):
+        raw_dataset: dict[str, int] = {}
+        dataset: list[dict[str, int]] = []
+
+        for item in data:
+            raw_dataset[item.get("child")] = raw_dataset.get(item["child"], 0) + item["score"]
+
+        for question, score in raw_dataset.items():
+            dataset.append({"child": question, "score": score})
+
+        return dataset
+
+
+class SessionDetailsAggregatedByChildSerializer(serializers.Serializer):
+    results = ChildVariantSerializer()
+    name = serializers.CharField()
 
 
 class RadarChartSessionSerializer(serializers.ModelSerializer):
