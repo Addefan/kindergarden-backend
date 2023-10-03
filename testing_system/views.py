@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Case, When, Q, Prefetch
+from django.db.models import QuerySet, Case, When, Q, Prefetch, Subquery
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -19,8 +19,10 @@ from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
+from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from children.forms import ChildForm
 from children.models import Child
@@ -418,28 +420,38 @@ class TestViewSet(ChildIdParamCheckingMixin, mixins.ListModelMixin, viewsets.Gen
         return self.get_queryset()
 
 
-class SessionAggregatedByChildAPIView(ListAPIView):
+class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
     """
     Returns a list of all sessions aggregated by children either session details aggregated by children.
     """
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
+    lookup_field = "test"
 
     def get_serializer_class(self):
-        if self.request.GET.get("diagnostics"):
+        if self.action == "retrieve":
             return SessionDetailsAggregatedByChildSerializer
 
         return SessionListAggregatedByChildSerializer
 
     def get_queryset(self):
-        if self.request.GET.get("diagnostics"):
-            return Child.objects.prefetch_related("session_set").prefetch_related(
-                "session_set__answer_set").prefetch_related("session_set__answer_set__answervariant_set"). \
-                prefetch_related("session_set__answer_set__variant_set"). \
-                prefetch_related("session_set__answer_set__variant_set__question_set")
+        if self.action == "retrieve":
+            return Question.objects.all()
 
         return Child.objects.prefetch_related("session_set") \
             .prefetch_related("session_set__test")
+
+    def retrieve(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        queryset = queryset.fetch_aggregated_by_children_answers(Subquery(Session.objects.fetch_sessions_aggregated_by_time()))
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -448,13 +460,7 @@ class SessionAggregatedByChildAPIView(ListAPIView):
         if page is not None:
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
-
-        if self.request.GET.get("diagnostics"):
-            queryset = queryset.fetch_session_details_aggregated_by_children(self.request.GET.get("diagnostics"))
-        else:
-            queryset = queryset.fetch_sessions_aggregated_by_children()
-
-        queryset = queryset.order_by("full_name")
+        queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
