@@ -1,14 +1,12 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import pytz
-from datetimerange import DateTimeRange
 from django.db.models import Prefetch
 from rest_framework import viewsets
 from rest_framework.generics import ListAPIView
 
 from consultations.models import Consultation
 from consultations.serializers import ConsultationSerializer, SpecialistsAvailableTimeSerializer
-from consultations.services import get_specialists_available_times
 from staff.models import Specialist
 
 
@@ -27,7 +25,5 @@ class SpecialistsAvailableTimeView(ListAPIView):
         queryset = Specialist.objects.prefetch_related(
             Prefetch("consultations", queryset=Consultation.objects.filter(start_time__gt=datetime.now(pytz.utc)))
         ).select_related("user").all()
-
-        available_times = get_specialists_available_times(queryset=queryset)
 
         return queryset
