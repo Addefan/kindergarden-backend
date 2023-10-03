@@ -1,4 +1,7 @@
 import json
+import io
+from docx import Document
+from docx.shared import Pt
 from functools import cache
 
 from django.conf import settings
@@ -506,9 +509,9 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         child_id = self.check_child_id()
 
         # add 'Q(started_at__month__in=[5, 9, 12]' if it's the only needed months
-        queryset = Session.objects.filter(Q(child_id=child_id) & Q(test__is_main=True)).select_related("test")\
+        queryset = Session.objects.filter(Q(child_id=child_id) & Q(test__is_main=True)).select_related("test") \
             .prefetch_related(
-                Prefetch("test__interpretation_ranges", queryset=InterpretationRanges.objects.order_by("score_to").all())
+            Prefetch("test__interpretation_ranges", queryset=InterpretationRanges.objects.order_by("score_to").all())
         ).order_by("test__name", "-started_at")
 
         return queryset
@@ -538,3 +541,21 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         result = self.get_serializer_class()(many=True, instance=result)
 
         return Response(result.data)
+
+
+def download_interpretation_docx(request, session_id):
+    session = Session.objects.get(id=session_id)
+
+    doc = Document()
+
+    doc.add_heading('Заключение', 0)
+    doc.add_paragraph(session.interpretation_text)
+
+    output = io.BytesIO()
+    doc.save(output)
+
+    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    response['Content-Disposition'] = 'attachment; filename=заключение.docx'
+    response.write(output.getvalue())
+
+    return response
