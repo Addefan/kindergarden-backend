@@ -548,7 +548,7 @@ def download_interpretation_docx(request, session_id):
 
     doc = Document()
 
-    doc.add_heading('Заключение', 0)
+    doc.add_heading("Заключение", 0)
     doc.add_paragraph(session.interpretation_text)
 
     output = io.BytesIO()
@@ -556,8 +556,28 @@ def download_interpretation_docx(request, session_id):
 
     filename = f"{session.test.slug}_conclusion.docx"
 
-    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response.write(output.getvalue())
+
+    return response
+
+
+def download_ind_edu_program_text_docx(request, session_id):
+    session = Session.objects.get(id=session_id)
+
+    doc = Document()
+
+    doc.add_heading("Адаптивная образовательная программа", 0)
+    doc.add_paragraph(session.ind_edu_program_text)
+
+    output = io.BytesIO()
+    doc.save(output)
+
+    filename = f"{session.ind_edu_program_text}_ind_edu_program_text.docx"
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
     response.write(output.getvalue())
 
     return response
