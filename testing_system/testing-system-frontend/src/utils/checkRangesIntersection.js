@@ -10,4 +10,3 @@ export function checkRangesIntersection (score_from, score_to, ranges) {
     }
     return false
 }
-// module.exports = checkRangesIntersection; (uncomment for check tests)

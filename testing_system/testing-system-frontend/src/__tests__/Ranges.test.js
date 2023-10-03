@@ -1,5 +1,6 @@
-// Тесты с использованием Jest
-const checkRangesIntersection = require("../utils/checkRangesIntersection.js");
+// Тесты с использованием Vitest
+import { expect, test } from 'vitest'
+import {checkRangesIntersection} from "../utils/checkRangesIntersection.js";
 
 test('Проверка добавления диапазона без пересечения', () => {
     const existingRanges = [{score_from: 0, score_to: 10}, {score_from: 20, score_to: 30}];
