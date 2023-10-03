@@ -4,7 +4,9 @@
     <div class="row">
         <div class="col-12 d-flex justify-content-between align-items-center mb-3">
             <h3>Заключение</h3>
-            <a href="{% url 'download_interpretation_docx' session.id %}" class="btn btn-primary">Скачать заключение</a>
+            {% if session.interpretation_text %}
+                <a href="{% url 'download_interpretation_docx' session.id %}" class="btn btn-primary">Скачать заключение</a>
+            {% endif %}
         </div>
     </div>
     <div class="row">
