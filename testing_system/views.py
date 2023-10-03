@@ -554,8 +554,10 @@ def download_interpretation_docx(request, session_id):
     output = io.BytesIO()
     doc.save(output)
 
+    filename = f"{session.test.slug}_conclusion.docx"
+
     response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-    response['Content-Disposition'] = 'attachment; filename=заключение.docx'
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
     response.write(output.getvalue())
 
     return response
