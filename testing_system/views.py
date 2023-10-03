@@ -1,7 +1,6 @@
 import json
 import io
 from docx import Document
-from docx.shared import Pt
 from functools import cache
 
 from django.conf import settings
