@@ -20,7 +20,8 @@ from rest_framework.routers import SimpleRouter
 from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
     create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
-    TestViewSet, AuthUserView, SessionListAggregatedByChildAPIView, DiagnosticsListAPIView, TestDeleteView
+    TestViewSet, AuthUserView, SessionAggregatedByChildAPIView, DiagnosticsListAPIView, TestDeleteView, \
+    SubjectAreasView, external, external_child, ChildSessionsRadarChartView
 
 question_router = SimpleRouter()
 question_router.register(r'questions', QuestionViewSet, basename='question')
@@ -50,7 +51,11 @@ urlpatterns = [
     path("run_test/<str:uuid>/", SessionCreateView.as_view(), name="session_create"),
     path('download-answers/<int:test_id>/', download_test_answers, name='download_answers'),
     path("results/", TestResultsView.as_view(), name="tests_results"),
-    path("api/sessions/", SessionListAggregatedByChildAPIView.as_view(), name="session_list_aggregated_by_child"),
+    path("api/sessions/", SessionAggregatedByChildAPIView.as_view(), name="session_aggregated_by_child"),
+    path("api/radarChart/", ChildSessionsRadarChartView.as_view(), name="child_radar_chart"),
     path("api/diagnostics/", DiagnosticsListAPIView.as_view(), name="diagnostics_list"),
     path("api/", include(test_router.urls)),
+    path("external/", external, name="external"),
+    path("external_child/", external_child, name="external_child"),
+    path("subject_areas/", SubjectAreasView.as_view(), name="subject_areas")
 ]

@@ -19,7 +19,7 @@ from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, 
 
 class SpecialistViewSet(viewsets.ModelViewSet):
     serializer_class = SpecialistBaseInfoSerializer
-    http_method_names = ("get",)
+    http_method_names = ("get", "put",)
     permission_classes = (IsSuperuser,)
 
     def get_queryset(self):
