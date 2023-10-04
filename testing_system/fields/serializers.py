@@ -52,38 +52,3 @@ class SessionListField(serializers.JSONField):
             },
             "required": ["<diagnostics title>"],
         }
-
-
-class SessionDetailsField(serializers.JSONField):
-    """
-    Example:
-        {'title': 'a', 'score': 1},
-        {'title': 'b', 'score': 2}]
-        is serialized into {'a': 1, 'b': 2}
-    """
-
-    def to_representation(self, value):
-        representation: OrderedDict = OrderedDict()
-
-        for test_result in value:
-            title = test_result.get("title")
-            if title is None:
-                continue
-
-            title = test_result.pop("title")
-            representation[title] = representation.get(title, 0) + test_result.get("score")
-
-        return representation
-
-    class Meta:
-        swagger_schema_fields = {
-            "type": openapi.TYPE_OBJECT,
-            "title": "Diagnostics questions detail",
-            "properties": {
-                "<question_title>": openapi.Schema(
-                    title="Score count based on question answers. It's dynamic field",
-                    type=openapi.TYPE_NUMBER,
-                ),
-            },
-            "required": ["<question_title>"],
-        }

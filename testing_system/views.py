@@ -27,7 +27,7 @@ from rest_framework.viewsets import GenericViewSet
 from children.forms import ChildForm
 from children.models import Child
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
-    SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
+    SessionListAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
@@ -425,8 +425,8 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
     Returns a list of all sessions aggregated by children either session details aggregated by children.
     """
     filter_backends = (SessionFilterBackend,)
-    filterset_class = SessionAggregatedByChildFilter
-    lookup_field = "test"
+    filterset_class = SessionListAggregatedByChildFilter
+    lookup_field = "session__test"
 
     def get_serializer_class(self):
         if self.action == "retrieve":
@@ -436,10 +436,12 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
     def get_queryset(self):
         if self.action == "retrieve":
-            return Question.objects.all()
+            return Child.objects.prefetch_related(Prefetch("session_set"), Prefetch("session_set__answer_set"),
+                                                  Prefetch("session_set__answer_set__answervariant_set"),
+                                                  Prefetch("session_set__answer_set__variant_set"),
+                                                  Prefetch("session_set__answer_set__variant_set__question_set"))
 
-        return Child.objects.prefetch_related("session_set") \
-            .prefetch_related("session_set__test")
+        return Child.objects.prefetch_related(Prefetch("session_set"), Prefetch("session_set__test"))
 
     def retrieve(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -449,7 +451,8 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        queryset = queryset.fetch_aggregated_by_children_answers(Subquery(Session.objects.fetch_sessions_aggregated_by_time()))
+        queryset = queryset.fetch_session_details_aggregated_by_children().\
+            order_by("session__answer__answervariant__variant__question__order")
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 

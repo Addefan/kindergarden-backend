@@ -24,16 +24,16 @@ class ChildQuerySet(QuerySet):
                                                        date=F("session__started_at"))),
                                   default=JSONObject()))).values("id", "full_name", "results")
 
-    def fetch_session_details_aggregated_by_children(self, test_id: int) -> QuerySet:
-        subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+    def fetch_session_details_aggregated_by_children(self) -> QuerySet:
+        queryset: QuerySet = self.values("session__answer__answervariant__variant__question__id") \
+            .annotate(results=ArrayAgg(JSONObject(score=F("session__answer__answervariant__variant__score"),
+                                                  child=ConcatWS("first_name",
+                                                                 "last_name",
+                                                                 "patronymic"),
+                                                  order=F("session__answer__answervariant__variant__question__order"))))\
+            .values("session__answer__answervariant__variant__question__name", "results")
 
-        return self.annotate_full_name().filter(
-            (Q(session__started_at__isnull=True) | Q(session__started_at__in=subquery)) & Q(
-                session__test_id=test_id)).annotate(
-            results=ArrayAgg(Case(When(session__answer__answervariant__variant__question__name__isnull=False,
-                                       then=JSONObject(
-                                           score=F("session__answer__answervariant__variant__score"),
-                                           title=F("session__answer__answervariant__variant__question__name"))),
-                                  default=JSONObject()))).values("id", "results", "full_name",
-                                                                 "session__interpretation_text",
-                                                                 "session__score_count")
+        for table in queryset.query.alias_map:
+            queryset.query.alias_map[table].join_type = "INNER JOIN"
+
+        return queryset

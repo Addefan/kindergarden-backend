@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
 from testing_system.fields import SessionListField
-from testing_system.fields.serializers import SessionDetailsField
 from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 
@@ -88,7 +87,6 @@ class SessionListAggregatedByChildSerializer(serializers.Serializer):
 
 class ChildVariantSerializer(serializers.ListSerializer):
     child = serializers.CharField()
-    id = serializers.IntegerField()
     score = serializers.FloatField()
     
     def to_representation(self, data):
@@ -106,7 +104,7 @@ class ChildVariantSerializer(serializers.ListSerializer):
 
 class SessionDetailsAggregatedByChildSerializer(serializers.Serializer):
     results = ChildVariantSerializer()
-    name = serializers.CharField()
+    question = serializers.CharField(source="session__answer__answervariant__variant__question__name")
 
 
 class RadarChartSessionSerializer(serializers.ModelSerializer):

@@ -4,15 +4,15 @@ import coreapi
 import coreschema
 import django_filters
 from django import forms
-from django.db.models import Q, QuerySet
-from django_filters import NumberFilter
+from django.db.models import Q, QuerySet, Subquery
+from django_filters import NumberFilter, utils
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
 
 from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
-from testing_system.querysets import SessionQuerySet
+from testing_system.querysets import SessionQuerySet, QuestionQuerySet
 from testing_system.services.db import select_related
 from testing_system.services.lookups import LookupGenerator
 from testing_system.services.regex import clean_value
@@ -123,7 +123,7 @@ class AuthTokenCheckFilter(BaseFilterBackend):
         return fields
 
 
-class SessionAggregatedByChildFilter(django_filters.FilterSet):
+class SessionListAggregatedByChildFilter(django_filters.FilterSet):
     group = NumberFilter(field_name="group_id")
     child = NumberFilter(field_name="id")
 
@@ -144,6 +144,15 @@ class SessionFilterBackend(DjangoFilterBackend):
                           required=False, location="query",
                           schema=coreschema.Integer())
         ]
+
+    def filter_queryset(self, request, queryset, view):
+        if view.action == "retrieve":
+            subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+            filter_conditions: Q = Q(session__started_at__in=subquery)\
+                                   & Q(session__test_id=int(view.kwargs[view.lookup_field]))
+            queryset = queryset.filter(filter_conditions)
+
+        return super(SessionFilterBackend, self).filter_queryset(request, queryset, view)
 
 
 class RadarChartChildFilter(BaseFilterBackend):
