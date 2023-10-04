@@ -3,7 +3,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from consultations.models import Consultation
-from consultations.services import get_specialist_available_times
+from consultations.services import get_specialist_available_times, check_intersection
 from staff.models import Specialist
 
 
@@ -12,9 +12,8 @@ class ConsultationSerializer(serializers.ModelSerializer):
         consultations = Consultation.objects.filter(specialist=attrs.get("specialist")).all()
         consultations_ranges = [DateTimeRange(cons.start_time, cons.end_time) for cons in consultations]
         passed_range = DateTimeRange(start_datetime=attrs.get("start_time"), end_datetime=attrs.get("end_time"))
-        for consultation_range in consultations_ranges:
-            if consultation_range.is_intersection(passed_range):
-                raise ValidationError(detail="Given time range is intersecting with existing consultation time")
+        if check_intersection(passed_range, consultations_ranges):
+            raise ValidationError(detail="Given time range is intersecting with existing consultation time")
 
         return attrs
 

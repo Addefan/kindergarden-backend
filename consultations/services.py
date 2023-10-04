@@ -16,7 +16,14 @@ def get_date_with_offset_hours(date: datetime.date, hours: int) -> datetime:
     return datetime_obj + timedelta(hours=hours)
 
 
-def create_daily_appointment_times(work_range: DateTimeRange, booked_ranges: list[DateTimeRange]) -> list:
+def check_intersection(new_range: DateTimeRange, existing_ranges: list[DateTimeRange]) -> bool:
+    for existing_range in existing_ranges:
+        if existing_range.is_intersection(new_range):
+            return True
+    return False
+
+
+def create_daily_appointment_times(work_range: DateTimeRange, consultation_ranges: list[DateTimeRange]) -> list:
     appointment_times = []
     consultation_time = timedelta(minutes=CONSULTATION_MINUTES)
 
@@ -24,13 +31,9 @@ def create_daily_appointment_times(work_range: DateTimeRange, booked_ranges: lis
         half_hour_utc = half_hour.astimezone(pytz.utc)
         half_hour_range = DateTimeRange(half_hour_utc, half_hour_utc + consultation_time)
 
-        intersection_exists = False
-        for booked_range in booked_ranges:
-            if booked_range.is_intersection(half_hour_range):
-                intersection_exists = True
-                break
+        is_intersecting = check_intersection(half_hour_range, consultation_ranges)
 
-        if not intersection_exists:
+        if not is_intersecting:
             appointment_times.append(
                 f"{half_hour_range.start_datetime.astimezone(MOSCOW_TZ)} - "
                 f"{half_hour_range.end_datetime.astimezone(MOSCOW_TZ)}"
