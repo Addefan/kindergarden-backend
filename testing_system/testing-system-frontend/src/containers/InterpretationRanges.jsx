@@ -1,4 +1,4 @@
-import React, {Fragment, useEffect} from 'react';
+import React, {Fragment, useEffect, useState} from 'react';
 import {Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import {Check, Pencil, Trash} from "react-bootstrap-icons";
 import {useDispatch, useSelector} from "react-redux";
@@ -11,7 +11,11 @@ import {
   selectRanges,
   setResults
 } from "../store/ranges.js";
-import { checkRangesIntersection } from '../utils/checkRangesIntersection.js';
+import {
+  checkForDuplicateRanges,
+  checkForPositiveValue, checkForRightPosition,
+  checkRangesIntersection
+} from '../utils/checkRangesIntersection.js';
 
 export const InterpretationRanges = () => {
   const dispatch = useDispatch();
@@ -38,12 +42,13 @@ export const InterpretationRanges = () => {
   const prevDefault = (e) => {
     e.preventDefault();
   }
+  const [validationErrors, setValidationErrors] = useState([]);
 
   return (
       <Container className="d-flex flex-column align-items-center mb-5 mt-5">
         <Card className="d-flex flex-column p-sm-3 gap-2 w-100">
           {!isLoading && <>
-            <Form className='m-sm-2 d-flex flex-column gap-2' onSubmit={prevDefault}>
+            <Form className='m-sm-2 d-flex flex-column gap-2 ' onSubmit={prevDefault}>
               <Row>
                 <Col className='col-sm-1'>Балл от</Col>
                 <Col className='col-sm-1'>Балл до</Col>
@@ -67,9 +72,16 @@ export const InterpretationRanges = () => {
                             r.id === range.id ? updatedRange : r
                           )
                           dispatch(setResults(updatedRanges))
+
                         }}
+                        isInvalid={validationErrors.some(
+                            (error) => error.id === range.id && (error.isDuplicate || error.isIntersected || !error.isPositive || !error.isRightPosition)
+                        )}
                       >
                       </Form.Control>
+                      <Form.Control.Feedback type='invalid'>
+                        Ошибка в диапазоне
+                      </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0 col-sm-1'>
                       <Form.Control
@@ -87,8 +99,14 @@ export const InterpretationRanges = () => {
                           )
                           dispatch(setResults(updatedRanges))
                         }}
+                        isInvalid={validationErrors.some(
+                            (error) => error.id === range.id && (error.isDuplicate || error.isIntersected || !error.isPositive || !error.isRightPosition)
+                        )}
                       >
                       </Form.Control>
+                      <Form.Control.Feedback type='invalid'>
+                        Ошибка в диапазоне
+                      </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0'>
                       <Form.Control
@@ -105,8 +123,26 @@ export const InterpretationRanges = () => {
                           )
                           dispatch(setResults(updatedRanges))
                         }}
+                        isInvalid={validationErrors.some(
+                            (error) => error.id === range.id && (error.isDuplicate || error.isIntersected || !error.isPositive || !error.isRightPosition)
+                        )}
                       >
                       </Form.Control>
+                      <Form.Control.Feedback type='invalid'>
+                          {validationErrors.map((error, index) => (
+                              <div>
+                                {error.isDuplicate ? (
+                                      <p>Дублирование</p>
+                                ) : null}
+                                {(!error.isPositive || error.isIntersected || !error.isRightPosition) ? (
+                                      <p>Ошибка</p>
+                                ) : null}
+                              </div>
+                          ))}
+                      </Form.Control.Feedback>
+                      {/*<Form.Control.Feedback type='invalid'>*/}
+                      {/*  Ошибка в диапазоне*/}
+                      {/*</Form.Control.Feedback>*/}
                     </Col>
                     <Col className='p-0 col-sm-auto'>
                       {!range.isEditing &&
@@ -130,11 +166,12 @@ export const InterpretationRanges = () => {
                                 type='submit'
                                 variant='outline-success'
                                 onClick={() => {
-                                  if (range.score_from && range.score_from >=0
-                                      && range.score_to && range.score_to >0
-                                      && range.interpretation_text
-                                      && range.score_from < range.score_to
-                                      && !checkRangesIntersection(range.score_from, range.score_to,ranges.filter((rangeFromRanges) => range.id !== rangeFromRanges.id)))
+                                  const isDuplicate = checkForDuplicateRanges(range.score_from, range.score_to, ranges.filter((rangeFromRanges) => range.id !== rangeFromRanges.id));
+                                  const isPositive = checkForPositiveValue(range.score_from, range.score_to)
+                                  const isIntersected = checkRangesIntersection(range.score_from, range.score_to,ranges.filter((rangeFromRanges) => range.id !== rangeFromRanges.id))
+                                  const isRightPosition = checkForRightPosition(range.score_from, range.score_to)
+                                  if (range.score_from && range.score_to && range.interpretation_text
+                                      && isPositive && isRightPosition && !isDuplicate && !isIntersected)
                                   {
                                   const updatedRange = {...range, isEditing: false};
                                   const updatedRanges = ranges.map(r =>
@@ -153,7 +190,13 @@ export const InterpretationRanges = () => {
                                   } else {
                                     dispatch(editRange(updatedRange))
                                   }
-                                }}}>
+                                }
+                                else {
+                                    const errors = validationErrors.filter((error) => error.id !== range.id)
+                                    setValidationErrors([...errors,
+                                      { id: range.id, isDuplicate, isPositive, isIntersected, isRightPosition}])
+                                    console.log(validationErrors);
+                                  }}}>
                           <div className="w-custom">
                             <span className="me-1">Сохранить</span>
                             <Check/>
