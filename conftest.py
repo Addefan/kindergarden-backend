@@ -27,10 +27,10 @@ def parent():
         patronymic='Smith',
         is_email_confirmed=True,
         role='parent'
-
     )
     user.is_email_confirmed = True
     user.save()
+
     return user
 
 
@@ -39,6 +39,7 @@ def group():
     group = Group.objects.create(
         name='Python Group'
     )
+
     return group
 
 
@@ -52,6 +53,7 @@ def child(parent, group):
         first_name='Mike',
         last_name='bogomolov'
     )
+
     return child
 
 
@@ -65,10 +67,10 @@ def user_for_specialist_creation():
         patronymic='Smith',
         is_email_confirmed=True,
         role='specialist'
-
     )
     user.is_email_confirmed = True
     user.save()
+
     return user
 
 
@@ -79,6 +81,7 @@ def specialist(user_for_specialist_creation):
         user=user,
         position='teacher'
     )
+
     return specialist
 
 
@@ -90,6 +93,7 @@ def feedback(specialist, child):
         author=specialist,
         is_internal=True
     )
+
     return feedback.id
 
 
@@ -97,6 +101,7 @@ def feedback(specialist, child):
 def auth_kwargs(specialist):
     specialist = specialist
     token = Token.objects.create(user=specialist.user)
+
     return {
         "HTTP_AUTHORIZATION": f'Token {token.key}'
     }
