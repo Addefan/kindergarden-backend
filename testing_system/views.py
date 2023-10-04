@@ -5,7 +5,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Case, When, Q, Prefetch, Subquery
+from django.db.models import QuerySet, Case, When, Q, Prefetch, Subquery, F
+from django.db.models.functions import JSONObject
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -13,21 +14,26 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import GenericAPIView, ListAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.status import HTTP_200_OK
 from rest_framework.viewsets import GenericViewSet
 
 from children.forms import ChildForm
 from children.models import Child
+from core.utils.db_utils import ConcatWS
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
-    SessionListAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
+    SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
 from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
@@ -36,9 +42,9 @@ from testing_system.permissions import IsChildParentTestMixin, is_not_parent_tes
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
-    TestListSerializer, SessionListAggregatedByChildSerializer, SessionDetailsAggregatedByChildSerializer, \
+    TestListSerializer, SessionListAggregatedByChildSerializer, SessionDetailAggregatedByChildSerializer, \
     TestSerializer, \
-    GroupedByTestRadarChartSessionSerializer
+    GroupedByTestRadarChartSessionSerializer, SessionConclusionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
 from testing_system.services.utils import login_user
@@ -425,12 +431,12 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
     Returns a list of all sessions aggregated by children either session details aggregated by children.
     """
     filter_backends = (SessionFilterBackend,)
-    filterset_class = SessionListAggregatedByChildFilter
+    filterset_class = SessionAggregatedByChildFilter
     lookup_field = "session__test"
 
     def get_serializer_class(self):
         if self.action == "retrieve":
-            return SessionDetailsAggregatedByChildSerializer
+            return SessionDetailAggregatedByChildSerializer
 
         return SessionListAggregatedByChildSerializer
 
@@ -443,6 +449,41 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
         return Child.objects.prefetch_related(Prefetch("session_set"), Prefetch("session_set__test"))
 
+    def handle_action(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        if self.action == "retrieve":
+            queryset = queryset.fetch_session_details_aggregated_by_children(). \
+                order_by("session__answer__answervariant__variant__question__order")
+        elif self.action == "list":
+            queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    retrieve = list = handle_action
+
+
+class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
+    filter_backends = (SessionFilterBackend,)
+    filterset_class = SessionAggregatedByChildFilter
+    lookup_field = "test"
+    serializer_class = SessionConclusionSerializer
+
+    def get_queryset(self):
+        subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+
+        return Child.objects.filter(session__started_at__in=subquery,
+                                    session__test_id=self.kwargs[self.lookup_field]). \
+            prefetch_related("session_set"). \
+            annotate(child=ConcatWS("first_name", "last_name", "patronymic")).\
+            values("child", "session__score_count")
+
     def retrieve(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
@@ -451,19 +492,6 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        queryset = queryset.fetch_session_details_aggregated_by_children().\
-            order_by("session__answer__answervariant__variant__question__order")
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
-
-    def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
-
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-        queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
@@ -515,9 +543,9 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         child_id = self.check_child_id()
 
         # add 'Q(started_at__month__in=[5, 9, 12]' if it's the only needed months
-        queryset = Session.objects.filter(Q(child_id=child_id) & Q(test__is_main=True)).select_related("test")\
+        queryset = Session.objects.filter(Q(child_id=child_id) & Q(test__is_main=True)).select_related("test") \
             .prefetch_related(
-                Prefetch("test__interpretation_ranges", queryset=InterpretationRanges.objects.order_by("score_to").all())
+            Prefetch("test__interpretation_ranges", queryset=InterpretationRanges.objects.order_by("score_to").all())
         ).order_by("test__name", "-started_at")
 
         return queryset

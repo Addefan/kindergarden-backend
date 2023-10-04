@@ -2,6 +2,7 @@ from drf_yasg import openapi
 from rest_framework import serializers
 
 from testing_system.fields import SessionListField
+from testing_system.fields.serializers import ChildVariantListField
 from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 
@@ -86,36 +87,17 @@ class SessionListAggregatedByChildSerializer(serializers.Serializer):
     results = SessionListField()
 
 
-class ChildVariantSerializer(serializers.ListSerializer):
+class SessionConclusionSerializer(serializers.Serializer):
     child = serializers.CharField()
-    score = serializers.FloatField()
-    
-    def to_representation(self, data):
-        raw_dataset: dict[str, int] = {}
-        dataset: list[dict[str, int]] = []
+    score = serializers.FloatField(source="session__score_count")
 
-        for item in data:
-            raw_dataset[item.get("child")] = raw_dataset.get(item["child"], 0) + item["score"]
 
-        for question, score in raw_dataset.items():
-            dataset.append({"child": question, "score": score})
-
-        return dataset
-
-    class Meta:
-        swagger_schema_fields = {
-            'title': 'Child\'s chosen variant detail nested serializer',
-            'type': openapi.TYPE_ARRAY,
-            'items': openapi.Items(type=openapi.TYPE_OBJECT, properties={
-                'child': openapi.Schema(type=openapi.TYPE_STRING),
-                'score': openapi.Schema(type=openapi.TYPE_NUMBER),
-            }),
-            'required': ['child', 'score']
-        }
+class ChildVariantSerializer(SessionConclusionSerializer):
+    pass
 
 
 class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
-    results = ChildVariantSerializer()
+    results = ChildVariantListField(child=ChildVariantSerializer(many=True))
     question = serializers.CharField(source="session__answer__answervariant__variant__question__name")
 
 
