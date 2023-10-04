@@ -1,6 +1,7 @@
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, F, Case, When, Subquery, Q
-from django.db.models.functions import JSONObject
+from django.db.models import QuerySet, F, Case, When, Subquery, Q, Value, FloatField, IntegerField
+from django.db.models.functions import JSONObject, Cast
+from django.db.models.manager import BaseManager
 
 from core.utils.db_utils import ConcatWS
 from testing_system.models import Session
@@ -30,8 +31,9 @@ class ChildQuerySet(QuerySet):
                                                   child=ConcatWS("first_name",
                                                                  "last_name",
                                                                  "patronymic"),
-                                                  order=F("session__answer__answervariant__variant__question__order"))))\
-            .values("session__answer__answervariant__variant__question__name", "results")
+                                                  ))) \
+            .values("session__answer__answervariant__variant__question__name",
+                    "results")
 
         for table in queryset.query.alias_map:
             queryset.query.alias_map[table].join_type = "INNER JOIN"

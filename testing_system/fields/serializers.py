@@ -52,3 +52,29 @@ class SessionListField(serializers.JSONField):
             },
             "required": ["<diagnostics title>"],
         }
+
+
+class ChildVariantListField(serializers.ListField):
+    def to_representation(self, value):
+        raw_dataset: dict[str, int] = {}
+        dataset: list[dict[str, int]] = []
+
+        for item in value:
+            raw_dataset[item.get("child")] = raw_dataset.get(item["child"], 0) + item["score"]
+
+        for child, score in raw_dataset.items():
+            dataset.append({"child": child, "score": score})
+
+        return dataset
+
+    class Meta:
+        swagger_schema_fields = {
+            'title': 'Child\'s chosen variant detail nested serializers list',
+            'type': openapi.TYPE_ARRAY,
+            'items': openapi.Items(type=openapi.TYPE_OBJECT, properties={
+                'child': openapi.Schema(type=openapi.TYPE_STRING),
+                'score': openapi.Schema(type=openapi.TYPE_NUMBER),
+            }),
+            'required': ['child', 'score']
+        }
+
