@@ -23,9 +23,14 @@ def create_daily_appointment_times(work_range: DateTimeRange, booked_ranges: lis
     for half_hour in work_range.range(consultation_time):
         half_hour_utc = half_hour.astimezone(pytz.utc)
         half_hour_range = DateTimeRange(half_hour_utc, half_hour_utc + consultation_time)
+
+        intersection_exists = False
         for booked_range in booked_ranges:
             if booked_range.is_intersection(half_hour_range):
-                continue
+                intersection_exists = True
+                break
+
+        if not intersection_exists:
             appointment_times.append(
                 f"{half_hour_range.start_datetime.astimezone(MOSCOW_TZ)} - "
                 f"{half_hour_range.end_datetime.astimezone(MOSCOW_TZ)}"
