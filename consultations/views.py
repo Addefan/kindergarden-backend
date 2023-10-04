@@ -12,7 +12,7 @@ from staff.models import Specialist
 
 class ConsultationViewSet(viewsets.ModelViewSet):
     serializer_class = ConsultationSerializer
-    http_method_names = ["post", "get"]
+    http_method_names = ["get", "post", "put"]
 
     def get_queryset(self):
         return Consultation.objects.all()
