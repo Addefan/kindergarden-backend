@@ -1,3 +1,4 @@
+from drf_yasg import openapi
 from rest_framework import serializers
 
 from testing_system.fields import SessionListField
@@ -101,8 +102,19 @@ class ChildVariantSerializer(serializers.ListSerializer):
 
         return dataset
 
+    class Meta:
+        swagger_schema_fields = {
+            'title': 'Child\'s chosen variant detail nested serializer',
+            'type': openapi.TYPE_ARRAY,
+            'items': openapi.Items(type=openapi.TYPE_OBJECT, properties={
+                'child': openapi.Schema(type=openapi.TYPE_STRING),
+                'score': openapi.Schema(type=openapi.TYPE_NUMBER),
+            }),
+            'required': ['child', 'score']
+        }
 
-class SessionDetailsAggregatedByChildSerializer(serializers.Serializer):
+
+class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
     results = ChildVariantSerializer()
     question = serializers.CharField(source="session__answer__answervariant__variant__question__name")
 

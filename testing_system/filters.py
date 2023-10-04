@@ -123,7 +123,7 @@ class AuthTokenCheckFilter(BaseFilterBackend):
         return fields
 
 
-class SessionListAggregatedByChildFilter(django_filters.FilterSet):
+class SessionAggregatedByChildFilter(django_filters.FilterSet):
     group = NumberFilter(field_name="group_id")
     child = NumberFilter(field_name="id")
 
@@ -140,9 +140,6 @@ class SessionFilterBackend(DjangoFilterBackend):
             coreapi.Field(name="child", description="Child ID",
                           required=False, location="query",
                           schema=coreschema.Integer()),
-            coreapi.Field(name="diagnostics", description="Diagnostics ID",
-                          required=False, location="query",
-                          schema=coreschema.Integer())
         ]
 
     def filter_queryset(self, request, queryset, view):
