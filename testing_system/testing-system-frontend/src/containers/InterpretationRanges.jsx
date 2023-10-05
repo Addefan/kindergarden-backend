@@ -86,7 +86,9 @@ export const InterpretationRanges = () => {
                               return <p>В порядке возрастания</p>;
                             } else if (!error.isPositive) {
                               return <p>Положительные значения</p>;
-                            } else if (error.isDuplicate || error.isIntersected) {
+                            } else if (error.isDuplicate) {
+                              return <p>Дублирование диапазона</p>;
+                            } else if (error.isIntersected) {
                               return <p>Пересечение диапазонов</p>;
                             } else {
                               return null;
@@ -123,7 +125,9 @@ export const InterpretationRanges = () => {
                               return <p>В порядке возрастания</p>;
                             } else if (!error.isPositive) {
                               return <p>Положительные значения</p>;
-                            } else if (error.isDuplicate || error.isIntersected) {
+                            } else if (error.isDuplicate) {
+                              return <p>Дублирование диапазона</p>;
+                            } else if (error.isIntersected) {
                               return <p>Пересечение диапазонов</p>;
                             } else {
                               return null;
