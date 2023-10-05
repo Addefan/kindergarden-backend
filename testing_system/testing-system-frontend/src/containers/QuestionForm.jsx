@@ -184,7 +184,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
               }}
             />
             <Button variant="outline-success" size='sm' onClick={addVariant}>Добавить вариант ответа</Button>
-            <Button variant="primary" size="sm" type="submit">Добавить вопрос</Button>
+            <Button variant="primary" size="sm" type="submit">Сохранить вопрос</Button>
           </Form>
         </Card>
       </Container>
