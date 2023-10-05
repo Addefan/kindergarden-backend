@@ -5,14 +5,14 @@ import coreschema
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet, Subquery
-from django_filters import NumberFilter, utils
+from django_filters import NumberFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
 
 from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
-from testing_system.querysets import SessionQuerySet, QuestionQuerySet
+from testing_system.querysets import SessionQuerySet
 from testing_system.services.db import select_related
 from testing_system.services.lookups import LookupGenerator
 from testing_system.services.regex import clean_value

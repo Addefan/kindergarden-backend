@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When, Q, Prefetch, Subquery, F, Window
-from django.db.models.functions import JSONObject, RowNumber
+from django.db.models.functions import RowNumber
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -14,19 +14,15 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
-from drf_yasg import openapi
-from drf_yasg.utils import swagger_auto_schema
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
-from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK
 from rest_framework.viewsets import GenericViewSet
 
 from children.forms import ChildForm
@@ -470,6 +466,9 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
 
 class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
+    """
+    Returns a list of diagnostics conclusions
+    """
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "test"
@@ -498,8 +497,9 @@ class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
 
         for instance in queryset:
             for interpretation_level in interpretation_levels:
-                if interpretation_level['score_from'] <= instance['session__score_count'] <= interpretation_level['score_to']:
-                    instance['level'] = interpretation_level['level']
+                if interpretation_level["score_from"] <= instance["session__score_count"]\
+                        <= interpretation_level["score_to"]:
+                    instance["level"] = interpretation_level["level"]
                     break
 
         serializer = self.get_serializer(queryset, many=True)
