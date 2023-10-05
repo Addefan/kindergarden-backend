@@ -33,6 +33,7 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
+COPY --from=node /app/testing_system/static/app/dist /app/testing_system/static/app/dist
 COPY --from=node /app/static/testing_system/testing-system-frontend/assets/js-bundle.js /app/static/testing_system/testing-system-frontend/assets/js-bundle.js
 COPY --from=node /app/static/testing_system/testing-system-frontend/assets/ts-css.css /app/static/testing_system/testing-system-frontend/assets/ts-css.css
 
