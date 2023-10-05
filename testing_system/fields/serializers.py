@@ -54,36 +54,27 @@ class SessionListField(serializers.JSONField):
         }
 
 
-class SessionDetailsField(serializers.JSONField):
-    """
-    Example:
-        {'title': 'a', 'score': 1},
-        {'title': 'b', 'score': 2}]
-        is serialized into {'a': 1, 'b': 2}
-    """
-
+class ChildVariantListField(serializers.ListField):
     def to_representation(self, value):
-        representation: OrderedDict = OrderedDict()
+        raw_dataset: dict[str, int] = {}
+        dataset: list[dict[str, int]] = []
 
-        for test_result in value:
-            title = test_result.get("title")
-            if title is None:
-                continue
+        for item in value:
+            raw_dataset[item.get("child")] = raw_dataset.get(item["child"], 0) + item["score"]
 
-            title = test_result.pop("title")
-            representation[title] = representation.get(title, 0) + test_result.get("score")
+        for child, score in raw_dataset.items():
+            dataset.append({"child": child, "score": score})
 
-        return representation
+        return dataset
 
     class Meta:
         swagger_schema_fields = {
-            "type": openapi.TYPE_OBJECT,
-            "title": "Diagnostics questions detail",
-            "properties": {
-                "<question_title>": openapi.Schema(
-                    title="Score count based on question answers. It's dynamic field",
-                    type=openapi.TYPE_NUMBER,
-                ),
-            },
-            "required": ["<question_title>"],
+            'title': 'Child\'s chosen variant detail nested serializers list',
+            'type': openapi.TYPE_ARRAY,
+            'items': openapi.Items(type=openapi.TYPE_OBJECT, properties={
+                'child': openapi.Schema(type=openapi.TYPE_STRING),
+                'score': openapi.Schema(type=openapi.TYPE_NUMBER),
+            }),
+            'required': ['child', 'score']
         }
+

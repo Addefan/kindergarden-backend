@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from testing_system.fields import SessionListField
-from testing_system.fields.serializers import SessionDetailsField
+from testing_system.fields.serializers import ChildVariantListField
 from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 
@@ -80,19 +80,24 @@ class TestListSerializer(TestSerializer):
         fields = ["name", "hash", "description", "is_passed", "is_main"]
 
 
-class BaseAggregatedByChildSessionsSerializer(serializers.Serializer):
+class SessionListAggregatedByChildSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     full_name = serializers.CharField()
-
-
-class SessionListAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
     results = SessionListField()
 
 
-class SessionDetailsAggregatedByChildSerializer(BaseAggregatedByChildSessionsSerializer):
-    results = SessionDetailsField()
-    score = serializers.IntegerField(source='session__score_count')
-    result = serializers.CharField(source='session__interpretation_text')
+class ChildVariantSerializer(serializers.Serializer):
+    child = serializers.CharField()
+    score = serializers.FloatField(source="session__score_count")
+
+
+class SessionConclusionSerializer(ChildVariantSerializer):
+    level = serializers.IntegerField()
+
+
+class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
+    results = ChildVariantListField(child=ChildVariantSerializer(many=True))
+    question = serializers.CharField(source="session__answer__answervariant__variant__question__name")
 
 
 class RadarChartSessionSerializer(serializers.ModelSerializer):

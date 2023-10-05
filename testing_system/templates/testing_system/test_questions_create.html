@@ -4,7 +4,7 @@
 
 {% block styles %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'testing_system/css/ts-css.css' %}">
+  <link rel="stylesheet" href="{% static 'testing_system/testing-system-frontend/assets/ts-css.css' %}">
   {#   TODO: add recompiled styles #}
 {% endblock %}
 
@@ -20,5 +20,5 @@
   <div id="root"></div>
 
   <!-- bundle file with our JavaScript application logic -->
-  <script src="{% static 'testing_system/js/js-bundle.js' %}"></script>
+  <script src="{% static 'testing_system/testing-system-frontend/assets/js-bundle.js' %}"></script>
 {% endblock %}

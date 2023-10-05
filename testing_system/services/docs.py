@@ -1,11 +1,12 @@
+import io
 import json
 from tempfile import NamedTemporaryFile
 
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
 from docx import Document
 from docx.shared import Pt
 
-from testing_system.models import Test, Question, Variant
+from testing_system.models import Test, Question, Variant, Session
 
 
 def download_json(data):
@@ -65,5 +66,25 @@ def download_docx(test):
         document.save(file_path)
 
     response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+
+    return response
+
+
+def download_text_docx(request, session_id, heading, content_field, filename_prefix):
+    session = Session.objects.get(id=session_id)
+
+    doc = Document()
+
+    doc.add_heading(heading, 0)
+    doc.add_paragraph(getattr(session, content_field))
+
+    output = io.BytesIO()
+    doc.save(output)
+
+    filename = f"{filename_prefix}_{session.test.slug}.docx"
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response.write(output.getvalue())
 
     return response

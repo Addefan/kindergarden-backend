@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   build: {
+    outDir: '../static/testing_system/testing-system-frontend/',
     rollupOptions: {
       output: {
         entryFileNames: `assets/js-bundle.js`,

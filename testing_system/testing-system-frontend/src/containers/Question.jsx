@@ -7,10 +7,9 @@ import {Trash} from "react-bootstrap-icons";
 const Question = ({question, idx}) => {
   const [isEditing, setIsEditing] = useState(false);
   const [questionCopy, setQuestionCopy] = useState(question);
-  const [variants, setVariants] = useState(question.variants.map(v => v));
+  const [variants, setVariants] = useState([...question.variants]);
   const [lastDraggableVariant, setLastDraggableVariant] = useState(null);
   const dispatch = useDispatch()
-
 
   const deleteVariant = (id) => {
     const updatedVariants = variants.filter((variant) => variant.id !== id);
