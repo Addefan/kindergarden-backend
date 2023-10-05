@@ -44,6 +44,19 @@ export const InterpretationRanges = () => {
       dispatch(setResults([...ranges, {...emptyRange, id: Date.now()}]));
     }
   }
+  function getErrors(error) {
+    if (!error.isRightPosition) {
+      return <p>В порядке возрастания</p>;
+    } else if (!error.isPositive) {
+      return <p>Положительные значения</p>;
+    } else if (error.isDuplicate) {
+      return <p>Дублирование диапазона</p>;
+    } else if (error.isIntersected) {
+      return <p>Пересечение диапазонов</p>;
+    } else {
+      return null;
+    }
+  }
 
   useEffect(() => {
     dispatch(loadRanges());
@@ -93,17 +106,7 @@ export const InterpretationRanges = () => {
                       <Form.Control.Feedback type='invalid'>
                         {validationErrors.map( (error) => {
                           if (error.id === range.id){
-                            if (!error.isRightPosition) {
-                              return <p>В порядке возрастания</p>;
-                            } else if (!error.isPositive) {
-                              return <p>Положительные значения</p>;
-                            } else if (error.isDuplicate) {
-                              return <p>Дублирование диапазона</p>;
-                            } else if (error.isIntersected) {
-                              return <p>Пересечение диапазонов</p>;
-                            } else {
-                              return null;
-                            }
+                            return getErrors(error)
                           }
                         })}
                       </Form.Control.Feedback>
@@ -132,17 +135,7 @@ export const InterpretationRanges = () => {
                       <Form.Control.Feedback type='invalid'>
                         {validationErrors.map((error) => {
                           if (error.id === range.id){
-                            if (!error.isRightPosition) {
-                              return <p>В порядке возрастания</p>;
-                            } else if (!error.isPositive) {
-                              return <p>Положительные значения</p>;
-                            } else if (error.isDuplicate) {
-                              return <p>Дублирование диапазона</p>;
-                            } else if (error.isIntersected) {
-                              return <p>Пересечение диапазонов</p>;
-                            } else {
-                              return null;
-                            }
+                            return getErrors(error)
                           }
                         })}
                       </Form.Control.Feedback>
@@ -217,7 +210,6 @@ export const InterpretationRanges = () => {
                                     const errors = validationErrors.filter((error) => error.id !== range.id)
                                     setValidationErrors([...errors,
                                       { id: range.id, isDuplicate, isPositive, isIntersected, isRightPosition}])
-                                    console.log(validationErrors);
                                   }}}>
                           <div className="w-custom">
                             <span className="me-1">Сохранить</span>

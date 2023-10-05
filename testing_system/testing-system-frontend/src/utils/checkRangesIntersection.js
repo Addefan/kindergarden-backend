@@ -14,9 +14,7 @@ export function checkRangesIntersection (score_from, score_to, ranges) {
     return false
 }
 export function checkForDuplicateRanges(scoreFrom, scoreTo, ranges) {
-    console.log(scoreFrom, scoreTo, ranges, )
     return ranges.some((range) => {
-        console.log(range.score_from, range.score_to, scoreFrom, scoreTo,   range.score_from === scoreFrom, range.score_to === scoreTo)
         return (
             range.score_from === Number(scoreFrom) &&
             range.score_to === Number(scoreTo)
