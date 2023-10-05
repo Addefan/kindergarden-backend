@@ -54,7 +54,7 @@ export const InterpretationRanges = () => {
                 <Col className='col-sm-1'>Балл до</Col>
                 <Col className='col-lg'>Формулировка</Col>
               </Row>
-              {ranges.slice().map(range => (
+              {ranges.slice().sort((a, b) => a.id > b.id ? 1: -1).map(range => (
                 <Fragment key={range.id}>
                   <Row>
                     <Col className='p-0 col-sm-1'>
@@ -80,19 +80,19 @@ export const InterpretationRanges = () => {
                       >
                       </Form.Control>
                       <Form.Control.Feedback type='invalid'>
-                        {validationErrors.map((error, index) => (
-                            <div>
-                              {error.isDuplicate || error.isIntersected ? (
-                                  <p>Пересечение диапазонов</p>
-                              ) : null}
-                              {!error.isRightPosition ? (
-                                  <p>В порядке возрастания</p>
-                              ) : null}
-                              {!error.isPositive ? (
-                                  <p>Положительные значения</p>
-                              ) : null}
-                            </div>
-                        ))}
+                        {validationErrors.map( (error) => {
+                          if (error.id === range.id){
+                            if (!error.isRightPosition) {
+                              return <p>В порядке возрастания</p>;
+                            } else if (!error.isPositive) {
+                              return <p>Положительные значения</p>;
+                            } else if (error.isDuplicate || error.isIntersected) {
+                              return <p>Пересечение диапазонов</p>;
+                            } else {
+                              return null;
+                            }
+                          }
+                        })}
                       </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0 col-sm-1'>
@@ -117,19 +117,19 @@ export const InterpretationRanges = () => {
                       >
                       </Form.Control>
                       <Form.Control.Feedback type='invalid'>
-                        {validationErrors.map((error, index) => (
-                            <div>
-                              {error.isDuplicate || error.isIntersected ? (
-                                  <p>Пересечение диапазонов</p>
-                              ) : null}
-                              {!error.isRightPosition ? (
-                                  <p>В порядке возрастания</p>
-                              ) : null}
-                              {!error.isPositive ? (
-                                  <p>Положительные значения</p>
-                              ) : null}
-                            </div>
-                        ))}
+                        {validationErrors.map((error) => {
+                          if (error.id === range.id){
+                            if (!error.isRightPosition) {
+                              return <p>В порядке возрастания</p>;
+                            } else if (!error.isPositive) {
+                              return <p>Положительные значения</p>;
+                            } else if (error.isDuplicate || error.isIntersected) {
+                              return <p>Пересечение диапазонов</p>;
+                            } else {
+                              return null;
+                            }
+                          }
+                        })}
                       </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0'>
@@ -147,14 +147,8 @@ export const InterpretationRanges = () => {
                           )
                           dispatch(setResults(updatedRanges))
                         }}
-                        isInvalid={validationErrors.some(
-                            (error) => error.id === range.id && (error.isDuplicate || error.isIntersected || !error.isPositive || !error.isRightPosition)
-                        )}
                       >
                       </Form.Control>
-                      {/*<Form.Control.Feedback type='invalid'>*/}
-                      {/*  Ошибка в диапазоне*/}
-                      {/*</Form.Control.Feedback>*/}
                     </Col>
                     <Col className='p-0 col-sm-auto'>
                       {!range.isEditing &&
@@ -190,6 +184,7 @@ export const InterpretationRanges = () => {
                                     r.id === range.id ? updatedRange : r
                                   )
                                   dispatch(setResults(updatedRanges))
+                                  setValidationErrors(validationErrors.filter((error) => range.id !== error.id))
                                   if (range.is_created) {
                                     const updatedRange = {...range, is_created: false, isEditing: false};
                                     const updatedRanges = ranges.map(r =>
