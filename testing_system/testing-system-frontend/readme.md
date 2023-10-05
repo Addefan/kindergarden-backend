@@ -5,6 +5,7 @@
 
 - Установка зависимостей: <code> npm install </code>
 - Запуск dev версии <code> npm run dev </code>
+- Запуск тестов <code> npm run test </code>
 
 ### Данные для примера
 
