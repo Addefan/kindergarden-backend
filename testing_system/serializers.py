@@ -87,13 +87,13 @@ class SessionListAggregatedByChildSerializer(serializers.Serializer):
     results = SessionListField()
 
 
-class SessionConclusionSerializer(serializers.Serializer):
+class ChildVariantSerializer(serializers.Serializer):
     child = serializers.CharField()
     score = serializers.FloatField(source="session__score_count")
 
 
-class ChildVariantSerializer(SessionConclusionSerializer):
-    pass
+class SessionConclusionSerializer(ChildVariantSerializer):
+    level = serializers.IntegerField()
 
 
 class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
