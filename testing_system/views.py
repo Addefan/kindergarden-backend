@@ -1,6 +1,4 @@
 import json
-import io
-from docx import Document
 from functools import cache
 
 from django.conf import settings
@@ -41,6 +39,7 @@ from testing_system.serializers import TestExportImportSerializer, QuestionSeria
     GroupedByTestRadarChartSessionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
+from testing_system.services.docs import download_text_docx
 from testing_system.services.utils import login_user
 
 
@@ -543,40 +542,22 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
 
 
 def download_interpretation_docx(request, session_id):
-    session = Session.objects.get(id=session_id)
-
-    doc = Document()
-
-    doc.add_heading("Заключение", 0)
-    doc.add_paragraph(session.interpretation_text)
-
-    output = io.BytesIO()
-    doc.save(output)
-
-    filename = f"{session.test.slug}_conclusion.docx"
-
-    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-    response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    response.write(output.getvalue())
-
-    return response
+    session = get_object_or_404(Session, id=session_id)
+    return download_text_docx(
+        request,
+        session_id,
+        "Заключение",
+        "interpretation_text",
+        "interpretation"
+    )
 
 
 def download_ind_edu_program_text_docx(request, session_id):
-    session = Session.objects.get(id=session_id)
-
-    doc = Document()
-
-    doc.add_heading("Адаптивная образовательная программа", 0)
-    doc.add_paragraph(session.ind_edu_program_text)
-
-    output = io.BytesIO()
-    doc.save(output)
-
-    filename = f"{session.ind_edu_program_text}_ind_edu_program_text.docx"
-
-    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-    response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    response.write(output.getvalue())
-
-    return response
+    session = get_object_or_404(Session, id=session_id)
+    return download_text_docx(
+        request,
+        session_id,
+        "Адаптивная образовательная программа",
+        "ind_edu_program_text",
+        "ind_edu_program_text"
+    )
