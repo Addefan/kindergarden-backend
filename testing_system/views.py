@@ -39,6 +39,7 @@ from testing_system.serializers import TestExportImportSerializer, QuestionSeria
     GroupedByTestRadarChartSessionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
+from testing_system.services.docs import download_text_docx
 from testing_system.services.utils import login_user
 
 
@@ -506,9 +507,9 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         child_id = self.check_child_id()
 
         # add 'Q(started_at__month__in=[5, 9, 12]' if it's the only needed months
-        queryset = Session.objects.filter(Q(child_id=child_id) & Q(test__is_main=True)).select_related("test")\
+        queryset = Session.objects.filter(Q(child_id=child_id) & Q(test__is_main=True)).select_related("test") \
             .prefetch_related(
-                Prefetch("test__interpretation_ranges", queryset=InterpretationRanges.objects.order_by("score_to").all())
+            Prefetch("test__interpretation_ranges", queryset=InterpretationRanges.objects.order_by("score_to").all())
         ).order_by("test__name", "-started_at")
 
         return queryset
@@ -538,3 +539,25 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         result = self.get_serializer_class()(many=True, instance=result)
 
         return Response(result.data)
+
+
+def download_interpretation_docx(request, session_id):
+    session = get_object_or_404(Session, id=session_id)
+    return download_text_docx(
+        request,
+        session_id,
+        "Заключение",
+        "interpretation_text",
+        "interpretation"
+    )
+
+
+def download_ind_edu_program_text_docx(request, session_id):
+    session = get_object_or_404(Session, id=session_id)
+    return download_text_docx(
+        request,
+        session_id,
+        "Адаптивная образовательная программа",
+        "ind_edu_program_text",
+        "ind_edu_program_text"
+    )

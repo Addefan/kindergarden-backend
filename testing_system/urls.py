@@ -21,7 +21,8 @@ from testing_system.views import TestCreateView, TestUpdateView, TestListView, S
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
     create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
     TestViewSet, AuthUserView, SessionAggregatedByChildAPIView, DiagnosticsListAPIView, TestDeleteView, \
-    SubjectAreasView, external, external_child, ChildSessionsRadarChartView
+    SubjectAreasView, external, external_child, ChildSessionsRadarChartView, download_interpretation_docx, \
+    download_ind_edu_program_text_docx
 
 question_router = SimpleRouter()
 question_router.register(r'questions', QuestionViewSet, basename='question')
@@ -57,5 +58,9 @@ urlpatterns = [
     path("api/", include(test_router.urls)),
     path("external/", external, name="external"),
     path("external_child/", external_child, name="external_child"),
-    path("subject_areas/", SubjectAreasView.as_view(), name="subject_areas")
+    path("subject_areas/", SubjectAreasView.as_view(), name="subject_areas"),
+    path("download_docx_interpretation_text/sessions/<int:session_id>/", download_interpretation_docx,
+         name="download_interpretation_docx"),
+    path("download_ind_edu_program_text_docx/sessions/<int:session_id>/", download_ind_edu_program_text_docx,
+         name="download_ind_edu_program_text_docx")
 ]
