@@ -22,7 +22,7 @@ from testing_system.views import TestCreateView, TestUpdateView, TestListView, S
     create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
     TestViewSet, AuthUserView, AggregatedByChildSessionViewSet, DiagnosticsListAPIView, TestDeleteView, \
     SubjectAreasView, external, external_child, ChildSessionsRadarChartView, SessionConclusionRetrieveAPIView, \
-    download_interpretation_docx, download_ind_edu_program_text_docx, SelectGroupView
+    download_interpretation_docx, download_ind_edu_program_text_docx, SelectGroupView, SelectChildView
 
 question_router = SimpleRouter()
 question_router.register(r'questions', QuestionViewSet, basename='question')
@@ -65,5 +65,6 @@ urlpatterns = [
          name="download_interpretation_docx"),
     path("download_ind_edu_program_text_docx/sessions/<int:session_id>/", download_ind_edu_program_text_docx,
          name="download_ind_edu_program_text_docx"),
-    path("select_group/", SelectGroupView.as_view(), name="choose_group")
+    path("select_group/", SelectGroupView.as_view(), name="select_group"),
+    path("select_child/", SelectChildView.as_view(), name="select_child")
 ]

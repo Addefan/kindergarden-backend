@@ -618,5 +618,17 @@ class SelectGroupView(ListView):
     template_name = "testing_system/select_group_form.html"
 
     def get_queryset(self):
-        return Group.objects.prefetch_related("specialists").\
+        return self.model.objects.prefetch_related("specialists").\
             filter(specialists=Specialist.objects.get(user=self.request.user))
+
+
+class SelectChildView(ListView):
+    model = Child
+    context_object_name = "children"
+    template_name = "testing_system/select_child_form.html"
+
+    def get_queryset(self):
+        group = self.request.GET.get("group")
+        if group:
+            return self.model.objects.filter(group=self.request.GET.get("group")).\
+                annotate_full_name().values("full_name", "id")
