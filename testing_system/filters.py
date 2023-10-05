@@ -4,7 +4,7 @@ import coreapi
 import coreschema
 import django_filters
 from django import forms
-from django.db.models import Q, QuerySet
+from django.db.models import Q, QuerySet, Subquery
 from django_filters import NumberFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
@@ -140,10 +140,16 @@ class SessionFilterBackend(DjangoFilterBackend):
             coreapi.Field(name="child", description="Child ID",
                           required=False, location="query",
                           schema=coreschema.Integer()),
-            coreapi.Field(name="diagnostics", description="Diagnostics ID",
-                          required=False, location="query",
-                          schema=coreschema.Integer())
         ]
+
+    def filter_queryset(self, request, queryset, view):
+        if view.action == "retrieve":
+            subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+            filter_conditions: Q = Q(session__started_at__in=subquery)\
+                                   & Q(session__test_id=int(view.kwargs[view.lookup_field]))
+            queryset = queryset.filter(filter_conditions)
+
+        return super(SessionFilterBackend, self).filter_queryset(request, queryset, view)
 
 
 class RadarChartChildFilter(BaseFilterBackend):

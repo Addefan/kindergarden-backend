@@ -1,7 +1,5 @@
-import uuid
-
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, Sum, Prefetch, Max
+from django.db.models import QuerySet, Sum, Max
 from django.db.models.functions import Concat
 
 
