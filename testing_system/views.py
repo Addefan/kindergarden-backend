@@ -43,6 +43,7 @@ from testing_system.serializers import TestExportImportSerializer, QuestionSeria
     GroupedByTestRadarChartSessionSerializer, SessionConclusionSerializer
 from testing_system.services import create_questions_dict, get_current_datetime, prepare_and_create_session, \
     download_json, import_json, download_docx
+from testing_system.services.docs import download_text_docx
 from testing_system.services.utils import login_user
 
 
@@ -585,3 +586,25 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         result = self.get_serializer_class()(many=True, instance=result)
 
         return Response(result.data)
+
+
+def download_interpretation_docx(request, session_id):
+    session = get_object_or_404(Session, id=session_id)
+    return download_text_docx(
+        request,
+        session_id,
+        "Заключение",
+        "interpretation_text",
+        "interpretation"
+    )
+
+
+def download_ind_edu_program_text_docx(request, session_id):
+    session = get_object_or_404(Session, id=session_id)
+    return download_text_docx(
+        request,
+        session_id,
+        "Адаптивная образовательная программа",
+        "ind_edu_program_text",
+        "ind_edu_program_text"
+    )
