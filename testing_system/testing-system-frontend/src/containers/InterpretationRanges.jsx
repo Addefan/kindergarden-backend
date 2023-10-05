@@ -80,7 +80,19 @@ export const InterpretationRanges = () => {
                       >
                       </Form.Control>
                       <Form.Control.Feedback type='invalid'>
-                        Ошибка в диапазоне
+                        {validationErrors.map((error, index) => (
+                            <div>
+                              {error.isDuplicate || error.isIntersected ? (
+                                  <p>Пересечение диапазонов</p>
+                              ) : null}
+                              {!error.isRightPosition ? (
+                                  <p>В порядке возрастания</p>
+                              ) : null}
+                              {!error.isPositive ? (
+                                  <p>Положительные значения</p>
+                              ) : null}
+                            </div>
+                        ))}
                       </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0 col-sm-1'>
@@ -105,7 +117,19 @@ export const InterpretationRanges = () => {
                       >
                       </Form.Control>
                       <Form.Control.Feedback type='invalid'>
-                        Ошибка в диапазоне
+                        {validationErrors.map((error, index) => (
+                            <div>
+                              {error.isDuplicate || error.isIntersected ? (
+                                  <p>Пересечение диапазонов</p>
+                              ) : null}
+                              {!error.isRightPosition ? (
+                                  <p>В порядке возрастания</p>
+                              ) : null}
+                              {!error.isPositive ? (
+                                  <p>Положительные значения</p>
+                              ) : null}
+                            </div>
+                        ))}
                       </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0'>
@@ -128,18 +152,6 @@ export const InterpretationRanges = () => {
                         )}
                       >
                       </Form.Control>
-                      <Form.Control.Feedback type='invalid'>
-                          {validationErrors.map((error, index) => (
-                              <div>
-                                {error.isDuplicate ? (
-                                      <p>Дублирование</p>
-                                ) : null}
-                                {(!error.isPositive || error.isIntersected || !error.isRightPosition) ? (
-                                      <p>Ошибка</p>
-                                ) : null}
-                              </div>
-                          ))}
-                      </Form.Control.Feedback>
                       {/*<Form.Control.Feedback type='invalid'>*/}
                       {/*  Ошибка в диапазоне*/}
                       {/*</Form.Control.Feedback>*/}
