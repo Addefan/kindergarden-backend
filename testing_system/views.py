@@ -28,6 +28,8 @@ from rest_framework.viewsets import GenericViewSet
 from children.forms import ChildForm
 from children.models import Child
 from core.utils.db_utils import ConcatWS
+from kindergarten.models import Group
+from staff.models import Specialist
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
     SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
@@ -608,3 +610,13 @@ def download_ind_edu_program_text_docx(request, session_id):
         "ind_edu_program_text",
         "ind_edu_program_text"
     )
+
+
+class SelectGroupView(ListView):
+    model = Group
+    context_object_name = "groups"
+    template_name = "testing_system/select_group_form.html"
+
+    def get_queryset(self):
+        return Group.objects.prefetch_related("specialists").\
+            filter(specialists=Specialist.objects.get(user=self.request.user))
