@@ -1,5 +1,5 @@
 import React, {Fragment, useEffect, useState} from 'react';
-import {Button, Card, Col, Container, Form, Row} from "react-bootstrap";
+import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import {Check, Pencil, Trash} from "react-bootstrap-icons";
 import {useDispatch, useSelector} from "react-redux";
 import {
@@ -16,6 +16,7 @@ import {
   checkForPositiveValue, checkForRightPosition,
   checkRangesIntersection
 } from '../utils/checkRangesIntersection.js';
+import {selectResults} from "../store/questions.js";
 
 export const InterpretationRanges = () => {
   const dispatch = useDispatch();
@@ -29,10 +30,19 @@ export const InterpretationRanges = () => {
   }
   const ranges = useSelector(selectRanges);
   const isLoading = useSelector(selectIsLoading);
-
+  const questions = useSelector(selectResults);
+  const [isShowAlert, setIsShowAlert] = useState(false)
 
   const addNewRange = () => {
-    dispatch(setResults([...ranges, {...emptyRange, id: Date.now()}]));
+    if (questions.length === 0) {
+      setIsShowAlert(true)
+      setTimeout(() => {
+        setIsShowAlert(false);
+      }, 5000);
+    }
+    else {
+      dispatch(setResults([...ranges, {...emptyRange, id: Date.now()}]));
+    }
   }
 
   useEffect(() => {
@@ -46,6 +56,7 @@ export const InterpretationRanges = () => {
 
   return (
       <Container className="d-flex flex-column align-items-center mb-5 mt-5">
+        {isShowAlert && <Alert variant="danger" className="w-100">Добавьте сначала вопросы</Alert>}
         <Card className="d-flex flex-column p-sm-3 gap-2 w-100">
           {!isLoading && <>
             <Form className='m-sm-2 d-flex flex-column gap-2 ' onSubmit={prevDefault}>
