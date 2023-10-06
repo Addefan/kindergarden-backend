@@ -1,5 +1,6 @@
 import json
 from functools import cache
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -29,13 +30,17 @@ from rest_framework.viewsets import GenericViewSet
 from children.forms import ChildForm
 from children.models import Child
 from core.utils.db_utils import ConcatWS
+from kindergarten.models import Group
+from staff.models import Specialist
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
     SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
-from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm
+from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm, \
+    SelectChildForm, SelectGroupForm
 from testing_system.mappings import months_generalization
-from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
+from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin, SelectGroupMixin, \
+    SelectChildMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
-from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
+from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test, IsSpecialistTestMixin
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
@@ -635,3 +640,35 @@ def download_ind_edu_program_text_docx(request, session_id):
         "ind_edu_program_text",
         "ind_edu_program_text"
     )
+
+
+class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormView):
+    model = Group
+    context_object_name = "groups"
+    template_name = "testing_system/select_group_form.html"
+    form_class = SelectGroupForm
+
+    def get_queryset(self):
+        return self.model.objects.prefetch_related("specialists").\
+            filter(specialists=Specialist.objects.get(user=self.request.user))
+
+    def post(self, request, *args, **kwargs):
+        return redirect(reverse("select_child") + "?" + urlencode({
+            "group": self.request.POST.get("group"),
+            "test": self.request.POST.get("test")
+        }))
+
+
+class SelectChildView(IsSpecialistTestMixin, SelectChildMixin, ListView, FormView):
+    model = Child
+    context_object_name = "children"
+    template_name = "testing_system/select_child_form.html"
+    form_class = SelectChildForm
+
+    def get_queryset(self):
+        return self.model.objects.filter(group=self.request.GET.get("group")).\
+            annotate(full_name=ConcatWS("last_name", "first_name", "patronymic"))
+
+    def post(self, request, *args, **kwargs):
+        return redirect(reverse("session_create", args=(self.request.POST.get("test"),)) + "?" +
+                        urlencode({"child_id": self.request.POST.get("child")}))

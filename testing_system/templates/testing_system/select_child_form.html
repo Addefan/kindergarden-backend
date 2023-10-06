@@ -1,0 +1,13 @@
+{% extends 'testing_system/base_select_form.html' %}
+
+{% block action %}
+    {% url 'select_child' %}
+{% endblock %}
+
+{% block history_back %}
+    <span>
+       <a class="link text-decoration-none" href="{% url 'select_group' %}?test={{ test }}&group={{ group }}">
+           <i class="fa fa-chevron-left" aria-hidden="true"></i><span class="ps-2">Вернуться к выбору группы</span>
+       </a>
+    </span>
+{% endblock %}
