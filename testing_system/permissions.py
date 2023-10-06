@@ -14,6 +14,12 @@ class IsNotParentTestMixin(UserPassesTestMixin):
         return user.role != BaseUserRole.PARENT
 
 
+class IsSpecialistTestMixin(UserPassesTestMixin):
+    def test_func(self):
+        user: BaseUser = self.request.user
+        return user.role == BaseUserRole.SPECIALIST
+
+
 class IsChildParentTestMixin(UserPassesTestMixin):
     def test_func(self):
         request = self.request

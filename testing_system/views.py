@@ -39,7 +39,7 @@ from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin, SelectGroupMixin, \
     SelectChildMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
-from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
+from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test, IsSpecialistTestMixin
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import TestExportImportSerializer, QuestionSerializer, InterpretationRangesSerializer, \
@@ -615,7 +615,7 @@ def download_ind_edu_program_text_docx(request, session_id):
     )
 
 
-class SelectGroupView(SelectGroupMixin, ListView, FormView):
+class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormView):
     model = Group
     context_object_name = "groups"
     template_name = "testing_system/select_group_form.html"
@@ -632,7 +632,7 @@ class SelectGroupView(SelectGroupMixin, ListView, FormView):
         }))
 
 
-class SelectChildView(SelectChildMixin, ListView, FormView):
+class SelectChildView(IsSpecialistTestMixin, SelectChildMixin, ListView, FormView):
     model = Child
     context_object_name = "children"
     template_name = "testing_system/select_child_form.html"
@@ -640,7 +640,7 @@ class SelectChildView(SelectChildMixin, ListView, FormView):
 
     def get_queryset(self):
         return self.model.objects.filter(group=self.request.GET.get("group")).\
-            annotate(full_name=ConcatWS("first_name", "last_name", "patronymic"))
+            annotate(full_name=ConcatWS("last_name", "first_name", "patronymic"))
 
     def post(self, request, *args, **kwargs):
         return redirect(reverse("session_create", args=(self.request.POST.get("test"),)) + "?" +
