@@ -29,7 +29,7 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
     available_times = serializers.SerializerMethodField("get_available_times", read_only=True)
 
     def get_available_times(self, obj):
-        return get_specialist_available_times(obj.consultations)
+        return get_specialist_available_times(obj.consultations.all(), obj.events.all())
 
     class Meta:
         model = Specialist

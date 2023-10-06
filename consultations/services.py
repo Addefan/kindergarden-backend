@@ -2,6 +2,10 @@ from datetime import datetime, timedelta
 
 import pytz
 from datetimerange import DateTimeRange
+from django.db.models import QuerySet
+
+from consultations.models import Consultation
+from staff.models import Event
 
 START_TIME_HOUR = 8
 END_TIME_HOUR = 18
@@ -46,10 +50,9 @@ def create_daily_appointment_times(work_range: DateTimeRange, consultation_range
     return appointment_times
 
 
-def get_specialist_available_times(consultations, days_number=7):
+def get_specialist_available_times(consultations: QuerySet[Consultation], events: QuerySet[Event], days_number=7):
     """Getting available times for consultation for one specialist"""
     available_times = []
-    consultations = consultations.all()
     consultations_ranges = [DateTimeRange(cons.start_time, cons.end_time) for cons in consultations]
 
     week_range = DateTimeRange(start_datetime=datetime.today() + timedelta(days=1),
@@ -66,7 +69,6 @@ def get_specialist_available_times(consultations, days_number=7):
             before_dinner_available_times = create_daily_appointment_times(before_dinner, consultations_ranges)
             after_dinner_available_times = create_daily_appointment_times(after_dinner, consultations_ranges)
 
-            before_dinner_available_times.extend(after_dinner_available_times)
-            available_times.append({str(date): before_dinner_available_times})
+            available_times.append({str(date): [*before_dinner_available_times, *after_dinner_available_times]})
 
     return available_times

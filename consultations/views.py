@@ -7,7 +7,7 @@ from rest_framework.generics import ListAPIView
 
 from consultations.models import Consultation
 from consultations.serializers import ConsultationSerializer, SpecialistsAvailableTimeSerializer
-from staff.models import Specialist
+from staff.models import Specialist, Event
 
 
 class ConsultationViewSet(viewsets.ModelViewSet):
@@ -24,6 +24,6 @@ class SpecialistsAvailableTimeView(ListAPIView):
     def get_queryset(self):
         queryset = Specialist.objects.prefetch_related(
             Prefetch("consultations", queryset=Consultation.objects.filter(start_time__gt=datetime.now(pytz.utc)))
-        ).select_related("user").all()
+        ).select_related("user").prefetch_related(Prefetch("events", queryset=Event.objects.only("started_at", "ended_at"))).all()
 
         return queryset
