@@ -32,12 +32,12 @@ from core.utils.db_utils import ConcatWS
 from kindergarten.models import Group
 from staff.models import Specialist
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
-    SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter, SelectGroupFilterSet, \
-    SelectChildFilterSet
+    SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm, \
     BaseSelectForm, SelectChildForm, SelectGroupForm
 from testing_system.mappings import months_generalization
-from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin
+from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin, SelectGroupMixin, \
+    SelectChildMixin
 from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
 from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test
 from testing_system.permissions import IsNotParentTestMixin
@@ -615,28 +615,11 @@ def download_ind_edu_program_text_docx(request, session_id):
     )
 
 
-class SelectGroupView(ListView, FormView):
+class SelectGroupView(SelectGroupMixin, ListView, FormView):
     model = Group
     context_object_name = "groups"
     template_name = "testing_system/select_group_form.html"
     form_class = SelectGroupForm
-
-    def get_initial(self):
-        initial = {"test": self.request.GET.get("test")}
-        group = self.request.GET.get("group")
-        if group:
-            initial["group"] = group
-
-        return initial
-
-    def get_form_kwargs(self):
-        return super(SelectGroupView, self).get_form_kwargs() | {"queryset": self.get_queryset(),
-                                                                 "field_name": "group"}
-
-    def get_context_data(self, *, object_list=None, **kwargs):
-        return super(SelectGroupView, self).get_context_data(object_list=object_list, **kwargs) | {
-            "actor": "группы"
-        }
 
     def get_queryset(self):
         return self.model.objects.prefetch_related("specialists").\
@@ -649,27 +632,11 @@ class SelectGroupView(ListView, FormView):
         }))
 
 
-class SelectChildView(ListView, FormView):
+class SelectChildView(SelectChildMixin, ListView, FormView):
     model = Child
     context_object_name = "children"
     template_name = "testing_system/select_child_form.html"
     form_class = SelectChildForm
-
-    def get_context_data(self, *, object_list=None, **kwargs):
-        return super(SelectChildView, self).get_context_data(object_list=object_list,
-                                                     **kwargs) | {"actor": "ребенка"}
-
-    def get_form_kwargs(self):
-        return super(SelectChildView, self).get_form_kwargs() | {"queryset": self.get_queryset(),
-                                                                 "field_name": "child"}
-
-    def get_initial(self):
-        initial = {"test": self.request.GET.get("test")}
-        child = self.request.GET.get("child")
-        if child:
-            initial["child"] = child
-
-        return initial
 
     def get_queryset(self):
         return self.model.objects.filter(group=self.request.GET.get("group")).\

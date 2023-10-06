@@ -104,7 +104,8 @@ class BaseSelectForm(forms.Form):
         self.fields[field_name] = self.field_class(queryset=queryset,
                                                          widget=forms.Select(attrs={
                                                              "class": "mt-3 select-group selectpicker form-control",
-                                                             "title": "Ничего не выбрано", }), empty_label=None)
+                                                             "title": "Ничего не выбрано", }),
+                                                   empty_label=None, label="")
         self.fields["test"] = forms.UUIDField(widget=forms.HiddenInput())
 
 

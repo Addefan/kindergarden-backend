@@ -12,13 +12,15 @@
                 {% csrf_token %}
                 <div class="mb-2 row">
                     <div class="col-9">
-                        <h3>
+                        {% block history_back %}
+                        {% endblock %}
+                        <h3 class="mt-2">
                             Выбор {{ actor }} для прохождения диагностики
                         </h3>
                     </div>
                 </div>
                 {{ form.as_p }}
-                <div class="text-center mt-3">
+                <div class="text-center mt-4">
                     <button type="submit" class="btn-select-group btn btn-primary mx-auto">Выбрать</button>
                 </div>
             </form>
