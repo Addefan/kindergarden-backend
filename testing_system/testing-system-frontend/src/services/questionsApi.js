@@ -32,7 +32,7 @@ export async function editQuestionApi(newQuestion) {
   const test_id = document.querySelector('#test-id').textContent;
   const question = {
     ...newQuestion, variants: newQuestion.variants.map((v) => {
-      delete v.id
+      // delete v.id
       return v
     })
   }
@@ -41,6 +41,6 @@ export async function editQuestionApi(newQuestion) {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(question)
+      body: JSON.stringify(question)
   })
 }
