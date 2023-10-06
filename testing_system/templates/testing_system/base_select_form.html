@@ -5,6 +5,11 @@
     Выбор {{ actor }} для прохождения диагностики
 {% endblock %}
 
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'testing_system/css/select.css' %}">
+{% endblock %}
+
 {% block body %}
     <div class="container d-flex align-items-center">
         <div class="w-50 mx-auto">
