@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet, Case, When, Q, Prefetch, Subquery, F, Window
+from django.db.models.expressions import RawSQL
 from django.db.models.functions import RowNumber
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
@@ -459,6 +460,23 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
                 order_by("session__answer__answervariant__variant__question__order")
         elif self.action == "list":
             queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
+            interpretation_levels: QuerySet = InterpretationRanges.objects.select_related("test").\
+                filter(test__is_main=True).\
+                annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")],
+                                      order_by=[F("score_to")])).values("level", "score_from", "score_to", "test__name")
+
+            for instance in queryset:
+                for results in instance["results"]:
+                    if not results:
+                        continue
+                    results["level"] = 1
+
+                    for interpretation_level in interpretation_levels:
+                        if results["title"] == interpretation_level["test__name"] \
+                            and interpretation_level["score_from"] <= results["score"] \
+                                <= interpretation_level["score_to"]:
+                            results["level"] = interpretation_level["level"]
+                            break
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
@@ -481,8 +499,12 @@ class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
         return Child.objects.filter(session__started_at__in=subquery,
                                     session__test_id=self.kwargs[self.lookup_field]). \
             prefetch_related("session_set"). \
-            annotate(child=ConcatWS("first_name", "last_name", "patronymic")). \
-            values("child", "session__score_count")
+            annotate(child=ConcatWS("last_name", "first_name", "patronymic")). \
+            values("child", "session__score_count") \
+            .order_by(RawSQL(" Concat_ws(' ',  children_child.last_name,  children_child.first_name,"
+                             " children_child.patronymic)",
+                             params=[])
+                      )
 
     def retrieve(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -492,16 +514,21 @@ class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        interpretation_levels: QuerySet = InterpretationRanges.objects.filter(test=self.kwargs[self.lookup_field]). \
+        interpretation_levels: QuerySet = InterpretationRanges.objects. \
+            select_related("test").filter(test__is_main=True,
+                                          test=self.kwargs[self.lookup_field]). \
             annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")],
                                   order_by=[F("score_to")])).values("level", "score_from", "score_to")
 
         for instance in queryset:
-            for interpretation_level in interpretation_levels:
-                if interpretation_level["score_from"] <= instance["session__score_count"]\
-                        <= interpretation_level["score_to"]:
-                    instance["level"] = interpretation_level["level"]
-                    break
+            if interpretation_levels:
+                for interpretation_level in interpretation_levels:
+                    if interpretation_level["score_from"] <= instance["session__score_count"] \
+                            <= interpretation_level["score_to"]:
+                        instance["level"] = interpretation_level["level"]
+                        break
+            else:
+                instance["level"] = 1
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
