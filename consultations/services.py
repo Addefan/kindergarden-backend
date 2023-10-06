@@ -5,19 +5,20 @@ from datetimerange import DateTimeRange
 from django.db.models import QuerySet
 
 from consultations.models import Consultation
+from management.models import Holiday
 from staff.models import Event
 
-START_TIME_HOUR = 8
-END_TIME_HOUR = 18
+WORK_START_HOUR = 8
+WORK_END_HOUR = 18
 DINNER_START_HOUR = 12
 DINNER_END_HOUR = 14
-CONSULTATION_MINUTES = 30
+CONSULTATION_DURATION_MINUTES = 30
 MOSCOW_TZ = pytz.timezone("Europe/Moscow")
 
 
 def get_date_with_offset_hours(date: datetime.date, hours: int) -> datetime:
     """Method to make datetime from date with given hours"""
-    datetime_obj = datetime.strptime(str(date), "%Y-%m-%d")
+    datetime_obj: datetime = datetime.strptime(str(date), "%Y-%m-%d")
     return datetime_obj + timedelta(hours=hours)
 
 
@@ -29,46 +30,48 @@ def check_intersection(new_range: DateTimeRange, existing_ranges: list[DateTimeR
     return False
 
 
-def create_daily_appointment_times(work_range: DateTimeRange, consultation_ranges: list[DateTimeRange]) -> list:
-    """Creating available time inside of one day"""
-    appointment_times = []
-    consultation_time = timedelta(minutes=CONSULTATION_MINUTES)
+def create_daily_slots(work_range: DateTimeRange) -> list[DateTimeRange]:
+    """Creating timeslots inside of one day"""
+    slots = []
+    consultation_time = timedelta(minutes=CONSULTATION_DURATION_MINUTES)
 
-    for half_hour in work_range.range(consultation_time):
-        half_hour_utc = half_hour.astimezone(pytz.utc)
-        # range is reduced by 1 second so that next range's start won't intersect with this one's end
-        half_hour_range = DateTimeRange(half_hour_utc, half_hour_utc + consultation_time - timedelta(seconds=1))
+    for half_hour_slot in work_range.range(consultation_time):
+        half_hour_utc_slot = half_hour_slot.astimezone(pytz.utc)
+        half_hour_range = DateTimeRange(half_hour_utc_slot, half_hour_utc_slot + consultation_time)
+        slots.append(half_hour_range)
 
-        is_intersecting = check_intersection(half_hour_range, consultation_ranges)
-
-        if not is_intersecting:
-            appointment_times.append(
-                f"{half_hour_range.start_datetime.astimezone(MOSCOW_TZ)} - "
-                f"{half_hour_range.end_datetime.astimezone(MOSCOW_TZ)}"
-            )
-
-    return appointment_times
+    return slots
 
 
-def get_specialist_available_times(consultations: QuerySet[Consultation], events: QuerySet[Event], days_number=7):
-    """Getting available times for consultation for one specialist"""
-    available_times = []
-    consultations_ranges = [DateTimeRange(cons.start_time, cons.end_time) for cons in consultations]
+def get_possible_slots(days_ahead: int) -> list:
+    """Creating timeslots for given days ahead"""
+    slots = []
+    week_ahead = DateTimeRange(start_datetime=datetime.today() + timedelta(days=1),
+                               end_datetime=datetime.today() + timedelta(days=days_ahead))
 
-    week_range = DateTimeRange(start_datetime=datetime.today() + timedelta(days=1),
-                               end_datetime=datetime.today() + timedelta(days=days_number))
-    for day in week_range.range(timedelta(days=1)):
+    for day in week_ahead.range(timedelta(days=1)):
         if day.weekday() < 5:
             date = day.date()
+            daily_working_range = DateTimeRange(
+                get_date_with_offset_hours(date, WORK_START_HOUR),
+                get_date_with_offset_hours(date, WORK_END_HOUR)
+            )
 
-            before_dinner = DateTimeRange(get_date_with_offset_hours(date, START_TIME_HOUR),
-                                          get_date_with_offset_hours(date, DINNER_START_HOUR))
-            after_dinner = DateTimeRange(get_date_with_offset_hours(date, DINNER_END_HOUR),
-                                         get_date_with_offset_hours(date, END_TIME_HOUR))
+            daily_slots = create_daily_slots(daily_working_range)
+            slots.extend(daily_slots)
 
-            before_dinner_available_times = create_daily_appointment_times(before_dinner, consultations_ranges)
-            after_dinner_available_times = create_daily_appointment_times(after_dinner, consultations_ranges)
+    return slots
 
-            available_times.append({str(date): [*before_dinner_available_times, *after_dinner_available_times]})
 
-    return available_times
+def get_specialist_available_slots(consultations: QuerySet[Consultation], events: QuerySet[Event],
+                                   holidays: QuerySet[Holiday], days_ahead: int = 7) -> list[DateTimeRange]:
+    """Getting available times for consultation for one specialist"""
+    slots = get_possible_slots(days_ahead=days_ahead)
+
+    for consultation in consultations:
+        consultation_range = DateTimeRange(consultation.start_time, consultation.end_time)
+        intersecting_slots = [slot for slot in slots if consultation_range.is_intersection(slot)]
+        for intersecting_slot in intersecting_slots:
+            slots.remove(intersecting_slot)
+
+    return slots

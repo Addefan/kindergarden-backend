@@ -3,7 +3,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from consultations.models import Consultation
-from consultations.services import get_specialist_available_times, check_intersection
+from consultations.services import get_specialist_available_slots, check_intersection
 from staff.models import Specialist
 
 
@@ -29,7 +29,12 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
     available_times = serializers.SerializerMethodField("get_available_times", read_only=True)
 
     def get_available_times(self, obj):
-        return get_specialist_available_times(obj.consultations.all(), obj.events.all())
+        get_specialist_available_slots(
+            consultations=obj.consultations.all(),
+            events=obj.events.all(),
+            holidays=self.context.get("holidays")
+        )
+        return []
 
     class Meta:
         model = Specialist
