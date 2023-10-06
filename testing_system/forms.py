@@ -1,7 +1,6 @@
 from django import forms
 from django.core.validators import FileExtensionValidator
 from django.forms import BaseFormSet
-
 from slugify import slugify
 
 from testing_system.fields import SelectChildChoiceField

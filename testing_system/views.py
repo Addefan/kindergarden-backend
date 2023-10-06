@@ -34,7 +34,7 @@ from staff.models import Specialist
 from testing_system.filters import TestFilterSet, SessionFilterSet, TestChildFilter, AuthTokenCheckFilter, \
     SessionAggregatedByChildFilter, SessionFilterBackend, RadarChartChildFilter
 from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFormSet, FileForm, \
-    BaseSelectForm, SelectChildForm, SelectGroupForm
+    SelectChildForm, SelectGroupForm
 from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin, SelectGroupMixin, \
     SelectChildMixin
