@@ -1,7 +1,5 @@
 {% extends 'testing_system/base_select_form.html' %}
 
-{% block options %}
-    {% for group in groups %}
-        <option value="{{ group.id }}">{{ group }}</option>
-    {% endfor %}
+{% block action %}
+    {% url 'select_group' %}
 {% endblock %}

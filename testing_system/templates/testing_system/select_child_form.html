@@ -1,7 +1,5 @@
 {% extends 'testing_system/base_select_form.html' %}
 
-{% block options %}
-    {% for child in children %}
-        <option value="{{ child.id }}">{{ child.full_name }}</option>
-    {% endfor %}
+{% block action %}
+    {% url 'select_child' %}
 {% endblock %}
