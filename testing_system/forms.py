@@ -4,6 +4,7 @@ from django.forms import BaseFormSet
 
 from slugify import slugify
 
+from testing_system.fields import SelectChildChoiceField
 from testing_system.mappings import QuestionFieldFactory
 from testing_system.models import Test, Session, Answer, Variant
 
@@ -28,7 +29,7 @@ class TestForm(forms.ModelForm):
 
     class Meta:
         model = Test
-        fields = ("name", "description", "slug", "is_main", )
+        fields = ("name", "description", "slug", "is_main",)
 
 
 class SessionForm(forms.ModelForm):
@@ -91,3 +92,27 @@ class FileForm(forms.Form):
         self.fields["json_file"].label = "Загрузите тест в формате json"
 
     json_file = forms.FileField(validators=[FileExtensionValidator(allowed_extensions=["json"])])
+
+
+class BaseSelectForm(forms.Form):
+    field_class = forms.ModelChoiceField
+
+    def __init__(self, *args, **kwargs):
+        queryset = kwargs.pop("queryset")
+        field_name = kwargs.pop("field_name")
+        super().__init__(*args, **kwargs)
+        self.fields[field_name] = self.field_class(queryset=queryset,
+                                                         widget=forms.Select(attrs={
+                                                             "class": "mt-3 select-group selectpicker form-control",
+                                                             "title": "Ничего не выбрано", }), empty_label=None)
+        self.fields["test"] = forms.UUIDField(widget=forms.HiddenInput())
+
+
+class SelectGroupForm(BaseSelectForm):
+    pass
+
+
+class SelectChildForm(BaseSelectForm):
+    field_class = SelectChildChoiceField
+
+

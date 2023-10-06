@@ -9,6 +9,7 @@ from django_filters import NumberFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
 
+from children.models import Child
 from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
