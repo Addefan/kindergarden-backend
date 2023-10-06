@@ -16,10 +16,10 @@ CONSULTATION_DURATION_MINUTES = 30
 MOSCOW_TZ = pytz.timezone("Europe/Moscow")
 
 
-def get_date_with_offset_hours(date: datetime.date, hours: int) -> datetime:
+def get_date_with_offset(date: datetime.date, hours: int, minutes: int = 0) -> datetime:
     """Method to make datetime from date with given hours"""
     datetime_obj: datetime = datetime.strptime(str(date), "%Y-%m-%d")
-    return datetime_obj + timedelta(hours=hours)
+    return datetime_obj + timedelta(hours=hours, minutes=minutes)
 
 
 def check_intersection(new_range: DateTimeRange, existing_ranges: list[DateTimeRange]) -> bool:
@@ -43,7 +43,7 @@ def create_daily_slots(work_range: DateTimeRange) -> list[DateTimeRange]:
     return slots
 
 
-def get_possible_slots(days_ahead: int) -> list:
+def get_possible_slots(days_ahead: int) -> list[DateTimeRange]:
     """Creating timeslots for given days ahead"""
     slots = []
     week_ahead = DateTimeRange(start_datetime=datetime.today() + timedelta(days=1),
@@ -53,14 +53,24 @@ def get_possible_slots(days_ahead: int) -> list:
         if day.weekday() < 5:
             date = day.date()
             daily_working_range = DateTimeRange(
-                get_date_with_offset_hours(date, WORK_START_HOUR),
-                get_date_with_offset_hours(date, WORK_END_HOUR)
+                get_date_with_offset(date, WORK_START_HOUR),
+                get_date_with_offset(date, WORK_END_HOUR - 1, minutes=CONSULTATION_DURATION_MINUTES)
             )
 
             daily_slots = create_daily_slots(daily_working_range)
             slots.extend(daily_slots)
 
     return slots
+
+
+def delete_intersecting_slots(slots: list[DateTimeRange], intersecting_slots: list[DateTimeRange]):
+    for intersecting_slot in intersecting_slots:
+        slots.remove(intersecting_slot)
+
+
+def get_intersections():
+    # implement collecting intersections and returning them or 'False'
+    pass
 
 
 def get_specialist_available_slots(consultations: QuerySet[Consultation], events: QuerySet[Event],
@@ -71,7 +81,21 @@ def get_specialist_available_slots(consultations: QuerySet[Consultation], events
     for consultation in consultations:
         consultation_range = DateTimeRange(consultation.start_time, consultation.end_time)
         intersecting_slots = [slot for slot in slots if consultation_range.is_intersection(slot)]
-        for intersecting_slot in intersecting_slots:
-            slots.remove(intersecting_slot)
+        delete_intersecting_slots(slots, intersecting_slots)
+
+    for event in events:
+        event_range = DateTimeRange(event.started_at, event.ended_at)
+        intersecting_slots = [slot for slot in slots if event_range.is_intersection(slot)]
+        delete_intersecting_slots(slots, intersecting_slots)
+
+    for holiday in holidays:
+        intersecting_slots = [slot for slot in slots if slot.start_datetime.date() == holiday.date]
+        delete_intersecting_slots(slots, intersecting_slots)
+
+    intersecting_slots = [slot for slot in slots if DINNER_START_HOUR <= slot.start_datetime.hour < DINNER_END_HOUR
+                          and slot.end_datetime.hour <= DINNER_END_HOUR]
+    delete_intersecting_slots(slots, intersecting_slots)
+
+    print(slots)
 
     return slots
