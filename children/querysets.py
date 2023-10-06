@@ -20,8 +20,7 @@ class ChildQuerySet(QuerySet):
         return self.annotate_full_name().filter(Q(session__started_at__isnull=True) |
                                                 Q(session__started_at__in=subquery)).annotate(
             results=ArrayAgg(Case(When(session__test__name__isnull=False,
-                                       then=JSONObject(result=F("session__interpretation_text"),
-                                                       score=F("session__score_count"),
+                                       then=JSONObject(score=F("session__score_count"),
                                                        title=F("session__test__name"),
                                                        date=F("session__started_at"))),
                                   default=JSONObject()))).values("id", "full_name", "results")
