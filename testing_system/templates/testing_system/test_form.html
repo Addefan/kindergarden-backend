@@ -31,20 +31,20 @@
                 {% for field in form %}
                     <div class="form-floating mb-3">
                         {% if field.name != "is_main" %}
-                        {{ field }}
-                        {{ field.label_tag }}
-                        {% if field.errors.0 %}
-                            <script>
-                                document.querySelector(`#id_{{ field.name }}`).classList.add('is-invalid');
-                            </script>
-                            <p class="text-danger text-center error-message mt-1">{{ field.errors.0 }}</p>
-                        {% endif %}
+                            {{ field }}
+                            {{ field.label_tag }}
+                            {% if field.errors.0 %}
+                                <script>
+                                    document.querySelector(`#id_{{ field.name }}`).classList.add('is-invalid');
+                                </script>
+                                <p class="text-danger text-center error-message mt-1">{{ field.errors.0 }}</p>
+                            {% endif %}
                         {% endif %}
                     </div>
                 {% endfor %}
                 <div class="form-check m-2">
-                    {{form.is_main}}
-                    {{ form.is_main.label }}
+                    {{ form.is_main }}
+                    {{ form.is_main.label_tag }}
                 </div>
                 <div class="text-center">
                     <button class="btn btn-primary mx-auto">{% if object %}Сохранить{% else %}Создать{% endif %}</button>
