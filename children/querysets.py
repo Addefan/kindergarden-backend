@@ -1,5 +1,6 @@
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.db.models import QuerySet, F, Case, When, Subquery, Q, Value, FloatField, IntegerField
+from django.db.models.expressions import RawSQL
 from django.db.models.functions import JSONObject, Cast
 from django.db.models.manager import BaseManager
 
@@ -28,10 +29,15 @@ class ChildQuerySet(QuerySet):
     def fetch_session_details_aggregated_by_children(self) -> QuerySet:
         queryset: QuerySet = self.values("session__answer__answervariant__variant__question__id") \
             .annotate(results=ArrayAgg(JSONObject(score=F("session__answer__answervariant__variant__score"),
-                                                  child=ConcatWS("first_name",
-                                                                 "last_name",
+                                                  child=ConcatWS("last_name",
+                                                                 "first_name",
                                                                  "patronymic"),
-                                                  ))) \
+                                                  ),
+                                       ordering=RawSQL(
+                                           "JSONB_BUILD_OBJECT('score',  testing_system_variant.score,  'child', "
+                                           " Concat_ws(' ',  children_child.last_name,  children_child.first_name,"
+                                           " children_child.patronymic)) ->> %s",
+                                           params=('child',)))) \
             .values("session__answer__answervariant__variant__question__name",
                     "results")
 
