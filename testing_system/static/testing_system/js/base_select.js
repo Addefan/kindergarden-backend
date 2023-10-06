@@ -8,7 +8,6 @@ selectGroup.addEventListener("change", () => {
     if (location.href.includes("select_group")) {
          currentGroup = selectGroup.value;
     }  else {
-        console.log('');
         currentChild = selectGroup.value;
     }
 });

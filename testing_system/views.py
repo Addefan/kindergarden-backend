@@ -617,6 +617,10 @@ class SelectGroupView(ListView):
     context_object_name = "groups"
     template_name = "testing_system/select_group_form.html"
 
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return super(SelectGroupView, self).get_context_data(object_list=object_list,
+                                                             **kwargs) | {"actor": "группы"}
+
     def get_queryset(self):
         return self.model.objects.prefetch_related("specialists").\
             filter(specialists=Specialist.objects.get(user=self.request.user))
@@ -626,6 +630,10 @@ class SelectChildView(ListView):
     model = Child
     context_object_name = "children"
     template_name = "testing_system/select_child_form.html"
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return super(SelectChildView, self).get_context_data(object_list=object_list,
+                                                     **kwargs) | {"actor": "ребенка"}
 
     def get_queryset(self):
         group = self.request.GET.get("group")
