@@ -43,7 +43,9 @@ deploy_cloud:
     # отправляем образ в registry
     - docker push $YANDEX_CLOUD_REGISTRY/kindergarden:latest
     # вытаскиваем service account id из ключа
-    - export SERVICE_ACCOUNT_ID=$(yc config get service-account-key | grep service_account_id | awk '{print $2}')
+    - export SERVICE_ACCOUNT_ID=$(yc config get service-account-key | grep service_account_id | awk '{print $2}')\
+    # вытаскиваем ID serverless container
+    - export SERVERLESS_CONTAINER_ID=$(yc serverless container get --name $YANDEX_CONTAINER_NAME | grep id | awk '{print $2}')
     # запускаем миграции, чтобы не запускать их при старте контейнера
     - >
       docker run --rm 
@@ -88,6 +90,7 @@ deploy_cloud:
       --core-fraction 5
       --execution-timeout 60s
       > /dev/null
+    # обновление триггера celery
     - yc serverless trigger delete --name celery > /dev/null || echo
     - >
       yc serverless trigger create message-queue
@@ -99,14 +102,19 @@ deploy_cloud:
       --invoke-container-path /api/v1/worker/$CELERY_YANDEX_SERVERLESS_KEY/
       --batch-size 1
       --batch-cutoff 20s
-    - yc serverless trigger delete timer
-    - >
-      yc serverless trigger create timer 
-      --name timer 
-      --cron-expression "0 * ? * * *" 
-      --invoke-container-name kindergarden
-      --invoke-container-path /api/v1/timer_worker/$CELERY_YANDEX_SERVERLESS_KEY
-      --invoke-container-service-account-id $SERVICE_ACCOUNT_ID
+    # триггер для периодического сбора данных из системы тестирования (deprecated)
+    # - yc serverless trigger delete timer
+    # - >
+    #   yc serverless trigger create timer 
+    #   --name timer 
+    #   --cron-expression "0 * ? * * *" 
+    #   --invoke-container-name kindergarden
+    #   --invoke-container-path /api/v1/timer_worker/$CELERY_YANDEX_SERVERLESS_KEY
+    #   --invoke-container-service-account-id $SERVICE_ACCOUNT_ID
+    # генерация конфига api gateway с подстановкой параметров из переменных окружения
+    - cat deploy/staging_api_gateway.yml | envsubst > /tmp/api_gateway.yml
+    # загрузка конфига api gateway
+    - yc serverless api-gateway update $YANDEX_API_GATEWAY_NAME --spec /tmp/api_gateway.yml
   tags:
     # тег раннера, где будут запускаться сборки
     # (обычно менять не нужно, но если что, он находится здесь)
