@@ -1,0 +1,46 @@
+// document.querySelector('#test-id').textContent
+export async function fetchQuestions() {
+  const test_id = document.querySelector('#test-id').textContent;
+  return await fetch(`/testing_system/tests/${test_id}/questions/`, {
+    method: "GET"
+  })
+}
+
+export async function deleteQuestionApi(id) {
+  const test_id = document.querySelector('#test-id').textContent;
+  return await fetch(`/testing_system/tests/${test_id}/questions/${id}/`, {
+    method: "DELETE"
+  })
+}
+
+export async function addQuestionApi(text, type, variants, isRequired, order) {
+  const test_id =  document.querySelector('#test-id').textContent;
+  const question = {
+    name: text, type: type, variants: variants.map((v) => {
+      delete v.id
+      return v
+    }), is_required: isRequired, order: order, test: test_id
+  }
+  return await fetch(`/testing_system/tests/${test_id}/questions/`, {
+    method: "POST", headers: {
+      "Content-Type": "application/json",
+    }, body: JSON.stringify(question)
+  });
+}
+
+export async function editQuestionApi(newQuestion) {
+  const test_id = document.querySelector('#test-id').textContent;
+  const question = {
+    ...newQuestion, variants: newQuestion.variants.map((v) => {
+      // delete v.id
+      return v
+    })
+  }
+  return await fetch(`/testing_system/tests/${test_id}/questions/${newQuestion.id}/`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+      body: JSON.stringify(question)
+  })
+}

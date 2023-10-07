@@ -1,0 +1,21 @@
+{% load testing_system %}
+
+<ul class="pagination mx-auto">
+    {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link"
+                                 href="{% query_params_link query_params=query_params page=page_obj.previous_page_number %}"><</a></li>
+    {% endif %}
+
+    {% for page in page_obj.paginator.page_range %}
+        <li class="page-item
+        {% if page_obj.number == page %}
+         active
+        {% endif %} ">
+            <a href="{% query_params_link query_params=query_params page=page %}" class="page-link">{{ page }}</a></li>
+    {% endfor %}
+
+
+    {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="{% query_params_link query_params=query_params page=page_obj.next_page_number %}">></a></li>
+    {% endif %}
+</ul>

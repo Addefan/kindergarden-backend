@@ -1,0 +1,71 @@
+{% extends 'testing_system/base.html' %}
+{% load static %}
+
+{% block title %}Тестирование{% endblock %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'testing_system/css/session.css' %}?">
+{% endblock %}
+
+{% block body %}
+    <div class="mx-auto w-50 mt-3 container">
+        {% if not child_id_error %}
+            <div class="border border-1 border-primary rounded bg-white">
+                <div class="border-top border-4 border-primary p-3 pb-2 rounded">
+                    <h6>
+                        <span class="fw-bold">Название</span><br>
+                        <span class="fw-normal">{{ test_name }}</span>
+                    </h6>
+                    <h6>
+                        <span class="fw-bold">Описание</span><br>
+                        <span class="fw-normal">{{ test_description }}</span>
+                    </h6>
+                    <h6>
+                        <span class="fw-bold">Ребенок</span><br>
+                        <span class="fw-normal text-capitalize">{{ child.last_name }} {{ child.first_name }}</span>
+                    </h6>
+                </div>
+            </div>
+            <form action="{% url 'session_create' uuid=test_uuid %}" method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                {{ answer_form_set.management_form }}
+
+                {% for form in answer_form_set %}
+                    <div class="bg-white p-3 mt-2 text small rounded border border-1 border-primary">
+                        {% for field in form.visible_fields %}
+                            {% if field.name != "DELETE" %}
+                                <b>{{ field.label_tag }}</b><br>
+                                {% for choice in field %}
+                                    {{ choice }}<br>
+                                {% endfor %}
+                            {% endif %}
+                            {% if field.errors %}
+                                <p class="m-0 small text-danger">{{ field.errors.0 }}</p>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="text-end mt-2 mb-3">
+                    <button class="btn btn-primary btn-sm">Сохранить ответы</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="w-50 mt-5 no-child-id">
+                <div class="text-center bg-white rounded border border-danger py-3">
+                    {{ child_id_error }}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'test_list' %}" class="btn btn-primary">Перейти на систему тестирования</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        const current_params = new URLSearchParams(location.search);
+        if (!current_params.has('child_id')) {
+            window.history.replaceState(null, null, '?child_id=' + '{{ child.id }}');
+        }
+    </script>
+{% endblock %}

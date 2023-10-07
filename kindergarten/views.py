@@ -2,16 +2,20 @@ from calendar import monthrange
 from collections import defaultdict
 from datetime import datetime
 
+import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Count, Q
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.openapi import Parameter
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import views, status, viewsets, mixins
+from openpyxl.styles import Alignment
+from openpyxl.utils import get_column_letter
+from openpyxl.workbook import Workbook
+from rest_framework import views, status, viewsets, mixins, generics
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -24,20 +28,21 @@ from rest_framework.generics import get_object_or_404
 from children.models import Child
 from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
+from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
     VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
-    CourseTaskMarkFilterSet, LessonCommentFilterSet, GroupAbsenceFilterSet
+    CourseTaskMarkFilterSet, LessonCommentFilterSet
 from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
     DashboardGroupSerializer, CourseSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity, EducationalArea
+    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity, EducationalArea, Menu, Dish
 from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
     CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
     CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
-    LessonCommentPermissions, AbsencePermissions
+    LessonCommentPermissions, AbsencePermissions, MenuPermissions
 from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
     VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
     CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
@@ -45,7 +50,8 @@ from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerialize
     CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
     CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
     LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
-    LessonUpdateSerializer
+    LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer, ReportSerializer
+from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -877,3 +883,133 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
 class EducationalAreaViewSet(viewsets.ModelViewSet):
     serializer_class = EducationalAreaSerializer
     queryset = EducationalArea.objects.all()
+
+
+class MenuPermissionsMixin:
+    permission_classes = [IsAuthenticated, MenuPermissions]
+
+
+class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
+    http_method_names = ["get", "post", "put", "delete"]
+
+    def get_queryset(self):
+        return Menu.objects.prefetch_related("dishes").order_by("-date")
+
+    def get_serializer_class(self):
+        if self.action in ["list", "retrieve", "create"]:
+            return MenuCreatingSerializer
+        return MenuSerializer
+
+
+class MenuDishViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
+    serializer_class = DishSerializer
+    http_method_names = ["get", "post", "put", "delete"]
+    queryset = Dish.objects.all()
+
+
+class ReportView(generics.ListAPIView):
+    serializer_class = ReportSerializer
+    pagination_class = DefaultPagination
+
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
+        return get_queryset_for_report(start_date, end_date)
+
+    @swagger_auto_schema(
+        operation_description='Report per days for specialist',
+        manual_parameters=[openapi.Parameter("start_date", openapi.IN_QUERY,
+                                             description="Дата начала отчета в формате YYYY-MM-DD",
+                                             type=openapi.TYPE_STRING),
+                           openapi.Parameter("end_date", openapi.IN_QUERY,
+                                             description="Дата окончания отчета в формате YYYY-MM-DD",
+                                             type=openapi.TYPE_STRING)],
+        responses={
+            200: openapi.Response('Successful response', ReportSerializer),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response'),
+            403: openapi.Response('Access denied, not specialist'),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        if len(queryset) == 0:
+            return Response(ExceptionSerializer(
+                {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}).data,
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(self.get_serializer(queryset, many=True).data, status=status.HTTP_200_OK)
+
+
+class ReportDownloadXLSXView(views.APIView):
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
+        return get_queryset_for_report(start_date, end_date)
+
+    @swagger_auto_schema(
+        operation_description='Download report per day in .xlsx',
+        manual_parameters=[openapi.Parameter("start_date", openapi.IN_QUERY,
+                                             description="Дата начала отчета в формате YYYY-MM-DD",
+                                             type=openapi.TYPE_STRING),
+                           openapi.Parameter("end_date", openapi.IN_QUERY,
+                                             description="Дата окончания отчета в формате YYYY-MM-DD",
+                                             type=openapi.TYPE_STRING)],
+        responses={
+            200: openapi.Response('Successful response'),
+            400: openapi.Response('Bad request response', ExceptionSerializer),
+            401: openapi.Response('Invalid credentials response'),
+            403: openapi.Response('Access denied, not specialist'),
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        if len(queryset) == 0:
+            return Response(ExceptionSerializer(
+                {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}).data,
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        start_date, end_date = request.GET.get("start_date", ""), request.GET.get("end_date", "")
+        response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        response["Content-Disposition"] = f"attachment; filename=report_{start_date}_{end_date}.xlsx"
+
+        workbook = Workbook()
+        sheet = workbook.active
+        headers = ["Дата", "Присутствующие", "Отсутствующие по болезни и другим причинам", "Меню на определенную дату",
+                   "Запланированные мероприятия"]
+        for col_num, header in enumerate(headers, 1):
+            cell = sheet.cell(row=1, column=col_num, value=header)
+            cell.alignment = Alignment(horizontal="center")
+            col_letter = get_column_letter(col_num)
+            sheet.column_dimensions[col_letter].width = len(header) + 10
+
+        row_num = 2
+        for index in range(len(queryset)):
+            menu = queryset[index]["menu"]
+            text_menu = ""
+            if len(menu) > 0:
+                dishes = menu[0].dishes.all()
+                for dish in dishes:
+                    text_menu += f"{dish.name}\n"
+
+            events = queryset[index]["events"]
+            text_events = ""
+            for event in events:
+                event_datetime = event.started_at.astimezone(pytz.timezone("Europe/Moscow"))
+                text_events += f"{datetime.strftime(event_datetime, '%H:%M')} - {event.title}\n"
+
+            sheet.cell(row=row_num, column=1, value=datetime.strftime(queryset[index]["date"], "%d.%m.%Y"))
+            sheet.cell(row=row_num, column=2, value=queryset[index]["visits_count"])
+            sheet.cell(row=row_num, column=3, value=queryset[index]["missing_count"])
+            menu_cell = sheet.cell(row=row_num, column=4, value=text_menu)
+            menu_cell.alignment = Alignment(wrapText=True)
+            events_cell = sheet.cell(row=row_num, column=5, value=text_events)
+            events_cell.alignment = Alignment(wrapText=True)
+
+            row_num += 1
+
+        workbook.save(response)
+
+        return response
+

@@ -1,0 +1,17 @@
+{% extends "testing_system/base.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'testing_system/css/questions.css' %}">
+{% endblock %}
+
+{% block body %}
+    {% include "testing_system/snippets/session/session_info.html" %}
+
+    {% include "testing_system/snippets/session/interpretation_text.html" %}
+
+    {% include "testing_system/snippets/session/ind_edu_program_text.html" %}
+
+    {% include "testing_system/snippets/session/questions.html" %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "testing_system/base.html" %}
+{% load testing_system %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'testing_system/css/list.css' %}?">
+{% endblock %}
+{% block header %}
+    Ответы
+{% endblock %}
+
+{% block body %}
+    <div class="list-container container-fluid px-2 mx-auto my-3">
+        <div class="row">
+            <div class="col-md-3 my-3">
+                {% include "testing_system/snippets/form_filter/session_form_filter.html" %}
+            </div>
+            <div class="col-md-9 my-3 d-flex flex-column justify-content-start">
+                {% include "testing_system/snippets/table/session_table.html" with data=sessions fields=fields %}
+
+                {% include "testing_system/snippets/pagination/pagination.html" %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

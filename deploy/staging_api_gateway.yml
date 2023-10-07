@@ -1,0 +1,120 @@
+openapi: "3.0.0"
+info:
+  version: 1.0.0
+  title: kindergarden
+paths:
+  /:  # раздаем index.html
+    get:
+      summary: Serve static file from Yandex Cloud Object Storage
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: kindergarden
+        object: index.html
+        error_object: index.html
+        service_account_id: $SERVICE_ACCOUNT_ID
+  /{file+}:  # раздаем остальные файлы фронтенда
+    get:
+      summary: Serve static file from Yandex Cloud Object Storage
+      parameters:
+        - name: file
+          explode: false
+          in: path
+          required: true
+          schema:
+            type: string
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: kindergarden
+        object: '{file}'
+        error_object: index.html
+        service_account_id: $SERVICE_ACCOUNT_ID
+  /api/v1/{url+}:
+    x-yc-apigateway-any-method:
+      summary: Execute container
+      operationId: api_container
+      parameters:
+      - explode: false
+        in: path
+        name: url
+        required: false
+        style: simple
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: $SERVERLESS_CONTAINER_ID
+        service_account_id: $SERVICE_ACCOUNT_ID
+  /admin/{url+}:
+    x-yc-apigateway-any-method:
+      summary: Execute container
+      operationId: admin_container
+      parameters:
+      - explode: false
+        in: path
+        name: url
+        required: false
+        style: simple
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: $SERVERLESS_CONTAINER_ID
+        service_account_id: $SERVICE_ACCOUNT_ID
+  /swagger/{url+}:
+    x-yc-apigateway-any-method:
+      summary: Execute container
+      operationId: swagger_container
+      parameters:
+      - explode: false
+        in: path
+        name: url
+        required: false
+        style: simple
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: $SERVERLESS_CONTAINER_ID
+        service_account_id: $SERVICE_ACCOUNT_ID
+  /static/{url+}:
+    x-yc-apigateway-any-method:
+      summary: Execute container
+      operationId: static_container
+      parameters:
+      - explode: false
+        in: path
+        name: url
+        required: false
+        style: simple
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: $SERVERLESS_CONTAINER_ID
+        service_account_id: $SERVICE_ACCOUNT_ID
+  /groups/:
+    x-yc-apigateway-any-method:
+      summary: Redirect to /groups/
+      operationId: redirect_groups
+      responses:
+        "302":
+          description: Found
+          headers:
+            Location:
+              schema:
+                type: string
+              example: "/groups/"
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: $SERVERLESS_CONTAINER_ID
+        service_account_id: $SERVICE_ACCOUNT_ID
+        mock:
+          statusCode: "302"
+          headers:
+            Location: "/groups/"
+  /testing_system/{url+}:
+    x-yc-apigateway-any-method:
+      summary: Execute container
+      operationId: testing_system
+      parameters:
+      - explode: false
+        in: path
+        name: url
+        required: false
+        style: simple
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: $SERVERLESS_CONTAINER_ID
+        service_account_id: $SERVICE_ACCOUNT_ID

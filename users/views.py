@@ -4,9 +4,10 @@ import json
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth import login as log_in, logout as log_out
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import Http404
+from django.http import Http404, JsonResponse, HttpResponseRedirect
 from django.shortcuts import redirect
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 from drf_excel.fields import XLSXListField
 from drf_excel.renderers import XLSXRenderer
 from drf_excel.utilities import get_attribute, XLSXStyle, set_cell_style
@@ -27,10 +28,13 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from urllib.parse import urlencode
 
+from django.conf import settings
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten.models import Lesson
+from users.services.unienv import login_with_unienv_user_profile, get_profile, get_token, get_redirect_uri
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
 from users.models import RegistrationCode, AccountConfirm
@@ -41,6 +45,31 @@ from users.services import update_specialist_experience
 from users.tasks import send_smtp
 
 
+def get_authorization_start_url(request) -> HttpResponseRedirect:
+    params = {
+        "response_type": "code",
+        "client_id": settings.UNIENV_CLIENT_ID,
+        "redirect_uri": get_redirect_uri(request)
+    }
+
+    query_string = urlencode(params)
+    authorization_url = f"{settings.UNIENV_HOST}/oauth/authorize/?{query_string}"
+
+    return HttpResponseRedirect(authorization_url)
+
+
+@csrf_exempt
+def oauth_callback(request) -> HttpResponseRedirect:
+    code = request.GET.get('code')
+
+    if code:
+        token = get_token(request, code)
+        profile = get_profile(token)
+        login_with_unienv_user_profile(request, profile)
+
+        return HttpResponseRedirect(f'{settings.FRONTEND_HOST}/groups/')
+
+
 class AuthViewSet(viewsets.GenericViewSet):
     """
     ViewSet with user model
@@ -49,41 +78,6 @@ class AuthViewSet(viewsets.GenericViewSet):
     serializer_class = UserSerializer
 
     permission_classes = (AllowAny,)
-
-    @swagger_auto_schema(
-        operation_description='User signup',
-        responses={
-            200: openapi.Response('Successful signup response', CreateUserSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-        }
-    )
-    @action(
-        methods=['post'],
-        detail=False,
-        url_path='signup',
-        url_name='signup',
-        serializer_class=CreateUserSerializer,
-    )
-    def signup(self, request: Request, *args, **kwargs) -> Response:
-        serializer = CreateUserSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        if serializer.validated_data.get('code') is not None:
-            serializer.validated_data['role'] = "specialist"
-            code = serializer.validated_data.pop('code')
-            user = serializer.save()
-            registration_code = RegistrationCode.objects.get(code=code)
-            registration_code.used = True
-            registration_code.save()
-        else:
-            serializer.validated_data['role'] = "parent"
-            user = serializer.save()
-
-        account_confirm = AccountConfirm.objects.create(user=user)
-        account_confirm.refresh_from_db()
-        send_smtp.delay(serializer.data['email'], account_confirm.confirm_code)
-
-        serializer = self.get_serializer(user)
-        return Response(serializer.data, status=http.HTTPStatus.CREATED)
 
     @swagger_auto_schema(
         operation_description='User Authentication. Add received token to header [Authorization: Token TOKEN]',
@@ -168,33 +162,6 @@ class AuthViewSet(viewsets.GenericViewSet):
         """
         Token.objects.get(user=request.user).delete()
         return Response(UserSerializer(instance=request.user).data)
-
-    @swagger_auto_schema(
-        operation_description='User mail confirmation',
-        responses={
-            200: openapi.Response('Successful logout response', None),  # empty body returned
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
-    )
-    @action(
-        methods=['post'],
-        detail=False,
-        url_path='confirm',
-        url_name='confirm',
-        authentication_classes=(),
-        permission_classes=(),
-        serializer_class=ConfirmCodeSerializer
-    )
-    def confirm(self, request: Request, *args, **kwargs) -> Response:
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        ac = AccountConfirm.objects.filter(confirm_code=serializer.validated_data['confirm_code'],
-                                           expires__gt=timezone.now())[0]
-        user = ac.user
-        user.is_email_confirmed = True
-        user.save()
-        return Response(status=http.HTTPStatus.OK)
 
 
 class ProfileAPIView(APIView):
@@ -314,8 +281,8 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
 
             fields = request.query_params.getlist('fields')
 
-            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
-                .prefetch_related('group').prefetch_related('educational_area')\
+            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child') \
+                .prefetch_related('group').prefetch_related('educational_area') \
                 .prefetch_related('organized_educational_activities').order_by('start_date')
 
             queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
@@ -520,8 +487,8 @@ class CustomRenderer(XLSXRenderer):
         if "row_color" in row:
             last_letter = get_column_letter(column_count)
             cell_range = self.ws[
-                "A{}".format(row_count) : "{}{}".format(last_letter, row_count)
-            ]
+                         "A{}".format(row_count): "{}{}".format(last_letter, row_count)
+                         ]
             fill = PatternFill(fill_type="solid", start_color=row["row_color"])
             for r in cell_range:
                 for c in r:
@@ -600,7 +567,7 @@ class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.Gene
 
             fields = request.query_params.getlist('fields')
 
-            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child')\
+            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child') \
                 .prefetch_related('group').order_by('start_date').all()
 
             queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset

@@ -325,3 +325,9 @@ fabric.properties
 # End of https://www.toptal.com/developers/gitignore/api/django,python,pycharm
 staticfiles
 static
+!testing_system/static
+
+# npm
+testing_system/static/app/dist
+testing_system/static/app/node_modules
+testing_system/static/testing_system/testing-system-frontend

@@ -1,0 +1,21 @@
+{% extends "testing_system/snippets/session/base_container.html" %}
+{% load testing_system %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12 d-flex justify-content-between align-items-center mb-3">
+            <h3>Адаптивная образовательная программа</h3>
+            {% if session.ind_edu_program_text %}
+            <a href="{% url 'download_ind_edu_program_text_docx' session.id %}" class="btn btn-primary">Скачать АОП</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div>
+                {% include "testing_system/snippets/session/ind_edu_program_text_list.html" with texts=session.ind_edu_program_text|split:"." %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

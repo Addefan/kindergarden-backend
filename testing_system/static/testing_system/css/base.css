@@ -1,0 +1,25 @@
+:root {
+    --main-bg-color: #f1f6f6;
+}
+
+body {
+    background-color: var(--main-bg-color);
+}
+
+/*.container {*/
+/*    height: 100vh;*/
+/*}*/
+/* TODO: fix because if uncomment this testing-system-frontend app will be broken*/
+
+.error-message {
+    font-size: 13px;
+}
+
+.wrapper {
+    min-height: 100vh;
+}
+
+.kindergarten-logo {
+    object-fit: cover;
+    border-radius: 50%;
+}

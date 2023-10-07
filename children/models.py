@@ -1,9 +1,13 @@
 from django.db import models
 
+from children.querysets import ChildQuerySet
+
 
 # Create your models here.
 
 class Child(models.Model):
+    objects = ChildQuerySet.as_manager()
+
     user = models.ForeignKey("users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True,
                              verbose_name="Родитель")
     group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True,

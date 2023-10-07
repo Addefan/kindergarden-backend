@@ -10,14 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 import os
+import sentry_sdk
+
 from os import getenv as env
 from pathlib import Path
-
-import httpx
-import sentry_sdk
-from celery.schedules import crontab
 from corsheaders.defaults import default_headers
-from httpx import Client
 from sentry_sdk.integrations.django import DjangoIntegration
 
 from dotenv import load_dotenv
@@ -34,7 +31,7 @@ FRONTEND_HOST = env('FRONTEND_HOST')
 SECRET_KEY = env('SECRET_KEY', 'django-insecure-secret-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env("DEBUG", "false").lower() == "true"
+DEBUG = env("DEBUG", "true").lower() == "true"
 
 ALLOWED_HOSTS = ['*']
 
@@ -92,7 +89,8 @@ INSTALLED_APPS = [
     'management',
     'import_export',
     "corsheaders",
-    'surveys'
+    'surveys',
+    "testing_system",
 ]
 
 MIDDLEWARE = [
@@ -107,6 +105,9 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+if DEBUG:
+    MIDDLEWARE.append("core.debug.SqlPrintingMiddleware")
+
 ROOT_URLCONF = 'core.urls'
 
 TEMPLATES = [
@@ -120,6 +121,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'testing_system.context_processors.frontend_host',
             ],
         },
     },
@@ -137,11 +139,14 @@ DATABASES = {
         "USER": env("DB_USER", "ds"),
         "PASSWORD": env("DB_PASSWORD", "ds"),
         "HOST": env("DB_HOST", "localhost"),
-        "PORT": "5432",
+        "PORT": env("DB_PORT", "5432"),
     }
 }
 
 AUTH_USER_MODEL = 'users.BaseUser'
+
+# Login parameters
+LOGIN_URL = "/auth/login/"
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
@@ -166,7 +171,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-RU'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Europe/Moscow'
 
 USE_I18N = True
 
@@ -177,7 +182,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
 
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+STATIC_ROOT = 'static'
 STATIC_URL = '/static/'
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -221,26 +226,15 @@ EMAIL_USE_TLS = True
 
 # CELERY STUFF
 CELERY_BROKER_URL = env('BROKER_URL')
-CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND')
-CELERY_ACCEPT_CONTENT = ['application/json']
-CELERY_TIMEZONE = 'Europe/Moscow'
-CELERY_BEAT_SCHEDULE = {
-    'synchronize-surveys-every-hour': {
-        'task': 'surveys.tasks.synchronize_surveys_task',
-        'schedule': crontab(),
-        'args': (),
-    },
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    'is_secure': os.environ.get("CELERY_BROKER_IS_SECURE", 'false').lower() == 'true'
 }
+CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
 
 sentry_sdk.init(
     dsn=env('SENTRY_DSN'),
     environment=env('SENTRY_ENVIRONMENT', 'staging'),
     integrations=[DjangoIntegration()],
-
-    # Set traces_sample_rate to 1.0 to capture 100%
-    # of transactions for performance monitoring.
-    # We recommend adjusting this value in production.
-    traces_sample_rate=1.0,
 
     # If you wish to associate users to errors (assuming you are using
     # django.contrib.auth) you may enable sending PII data.
@@ -253,3 +247,18 @@ SURVEYS_LOGIN = env('SURVEYS_LOGIN')
 SURVEYS_PASSWORD = env('SURVEYS_PASSWORD')
 
 HASH_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "loggers": {
+        "celery_yandex_serverless.django": {
+            "level": "INFO",
+        },
+    },
+}
+
+# KFU OAuth settings
+UNIENV_CLIENT_ID = env("UNIENV_CLIENT_ID")
+UNIENV_CLIENT_SECRET = env("UNIENV_CLIENT_SECRET")
+UNIENV_HOST = env("UNIENV_HOST", "https://uenv-core.kpfu.ru")

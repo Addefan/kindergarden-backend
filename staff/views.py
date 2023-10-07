@@ -1,15 +1,31 @@
+from django.db.models import Prefetch, Count
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from core.defaults.pagination import DefaultPagination
+from core.defaults.permissions import IsSpecialist, IsSuperuser
+from kindergarten.models import Group
 from staff.filters import FeedbackFilterSet
-from staff.models import Feedback
+from staff.models import Feedback, PedagogicalCertification, Event, Specialist
 from staff.permissions import FeedbackPermissions
-from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer
+from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, \
+    EventSerializer, SpecialistBaseInfoSerializer, PedagogicalCertificationStatsSerializer
+
+
+class SpecialistViewSet(viewsets.ModelViewSet):
+    serializer_class = SpecialistBaseInfoSerializer
+    http_method_names = ("get", "put",)
+    permission_classes = (IsSuperuser,)
+
+    def get_queryset(self):
+        return Specialist.objects.select_related("user")\
+            .prefetch_related(Prefetch("group_set", queryset=Group.objects.only("name")))\
+            .prefetch_related("pedagogical_certifications").all()
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
@@ -50,3 +66,35 @@ class FeedBackViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
+
+class PedagogicalCertificationViewSet(viewsets.ModelViewSet):
+    serializer_class = PedagogicalCertificationSerializer
+    model = PedagogicalCertification
+    permission_classes = (IsSpecialist,)
+
+    def get_queryset(self):
+        return self.model.objects.filter(specialist=self.request.user.specialist)
+
+
+class PedagogicalCertificationStatsView(GenericAPIView):
+    permission_classes = (IsSuperuser,)
+    serializer_class = PedagogicalCertificationStatsSerializer
+
+    def get(self, request, *args, **kwargs):
+        queryset = PedagogicalCertification.objects.values("category").annotate(quantity=Count("id"))
+        serializers = PedagogicalCertificationStatsSerializer(queryset, many=True)
+
+        return Response(serializers.data)
+
+
+class EventViewSet(viewsets.ModelViewSet):
+    serializer_class = EventSerializer
+    pagination_class = DefaultPagination
+
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        if self.action == "list" or self.action == "retrieve":
+            return Event.objects.all()
+        return Event.objects.filter(specialist=Specialist.objects.get(user=self.request.user))

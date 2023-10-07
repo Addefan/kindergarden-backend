@@ -1,0 +1,35 @@
+{% extends "testing_system/snippets/table/base_table.html" %}
+{% load testing_system %}
+
+{% block extra_head_content %}
+    <div class="col text-center align-middle py-2">Функции</div>
+{% endblock %}
+
+{% block conditions %}
+    {% if field.name == "name" %}
+        <a href="{% url 'test_update' id=item.id %}" class="text-decoration-none">{{ item.name }}</a>
+    {% else %}
+        {{ item|getattr:field.name }}
+    {% endif %}
+{% endblock %}
+
+{% block extra_col_content %}
+    <div class="methods-column col py-2 border-bottom">
+        {% if not item.is_main %}
+            <a href="{% url 'select_group'%}?test={{ item.hash }}"
+            class="play-link d-block badge text-wrap mb-1 py-2">Пройти тест</a>
+        {% endif %}
+        <a href="{% url 'test_questions_create' item.id %}" class="edit-link d-block badge text-wrap mb-1">Изменить вопросы</a>
+        <a href="{% url 'session_list' id=item.id %}" class="show-link d-block badge text-wrap mb-1">Посмотреть ответы</a>
+        <div class="dropdown">
+            <a class="btn btn-secondary d-block badge dropdown-toggle py-1 px-3 mb-1" href="#" role="button" data-bs-toggle="dropdown"
+               aria-expanded="false">Ещё</a>
+
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item dropdown-link" href="{% url 'download_answers' item.id %}">Скачать ответы в XLSX</a></li>
+                <li><a class="dropdown-item dropdown-link" href="{% url 'export_json' id=item.id %}">Экспорт теста в JSON</a></li>
+                <li><a class="dropdown-item dropdown-link" href="{% url 'export_docx' id=item.id %}">Экспорт теста в DOCX</a></li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}

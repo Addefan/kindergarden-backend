@@ -24,6 +24,8 @@ router.register('homeWork', views.HomeWorkViewSet, basename='home-works')
 router.register('lessonComment', views.LessonCommentViewSet, basename='lesson-comment')
 router.register('groupAbsence', views.GroupAbsenceViewSet, basename='groupAbsence')
 router.register('educationalArea', views.EducationalAreaViewSet, basename='educationalArea')
+router.register('menu', views.MenuViewSet, basename="menu")
+router.register('menuDishes', views.MenuDishViewSet, basename="dishes")
 
 urlpatterns = [
     path('', include(router.urls)),
@@ -33,4 +35,6 @@ urlpatterns = [
          views.LessonViewSet.as_view({'delete': 'delete_educational_activities'}), name='delete_educational_activities'),
     path('lesson/<int:pk>/educational_activities/',
          views.LessonViewSet.as_view({'get': 'get_educational_activities', 'post': 'post_educational_activities'})),
+    path("report/", views.ReportView.as_view(), name="report_by_days"),
+    path("report/download/", views.ReportDownloadXLSXView.as_view(), name="download_report"),
 ]

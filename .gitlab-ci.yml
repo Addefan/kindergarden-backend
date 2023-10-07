@@ -1,31 +1,124 @@
 stages:
+  - test
   - deploy
-
-deploy:
-  stage: deploy
-  only:
-    - develop
-  script:
-    # Скрипт сборки указан внутри системы и
-    # никаких дополнительных настроек не требуется
-    - echo
-  tags:
-    - a.uenv.ru
-    - unienv_deploy
-  environment:
-    name: UniEnv
-    url: http://a.uenv.ru
 
 deploy_prod:
   stage: deploy
   script:
-    - docker-compose -f deploy/docker-compose.prod.yml -p ds build
+    - docker-compose -f deploy/docker-compose.prod.yml -p ds build python
+    - docker-compose -f deploy/docker-compose.prod.yml -p ds build nginx
     - docker-compose -f deploy/docker-compose.prod.yml -p ds rm -f
     - docker-compose -f deploy/docker-compose.prod.yml -p ds up -d
   tags:
     - docker
     - sel_dis_prod
   variables:
-    VIRTUAL_HOST: api-asd.kpfu.ru
+    VIRTUAL_HOST: asd.kpfu.ru
   only:
     - master
+
+# test_python:
+#   stage: test
+#   script:
+#     - docker-compose -f docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
+#   after_script:
+#     - docker-compose -f docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} down -v
+#   except:
+#     refs:
+#       - tags
+#     variables:
+#       - $CI_COMMIT_MESSAGE =~ /\[skip[ _-]tests?\]/i
+
+deploy_cloud:
+  image: atnartur/yc:latest
+  stage: deploy
+  script:
+    # устанавливаем ключ сервисного аккаунта
+    - yc config set service-account-key $(echo $YANDEX_CLOUD_KEY)
+    # устанавливаем ID каталога
+    - yc config set folder-id $YANDEX_CLOUD_FOLDER_ID
+    # настраиваем подключение к Yandex Cloud Registry
+    - yc container registry configure-docker
+    # собираем образ
+    - docker build -t $YANDEX_CLOUD_REGISTRY/kindergarden:latest -f deploy/python/Dockerfile .
+    # отправляем образ в registry
+    - docker push $YANDEX_CLOUD_REGISTRY/kindergarden:latest
+    # вытаскиваем service account id из ключа
+    - export SERVICE_ACCOUNT_ID=$(yc config get service-account-key | grep service_account_id | awk '{print $2}')
+    # вытаскиваем ID serverless container
+    - export SERVERLESS_CONTAINER_ID=$(yc serverless container get --name $YANDEX_CONTAINER_NAME | grep -v folder_id | grep id | awk '{print $2}')
+    # запускаем миграции, чтобы не запускать их при старте контейнера
+    - >
+      docker run --rm 
+      --env DB_NAME=$DB_NAME
+      --env DB_USER=$DB_USER
+      --env DB_HOST=$DB_HOST
+      --env DB_PASSWORD=$DB_PASSWORD
+      $YANDEX_CLOUD_REGISTRY/kindergarden:latest 
+      python manage.py migrate
+    # обновляем контейнер и прокидываем переменные окружения с параметрами подключения к БД
+    # (они должны быть также установлены в Gitlab CI Variables)
+    - >
+      yc serverless container revision deploy
+      --environment DB_NAME=$DB_NAME
+      --environment DB_USER=$DB_USER
+      --environment DB_HOST=$DB_HOST
+      --environment DB_PASSWORD=$DB_PASSWORD
+      --environment EMAIL_PORT=$EMAIL_PORT
+      --environment DEFAULT_PAGE_SIZE=$DEFAULT_PAGE_SIZE
+      --environment SURVEYS_HOST=$SURVEYS_HOST
+      --environment SECRET_KEY=$SECRET_KEY
+      --environment EMAIL_HOST=$EMAIL_HOST
+      --environment DEBUG=True
+      --environment BROKER_URL=$YC_CELERY_BROKER_URL
+      --environment BACKEND_HOST=https://d5dun3qc2t02jg4uhfo2.apigw.yandexcloud.net
+      --environment FRONTEND_HOST=$FRONTEND_HOST
+      --environment EMAIL_HOST_PASSWORD=$EMAIL_HOST_PASSWORD
+      --environment SURVEYS_LOGIN=$SURVEYS_LOGIN
+      --environment EMAIL_HOST_USER=$EMAIL_HOST_USER
+      --environment MAX_PAGE_SIZE=$MAX_PAGE_SIZE
+      --environment SURVEYS_PASSWORD=$SURVEYS_PASSWORD
+      --environment CELERY_YANDEX_SERVERLESS_KEY=$CELERY_YANDEX_SERVERLESS_KEY
+      --environment CELERY_BROKER_IS_SECURE=$CELERY_BROKER_IS_SECURE
+      --environment SENTRY_DSN=$SENTRY_DSN
+      --environment UNIENV_HOST=$UNIENV_HOST
+      --environment UNIENV_CLIENT_ID=$UNIENV_CLIENT_ID
+      --environment UNIENV_CLIENT_SECRET=$UNIENV_CLIENT_SECRET
+      --image $YANDEX_CLOUD_REGISTRY/kindergarden:latest 
+      --container-name $YANDEX_CONTAINER_NAME
+      --service-account-id $SERVICE_ACCOUNT_ID
+      --memory 1024MB
+      --core-fraction 5
+      --execution-timeout 60s
+      > /dev/null
+    # обновление триггера celery
+    - yc serverless trigger delete --name celery > /dev/null || echo
+    - >
+      yc serverless trigger create message-queue
+      --name celery
+      --queue $YANDEX_MESSAGE_QUEUE_ARN
+      --queue-service-account-name $SERVICE_ACCOUNT_NAME
+      --invoke-container-name $YANDEX_CONTAINER_NAME
+      --invoke-container-service-account-name $SERVICE_ACCOUNT_NAME
+      --invoke-container-path /api/v1/worker/$CELERY_YANDEX_SERVERLESS_KEY/
+      --batch-size 1
+      --batch-cutoff 20s > /dev/null
+    # триггер для периодического сбора данных из системы тестирования (deprecated)
+    # - yc serverless trigger delete timer
+    # - >
+    #   yc serverless trigger create timer 
+    #   --name timer 
+    #   --cron-expression "0 * ? * * *" 
+    #   --invoke-container-name kindergarden
+    #   --invoke-container-path /api/v1/timer_worker/$CELERY_YANDEX_SERVERLESS_KEY
+    #   --invoke-container-service-account-id $SERVICE_ACCOUNT_ID
+    # генерация конфига api gateway с подстановкой параметров из переменных окружения
+    - cat deploy/staging_api_gateway.yml | envsubst > /tmp/api_gateway.yml
+    # загрузка конфига api gateway
+    - yc serverless api-gateway update $YANDEX_API_GATEWAY_ID --folder-id $YANDEX_CLOUD_FOLDER_ID --spec /tmp/api_gateway.yml
+  tags:
+    # тег раннера, где будут запускаться сборки
+    # (обычно менять не нужно, но если что, он находится здесь)
+    - unienv_shared
+  only:
+    - develop

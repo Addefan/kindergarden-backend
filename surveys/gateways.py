@@ -14,10 +14,8 @@ class TestingSystemGateway:
 
     def login(self):
         result = self._client.post("auth/login/", json={
-            "user": {
-                "email": settings.SURVEYS_LOGIN,
-                "password": settings.SURVEYS_PASSWORD
-            }
+            "email": settings.SURVEYS_LOGIN,
+            "password": settings.SURVEYS_PASSWORD
         })
 
         # eng errors for gitlab ci possible issues with encoding
@@ -25,7 +23,7 @@ class TestingSystemGateway:
             raise ValueError(
                 f"Can't authorize to test system. {result.status_code} {result.text} Check `SURVEYS_LOGIN`={settings.SURVEYS_LOGIN} and `SURVEYS_PASSWORD`={settings.SURVEYS_PASSWORD} env variables")
 
-        surveys_token = result.json().get("user").get("token")
+        surveys_token = result.json().get("token")
         if not surveys_token:
             raise ValueError("Couldn't parse token from test system's authentication response. "
                              "This means that response schema has changed.")
@@ -36,7 +34,8 @@ class TestingSystemGateway:
         self.login()
         return self
 
-    def test_export(self, hash: str, session_start: str = None, user_id: str = None, child_id: str = None) -> Optional[dict]:
+    def test_export(self, hash: str, session_start: str = None, user_id: str = None, child_id: str = None) -> Optional[
+        dict]:
         params = {}
         if session_start:
             params['session_start'] = session_start

@@ -1,5 +1,7 @@
 from django.db import models
 
+from staff.choices import CategoryChoices
+
 
 class Specialist(models.Model):
     user = models.OneToOneField("users.BaseUser", on_delete=models.CASCADE, verbose_name='Пользователь')
@@ -54,6 +56,9 @@ class Specialist(models.Model):
     science_exp_years_count = models.IntegerField(null=True, blank=True, verbose_name='Количество лет')
     seniority_date_from = models.DateField(null=True, blank=True, verbose_name='С какого года')
     seniority_years_count = models.IntegerField(null=True, blank=True, verbose_name='Количество лет')
+    kpfu_employee_page_url = models.URLField(null=True, blank=True, verbose_name="Ссылка на профиль")
+    is_in_fam_sup_center = models.BooleanField(null=True, blank=True, default=True,
+                                               verbose_name="Сотрудник центра сопр. семьи")
 
     class Meta:
         verbose_name = 'Специалист'
@@ -72,6 +77,13 @@ class GovernmentAchievements(models.Model):
     specialist = models.ForeignKey('Specialist', on_delete=models.CASCADE, verbose_name='Специалист')
     key = models.TextField(verbose_name="Тип")
     value = models.TextField(verbose_name="Информация")
+
+
+class PedagogicalCertification(models.Model):
+    specialist = models.ForeignKey("Specialist", on_delete=models.CASCADE, verbose_name="Специалист",
+                                   related_name="pedagogical_certifications")
+    year = models.IntegerField(verbose_name="Год прохождения")
+    category = models.CharField(max_length=25, choices=CategoryChoices.choices, verbose_name="Категория")
 
 
 class Results(models.Model):
@@ -93,3 +105,16 @@ class Feedback(models.Model):
     class Meta:
         verbose_name = 'Комментарий к детям'
         verbose_name_plural = 'Комментарии к детям'
+
+
+class Event(models.Model):
+    title = models.CharField(max_length=255, verbose_name="Название")
+    description = models.TextField(verbose_name="Описание")
+    started_at = models.DateTimeField(verbose_name="Дата и время начала")
+    ended_at = models.DateTimeField(verbose_name="Дата и время окончания")
+    specialist = models.ForeignKey("Specialist", on_delete=models.CASCADE,
+                                   verbose_name="Специалист", related_name='events')
+
+    class Meta:
+        verbose_name = "Мероприятие"
+        verbose_name_plural = "Мероприятия"

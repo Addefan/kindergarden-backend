@@ -13,4 +13,6 @@ urlpatterns = [
     path('profile/specialist/', views.ProfileSpecialistAPIView.as_view()),
     path('profile/specialist/timetable/', views.SpecialistTimetableAPIView.as_view({'get': 'list'})),
     path('profile/specialist/timetable/export/', views.SpecialistTimetableExportExcelAPIView.as_view({'get': 'list'})),
+    path('unienv_auth_start/', views.get_authorization_start_url, name='unienv_auth_start'),
+    path('unienv_auth_callback/', views.oauth_callback, name='oauth_callback'),
 ]

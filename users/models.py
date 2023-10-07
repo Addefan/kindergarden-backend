@@ -1,14 +1,31 @@
+from typing import Union
 from uuid import uuid4
 
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models import QuerySet
 
+from users.enums import BaseUserRole
 # Create your models here.
 from users.utils import get_tomorrow
 
 
 class UserManager(BaseUserManager):
+    def create_user(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError("Поле email должно быть не пустым")
+        if not password:
+            raise ValueError("Поле password должно быть не пустым")
+        user = self.model(
+            email=self.normalize_email(email),
+            **extra_fields
+        )
+        user.set_password(password)
+        user.is_email_confirmed = False  # is_active property will be responding with True
+        user.save(using=self._db)
+        return user
+
     def create_superuser(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError("Поле email должно быть не пустым")
@@ -26,20 +43,13 @@ class UserManager(BaseUserManager):
 
 
 class BaseUser(AbstractUser):
-    class BaseUserRole(models.TextChoices):
-        SUPERUSER = 'superuser', 'Суперпользователь'
-        ADMIN = 'admin', 'Администратор'
-        SUPERVISOR = 'supervisor', 'Руководитель'
-        PARENT = 'parent', 'Родитель'
-        SPECIALIST = 'specialist', 'Специалист'
-
     email = models.EmailField(unique=True, verbose_name="Эл. почта")
     username = models.CharField(max_length=150, null=True, blank=True, default=None, verbose_name="Имя пользователя")
     first_name = models.CharField(max_length=255, null=False, blank=False, verbose_name="Имя")
     last_name = models.CharField(max_length=255, null=False, blank=False, verbose_name="Фамилия")
     is_email_confirmed = models.BooleanField(default=False, verbose_name="Почта подтверждена")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
-    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль",)
+    role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль")
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
@@ -47,22 +57,27 @@ class BaseUser(AbstractUser):
 
     @property
     def is_staff(self):
-        return self.role in [self.BaseUserRole.ADMIN, self.BaseUserRole.SUPERVISOR, self.BaseUserRole.SUPERUSER]
+        return self.role in [BaseUserRole.ADMIN, BaseUserRole.SUPERVISOR, BaseUserRole.SUPERUSER]
 
     @property
     def is_superuser(self):
-        return self.role == self.BaseUserRole.SUPERUSER
+        return self.role == BaseUserRole.SUPERUSER
 
     @property
     def is_active(self):
         return self.is_email_confirmed
 
     def __str__(self) -> str:
-        return f"{self.credentials} [{self.get_role_display()}] ({self.id})"
+        return f"{self.credentials}, {self.get_role_display().lower()}"
 
     @property
     def credentials(self):
         return f"{self.last_name or ''} {self.first_name or ''} {self.patronymic or ''}".strip()
+
+    def is_child_parent(self, child: Union[str, int]) -> bool:
+        user_children: QuerySet = self.child_set.values_list("id", flat=True)
+        is_parent: bool = int(child) in user_children
+        return is_parent
 
     class Meta:
         verbose_name_plural = "Пользователи"

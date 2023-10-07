@@ -1,0 +1,32 @@
+{% load testing_system %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    {% block styles %}
+        <link rel="stylesheet" href="{% static 'app/dist/css/bootstrap.min.css' %}?">
+        <link rel="stylesheet" href="{% static 'testing_system/css/base.css' %}?">
+        <link rel="stylesheet" href="{% static 'testing_system/css/font-awesome-4.7.0/css/font-awesome.min.css' %}">
+        <link rel="stylesheet" href="{% static 'testing_system/css/bootstrap-select.min.css' %}">
+    {% endblock %}
+    <title>{% block title %}Система тестирования{% endblock %}</title>
+</head>
+<body>
+<div class="wrapper d-flex flex-column">
+    {% if is_header_required|default_if_none:"true" == "true" %}
+        {% include "testing_system/snippets/header/header.html" %}
+        {% breadcrumbs %}
+    {% endif %}
+    <main class="main flex-grow-1">
+        <h1 class="ps-4 pt-3">{% block header %}{% endblock %}</h1>
+        {% block body %}{% endblock %}
+    </main>
+    {% block scripts %}
+        <script src="{% static 'testing_system/js/bootstrap.bundle.min.js' %}"></script>
+        <script src="{% static 'testing_system/js/jquery-3.7.1.min.js' %}"></script>
+        <script src="{% static 'testing_system/js/bootstrap-select.min.js' %}"></script>
+    {% endblock %}
+</div>
+</body>
+</html>
