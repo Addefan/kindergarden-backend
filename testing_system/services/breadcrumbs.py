@@ -1,4 +1,6 @@
+import re
 from abc import ABC, abstractmethod
+from re import Pattern
 from typing import Optional
 
 from django.db.models.options import Options
@@ -17,6 +19,12 @@ BREADCRUMBS_TRANSLATION: dict[str, str] = {
     "external": "Возраст",
     "subject_areas": "Области",
     "external_child": "Внешний пользователь",
+    "select_group": "Выбор группы",
+    "select_child": "Выбор ребенка",
+}
+
+BREADCRUMBS_EXCLUDED: dict[Pattern, set[str]] = {
+    re.compile(r"^/testing_system/tests/\d+/questions/create$"): {"questions"}
 }
 
 BREADCRUMBS_EXCEPTIONS: list[str] = []
@@ -65,6 +73,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
     translator = BREADCRUMBS_TRANSLATION
     dynamic_urls_rules = BREADCRUMBS_DYNAMIC_URLS_RULES
     exceptions = BREADCRUMBS_EXCEPTIONS
+    excluded = BREADCRUMBS_EXCLUDED
     breadcrumb_max_size = 40
 
     def create_dynamic_url_label(self, url_parts: list[str], url_part: str, index: int) -> str:
@@ -116,10 +125,16 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
         url_parts: list[str] = self.path.split("/")
         breadcrumbs: list[Breadcrumb] = []
         curr_url: str = ""
+        excluded_set: set[str] = set()
+        
+        for re_path in self.excluded:
+            if re.match(re_path, self.path):
+                excluded_set = self.excluded[re_path]
 
         for i, url_part in enumerate(url_parts):
             if url_part == "":
                 continue
+
             curr_url += f"/{url_part}"
             if url_part == self.root:
                 continue
@@ -133,7 +148,9 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
                 model_verbose_name = getattr(previous_options, "verbose_name", "").lower()
                 breadcrumb = f"{breadcrumb} {model_verbose_name}"
             breadcrumb = min(breadcrumb, breadcrumb[:self.breadcrumb_max_size] + "...", key=len)
-            breadcrumbs.append(Breadcrumb(url=curr_url, label=breadcrumb))
+
+            if url_part not in excluded_set:
+                breadcrumbs.append(Breadcrumb(url=curr_url, label=breadcrumb))
 
         return breadcrumbs
 

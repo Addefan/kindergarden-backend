@@ -1,5 +1,5 @@
 from django_filters import ModelMultipleChoiceFilter
-from django_filters.fields import ModelMultipleChoiceField
+from django_filters.fields import ModelMultipleChoiceField, ModelChoiceField
 
 
 class GroupMultipleChoiceField(ModelMultipleChoiceField):

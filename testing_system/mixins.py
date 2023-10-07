@@ -89,3 +89,42 @@ class BaseFilterOrderingMixin(BaseFilterMixin, OrderingMixin):
     def get_context_data(self, *, object_list=None, **kwargs):
         return super(BaseFilterOrderingMixin, self).get_context_data(object_list=object_list,
                                                                      **kwargs) | self.get_ordering_query_params()
+
+
+class BaseSelectMixin:
+    field_name = None
+    actor = None
+
+    def get_initial(self):
+        initial = {"test": self.request.GET.get("test")}
+        instance = self.request.GET.get(self.field_name)
+
+        if instance:
+            initial[self.field_name] = instance
+
+        return initial
+
+    def get_form_kwargs(self):
+        return super().get_form_kwargs() | {"queryset": self.get_queryset(),
+                                                                 "field_name": self.field_name}
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return super().get_context_data(object_list=object_list, **kwargs) | {
+            "actor": self.actor
+        }
+
+
+class SelectGroupMixin(BaseSelectMixin):
+    field_name = "group"
+    actor = "группы"
+
+
+class SelectChildMixin(BaseSelectMixin):
+    field_name = "child"
+    actor = "ребенка"
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        return super(SelectChildMixin, self).get_context_data(object_list=object_list, **kwargs) | {
+            "test": self.request.GET.get("test"),
+            "group": self.request.GET.get("group"),
+        }

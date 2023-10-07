@@ -145,7 +145,7 @@ class SessionFilterBackend(DjangoFilterBackend):
     def filter_queryset(self, request, queryset, view):
         if view.action == "retrieve":
             subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
-            filter_conditions: Q = Q(session__started_at__in=subquery)\
+            filter_conditions: Q = Q(session__started_at__in=subquery) \
                                    & Q(session__test_id=int(view.kwargs[view.lookup_field]))
             queryset = queryset.filter(filter_conditions)
 
