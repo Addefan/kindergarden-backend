@@ -2,6 +2,7 @@ version: '3'
 
 services:
   nginx:
+    image: ds_backend_nginx:latest
     build:
       context: ../
       dockerfile: deploy/nginx/Dockerfile
@@ -11,8 +12,8 @@ services:
       - web
       - project
     volumes:
-      - static:/app/static
       - media:/app/media
+      - /srv/ds_frontend:/srv/ds_frontend
     environment:
       VIRTUAL_HOST: $VIRTUAL_HOST
     restart: always
@@ -20,11 +21,11 @@ services:
       - python
 
   python: &app
+    image: ds_backend:latest
     build:
       context: ../
       dockerfile: deploy/python/Dockerfile
     volumes:
-      - static:/app/static
       - media:/app/media
     networks:
       - project
@@ -49,6 +50,11 @@ services:
       SURVEYS_LOGIN: $PROD_SURVEYS_LOGIN
       SURVEYS_PASSWORD: $PROD_SURVEYS_PASSWORD
       FRONTEND_HOST: https://asd.kpfu.ru
+  
+  migrate:
+    <<: *app
+    restart: "no"
+    command: python src/manage.py migrate
 
   worker:
     <<: *app
@@ -69,6 +75,5 @@ networks:
       name: web
 
 volumes:
-  static:
   media:
   redis:
