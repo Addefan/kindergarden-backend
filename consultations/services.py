@@ -63,39 +63,45 @@ def get_possible_slots(days_ahead: int) -> list[DateTimeRange]:
     return slots
 
 
-def delete_intersecting_slots(slots: list[DateTimeRange], intersecting_slots: list[DateTimeRange]):
+def delete_intersecting_slots(slots: list[DateTimeRange], intersecting_slots: list[DateTimeRange]) -> bool:
+    is_any_slot_removed = False
     for intersecting_slot in intersecting_slots:
+        is_any_slot_removed = True
         slots.remove(intersecting_slot)
 
+    return is_any_slot_removed
 
-def get_intersections():
-    # implement collecting intersections and returning them or 'False'
-    pass
+
+def clean_non_available_slots(slots: list[DateTimeRange], consultations: QuerySet[Consultation],
+                              events: QuerySet[Event], holidays: QuerySet[Holiday]) -> bool:
+    """Delete non-available slots and return boolean that displays if any slot was removed"""
+    is_any_slot_removed = False
+    for consultation in consultations:
+        consultation_range = DateTimeRange(consultation.start_time, consultation.end_time)
+        intersecting_slots = [slot for slot in slots if consultation_range.is_intersection(slot)]
+        is_any_slot_removed = delete_intersecting_slots(slots, intersecting_slots) or is_any_slot_removed
+
+    for event in events:
+        event_range = DateTimeRange(event.started_at, event.ended_at)
+        intersecting_slots = [slot for slot in slots if event_range.is_intersection(slot)]
+        is_any_slot_removed = delete_intersecting_slots(slots, intersecting_slots) or is_any_slot_removed
+
+    for holiday in holidays:
+        intersecting_slots = [slot for slot in slots if slot.start_datetime.date() == holiday.date]
+        is_any_slot_removed = delete_intersecting_slots(slots, intersecting_slots) or is_any_slot_removed
+
+    intersecting_slots = [slot for slot in slots
+                          if DINNER_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < DINNER_END_HOUR
+                          and slot.end_datetime.astimezone(MOSCOW_TZ).hour <= DINNER_END_HOUR]
+    is_any_slot_removed = delete_intersecting_slots(slots, intersecting_slots) or is_any_slot_removed
+
+    return is_any_slot_removed
 
 
 def get_specialist_available_slots(consultations: QuerySet[Consultation], events: QuerySet[Event],
                                    holidays: QuerySet[Holiday], days_ahead: int = 7) -> list[DateTimeRange]:
     """Getting available times for consultation for one specialist"""
     slots = get_possible_slots(days_ahead=days_ahead)
-
-    for consultation in consultations:
-        consultation_range = DateTimeRange(consultation.start_time, consultation.end_time)
-        intersecting_slots = [slot for slot in slots if consultation_range.is_intersection(slot)]
-        delete_intersecting_slots(slots, intersecting_slots)
-
-    for event in events:
-        event_range = DateTimeRange(event.started_at, event.ended_at)
-        intersecting_slots = [slot for slot in slots if event_range.is_intersection(slot)]
-        delete_intersecting_slots(slots, intersecting_slots)
-
-    for holiday in holidays:
-        intersecting_slots = [slot for slot in slots if slot.start_datetime.date() == holiday.date]
-        delete_intersecting_slots(slots, intersecting_slots)
-
-    intersecting_slots = [slot for slot in slots if DINNER_START_HOUR <= slot.start_datetime.hour < DINNER_END_HOUR
-                          and slot.end_datetime.hour <= DINNER_END_HOUR]
-    delete_intersecting_slots(slots, intersecting_slots)
-
-    print(slots)
+    clean_non_available_slots(slots, consultations, events, holidays)
 
     return slots
