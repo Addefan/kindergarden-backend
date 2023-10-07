@@ -54,7 +54,7 @@ services:
   migrate:
     <<: *app
     restart: "no"
-    command: python src/manage.py migrate
+    command: python manage.py migrate
 
   worker:
     <<: *app
