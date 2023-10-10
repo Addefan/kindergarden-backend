@@ -2,13 +2,14 @@ import MyButton from "./components/UI/button/MyButton";
 import MyModal from "./components/UI/modal/MyModal";
 import {useState} from "react";
 import FormCreateConsultation from "./components/FormCreateConsultation";
+import FormSelectTime from "./components/FormSelectTime";
 
 function App() {
     const [showModalForm, setModalForm] = useState(false);
     const [showModalTime, setModalTime] = useState(false);
 
-    const closeModalForm = () => {
-        setModalForm(false)
+    const closeModalForm = (setCloseFunction) => {
+        setCloseFunction(false)
     }
 
     const confirmModalForm = () => {
@@ -16,10 +17,10 @@ function App() {
         setModalForm(false)
         setModalTime(true)
     }
-    // const confirmModalTime = () => {
-    //     // confirmData() TODO
-    //     setModalTime(false)
-    // }
+    const confirmModalTime = () => {
+        // confirmData() TODO
+        setModalTime(false)
+    }
 
     return (
         <div className="App">
@@ -28,13 +29,14 @@ function App() {
                     Запись на консультацию
                 </MyButton>
                 <MyModal title={"Заявление на консультацию"}
-                         handleClose={closeModalForm}
+                         handleClose={() => closeModalForm(setModalForm)}
                          show={showModalForm}>
                     <FormCreateConsultation handleConfirm={confirmModalForm}/>
                 </MyModal>
                 <MyModal title={"Выбор времени записи на консультацию"}
-                         handleClose={closeModalForm}
+                         handleClose={() => closeModalForm(setModalTime)}
                          show={showModalTime}>
+                    <FormSelectTime handleConfirm={confirmModalTime}/>
                 </MyModal>
             </div>
         </div>
