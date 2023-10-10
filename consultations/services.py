@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from itertools import groupby
 
 import pytz
 from datetimerange import DateTimeRange
@@ -64,6 +65,7 @@ def get_possible_slots(days_ahead: int) -> list[DateTimeRange]:
 
 
 def delete_intersecting_slots(slots: list[DateTimeRange], intersecting_slots: list[DateTimeRange]) -> bool:
+    """Deleting intersecting slots from slots list"""
     is_any_slot_removed = False
     for intersecting_slot in intersecting_slots:
         is_any_slot_removed = True
@@ -100,10 +102,20 @@ def clean_non_available_slots(slots: list[DateTimeRange], consultations: QuerySe
     return is_any_slot_removed
 
 
-def get_specialist_available_slots(consultations: QuerySet[Consultation], events: QuerySet[Event],
-                                   holidays: QuerySet[Holiday], days_ahead: int = 7) -> list[DateTimeRange]:
+def create_slots_grouped_by_day_objects(slots: list[DateTimeRange]) -> list[dict]:
+    """Creating JSON-like objects from list of slots (grouped by day)"""
+    objects = [{"date": date, "timeslots": [
+        {"start": rng.start_datetime.astimezone(MOSCOW_TZ), "end": rng.end_datetime.astimezone(MOSCOW_TZ)}
+        for rng in items]} for date, items in groupby(slots, key=lambda x: x.start_datetime.date())]
+    return objects
+
+
+def get_specialist_available_slots(consultations: QuerySet[Consultation],
+                                   events: QuerySet[Event], holidays: QuerySet[Holiday],
+                                   days_ahead: int = 7) -> list[dict[datetime, list[DateTimeRange]]]:
     """Getting available times for consultation for one specialist"""
     slots = get_possible_slots(days_ahead=days_ahead)
     clean_non_available_slots(slots, consultations, events, holidays)
+    slots_by_day_objects = create_slots_grouped_by_day_objects(slots)
 
-    return slots
+    return slots_by_day_objects

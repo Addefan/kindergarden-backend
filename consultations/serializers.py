@@ -3,6 +3,7 @@ from datetime import datetime
 import pytz
 from datetimerange import DateTimeRange
 from django.db.models import Q
+from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -35,18 +36,30 @@ class ConsultationSerializer(serializers.ModelSerializer):
                   "start_time", "end_time",)
 
 
+class DateTimeRangeSerializer(serializers.Serializer):
+    start = serializers.DateTimeField()
+    end = serializers.DateTimeField()
+
+
+class SlotsGroupedByDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    timeslots = serializers.ListField(child=DateTimeRangeSerializer())
+
+
 class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="user.first_name", read_only=True)
     last_name = serializers.CharField(source="user.last_name", read_only=True)
-    available_times = serializers.SerializerMethodField("get_available_times", read_only=True)
+    available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
 
+    @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
     def get_available_times(self, obj):
-        get_specialist_available_slots(
+        available_slots = get_specialist_available_slots(
             consultations=obj.consultations.all(),
             events=obj.events.all(),
             holidays=self.context.get("holidays")
         )
-        return []
+
+        return SlotsGroupedByDaySerializer(data=available_slots, many=True).initial_data
 
     class Meta:
         model = Specialist
