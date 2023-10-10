@@ -77,7 +77,9 @@ def clean_non_available_slots(slots: list[DateTimeRange], consultations: QuerySe
     """Delete non-available slots and return boolean that displays if any slot was removed"""
     is_any_slot_removed = False
     for consultation in consultations:
-        consultation_range = DateTimeRange(consultation.start_time, consultation.end_time)
+        # 9:00-9:30 and 9:30-10:00 are counting as intersecting, so we shift existing consultation ranges by one minute
+        consultation_range = DateTimeRange(consultation.start_time + timedelta(minutes=1),
+                                           consultation.end_time - timedelta(minutes=1))
         intersecting_slots = [slot for slot in slots if consultation_range.is_intersection(slot)]
         is_any_slot_removed = delete_intersecting_slots(slots, intersecting_slots) or is_any_slot_removed
 
