@@ -9,7 +9,7 @@ from staff.models import Specialist
 
 
 @pytest.fixture
-def consultation_times(specialist) -> tuple[Specialist, datetime, datetime]:
+def consultation_info(specialist) -> tuple[Specialist, datetime, datetime]:
     """A fixture to return next days first possible consultation start and end times"""
     first_cons_start = (datetime.now() + timedelta(days=1)).replace(hour=5, minute=0, second=0, microsecond=0)
     first_cons_end = first_cons_start + timedelta(minutes=30)

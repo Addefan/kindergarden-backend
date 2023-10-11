@@ -3,49 +3,46 @@ from datetime import timedelta
 import pytest
 from datetimerange import DateTimeRange
 
-from consultations.fixtures import consultation_times
-from consultations.models import Consultation
-from consultations.services import MOSCOW_TZ, check_intersection
+from consultations.fixtures import consultation_info
+from consultations.services import MOSCOW_TZ, remove_non_available_slots, get_slots_related_info
 
 
-def test_intersection_checking(consultation_times):
-    specialist, consultation_start, consultation_end = consultation_times
+def test_non_available_slots_removing(consultation_info):
+    specialist, consultation_start, consultation_end = consultation_info
+    consultations, holidays, events = get_slots_related_info(specialist)
 
-    consultations = Consultation.objects.filter(specialist=specialist).all()
-    consultations_ranges = [DateTimeRange(cons.start_time, cons.end_time) for cons in consultations]
+    non_available_slots = []
+    right_intersected_start = consultation_end - timedelta(minutes=5)
+    right_intersected_end = right_intersected_start + timedelta(minutes=30)
+    non_available_slots.append(DateTimeRange(
+        right_intersected_start.astimezone(MOSCOW_TZ), right_intersected_end.astimezone(MOSCOW_TZ)
+    ))
 
-    intersecting_in_right_start = consultation_end - timedelta(minutes=5)
-    intersecting_in_right_end = intersecting_in_right_start + timedelta(minutes=30)
-    is_intersecting = check_intersection(
-        new_range=DateTimeRange(intersecting_in_right_start.astimezone(MOSCOW_TZ),
-                                intersecting_in_right_end.astimezone(MOSCOW_TZ)),
-        existing_ranges=consultations_ranges
-    )
-    assert is_intersecting is True
+    left_intersected_end = consultation_start + timedelta(minutes=5)
+    left_intersected_start = left_intersected_end - timedelta(minutes=30)
+    non_available_slots.append(DateTimeRange(
+        left_intersected_start.astimezone(MOSCOW_TZ), left_intersected_end.astimezone(MOSCOW_TZ)
+    ))
 
-    intersecting_in_left_end = consultation_start + timedelta(minutes=5)
-    intersecting_in_left_start = intersecting_in_left_end - timedelta(minutes=30)
-    is_intersecting = check_intersection(
-        new_range=DateTimeRange(intersecting_in_left_start.astimezone(MOSCOW_TZ),
-                                intersecting_in_left_end.astimezone(MOSCOW_TZ)),
-        existing_ranges=consultations_ranges
-    )
-    assert is_intersecting is True
+    inside_intersected_start = consultation_start + timedelta(minutes=1)
+    inside_intersected_end = consultation_end - timedelta(minutes=1)
+    non_available_slots.append(DateTimeRange(
+        inside_intersected_start.astimezone(MOSCOW_TZ), inside_intersected_end.astimezone(MOSCOW_TZ)
+    ))
 
-    intersecting_inside_start = consultation_start + timedelta(minutes=1)
-    intersecting_inside_end = consultation_end - timedelta(minutes=1)
-    is_intersecting = check_intersection(
-        new_range=DateTimeRange(intersecting_inside_start.astimezone(MOSCOW_TZ),
-                                intersecting_inside_end.astimezone(MOSCOW_TZ)),
-        existing_ranges=consultations_ranges
-    )
-    assert is_intersecting is True
+    remove_non_available_slots(non_available_slots, consultations, events, holidays)
+    assert len(non_available_slots) == 0
 
-    not_intersecting_start = consultation_end + timedelta(seconds=1)
-    not_intersecting_end = consultation_end + timedelta(minutes=30)
-    is_intersecting = check_intersection(
-        new_range=DateTimeRange(not_intersecting_start.astimezone(MOSCOW_TZ),
-                                not_intersecting_end.astimezone(MOSCOW_TZ)),
-        existing_ranges=consultations_ranges
-    )
-    assert is_intersecting is False
+
+def test_available_slots_getting(consultation_info):
+    specialist, consultation_start, consultation_end = consultation_info
+    consultations, holidays, events = get_slots_related_info(specialist)
+
+    available_slots = []
+    not_intersected_start = consultation_end
+    not_intersected_end = consultation_end + timedelta(minutes=30)
+    available_slots.append(DateTimeRange(
+        not_intersected_start.astimezone(MOSCOW_TZ), not_intersected_end.astimezone(MOSCOW_TZ)
+    ))
+    remove_non_available_slots(available_slots, consultations, events, holidays)
+    assert len(available_slots) == 1

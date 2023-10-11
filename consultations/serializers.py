@@ -1,31 +1,25 @@
-from datetime import datetime
-
 import pytz
 from datetimerange import DateTimeRange
-from django.db.models import Q
 from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from consultations.models import Consultation
-from consultations.services import get_specialist_available_slots, check_intersection, clean_non_available_slots
-from management.models import Holiday
-from staff.models import Specialist, Event
+from consultations.services import get_specialist_available_slots, remove_non_available_slots, get_slots_related_info
+from staff.models import Specialist
 
 
 class ConsultationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
-        slot = DateTimeRange(
+        specialist = attrs.get("specialist")
+        consultations, holidays, events = get_slots_related_info(specialist)
+
+        slots = [DateTimeRange(
             start_datetime=attrs.get("start_time").astimezone(pytz.utc),
             end_datetime=attrs.get("end_time").astimezone(pytz.utc)
-        )
-        consultations = Consultation.objects.filter(specialist=attrs.get("specialist")).all()
-        holidays = Holiday.objects.filter(date__gte=datetime.now(pytz.utc)).all()
-        events = Event.objects.filter(
-            Q(specialist=attrs.get("specialist")) & Q(started_at__gte=datetime.now(pytz.utc))
-        ).all()
-
-        if clean_non_available_slots([slot], consultations, events, holidays):
+        )]
+        remove_non_available_slots(slots, consultations, events, holidays)
+        if not slots:
             raise ValidationError(detail="Given time range is intersecting with existing consultation time")
 
         return attrs
