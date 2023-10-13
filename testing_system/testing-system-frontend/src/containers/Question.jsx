@@ -1,7 +1,7 @@
 import React, {Fragment, useState} from "react";
 import {useDispatch} from "react-redux";
 import {deleteQuestion, editQuestion} from "../store/questions.js";
-import {Button, Card, Form, Table} from "react-bootstrap";
+import {Button, Card, FloatingLabel, Form, Table} from "react-bootstrap";
 import {Trash} from "react-bootstrap-icons";
 
 const Question = ({question, idx}) => {
@@ -100,8 +100,7 @@ const Question = ({question, idx}) => {
         }
         {isEditing &&
           <>
-            <Form.Label className="d-flex flex-column">
-              Введите вопрос
+            <FloatingLabel label="Вопрос" className="d-flex flex-column form-floating-text">
               <Form.Control as="textarea"
                             id={`question-${questionCopy.id}-name`}
                             placeholder="Вопрос"
@@ -111,8 +110,8 @@ const Question = ({question, idx}) => {
                               setQuestionCopy({...questionCopy, name: e.target.value})
                             }}
               />
-            </Form.Label>
-            {variants.length !== 0 && <div>Варианты ответа:</div>}
+            </FloatingLabel>
+            {variants.length !== 0 && <div className="mt-2 mb-2">Варианты ответа:</div>}
             {variants && variants.sort(sortVariants).map((variant) => (
               <Fragment key={variant.id}>
                 <Card
@@ -124,7 +123,8 @@ const Question = ({question, idx}) => {
                   onDragOver={(e) => dragOverHandler(e)}
                   onDrop={(e) => dragDropHandler(e, variant)}
                 >
-                  <div className='d-flex flex-row mb-2'>
+                  <div className='d-flex flex-row mb-2 '>
+                    <FloatingLabel label="Вариант ответа" className="flex-fill form-floating-text">
                     <Form.Control
                       as='input'
                       id={`question-${questionCopy.id}-variant-${variant.id}-text-edit`}
@@ -139,12 +139,14 @@ const Question = ({question, idx}) => {
                         setVariants(updatedVariants);
                       }}
                       required/>
+                    </FloatingLabel>
+                    <FloatingLabel label="Балл" className="form-floating-text">
                     <Form.Control
                       as='input'
                       id={`question-${questionCopy.id}-variant-${variant.id}-score-edit`}
                       placeholder='Балл...'
                       type='number'
-                      className='border-radius-left-0 border-radius-right-0 w-35'
+                      className='border-radius-left-0 border-radius-right-0'
                       value={variant.score}
                       onChange={(e) => {
                         const updatedVariant = {...variant, score: e.target.value};
@@ -155,11 +157,14 @@ const Question = ({question, idx}) => {
                       }}
                       step='0.5'
                       required/>
+                    </FloatingLabel>
                     <Button className='border-radius-left-0' variant='outline-danger'
                             onClick={() => deleteVariant(variant.id)}>
                       <Trash/>
                     </Button>
                   </div>
+                  <FloatingLabel label="Текст для адаптивной образовательной программы"
+                                 className="flex-fill form-floating-text">
                   <Form.Control
                     as='textarea'
                     id={`question-${questionCopy.id}-variant-${variant.id}-adaptive-text-edit`}
@@ -173,11 +178,11 @@ const Question = ({question, idx}) => {
                       setVariants(updatedVariants)
                     }}
                     required/>
+                  </FloatingLabel>
                 </Card>
               </Fragment>
             ))}
-            <Form.Label className="d-flex flex-column">
-              Выберите тип вопроса
+            <FloatingLabel label="Выберите тип вопроса" className="d-flex flex-column form-floating-text">
               <Form.Select
                 value={questionCopy.type}
                 id={`question-${questionCopy.id}-type-edit`}
@@ -194,8 +199,9 @@ const Question = ({question, idx}) => {
                   Множественный выбор
                 </option>
               </Form.Select>
-            </Form.Label>
+            </FloatingLabel>
             <Form.Check
+              className="mt-2"
               type="switch"
               id={`question-${questionCopy.id}-is-required-edit`}
               label="Обязательный вопрос"
