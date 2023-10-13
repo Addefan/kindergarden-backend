@@ -1,4 +1,4 @@
-import {Fragment, useState} from "react";
+import React, {Fragment, useState} from "react";
 import {useDispatch} from "react-redux";
 import {addQuestion} from "../store/questions.js";
 import {Button, Card, Container, Form} from "react-bootstrap";
@@ -17,6 +17,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
     text: '',
     score: '',
     ind_edu_program_text: '',
+    interpretation_text: '',
     order: 0
   }
 
@@ -144,10 +145,23 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                   <Form.Control
                     as='textarea'
                     id={`ind-edu-program-text-${variant.id}`}
-                    placeholder='Текст для адаптивной образовательной программы'
+                    placeholder='Текст дляадаптивной образовательной программы'
                     value={variant.ind_edu_program_text}
                     onChange={(e) => {
                       const updatedVariant = {...variant, ind_edu_program_text: e.target.value};
+                      const updatedVariants = qVariants.map((v) =>
+                        v.id === variant.id ? updatedVariant : v
+                      );
+                      setQVariants(updatedVariants)
+                    }}
+                    />
+                  <Form.Control
+                    as='textarea'
+                    id={`interpretation-text-${variant.id}`}
+                    placeholder='Текст для заключения'
+                    value={variant.interpretation_text}
+                    onChange={(e) => {
+                      const updatedVariant = {...variant, interpretation_text: e.target.value};
                       const updatedVariants = qVariants.map((v) =>
                         v.id === variant.id ? updatedVariant : v
                       );
@@ -184,7 +198,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
               }}
             />
             <Button variant="outline-success" size='sm' onClick={addVariant}>Добавить вариант ответа</Button>
-            <Button variant="primary" size="sm" type="submit">Сохранить вопрос</Button>
+            <Button variant="primary" size="sm" type="submit">Сохранитьs вопрос</Button>
           </Form>
         </Card>
       </Container>
