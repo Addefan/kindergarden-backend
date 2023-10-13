@@ -12,23 +12,23 @@ from staff.models import Specialist
 
 class ConsultationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
-        specialist = attrs.get("specialist")
-        consultations, holidays, events = get_slots_related_info(specialist)
+        if "start_time" in attrs and "end_time" in attrs:
+            specialist = attrs.get("specialist")
+            consultations, holidays, events = get_slots_related_info(specialist)
 
-        slots = [DateTimeRange(
-            start_datetime=attrs.get("start_time").astimezone(pytz.utc),
-            end_datetime=attrs.get("end_time").astimezone(pytz.utc)
-        )]
-        remove_non_available_slots(slots, consultations, events, holidays)
-        if not slots:
-            raise ValidationError(detail="Given time range is intersecting with existing consultation time")
+            slots = [DateTimeRange(
+                start_datetime=attrs.get("start_time").astimezone(pytz.utc),
+                end_datetime=attrs.get("end_time").astimezone(pytz.utc)
+            )]
+            remove_non_available_slots(slots, consultations, events, holidays)
+            if not slots:
+                raise ValidationError(detail="Given time range is intersecting with existing consultation time")
 
         return attrs
 
     def update(self, instance, validated_data):
-        print("here")
-        send_successful_consultation_creation_mail(instance)
-        print("here")
+        if "start_time" in validated_data and "end_time" in validated_data:
+            send_successful_consultation_creation_mail.delay(instance.id)
         return super().update(instance, validated_data)
 
     class Meta:

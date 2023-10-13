@@ -3,9 +3,12 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 
 from consultations.models import Consultation
+from core.celery import app
 
 
-def send_successful_consultation_creation_mail(consultation: Consultation):
+@app.task
+def send_successful_consultation_creation_mail(consultation_id: int):
+    consultation = Consultation.objects.filter(pk=consultation_id).first()
     send_mail(
         subject="Запись на консультацию",
         message="",
