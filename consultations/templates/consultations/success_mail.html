@@ -4,10 +4,14 @@
     <meta charset="UTF-8">
     <title>Успешная запись</title>
 </head>
-<body>
-    <div style="display: flex; justify-content: center; align-content: center;">
+<body style="font-family: Roboto, sans-serif">
+    <div style="display: flex; justify-content: center;">
         <div>
-            Запись прошла успешно!
+            <h3 style="color: #115590;">Запись на {{ consultation.start_time }}</h3>
+            <p>Ваша заявка была успешно обработана. <br>
+                Специалист, который вас примет:
+                <b>{{ consultation.specialist.user.first_name }} {{ consultation.specialist.user.last_name }}</b>
+            </p>
         </div>
     </div>
 </body>

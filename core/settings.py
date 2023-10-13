@@ -223,9 +223,12 @@ EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 EMAIL_PORT = env('EMAIL_PORT')
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
-EMAIL_USE_TLS = True
+if os.environ.get("EMAIL_USE_TLS", 'true').lower() == 'true':
+    EMAIL_USE_TLS = True
+else:
+    EMAIL_USE_SSL = True
 
-# CELERY STUFF
+# CELERY configs
 CELERY_BROKER_URL = env('BROKER_URL')
 CELERY_BROKER_TRANSPORT_OPTIONS = {
     'is_secure': os.environ.get("CELERY_BROKER_IS_SECURE", 'false').lower() == 'true'

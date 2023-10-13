@@ -22,7 +22,7 @@ class ConsultationSerializer(serializers.ModelSerializer):
             )]
             remove_non_available_slots(slots, consultations, events, holidays)
             if not slots:
-                raise ValidationError(detail="Given time range is intersecting with existing consultation time")
+                raise ValidationError(detail="You can't take given timeslot")
 
         return attrs
 
