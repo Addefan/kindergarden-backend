@@ -4,6 +4,7 @@ from itertools import groupby
 
 import pytz
 from datetimerange import DateTimeRange
+from django.core.mail import send_mail
 from django.db.models import QuerySet, Q
 
 from consultations.models import Consultation
@@ -109,7 +110,7 @@ def create_slots_grouped_by_day_objects(slots: list[DateTimeRange]) -> list[dict
 def get_specialist_available_slots(consultations: QuerySet[Consultation],
                                    events: QuerySet[Event], holidays: QuerySet[Holiday],
                                    days_ahead: int = 7) -> list[dict[datetime, list[DateTimeRange]]]:
-    """Getting available times for consultation for one specialist"""
+    """Getting consultation timeslots for one specialist"""
     slots = get_possible_slots(days_ahead=days_ahead)
     remove_non_available_slots(slots, consultations, events, holidays)
     slots_grouped_by_day_objects = create_slots_grouped_by_day_objects(slots)

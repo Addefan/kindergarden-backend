@@ -6,6 +6,7 @@ from rest_framework.exceptions import ValidationError
 
 from consultations.models import Consultation
 from consultations.services import get_specialist_available_slots, remove_non_available_slots, get_slots_related_info
+from consultations.tasks import send_successful_consultation_creation_mail
 from staff.models import Specialist
 
 
@@ -23,6 +24,12 @@ class ConsultationSerializer(serializers.ModelSerializer):
             raise ValidationError(detail="Given time range is intersecting with existing consultation time")
 
         return attrs
+
+    def update(self, instance, validated_data):
+        print("here")
+        send_successful_consultation_creation_mail(instance)
+        print("here")
+        return super().update(instance, validated_data)
 
     class Meta:
         model = Consultation
