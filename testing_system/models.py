@@ -65,6 +65,7 @@ class Variant(models.Model):
     score = models.FloatField(verbose_name="Балл")
     ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы", null=True,
                                             blank=True)
+    interpretation_text = models.TextField(verbose_name="Текст заключения", null=True, blank=True)
     order = models.IntegerField(verbose_name="Порядковый номер")
 
     def __str__(self):
