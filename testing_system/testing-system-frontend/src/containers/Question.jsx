@@ -68,7 +68,7 @@ const Question = ({question, idx}) => {
 
   return (
     <>
-      <Form className='p-sm-3'>
+      <Form className='p-sm-3 d-flex flex-column gap-2'>
         {!isEditing &&
           <>
             <h2>{idx + 1}. {questionCopy.name}</h2>
@@ -113,19 +113,19 @@ const Question = ({question, idx}) => {
                             }}
               />
             </FloatingLabel>
-            {variants.length !== 0 && <div className="mt-2 mb-2">Варианты ответа:</div>}
+            {variants.length !== 0 && <div>Варианты ответа:</div>}
             {variants && variants.sort(sortVariants).map((variant) => (
               <Fragment key={variant.id}>
                 <Card
                   draggable
-                  className='cursor-grab mb-sm-2 p-sm-2'
+                  className='cursor-grab p-sm-2 gap-2'
                   onDragStart={(e) => dragStartHandler(e, variant)}
                   onDragLeave={(e) => dragEndHandler(e)}
                   onDragEnd={(e) => dragEndHandler(e)}
                   onDragOver={(e) => dragOverHandler(e)}
                   onDrop={(e) => dragDropHandler(e, variant)}
                 >
-                  <div className='d-flex flex-row mb-2 '>
+                  <div className='d-flex flex-row'>
                     <FloatingLabel label="Вариант ответа" className="flex-fill form-floating-text">
                     <Form.Control
                       as='input'
@@ -181,6 +181,8 @@ const Question = ({question, idx}) => {
                     }}
                     required/>
                   </FloatingLabel>
+                  <FloatingLabel label="Текст для заключения"
+                                 className="flex-fill form-floating-text">
                   <Form.Control
                     as='textarea'
                     id={`question-${questionCopy.id}-variant-${variant.id}-interpretation-text-edit`}
@@ -194,6 +196,7 @@ const Question = ({question, idx}) => {
                       setVariants(updatedVariants)
                     }}
                     />
+                  </FloatingLabel>
                 </Card>
               </Fragment>
             ))}
@@ -216,7 +219,6 @@ const Question = ({question, idx}) => {
               </Form.Select>
             </FloatingLabel>
             <Form.Check
-              className="mt-2"
               type="switch"
               id={`question-${questionCopy.id}-is-required-edit`}
               label="Обязательный вопрос"

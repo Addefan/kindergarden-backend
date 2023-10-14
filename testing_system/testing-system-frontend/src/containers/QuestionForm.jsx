@@ -94,12 +94,12 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                             onChange={e => setQText(e.target.value)}
               />
             </FloatingLabel>
-            <div className="mt-2 mb-2">Варианты ответа:</div>
+            <div>Варианты ответа:</div>
             {qVariants.sort(sortVariants).map(variant => (
               <Fragment key={variant.id}>
                 <Card
                   draggable
-                  className='cursor-grab p-sm-3 gap-2'
+                  className='cursor-grab p-sm-2 gap-2'
                   onDragStart={(e) => dragStartHandler(e, variant)}
                   onDragLeave={(e) => dragEndHandler(e)}
                   onDragEnd={(e) => dragEndHandler(e)}
@@ -160,6 +160,9 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                       setQVariants(updatedVariants)
                     }}
                     />
+                  </FloatingLabel>
+                  <FloatingLabel label="Текст для заключения"
+                                 className="flex-fill form-floating-text">
                   <Form.Control
                     as='textarea'
                     id={`interpretation-text-${variant.id}`}
@@ -195,7 +198,6 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
               </Form.Select>
             </FloatingLabel>
             <Form.Check
-              className="mt-2"
               type="switch"
               id="is-required-question"
               label="Обязательный вопрос"
