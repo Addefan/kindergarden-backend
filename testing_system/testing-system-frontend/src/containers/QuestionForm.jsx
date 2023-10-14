@@ -1,4 +1,4 @@
-import {Fragment, useState} from "react";
+import React, {Fragment, useState} from "react";
 import {useDispatch} from "react-redux";
 import {addQuestion} from "../store/questions.js";
 import {Button, Card, Container, Form} from "react-bootstrap";
@@ -17,6 +17,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
     text: '',
     score: '',
     ind_edu_program_text: '',
+    interpretation_text: '',
     order: 0
   }
 
@@ -148,6 +149,19 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                     value={variant.ind_edu_program_text}
                     onChange={(e) => {
                       const updatedVariant = {...variant, ind_edu_program_text: e.target.value};
+                      const updatedVariants = qVariants.map((v) =>
+                        v.id === variant.id ? updatedVariant : v
+                      );
+                      setQVariants(updatedVariants)
+                    }}
+                    />
+                  <Form.Control
+                    as='textarea'
+                    id={`interpretation-text-${variant.id}`}
+                    placeholder='Текст для заключения'
+                    value={variant.interpretation_text}
+                    onChange={(e) => {
+                      const updatedVariant = {...variant, interpretation_text: e.target.value};
                       const updatedVariants = qVariants.map((v) =>
                         v.id === variant.id ? updatedVariant : v
                       );

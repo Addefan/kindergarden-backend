@@ -31,7 +31,7 @@ const Question = ({question, idx}) => {
   }
 
   const addVariant = () => {
-    setVariants([...variants, {text: '', score: 0, ind_edu_program_text: '', order: getOrder(), id: Date.now()}])
+    setVariants([...variants, {text: '', score: 0, ind_edu_program_text: '', interpretation_text: '', order: getOrder(), id: Date.now()}])
   }
 
   const qType = questionCopy.type === 'select' ? 'Выбор одного ответа' : "Множественный выбор"
@@ -78,6 +78,7 @@ const Question = ({question, idx}) => {
                 <th>№</th>
                 <th>Вариант ответа</th>
                 <th>Текст для адаптивной образовательной программы</th>
+                <th>Текст для заключения</th>
                 <th className='w-10'>Балл</th>
               </tr>
               </thead>
@@ -89,6 +90,7 @@ const Question = ({question, idx}) => {
                   <td>{index + 1}</td>
                   <td>{variant.text}</td>
                   <td>{variant.ind_edu_program_text}</td>
+                  <td>{variant.interpretation_text}</td>
                   <td>{variant.score}</td>
                 </tr>
               ))}
@@ -173,6 +175,19 @@ const Question = ({question, idx}) => {
                       setVariants(updatedVariants)
                     }}
                     required/>
+                  <Form.Control
+                    as='textarea'
+                    id={`question-${questionCopy.id}-variant-${variant.id}-interpretation-text-edit`}
+                    placeholder='Текст для заключения'
+                    value={variant.interpretation_text}
+                    onChange={(e) => {
+                      const updatedVariant = {...variant, interpretation_text: e.target.value};
+                      const updatedVariants = variants.map((v) =>
+                        v.id === variant.id ? updatedVariant : v
+                      );
+                      setVariants(updatedVariants)
+                    }}
+                    />
                 </Card>
               </Fragment>
             ))}
