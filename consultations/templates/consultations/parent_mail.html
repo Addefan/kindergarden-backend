@@ -1,0 +1,11 @@
+{% extends 'consultations/base_mail.html' %}
+
+{% block body %}
+    <div>
+        <h3 style="color: #115590;">Запись на {{ consultation.start_time }}</h3>
+        <p>Ваша заявка была успешно обработана. <br>
+            Специалист, который вас примет:
+            <b>{{ consultation.specialist.user.first_name }} {{ consultation.specialist.user.last_name }}</b>
+        </p>
+    </div>
+{% endblock %}
