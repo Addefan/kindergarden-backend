@@ -33,8 +33,7 @@ class ConsultationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Consultation
-        fields = ("id", "full_name", "phone_number", "email", "child_age", "reason", "specialist",
-                  "start_time", "end_time",)
+        fields = "__all__"
 
 
 class DateTimeRangeSerializer(serializers.Serializer):

@@ -4,7 +4,6 @@ from itertools import groupby
 
 import pytz
 from datetimerange import DateTimeRange
-from django.core.mail import send_mail
 from django.db.models import QuerySet, Q
 
 from consultations.models import Consultation
@@ -13,8 +12,8 @@ from staff.models import Event, Specialist
 
 WORK_START_HOUR = os.environ.get("WORK_START_HOUR", 8)
 WORK_END_HOUR = os.environ.get("WORK_END_HOUR", 18)
-DINNER_START_HOUR = os.environ.get("DINNER_START_HOUR", 12)
-DINNER_END_HOUR = os.environ.get("DINNER_START_HOUR", 14)
+LUNCH_START_HOUR = os.environ.get("LUNCH_START_HOUR", 12)
+LUNCH_END_HOUR = os.environ.get("LUNCH_END_HOUR", 14)
 CONSULTATION_DURATION_MINUTES = os.environ.get("CONSULTATION_DURATION_MINUTES", 30)
 MOSCOW_TZ = pytz.timezone("Europe/Moscow")
 
@@ -94,8 +93,8 @@ def remove_non_available_slots(slots: list[DateTimeRange], consultations: QueryS
         remove_intersecting_slots(slots, intersecting_slots)
 
     intersecting_slots = [slot for slot in slots
-                          if DINNER_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < DINNER_END_HOUR
-                          and slot.end_datetime.astimezone(MOSCOW_TZ).hour <= DINNER_END_HOUR]
+                          if LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
+                          and slot.end_datetime.astimezone(MOSCOW_TZ).hour <= LUNCH_END_HOUR]
     remove_intersecting_slots(slots, intersecting_slots)
 
 

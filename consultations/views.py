@@ -27,7 +27,7 @@ class SpecialistsAvailableTimeView(ListAPIView):
         return super().get_serializer_context() | {"holidays": holidays}
 
     def get_queryset(self):
-        queryset = Specialist.objects.select_related("user").prefetch_related(
+        queryset = Specialist.objects.filter(is_in_fam_sup_center=True).select_related("user").prefetch_related(
             Prefetch("consultations", queryset=Consultation.objects.filter(start_time__gte=datetime.now(pytz.utc)))
         ).prefetch_related(
             Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc)).all())
