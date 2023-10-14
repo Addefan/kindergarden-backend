@@ -287,14 +287,14 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
         exclude = ("lesson", "creator")
 
 
-class LessonCreateSerializer(serializers.ModelSerializer):
+class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs["start_time"] > attrs["finish_time"]:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
 
-        is_individual = attrs.get('is_individual')
+        is_individual = attrs.get('is_individual', None)
         if is_individual is None:
-            return super(LessonCreateSerializer, self).validate(attrs)
+            return attrs
         if is_individual:
             child_list = attrs.get("child", [])
             if len(child_list) == 0:
@@ -309,6 +309,9 @@ class LessonCreateSerializer(serializers.ModelSerializer):
             attrs["child"] = tuple()
         return attrs
 
+
+class LessonCreateSerializer(LessonChangeSerializer):
+
     def create(self, validated_data):
         validated_data["specialist"] = self.context["request"].user.specialist
         return super(LessonCreateSerializer, self).create(validated_data)
@@ -318,21 +321,7 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         exclude = ("specialist",)
 
 
-class LessonUpdateSerializer(serializers.ModelSerializer):
-    def validate(self, attrs):
-        start_time = attrs.get('start_time', self.instance.start_time)
-        finish_time = attrs.get('finish_time', self.instance.finish_time)
-        if start_time > finish_time:
-            raise serializers.ValidationError("Неправильно указано время начала и конца")
-
-        is_individual = attrs.get('is_individual')
-        if is_individual is None:
-            return super(LessonUpdateSerializer, self).validate(attrs)
-        if is_individual:
-            attrs["group"] = tuple()
-        else:
-            attrs["child"] = tuple()
-        return super(LessonUpdateSerializer, self).validate(attrs)
+class LessonUpdateSerializer(LessonChangeSerializer):
 
     class Meta:
         model = Lesson
