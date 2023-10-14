@@ -296,10 +296,18 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         if is_individual is None:
             return super(LessonCreateSerializer, self).validate(attrs)
         if is_individual:
+            child_list = attrs.get("child", [])
+            if len(child_list) == 0:
+                raise serializers.ValidationError(
+                    "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное")
             attrs["group"] = tuple()
         else:
+            group_list = attrs.get("group", [])
+            if len(group_list) == 0:
+                raise serializers.ValidationError(
+                    "Вы должны выбрать группу или отметить, что это занятие индивидуальное")
             attrs["child"] = tuple()
-        return super(LessonCreateSerializer, self).validate(attrs)
+        return attrs
 
     def create(self, validated_data):
         validated_data["specialist"] = self.context["request"].user.specialist
