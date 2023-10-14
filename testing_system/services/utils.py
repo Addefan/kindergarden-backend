@@ -10,6 +10,11 @@ def get_current_datetime():
     return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def put_period(instance, attr: str):
+    return getattr(instance, attr) + "." \
+                if getattr(instance, attr) and getattr(instance, attr)[-1] not in "!?." else ""
+
+
 def check_user_token(request):
     token = request.GET.get("token", None)
     if token:
