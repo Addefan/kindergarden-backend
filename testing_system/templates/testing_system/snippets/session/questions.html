@@ -23,6 +23,12 @@
         {% endif %}
            {% include "testing_system/snippets/session/ind_edu_program_text_list.html" with texts=answers|get:question.id|get:"ind_edu_program_texts" %}
         </div>
+        <div class="interpretation-texts">
+        {% if answers|get:question.id|get:"ind_edu_program_texts"|length > 0 %}
+            <p class="fst-italic mb-2">Заключение:</p>
+        {% endif %}
+           {% include "testing_system/snippets/session/ind_edu_program_text_list.html" with texts=answers|get:question.id|get:"interpretation_texts" %}
+        </div>
         </li>
     {% endfor %}
     </ol>
