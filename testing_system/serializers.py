@@ -29,9 +29,11 @@ class QuestionSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         variants_data = validated_data.pop('variants', [])
         question = Question.objects.create(**validated_data)
+        variants = []
 
         for variant_data in variants_data:
-            Variant.objects.create(question=question, **variant_data)
+            variants.append(Variant(question=question, **variant_data))
+        Variant.objects.bulk_create(variants)
 
         return question
 
@@ -41,9 +43,9 @@ class QuestionSerializer(serializers.ModelSerializer):
         instance = super().update(instance, validated_data)
 
         for variant_data in variants_data:
-            if 'id' in variant_data:
-                variant = variants_data_dict.pop(variant_data['id'])
-                variant_data.pop('id')
+            variant_id = variant_data.pop('id', None)
+            if variants_data_dict.get(variant_id) is not None:
+                variant = variants_data_dict.pop(variant_id)
                 for key in variant_data.keys():
                     setattr(variant, key, variant_data[key])
 

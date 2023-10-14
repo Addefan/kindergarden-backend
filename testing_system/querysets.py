@@ -47,6 +47,7 @@ class AnswerQuerySet(QuerySet):
         return self.prefetch_related("variants").values(
             "variants__question_id").annotate(total_score=Sum("variants__score"),
                                               ind_edu_program_texts=ArrayAgg("variants__ind_edu_program_text"),
+                                              interpretation_texts=ArrayAgg("variants__interpretation_text"),
                                               answers=ArrayAgg("variants__id"))
 
     def get_aggregated_answers(self) -> dict[int, dict]:

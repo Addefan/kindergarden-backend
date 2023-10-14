@@ -4,7 +4,7 @@ from django.db.models import Q, QuerySet
 from django.forms import BaseFormSet
 
 from testing_system.models import Session, Answer, InterpretationRanges
-from testing_system.services.utils import get_current_datetime
+from testing_system.services.utils import get_current_datetime, put_period
 
 
 def select_related(attribute: str) -> Callable:
@@ -55,6 +55,7 @@ def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
     answers = []
     answer_variants = []
     ind_edu_program_text = ""
+    interpretation_text = ""
     score_count = 0
 
     for form in formset.forms:
@@ -62,20 +63,17 @@ def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
         form.instance.test = session.test
         answers.append(form.instance)
         for variant in form.cleaned_data["variants"]:
-            ind_edu_program_text += variant.ind_edu_program_text + "." \
-                if len(variant.ind_edu_program_text) > 0 and variant.ind_edu_program_text[-1] not in "!?." else ""
+            ind_edu_program_text += put_period(variant, "ind_edu_program_text")
+            interpretation_text += put_period(variant, "interpretation_text")
             score_count += variant.score
             answer_variants.append(
                 Answer.variants.through(answer=form.instance, variant=variant, variant_text=variant.text)
             )
-
-    interpretation_range = InterpretationRanges.objects.filter(
-        Q(test_id=session.test.id) & Q(score_from__lte=score_count) & Q(score_to__gte=score_count)).first()
 
     return {
         "answers": answers,
         "answer_variants": answer_variants,
         "ind_edu_program_text": ind_edu_program_text,
         "score_count": score_count,
-        "interpretation_text": interpretation_range.interpretation_text if interpretation_range else ""
+        "interpretation_text": interpretation_text,
     }
