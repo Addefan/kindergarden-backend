@@ -145,7 +145,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                   <Form.Control
                     as='textarea'
                     id={`ind-edu-program-text-${variant.id}`}
-                    placeholder='Текст дляадаптивной образовательной программы'
+                    placeholder='Текст для адаптивной образовательной программы'
                     value={variant.ind_edu_program_text}
                     onChange={(e) => {
                       const updatedVariant = {...variant, ind_edu_program_text: e.target.value};
@@ -198,7 +198,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
               }}
             />
             <Button variant="outline-success" size='sm' onClick={addVariant}>Добавить вариант ответа</Button>
-            <Button variant="primary" size="sm" type="submit">Сохранитьs вопрос</Button>
+            <Button variant="primary" size="sm" type="submit">Сохранить вопрос</Button>
           </Form>
         </Card>
       </Container>

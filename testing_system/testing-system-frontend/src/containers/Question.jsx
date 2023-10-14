@@ -175,6 +175,19 @@ const Question = ({question, idx}) => {
                       setVariants(updatedVariants)
                     }}
                     required/>
+                  <Form.Control
+                    as='textarea'
+                    id={`question-${questionCopy.id}-variant-${variant.id}-interpretation-text-edit`}
+                    placeholder='Текст для заключения'
+                    value={variant.interpretation_text}
+                    onChange={(e) => {
+                      const updatedVariant = {...variant, interpretation_text: e.target.value};
+                      const updatedVariants = variants.map((v) =>
+                        v.id === variant.id ? updatedVariant : v
+                      );
+                      setVariants(updatedVariants)
+                    }}
+                    />
                 </Card>
               </Fragment>
             ))}

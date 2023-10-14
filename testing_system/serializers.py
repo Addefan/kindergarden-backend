@@ -41,7 +41,7 @@ class QuestionSerializer(serializers.ModelSerializer):
         instance = super().update(instance, validated_data)
 
         for variant_data in variants_data:
-            if 'id' in variant_data:
+            if variants_data_dict.get(variant_data.get('id')) is not None:
                 variant = variants_data_dict.pop(variant_data['id'])
                 variant_data.pop('id')
                 for key in variant_data.keys():
