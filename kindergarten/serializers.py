@@ -287,19 +287,30 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
         exclude = ("lesson", "creator")
 
 
-class LessonCreateSerializer(serializers.ModelSerializer):
+class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs["start_time"] > attrs["finish_time"]:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
 
-        is_individual = attrs.get('is_individual')
+        is_individual = attrs.get('is_individual', None)
         if is_individual is None:
-            return super(LessonCreateSerializer, self).validate(attrs)
+            return attrs
         if is_individual:
+            child_list = attrs.get("child", [])
+            if len(child_list) == 0:
+                raise serializers.ValidationError(
+                    "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное")
             attrs["group"] = tuple()
         else:
+            group_list = attrs.get("group", [])
+            if len(group_list) == 0:
+                raise serializers.ValidationError(
+                    "Вы должны выбрать группу или отметить, что это занятие индивидуальное")
             attrs["child"] = tuple()
-        return super(LessonCreateSerializer, self).validate(attrs)
+        return attrs
+
+
+class LessonCreateSerializer(LessonChangeSerializer):
 
     def create(self, validated_data):
         validated_data["specialist"] = self.context["request"].user.specialist
@@ -310,21 +321,7 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         exclude = ("specialist",)
 
 
-class LessonUpdateSerializer(serializers.ModelSerializer):
-    def validate(self, attrs):
-        start_time = attrs.get('start_time', self.instance.start_time)
-        finish_time = attrs.get('finish_time', self.instance.finish_time)
-        if start_time > finish_time:
-            raise serializers.ValidationError("Неправильно указано время начала и конца")
-
-        is_individual = attrs.get('is_individual')
-        if is_individual is None:
-            return super(LessonUpdateSerializer, self).validate(attrs)
-        if is_individual:
-            attrs["group"] = tuple()
-        else:
-            attrs["child"] = tuple()
-        return super(LessonUpdateSerializer, self).validate(attrs)
+class LessonUpdateSerializer(LessonChangeSerializer):
 
     class Meta:
         model = Lesson
