@@ -1,7 +1,7 @@
-import React, {Fragment, useState} from "react";
+import {Fragment, useState} from "react";
 import {useDispatch} from "react-redux";
 import {addQuestion} from "../store/questions.js";
-import {Button, Card, Container, Form} from "react-bootstrap";
+import {Button, Card, Container, FloatingLabel, Form} from "react-bootstrap";
 import {Trash} from "react-bootstrap-icons";
 
 const QuestionForm = ({closeEditing, questionOrder}) => {
@@ -85,8 +85,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
       <Container>
         <Card className="p-sm-3">
           <Form className="d-flex flex-column gap-2" onSubmit={addQuestionInside}>
-            <Form.Label className="d-flex flex-column">
-              Введите вопрос
+            <FloatingLabel label="Введите вопрос" className="d-flex flex-column form-floating-text">
               <Form.Control as="textarea"
                             id="question-text"
                             placeholder="Вопрос"
@@ -94,19 +93,20 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                             value={qText}
                             onChange={e => setQText(e.target.value)}
               />
-            </Form.Label>
+            </FloatingLabel>
             <div>Варианты ответа:</div>
             {qVariants.sort(sortVariants).map(variant => (
               <Fragment key={variant.id}>
                 <Card
                   draggable
-                  className='cursor-grab p-sm-3 gap-2'
+                  className='cursor-grab p-sm-2 gap-2'
                   onDragStart={(e) => dragStartHandler(e, variant)}
                   onDragLeave={(e) => dragEndHandler(e)}
                   onDragEnd={(e) => dragEndHandler(e)}
                   onDragOver={(e) => dragOverHandler(e)}
                   onDrop={(e) => dragDropHandler(e, variant)}>
                   <div className='d-flex flex-row'>
+                    <FloatingLabel label="Вариант ответа" className="flex-fill form-floating-text">
                     <Form.Control
                       as='input'
                       id={`text-${variant.id}`}
@@ -121,12 +121,14 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                         setQVariants(updatedVariants)
                       }}
                       required/>
+                    </FloatingLabel>
+                    <FloatingLabel label="Балл" className="form-floating-text">
                     <Form.Control
                       as='input'
                       id={`score-${variant.id}`}
                       placeholder='Балл...'
                       type='number'
-                      className='border-radius-left-0 border-radius-right-0 w-35'
+                      className='border-radius-left-0 border-radius-right-0'
                       value={variant.score}
                       onChange={(e) => {
                         const updatedVariant = {...variant, score: e.target.value};
@@ -137,11 +139,14 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                       }}
                       step='0.5'
                       required/>
+                    </FloatingLabel>
                     <Button className='border-radius-left-0' variant='outline-danger'
                             onClick={() => deleteVariant(variant.id)}>
                       <Trash/>
                     </Button>
                   </div>
+                  <FloatingLabel label="Текст для адаптивной образовательной программы"
+                                 className="flex-fill form-floating-text">
                   <Form.Control
                     as='textarea'
                     id={`ind-edu-program-text-${variant.id}`}
@@ -155,6 +160,9 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                       setQVariants(updatedVariants)
                     }}
                     />
+                  </FloatingLabel>
+                  <FloatingLabel label="Текст для заключения"
+                                 className="flex-fill form-floating-text">
                   <Form.Control
                     as='textarea'
                     id={`interpretation-text-${variant.id}`}
@@ -168,11 +176,12 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                       setQVariants(updatedVariants)
                     }}
                     />
+                  </FloatingLabel>
+
                 </Card>
               </Fragment>
             ))}
-            <Form.Label className="d-flex flex-column">
-              Выберите тип вопроса
+            <FloatingLabel label="Выберите тип вопроса" className="d-flex flex-column">
               <Form.Select
                 id='question-type'
                 onChange={e => setQType(e.target.value)}
@@ -187,7 +196,7 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                   Множественный выбор
                 </option>
               </Form.Select>
-            </Form.Label>
+            </FloatingLabel>
             <Form.Check
               type="switch"
               id="is-required-question"
