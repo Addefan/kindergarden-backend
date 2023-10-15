@@ -9,7 +9,7 @@ from consultations.services import MOSCOW_TZ, remove_non_available_slots, get_sl
 
 def test_non_available_slots_removing(consultation_info):
     specialist, consultation_start, consultation_end = consultation_info
-    consultations, holidays, events = get_slots_related_info(specialist)
+    consultations, holidays, lessons, events = get_slots_related_info(specialist)
 
     non_available_slots = []
     right_intersected_start = consultation_end - timedelta(minutes=5)
@@ -30,13 +30,13 @@ def test_non_available_slots_removing(consultation_info):
         inside_intersected_start.astimezone(MOSCOW_TZ), inside_intersected_end.astimezone(MOSCOW_TZ)
     ))
 
-    remove_non_available_slots(non_available_slots, consultations, events, holidays)
+    remove_non_available_slots(non_available_slots, consultations, lessons, events, holidays)
     assert len(non_available_slots) == 0
 
 
 def test_available_slots_getting(consultation_info):
     specialist, consultation_start, consultation_end = consultation_info
-    consultations, holidays, events = get_slots_related_info(specialist)
+    consultations, holidays, lessons, events = get_slots_related_info(specialist)
 
     available_slots = []
     not_intersected_start = consultation_end
@@ -44,5 +44,5 @@ def test_available_slots_getting(consultation_info):
     available_slots.append(DateTimeRange(
         not_intersected_start.astimezone(MOSCOW_TZ), not_intersected_end.astimezone(MOSCOW_TZ)
     ))
-    remove_non_available_slots(available_slots, consultations, events, holidays)
+    remove_non_available_slots(available_slots, consultations, lessons, events, holidays)
     assert len(available_slots) == 1

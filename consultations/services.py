@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 from itertools import groupby
 
 import pytz
@@ -7,6 +7,7 @@ from datetimerange import DateTimeRange
 from django.db.models import QuerySet, Q
 
 from consultations.models import Consultation
+from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Event, Specialist
 
@@ -19,13 +20,14 @@ MOSCOW_TZ = pytz.timezone("Europe/Moscow")
 
 
 def get_slots_related_info(specialist: Specialist, time_bound: datetime = datetime.now(pytz.utc))\
-        -> tuple[QuerySet[Consultation], QuerySet[Holiday], QuerySet[Event]]:
+        -> tuple[QuerySet[Consultation], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
     """Getting needed info to remove non-available slots"""
     consultations = Consultation.objects.filter(specialist=specialist).all()
     holidays = Holiday.objects.filter(date__gte=time_bound).all()
     events = Event.objects.filter(Q(specialist=specialist) & Q(started_at__gte=time_bound)).all()
+    lessons = Lesson.objects.filter(Q(specialist=specialist) & Q(start_date__lte=time_bound)).all()
 
-    return consultations, holidays, events
+    return consultations, holidays, lessons, events
 
 
 def get_date_with_offset(date: datetime.date, hours: int, minutes: int = 0) -> datetime:
@@ -73,8 +75,22 @@ def remove_intersecting_slots(slots: list[DateTimeRange], intersecting_slots: li
         slots.remove(intersecting_slot)
 
 
+def is_slot_intersecting_lunch(slot: DateTimeRange) -> bool:
+    if LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR \
+            or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR:
+        return True
+    return False
+
+
+def is_slot_intersecting_time_bounds(slot: DateTimeRange, left_bound: time, right_bound: time) -> bool:
+    if left_bound <= slot.start_datetime.astimezone(MOSCOW_TZ).time() < right_bound \
+            or left_bound < slot.end_datetime.astimezone(MOSCOW_TZ).time() <= right_bound:
+        return True
+    return False
+
+
 def remove_non_available_slots(slots: list[DateTimeRange], consultations: QuerySet[Consultation],
-                               events: QuerySet[Event], holidays: QuerySet[Holiday]) -> None:
+                               lessons: QuerySet[Lesson], events: QuerySet[Event], holidays: QuerySet[Holiday]) -> None:
     """Delete non-available slots in given timeslots"""
     for consultation in consultations:
         # 9:00-9:30 and 9:30-10:00 are counting as intersecting, so we shift existing consultation ranges by one minute
@@ -92,10 +108,13 @@ def remove_non_available_slots(slots: list[DateTimeRange], consultations: QueryS
         intersecting_slots = [slot for slot in slots if slot.start_datetime.date() == holiday.date]
         remove_intersecting_slots(slots, intersecting_slots)
 
-    intersecting_slots = [slot for slot in slots
-                          if LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
-                          and slot.end_datetime.astimezone(MOSCOW_TZ).hour <= LUNCH_END_HOUR]
+    intersecting_slots = [slot for slot in slots if is_slot_intersecting_lunch(slot)]
     remove_intersecting_slots(slots, intersecting_slots)
+
+    for lesson in lessons:
+        intersecting_slots = [slot for slot in slots
+                              if is_slot_intersecting_time_bounds(slot, lesson.start_time, lesson.finish_time)]
+        remove_intersecting_slots(slots, intersecting_slots)
 
 
 def create_slots_grouped_by_day_objects(slots: list[DateTimeRange]) -> list[dict]:
@@ -106,12 +125,18 @@ def create_slots_grouped_by_day_objects(slots: list[DateTimeRange]) -> list[dict
     return objects
 
 
-def get_specialist_available_slots(consultations: QuerySet[Consultation],
-                                   events: QuerySet[Event], holidays: QuerySet[Holiday],
+def get_specialist_available_slots(consultations: QuerySet[Consultation], events: QuerySet[Event],
+                                   lessons: QuerySet[Lesson], holidays: QuerySet[Holiday],
                                    days_ahead: int = 7) -> list[dict[datetime, list[DateTimeRange]]]:
     """Getting consultation timeslots for one specialist"""
     slots = get_possible_slots(days_ahead=days_ahead)
-    remove_non_available_slots(slots, consultations, events, holidays)
+    remove_non_available_slots(
+        slots=slots,
+        events=events,
+        lessons=lessons,
+        holidays=holidays,
+        consultations=consultations,
+    )
     slots_grouped_by_day_objects = create_slots_grouped_by_day_objects(slots)
 
     return slots_grouped_by_day_objects

@@ -7,6 +7,7 @@ from rest_framework.generics import ListAPIView
 
 from consultations.models import Consultation
 from consultations.serializers import ConsultationSerializer, SpecialistsAvailableTimeSerializer
+from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Specialist, Event
 
@@ -31,6 +32,8 @@ class SpecialistsAvailableTimeView(ListAPIView):
             Prefetch("consultations", queryset=Consultation.objects.filter(start_time__gte=datetime.now(pytz.utc)))
         ).prefetch_related(
             Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc)).all())
+        ).prefetch_related(
+            Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)).all())
         ).all()
 
         return queryset

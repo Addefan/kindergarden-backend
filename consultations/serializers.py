@@ -14,13 +14,13 @@ class ConsultationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if "start_time" in attrs and "end_time" in attrs:
             specialist = attrs.get("specialist")
-            consultations, holidays, events = get_slots_related_info(specialist)
+            consultations, holidays, lessons, events = get_slots_related_info(specialist)
 
             slots = [DateTimeRange(
                 start_datetime=attrs.get("start_time").astimezone(pytz.utc),
                 end_datetime=attrs.get("end_time").astimezone(pytz.utc)
             )]
-            remove_non_available_slots(slots, consultations, events, holidays)
+            remove_non_available_slots(slots, consultations, lessons, events, holidays)
             if not slots:
                 raise ValidationError(detail="You can't take given timeslot")
 
@@ -56,6 +56,7 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
         available_slots = get_specialist_available_slots(
             consultations=obj.consultations.all(),
             events=obj.events.all(),
+            lessons=obj.lessons.all(),
             holidays=self.context.get("holidays")
         )
 
