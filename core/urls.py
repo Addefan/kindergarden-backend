@@ -47,7 +47,8 @@ api_v1_urls = [
     path('', include('children.urls')),
     path('', include('staff.urls')),
     path('status/', views.StatusView.as_view()),
-    path('', include('surveys.urls'))
+    path('', include('surveys.urls')),
+    path('', include('consultations.urls')),
 ]
 
 urlpatterns = [
