@@ -19,7 +19,7 @@ from rest_framework.routers import SimpleRouter
 
 from testing_system.views import TestCreateView, TestUpdateView, TestListView, SessionListView, SessionDetailView, \
     TestExportJSONView, TestExportDocxView, TestImportJSONView, SessionCreateView, download_test_answers, \
-    create_test_questions_view, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
+    CreateTestQuestionsView, QuestionViewSet, InterpretationRangesViewSet, TestResultsView, LoginCheckView, \
     TestViewSet, AuthUserView, AggregatedByChildSessionViewSet, DiagnosticsListAPIView, TestDeleteView, \
     SubjectAreasView, external, external_child, ChildSessionsRadarChartView, SessionConclusionRetrieveAPIView, \
     download_interpretation_docx, download_ind_edu_program_text_docx, SelectGroupView, SelectChildView
@@ -42,7 +42,7 @@ urlpatterns = [
     path("tests/create/", TestCreateView.as_view(), name="test_create"),
     path("tests/<int:id>/delete/", TestDeleteView.as_view(), name="test_delete"),
     path("tests/<int:id>/", TestUpdateView.as_view(), name="test_update"),
-    path("tests/<int:test_id>/questions/create", create_test_questions_view, name="test_questions_create"),
+    path("tests/<int:test_id>/questions/create", CreateTestQuestionsView.as_view(), name="test_questions_create"),
     path("tests/<int:test_id>/", include(question_router.urls)),
     path("tests/<int:test_id>/", include(range_router.urls)),
     path("tests/<int:id>/sessions/", SessionListView.as_view(), name="session_list"),

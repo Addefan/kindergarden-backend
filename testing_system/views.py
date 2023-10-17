@@ -381,8 +381,10 @@ class QuestionViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
-def create_test_questions_view(request, test_id):
-    return render(request, 'testing_system/test_questions_create.html', context={'test_id': test_id})
+class CreateTestQuestionsView(View):
+    def get(self, request, *args, **kwargs):
+        test_id = self.kwargs["test_id"]
+        return render(request, 'testing_system/test_questions_create.html', context={"test_id": test_id})
 
 
 class InterpretationRangesViewSet(viewsets.ModelViewSet):
