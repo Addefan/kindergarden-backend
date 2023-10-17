@@ -12,12 +12,20 @@ from management.models import Holiday
 from staff.models import Specialist, Event
 
 
-class ConsultationViewSet(viewsets.ModelViewSet):
+class BaseAppointmentViewSet(viewsets.ModelViewSet):
     serializer_class = ConsultationSerializer
     http_method_names = ["get", "post", "put"]
 
     def get_queryset(self):
         return Consultation.objects.all()
+
+
+class ConsultationViewSet(BaseAppointmentViewSet):
+    pass
+
+
+class PrimaryDiagnosticViewSet(BaseAppointmentViewSet):
+    pass
 
 
 class SpecialistsAvailableTimeView(ListAPIView):
