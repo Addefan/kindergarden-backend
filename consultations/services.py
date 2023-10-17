@@ -22,10 +22,10 @@ MOSCOW_TZ = pytz.timezone("Europe/Moscow")
 def get_slots_related_info(specialist: Specialist, time_bound: datetime = datetime.now(pytz.utc))\
         -> tuple[QuerySet[Consultation], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
     """Getting needed info to remove non-available slots"""
-    consultations = Consultation.objects.filter(specialist=specialist).all()
     holidays = Holiday.objects.filter(date__gte=time_bound).all()
     events = Event.objects.filter(Q(specialist=specialist) & Q(started_at__gte=time_bound)).all()
     lessons = Lesson.objects.filter(Q(specialist=specialist) & Q(start_date__lte=time_bound)).all()
+    consultations = Consultation.objects.filter(Q(specialist=specialist) & Q(start_time__gte=time_bound)).all()
 
     return consultations, holidays, lessons, events
 
@@ -93,6 +93,7 @@ def remove_non_available_slots(slots: list[DateTimeRange], consultations: QueryS
                                lessons: QuerySet[Lesson], events: QuerySet[Event], holidays: QuerySet[Holiday]) -> None:
     """Delete non-available slots in given timeslots"""
     for consultation in consultations:
+        print(consultation.start_time)
         # 9:00-9:30 and 9:30-10:00 are counting as intersecting, so we shift existing consultation ranges by one minute
         consultation_range = DateTimeRange(consultation.start_time + timedelta(minutes=1),
                                            consultation.end_time - timedelta(minutes=1))

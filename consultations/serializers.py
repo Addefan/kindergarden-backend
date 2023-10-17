@@ -4,6 +4,7 @@ from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
+from consultations.enums import AppointmentType
 from consultations.models import Consultation
 from consultations.services import get_specialist_available_slots, remove_non_available_slots, get_slots_related_info
 from consultations.tasks import send_successful_consultation_creation_mail
@@ -33,7 +34,18 @@ class ConsultationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Consultation
-        fields = "__all__"
+        fields = ["id", "full_name", "phone_number", "email", "child_age", "reason", "specialist",
+                  "start_time", "end_time"]
+
+
+class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
+    def create(self, validated_data: dict):
+        validated_data.setdefault("type", AppointmentType.diagnostic)
+        return super(PrimaryDiagnosticSerializer, self).create(validated_data)
+
+    class Meta:
+        model = Consultation
+        fields = ["id", "full_name", "email", "child_age", "reason", "specialist"]
 
 
 class DateTimeRangeSerializer(serializers.Serializer):
