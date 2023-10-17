@@ -76,4 +76,4 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Specialist
-        fields = ["id", "first_name", "last_name", "available_times"]
+        fields = ["id", "first_name", "last_name", "overall_exp_years_count", "available_times"]
