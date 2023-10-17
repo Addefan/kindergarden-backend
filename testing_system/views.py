@@ -23,12 +23,13 @@ from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from children.forms import ChildForm
 from children.models import Child
+from core.defaults.permissions import IsParent
 from core.utils.db_utils import ConcatWS
 from kindergarten.models import Group
 from staff.models import Specialist
@@ -366,7 +367,7 @@ def download_test_answers(request, test_id):
 
 class QuestionViewSet(viewsets.ModelViewSet):
     serializer_class = QuestionSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated & ~IsParent]
 
     def get_queryset(self):
         return Question.objects.filter(test_id=self.kwargs.get('test_id'))
@@ -381,7 +382,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
-class CreateTestQuestionsView(View):
+class CreateTestQuestionsView(LoginRequiredMixin, IsNotParentTestMixin, View):
     def get(self, request, *args, **kwargs):
         test_id = self.kwargs["test_id"]
         return render(request, 'testing_system/test_questions_create.html', context={"test_id": test_id})
@@ -389,7 +390,7 @@ class CreateTestQuestionsView(View):
 
 class InterpretationRangesViewSet(viewsets.ModelViewSet):
     serializer_class = InterpretationRangesSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated & ~IsParent]
 
     def get_queryset(self):
         return InterpretationRanges.objects.filter(test_id=self.kwargs.get('test_id'))
