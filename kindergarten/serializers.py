@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from children.models import Child
 from children.serializers import NotNestedChildSimpleSerializer
-from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
+from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupWithChildrenSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
     HomeWorkMark, Lesson, HomeWork, LessonComment, GroupAbsence, Menu, Dish
@@ -335,7 +335,7 @@ class LessonUpdateSerializer(LessonChangeSerializer):
 
 
 class LessonSerializer(serializers.ModelSerializer):
-    group = NotNestedGroupSerializer(read_only=True)
+    group = GroupWithChildrenSerializer(read_only=True)
     child = NotNestedChildSimpleSerializer(read_only=True)
     specialist = NotNestedSpecialistShortSerializer(read_only=True)
     comments = NotNestedLessonCommentSerializer(read_only=True, many=True)

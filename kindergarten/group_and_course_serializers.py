@@ -24,7 +24,7 @@ class GroupSimpleSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class NotNestedGroupSerializer(serializers.ModelSerializer):
+class GroupWithChildrenSerializer(serializers.ModelSerializer):
     child_set = NotNestedChildSerializer(many=True, read_only=True)
 
     class Meta:
