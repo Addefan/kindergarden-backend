@@ -6,7 +6,8 @@ import pytz
 from datetimerange import DateTimeRange
 from django.db.models import QuerySet, Q
 
-from consultations.models import Consultation
+from consultations.enums import AppointmentType
+from consultations.models import Appointment
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Event, Specialist
@@ -20,12 +21,14 @@ MOSCOW_TZ = pytz.timezone("Europe/Moscow")
 
 
 def get_slots_related_info(specialist: Specialist, time_bound: datetime = datetime.now(pytz.utc))\
-        -> tuple[QuerySet[Consultation], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
+        -> tuple[QuerySet[Appointment], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
     """Getting needed info to remove non-available slots"""
     holidays = Holiday.objects.filter(date__gte=time_bound).all()
     events = Event.objects.filter(Q(specialist=specialist) & Q(started_at__gte=time_bound)).all()
     lessons = Lesson.objects.filter(Q(specialist=specialist) & Q(start_date__lte=time_bound)).all()
-    consultations = Consultation.objects.filter(Q(specialist=specialist) & Q(start_time__gte=time_bound)).all()
+    consultations = Appointment.objects.filter(
+        Q(specialist=specialist) & Q(start_time__gte=time_bound) & Q(type=AppointmentType.consultation)
+    ).all()
 
     return consultations, holidays, lessons, events
 
@@ -89,7 +92,7 @@ def is_slot_intersecting_time_bounds(slot: DateTimeRange, left_bound: time, righ
     return False
 
 
-def remove_non_available_slots(slots: list[DateTimeRange], consultations: QuerySet[Consultation],
+def remove_non_available_slots(slots: list[DateTimeRange], consultations: QuerySet[Appointment],
                                lessons: QuerySet[Lesson], events: QuerySet[Event], holidays: QuerySet[Holiday]) -> None:
     """Delete non-available slots in given timeslots"""
     for consultation in consultations:
@@ -126,7 +129,7 @@ def create_slots_grouped_by_day_objects(slots: list[DateTimeRange]) -> list[dict
     return objects
 
 
-def get_specialist_available_slots(consultations: QuerySet[Consultation], events: QuerySet[Event],
+def get_specialist_available_slots(consultations: QuerySet[Appointment], events: QuerySet[Event],
                                    lessons: QuerySet[Lesson], holidays: QuerySet[Holiday],
                                    days_ahead: int = 7) -> list[dict[datetime, list[DateTimeRange]]]:
     """Getting consultation timeslots for one specialist"""

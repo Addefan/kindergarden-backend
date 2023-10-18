@@ -5,7 +5,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from consultations.enums import AppointmentType
-from consultations.models import Consultation
+from consultations.models import Appointment
 from consultations.services import get_specialist_available_slots, remove_non_available_slots, get_slots_related_info
 from consultations.tasks import send_successful_consultation_creation_mail
 from staff.models import Specialist
@@ -33,7 +33,7 @@ class ConsultationSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
     class Meta:
-        model = Consultation
+        model = Appointment
         fields = ["id", "full_name", "phone_number", "email", "child_age", "reason", "specialist",
                   "start_time", "end_time"]
 
@@ -44,7 +44,7 @@ class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
         return super(PrimaryDiagnosticSerializer, self).create(validated_data)
 
     class Meta:
-        model = Consultation
+        model = Appointment
         fields = ["id", "full_name", "email", "child_age", "reason", "specialist"]
 
 

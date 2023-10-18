@@ -6,7 +6,7 @@ from consultations.enums import AppointmentType
 from staff.models import Specialist
 
 
-class Consultation(models.Model):
+class Appointment(models.Model):
     full_name = models.CharField(max_length=255)
     phone_number = PhoneNumberField(region="RU")
     email = models.EmailField(max_length=255)
