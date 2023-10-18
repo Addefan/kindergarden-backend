@@ -27,6 +27,10 @@ class ConsultationSerializer(serializers.ModelSerializer):
 
         return attrs
 
+    def create(self, validated_data: dict):
+        validated_data.setdefault("type", AppointmentType.consultation)
+        return super(PrimaryDiagnosticSerializer, self).create(validated_data)
+
     def update(self, instance, validated_data):
         if "start_time" in validated_data and "end_time" in validated_data:
             send_successful_consultation_creation_mail.delay(instance.id)
@@ -45,7 +49,7 @@ class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Appointment
-        fields = ["id", "full_name", "email", "child_age", "reason", "specialist"]
+        fields = ["id", "full_name", "phone_number", "email", "child_age", "reason", "specialist"]
 
 
 class DateTimeRangeSerializer(serializers.Serializer):
@@ -61,6 +65,7 @@ class SlotsGroupedByDaySerializer(serializers.Serializer):
 class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="user.first_name", read_only=True)
     last_name = serializers.CharField(source="user.last_name", read_only=True)
+    patronymic = serializers.CharField(source="user.patronymic")
     available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
 
     @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
@@ -76,4 +81,5 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Specialist
-        fields = ["id", "first_name", "last_name", "overall_exp_years_count", "available_times"]
+        fields = ["id", "first_name", "last_name", "patronymic", "position", "overall_exp_years_count",
+                  "available_times"]
