@@ -92,11 +92,11 @@ def is_slot_intersecting_time_bounds(slot: DateTimeRange, left_bound: time, righ
     return False
 
 
-def remove_non_available_slots(slots: list[DateTimeRange], consultations: QuerySet[Appointment],
-                               lessons: QuerySet[Lesson], events: QuerySet[Event], holidays: QuerySet[Holiday]) -> None:
+def remove_non_available_slots(slots: list[DateTimeRange], consultations: QuerySet[Appointment] | list[Appointment],
+                               lessons: QuerySet[Lesson] | list[Lesson], events: QuerySet[Event] | list[Event],
+                               holidays: QuerySet[Holiday] | list[Holiday]) -> None:
     """Delete non-available slots in given timeslots"""
     for consultation in consultations:
-        print(consultation.start_time)
         # 9:00-9:30 and 9:30-10:00 are counting as intersecting, so we shift existing consultation ranges by one minute
         consultation_range = DateTimeRange(consultation.start_time + timedelta(minutes=1),
                                            consultation.end_time - timedelta(minutes=1))

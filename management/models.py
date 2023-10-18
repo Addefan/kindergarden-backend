@@ -15,7 +15,6 @@ class Holiday(models.Model):
     date = models.DateField(verbose_name='Дата выходного дня', unique=True)
     description = models.TextField(null=True, blank=True, verbose_name='Описание')
 
-
     class Meta:
         verbose_name = "Выходной"
         verbose_name_plural = "Выходные"
