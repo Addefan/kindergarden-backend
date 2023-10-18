@@ -296,17 +296,15 @@ class LessonChangeSerializer(serializers.ModelSerializer):
         if is_individual is None:
             return attrs
         if is_individual:
-            child_list = attrs.get("child", [])
-            if len(child_list) == 0:
+            if not attrs.get("child"):
                 raise serializers.ValidationError(
                     "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное")
-            attrs["group"] = tuple()
+            attrs["group"] = None
         else:
-            group_list = attrs.get("group", [])
-            if len(group_list) == 0:
+            if not attrs.get("group"):
                 raise serializers.ValidationError(
                     "Вы должны выбрать группу или отметить, что это занятие индивидуальное")
-            attrs["child"] = tuple()
+            attrs["child"] = None
         return attrs
 
 
@@ -337,8 +335,8 @@ class LessonUpdateSerializer(LessonChangeSerializer):
 
 
 class LessonSerializer(serializers.ModelSerializer):
-    group = NotNestedGroupSerializer(read_only=True, many=True)
-    child = NotNestedChildSimpleSerializer(read_only=True, many=True)
+    group = NotNestedGroupSerializer(read_only=True)
+    child = NotNestedChildSimpleSerializer(read_only=True)
     specialist = NotNestedSpecialistShortSerializer(read_only=True)
     comments = NotNestedLessonCommentSerializer(read_only=True, many=True)
     educational_area = EducationalAreaSerializer(many=False, required=False)
