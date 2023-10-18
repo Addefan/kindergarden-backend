@@ -1,6 +1,6 @@
 import React from "react";
 import Modal from 'react-bootstrap/Modal';
-import classes from './MyModal.module.css'
+import './styles.css'
 const MyModal = ({title, show, handleClose, children}) => {
     return (
         <Modal show={show} onHide={() => handleClose(false)}
@@ -10,7 +10,7 @@ const MyModal = ({title, show, handleClose, children}) => {
             <Modal.Header closeButton>
                 <Modal.Title>{title}</Modal.Title>
             </Modal.Header>
-            <Modal.Body className={classes.myModal}>
+            <Modal.Body className="my-modal">
                 {children}
             </Modal.Body>
         </Modal>

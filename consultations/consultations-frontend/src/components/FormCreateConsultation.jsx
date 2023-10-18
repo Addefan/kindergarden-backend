@@ -67,7 +67,7 @@ const FormCreateConsultation = ({handleConfirm}) => {
                                     <a href={""}> условиями на обработку персональных данных</a></p>
                             </Col>
                             <Col className="d-flex align-items-center justify-content-end">
-                                <MyButton type="button" className="w-75 float-end" onClick={() => handleConfirm()}>
+                                <MyButton type="button" className="w-75 float-end mybtn-active" onClick={() => handleConfirm()}>
                                     Отправить
                                 </MyButton>
                             </Col>

@@ -1,14 +1,42 @@
 import React from 'react';
-import { ButtonGroup, Button } from 'react-bootstrap';
+import {useAvailableTimes} from "../hooks/availableTimes";
+import MyButton from "./UI/button/MyButton";
 
-const FormSelectTime = ({ handleConfirm }) => {
+const FormSelectTime = ({handleConfirm}) => {
+    const info = useAvailableTimes()
     return (
         <div>
-            <ButtonGroup aria-label="Basic example" className="justify-content-end">
-                <Button variant="secondary">Left</Button>
-                <Button variant="secondary">Middle</Button>
-                <Button variant="secondary" >Right</Button>
-            </ButtonGroup>
+            <div className="d-flex justify-content-between">
+                <div className="d-flex flex-column justify-content-center">
+                    <h4>Фамилия Имя Отчество</h4>
+                    <span>Психолог</span>
+                    <span>Стаж работы 10 лет</span>
+                </div>
+                <div className="d-flex flex-column" style={{maxWidth: "350px"}}>
+                    <div className="d-flex mb-3 justify-content-center">
+                        <MyButton variant="secondary" className="mybtn-day mybtn-day-active">Пн 04</MyButton>
+                        <MyButton variant="secondary" className="mybtn-day">Вт 05</MyButton>
+                        <MyButton variant="secondary" className="mybtn-day">Ср 06</MyButton>
+                        <MyButton variant="secondary" className="mybtn-day">Чт 07</MyButton>
+                        <MyButton variant="secondary" className="mybtn-day">Пт 08</MyButton>
+                        <MyButton variant="secondary" className="mybtn-day">Сб 09</MyButton>
+                        <MyButton variant="secondary" className="mybtn-day">Вс 10</MyButton>
+                    </div>
+                    <div className="d-flex flex-wrap justify-content-center">
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time mybtn-time-active">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                        <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
+                    </div>
+                </div>
+            </div>
+            <hr/>
         </div>
     );
 };

@@ -25,7 +25,7 @@ function App() {
     return (
         <div className="App">
             <div className="d-flex justify-content-center align-items-center vh-100">
-                <MyButton className="center-block" onClick={() => setModalForm(true)}>
+                <MyButton className="center-block mybtn-active" onClick={() => setModalForm(true)}>
                     Запись на консультацию
                 </MyButton>
                 <MyModal title={"Заявление на консультацию"}
