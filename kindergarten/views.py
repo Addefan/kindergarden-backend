@@ -23,7 +23,6 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.generics import get_object_or_404
 
 from children.models import Child
 from core.defaults.exceptions import DateParseException
@@ -671,42 +670,18 @@ class CourseTaskMarkViewSet(viewsets.ModelViewSet):
 
 
 class LessonViewSet(viewsets.ModelViewSet):
-    queryset = Lesson.objects.prefetch_related("child").prefetch_related("group").prefetch_related('educational_area')
+    queryset = Lesson.objects.select_related("child", "group", "educational_area", "specialist")
 
     authentication_classes = (TokenAuthentication,)
     permission_classes = (LessonPermissions,)
-    serializer_class = LessonCreateSerializer
 
     ordering_fields = ("start_date", "start_time")
     ordering = ("start_date", "start_time")
 
-    def list(self, request, *args, **kwargs):
-        self.serializer_class = LessonSerializer
-        return super(LessonViewSet, self).list(request, *args, **kwargs)
-
-    def retrieve(self, request, *args, **kwargs):
-        self.serializer_class = LessonSerializer
-        inst_id = self.kwargs.get("pk")
-        inst = None
-        if request.user.role == 'specialist':
-            specialist = Specialist.objects.filter(user_id=self.request.user.id).first()
-            inst = get_object_or_404(Lesson, specialist__id=specialist.id, id=inst_id)
-
-        elif request.user.role == 'parent':
-            children = Child.objects.filter(user__id=self.request.user.id).all()
-            group_ids = [child.group_id for child in children]
-            inst = get_object_or_404(Lesson, Q(child__id__in=children) | Q(group__id__in=group_ids), Q(id=inst_id))
-
-        elif request.user.role in ['supervisor', 'superuser']:
-            inst = get_object_or_404(Lesson, id=inst_id)
-        serializer = self.get_serializer(inst)
-        try:
-            _ = serializer.data
-        except Exception as e:
-            print(f"{type(e)} --- {e}")
-        return Response(serializer.data)
-
     def get_queryset(self):
+        if self.action == "list" or self.action == "retrieve":
+            self.queryset = self.queryset.prefetch_related("comments")
+
         if self.request.user.role == 'specialist':
             specialist = Specialist.objects.filter(user_id=self.request.user.id).first()
             return self.queryset.filter(specialist__id=specialist.id)
@@ -722,8 +697,9 @@ class LessonViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action == 'update':
             return LessonUpdateSerializer
-        else:
-            return super(LessonViewSet, self).get_serializer_class()
+        elif self.action == "list" or self.action == "retrieve":
+            return LessonSerializer
+        return LessonCreateSerializer
 
     @swagger_auto_schema(
         operation_description='Get all educational activities for lesson',
