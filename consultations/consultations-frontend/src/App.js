@@ -2,7 +2,7 @@ import MyButton from "./components/UI/button/MyButton";
 import MyModal from "./components/UI/modal/MyModal";
 import {useState} from "react";
 import FormCreateConsultation from "./components/FormCreateConsultation";
-import FormSelectTime from "./components/FormSelectTime";
+import FormSelectSpecialist from "./components/FormSelectSpecialist";
 
 function App() {
     const [showModalForm, setModalForm] = useState(false);
@@ -36,7 +36,7 @@ function App() {
                 <MyModal title={"Выбор времени записи на консультацию"}
                          handleClose={() => closeModalForm(setModalTime)}
                          show={showModalTime}>
-                    <FormSelectTime handleConfirm={confirmModalTime}/>
+                    <FormSelectSpecialist handleConfirm={confirmModalTime}/>
                 </MyModal>
             </div>
         </div>
