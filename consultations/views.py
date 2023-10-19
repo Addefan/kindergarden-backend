@@ -15,7 +15,7 @@ from staff.models import Specialist, Event
 
 
 class BaseAppointmentViewSet(viewsets.ModelViewSet):
-    http_method_names = ["get", "post", "put"]
+    http_method_names = ["get", "post"]
 
 
 class ConsultationViewSet(BaseAppointmentViewSet):

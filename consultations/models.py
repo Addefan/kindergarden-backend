@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
@@ -16,3 +17,9 @@ class Appointment(models.Model):
     type = models.CharField(choices=AppointmentType.choices, max_length=31, default=AppointmentType.consultation)
     start_time = models.DateTimeField(blank=True, null=True)
     end_time = models.DateTimeField(blank=True, null=True)
+
+    def clean(self):
+        if self.start_time >= self.end_time:
+            raise ValidationError({"start_time": "'start_time' have to be less than 'end_time'"})
+
+        return super(Appointment, self).clean()

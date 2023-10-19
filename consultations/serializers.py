@@ -13,23 +13,24 @@ from staff.models import Specialist
 
 class ConsultationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
-        if "start_time" in attrs and "end_time" in attrs:
-            specialist = attrs.get("specialist")
-            consultations, holidays, lessons, events = get_slots_related_info(specialist)
+        if attrs.get("start_time") >= attrs.get("end_time"):
+            raise ValidationError(detail="'start_time' have to be less than 'end_time'")
 
-            slots = [DateTimeRange(
-                start_datetime=attrs.get("start_time").astimezone(pytz.utc),
-                end_datetime=attrs.get("end_time").astimezone(pytz.utc)
-            )]
-            remove_non_available_slots(slots, consultations, lessons, events, holidays)
-            if not slots:
-                raise ValidationError(detail="You can't take given timeslot")
+        slots = [DateTimeRange(
+            start_datetime=attrs.get("start_time").astimezone(pytz.utc),
+            end_datetime=attrs.get("end_time").astimezone(pytz.utc)
+        )]
+        consultations, holidays, lessons, events = get_slots_related_info(attrs.get("specialist"))
+        remove_non_available_slots(slots, consultations, lessons, events, holidays)
+
+        if not slots:
+            raise ValidationError(detail="You can't take given timeslot")
 
         return attrs
 
     def create(self, validated_data: dict):
         validated_data.setdefault("type", AppointmentType.consultation)
-        return super(PrimaryDiagnosticSerializer, self).create(validated_data)
+        return super(ConsultationSerializer, self).create(validated_data)
 
     def update(self, instance, validated_data):
         if "start_time" in validated_data and "end_time" in validated_data:
@@ -38,8 +39,8 @@ class ConsultationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Appointment
-        fields = ["id", "full_name", "phone_number", "email", "child_age", "reason", "specialist",
-                  "start_time", "end_time"]
+        exclude = ("type",)
+        extra_kwargs = {"start_time": {"required": True}, "end_time": {"required": True}}
 
 
 class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
@@ -49,7 +50,7 @@ class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Appointment
-        fields = ["id", "full_name", "phone_number", "email", "child_age", "reason", "specialist"]
+        exclude = ("type", "start_time", "end_time",)
 
 
 class DateTimeRangeSerializer(serializers.Serializer):
