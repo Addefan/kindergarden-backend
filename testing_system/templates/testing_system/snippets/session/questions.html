@@ -19,7 +19,7 @@
         </p>
         <div class="ind-edu-program-texts">
         {% if answers|get:question.id|get:"ind_edu_program_texts"|length > 0 %}
-            <p class="fst-italic mb-2">Адаптивная образовательная программа:</p>
+            <p class="fst-italic mb-2">Адаптированная образовательная программа:</p>
         {% endif %}
            {% include "testing_system/snippets/session/ind_edu_program_text_list.html" with texts=answers|get:question.id|get:"ind_edu_program_texts" %}
         </div>
