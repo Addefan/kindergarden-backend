@@ -131,7 +131,7 @@ def create_slots_grouped_by_day_objects(slots: list[DateTimeRange]) -> list[dict
 
 def get_specialist_available_slots(consultations: QuerySet[Appointment], events: QuerySet[Event],
                                    lessons: QuerySet[Lesson], holidays: QuerySet[Holiday],
-                                   days_ahead: int = 7) -> list[dict[datetime, list[DateTimeRange]]]:
+                                   days_ahead: int = 30) -> list[dict[datetime, list[DateTimeRange]]]:
     """Getting consultation timeslots for one specialist"""
     slots = get_possible_slots(days_ahead=days_ahead)
     remove_non_available_slots(
