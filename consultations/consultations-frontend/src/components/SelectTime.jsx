@@ -2,25 +2,25 @@ import MyButton from "./UI/button/MyButton";
 import React from "react";
 import {weekDays} from "../utils/mappers";
 
-const SelectTime = ({available_times}) => {
+const SelectTime = ({available_times, activeDay}) => {
     return (
         <div className="d-flex flex-wrap justify-content-center">
-            {available_times.map((days, index) => (
-                <MyButton key={index} variant="secondary" className="mybtn-day mybtn-day-active">
-                    {weekDays[(new Date(days?.date)).getDay()]} {(new Date(days?.date)).getDate()}</MyButton>
-            ))}
+            {available_times.map((day, index) => {
+                const fullDate = new Date(day?.date)
+                return(
+                    <>
+                        {fullDate.getDay() === activeDay ?
+                            <>
+                                {day.timeslots.map(time => (
+                                    <MyButton key={index} variant="secondary" className="mybtn-time mybtn-time-active">
+                                        {(new Date(time.start)).getHours()}:{(new Date(time.start)).getMinutes().toString().padStart(2, '0')}</MyButton>
+                                ))}
+                            </> :
+                            ''}
+                    </>
+                )
+                })}
         </div>
     )
 }
 export default SelectTime
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary"
-//           className="mybtn-time mybtn-time-active">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>
-// <MyButton variant="secondary" className="mybtn-time">19:30</MyButton>

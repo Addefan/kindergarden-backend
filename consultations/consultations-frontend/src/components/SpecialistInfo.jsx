@@ -15,9 +15,9 @@ const SpecialistInfo = ({specialist}) => {
                 <span>Стаж работы 10 лет</span>
             </div>
             <div className="d-flex flex-column" style={{maxWidth: "350px"}}>
-                <SelectDay specId={specialist.id} available_times={specialist.available_times} activeDay={activeDay}
+                <SelectDay available_times={specialist.available_times} activeDay={activeDay}
                            changeActiveDay={changeActiveDay}/>
-                <SelectTime available_times={specialist.available_times}/>
+                <SelectTime available_times={specialist.available_times} activeDay={activeDay}/>
             </div>
         </>
     )
