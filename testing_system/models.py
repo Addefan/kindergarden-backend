@@ -63,7 +63,7 @@ class Variant(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, verbose_name="Вопрос", related_name="variants")
     text = models.TextField(verbose_name="Текст")
     score = models.FloatField(verbose_name="Балл")
-    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы", null=True,
+    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптированной образовательной программы", null=True,
                                             blank=True)
     interpretation_text = models.TextField(verbose_name="Текст заключения", null=True, blank=True)
     order = models.IntegerField(verbose_name="Порядковый номер")
@@ -84,7 +84,7 @@ class Session(models.Model):
     ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     interpretation_text = models.TextField(verbose_name="Текст заключения")
-    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
+    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптированной образовательной программы")
     score_count = models.IntegerField(verbose_name="Количество баллов")
 
     class Meta:
@@ -98,7 +98,7 @@ class Answer(models.Model):
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     variants = models.ManyToManyField("Variant", through="AnswerVariant")
-    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
+    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптированной образовательной программы")
 
     class Meta:
         verbose_name = "Ответ"

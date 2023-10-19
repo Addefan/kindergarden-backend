@@ -639,7 +639,7 @@ def download_ind_edu_program_text_docx(request, session_id):
     return download_text_docx(
         request,
         session_id,
-        "Адаптивная образовательная программа",
+        "Адаптированная образовательная программа",
         "ind_edu_program_text",
         "ind_edu_program_text"
     )
