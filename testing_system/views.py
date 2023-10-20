@@ -293,10 +293,10 @@ class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
 @user_passes_test(lambda user: is_not_parent_test(user))
 @login_required
 def download_test_answers(request, test_id):
-    test = Test.objects.only("name").get(id=test_id)
+    test = Test.objects.get(id=test_id)
     sessions = test.sessions.order_by('started_at').select_related("child").prefetch_related(
-        'test', 'test__questions',
-    ).all()
+        'test', 'test__questions', 'test__questions__variants', 'answer_set', 'answer_set__answervariant_set',
+        'answer_set__answervariant_set__variant__question').all()
 
     file_name = test.slug if test.slug else test_id
 
@@ -336,14 +336,18 @@ def download_test_answers(request, test_id):
         sheet.cell(row=row_num, column=5, value=session.interpretation_text)
         sheet.cell(row=row_num, column=6, value=session.ind_edu_program_text)
 
-        questions = session.test.questions.prefetch_related('variants')
-        answers = session.answer_set.filter(test=session.test)
+        questions = session.test.questions.all()
+        answers = session.answer_set.all()
 
         for question in questions:
             answer_texts = []
             for answer in answers:
-                user_answer_variants = AnswerVariant.objects.filter(answer=answer, variant__question=question)
-                variant_texts = [variant.variant_text for variant in user_answer_variants]
+                if answer.test_id != session.test_id:
+                    continue
+
+                user_answer_variants = answer.answervariant_set.all()
+                variant_texts = [answer_variant.variant_text for answer_variant in user_answer_variants
+                                 if answer_variant.variant.question == question]
                 answer_texts.extend(variant_texts)
 
             answer_text = ';'.join(answer_texts)
