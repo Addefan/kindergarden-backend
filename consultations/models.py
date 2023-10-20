@@ -1,3 +1,4 @@
+import pytz
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
@@ -23,3 +24,12 @@ class Appointment(models.Model):
             raise ValidationError({"start_time": "'start_time' have to be less than 'end_time'"})
 
         return super(Appointment, self).clean()
+
+    def __str__(self):
+        appointment_time = self.start_time.astimezone(pytz.timezone("Europe/Moscow"))\
+            .strftime("%d.%m.%Y, %H:%M") if self.start_time else ""
+        return f"""{self.get_type_display()} {appointment_time} [{self.specialist.user.last_name} {self.specialist.user.first_name}]"""
+
+    class Meta:
+        verbose_name = "запись на прием"
+        verbose_name_plural = "записи на прием"
