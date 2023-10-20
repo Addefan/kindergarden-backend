@@ -52,6 +52,7 @@ from testing_system.services import create_questions_dict, get_current_datetime,
     download_json, import_json, download_docx
 from testing_system.services.docs import download_text_docx
 from testing_system.services.utils import login_user
+from rest_framework.permissions import AllowAny
 
 
 class LoginCheckView(GenericAPIView):
@@ -365,9 +366,9 @@ def download_test_answers(request, test_id):
     return response
 
 
-class QuestionViewSet(viewsets.ModelViewSet):
+class QuestionViewSet(viewsets.ModelViewSet, LoginRequiredMixin):
     serializer_class = QuestionSerializer
-    permission_classes = [IsAuthenticated & ~IsParent]
+    permission_classes = [~IsParent]
 
     def get_queryset(self):
         return Question.objects.filter(test_id=self.kwargs.get('test_id'))
@@ -388,9 +389,9 @@ class CreateTestQuestionsView(LoginRequiredMixin, IsNotParentTestMixin, View):
         return render(request, 'testing_system/test_questions_create.html', context={"test_id": test_id})
 
 
-class InterpretationRangesViewSet(viewsets.ModelViewSet):
+class InterpretationRangesViewSet(viewsets.ModelViewSet, LoginRequiredMixin):
     serializer_class = InterpretationRangesSerializer
-    permission_classes = [IsAuthenticated & ~IsParent]
+    permission_classes = [~IsParent]
 
     def get_queryset(self):
         return InterpretationRanges.objects.filter(test_id=self.kwargs.get('test_id'))
@@ -468,8 +469,8 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
                 order_by("session__answer__answervariant__variant__question__order")
         elif self.action == "list":
             queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
-            interpretation_levels: QuerySet = InterpretationRanges.objects.select_related("test").\
-                filter(test__is_main=True).\
+            interpretation_levels: QuerySet = InterpretationRanges.objects.select_related("test"). \
+                filter(test__is_main=True). \
                 annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")],
                                       order_by=[F("score_to")])).values("level", "score_from", "score_to", "test__name")
 
@@ -481,7 +482,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
                     for interpretation_level in interpretation_levels:
                         if results["title"] == interpretation_level["test__name"] \
-                            and interpretation_level["score_from"] <= results["score"] \
+                                and interpretation_level["score_from"] <= results["score"] \
                                 <= interpretation_level["score_to"]:
                             results["level"] = interpretation_level["level"]
                             break
@@ -652,7 +653,7 @@ class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormVie
     form_class = SelectGroupForm
 
     def get_queryset(self):
-        return self.model.objects.prefetch_related("specialists").\
+        return self.model.objects.prefetch_related("specialists"). \
             filter(specialists=Specialist.objects.get(user=self.request.user))
 
     def post(self, request, *args, **kwargs):
@@ -669,7 +670,7 @@ class SelectChildView(IsSpecialistTestMixin, SelectChildMixin, ListView, FormVie
     form_class = SelectChildForm
 
     def get_queryset(self):
-        return self.model.objects.filter(group=self.request.GET.get("group")).\
+        return self.model.objects.filter(group=self.request.GET.get("group")). \
             annotate(full_name=ConcatWS("last_name", "first_name", "patronymic"))
 
     def post(self, request, *args, **kwargs):
