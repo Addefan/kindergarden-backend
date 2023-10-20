@@ -52,7 +52,6 @@ from testing_system.services import create_questions_dict, get_current_datetime,
     download_json, import_json, download_docx
 from testing_system.services.docs import download_text_docx
 from testing_system.services.utils import login_user
-from rest_framework.permissions import AllowAny
 
 
 class LoginCheckView(GenericAPIView):
