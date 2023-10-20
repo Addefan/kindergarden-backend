@@ -9,6 +9,7 @@ from consultations.enums import AppointmentType
 from consultations.models import Appointment
 from consultations.serializers import ConsultationSerializer, SpecialistsAvailableTimeSerializer, \
     PrimaryDiagnosticSerializer
+from consultations.tasks import send_successful_consultation_creation_mail
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Specialist, Event
@@ -23,6 +24,11 @@ class ConsultationViewSet(BaseAppointmentViewSet):
 
     def get_queryset(self):
         return Appointment.objects.filter(type=AppointmentType.consultation).all()
+
+    def create(self, request, *args, **kwargs):
+        response = super(ConsultationViewSet, self).create(request, *args, **kwargs)
+        send_successful_consultation_creation_mail.delay(response.data.get("id"))
+        return response
 
 
 class PrimaryDiagnosticViewSet(BaseAppointmentViewSet):
