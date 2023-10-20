@@ -9,6 +9,11 @@ from docx.shared import Pt
 from testing_system.models import Test, Question, Variant, Session
 
 
+def add_attribute(variant_paragraph, attr, value):
+    variant_paragraph.add_run(f"\n{attr}: ").italic = True
+    variant_paragraph.add_run(f"{value}")
+
+
 def download_json(data):
     json_string = json.dumps(data)
     with NamedTemporaryFile(suffix=".json", delete=False) as tmp:
@@ -56,10 +61,9 @@ def download_docx(test):
 
         for variant in question.variants.all():
             variant_paragraph = document.add_paragraph(variant.text, style="List Bullet")
-            variant_paragraph.add_run("\nКоличество баллов: ").italic = True
-            variant_paragraph.add_run(str(variant.score))
-            variant_paragraph.add_run("\nИнтерпретация: ").italic = True
-            variant_paragraph.add_run(f"{variant.ind_edu_program_text}\n")
+            add_attribute(variant_paragraph, "Количество баллов", variant.score)
+            add_attribute(variant_paragraph, "Интерпретация", variant.ind_edu_program_text)
+            add_attribute(variant_paragraph, "Заключение", (variant.interpretation_text or "") + "\n")
 
     with NamedTemporaryFile(suffix=".docx", delete=False) as tmp:
         file_path = tmp.name
