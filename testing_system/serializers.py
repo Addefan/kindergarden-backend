@@ -67,12 +67,11 @@ class InterpretationRangesSerializer(serializers.ModelSerializer):
 
 
 class TestExportImportSerializer(serializers.ModelSerializer):
-    interpretation_ranges = InterpretationRangesSerializer(many=True)
     questions = QuestionSerializer(many=True)
 
     class Meta:
         model = Test
-        fields = ["name", "description", "interpretation_ranges", "questions"]
+        fields = ["name", "description", "questions"]
 
 
 class TestListSerializer(TestSerializer):
