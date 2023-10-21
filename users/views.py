@@ -1,12 +1,10 @@
-import http
 import json
 
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth import login as log_in, logout as log_out
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import Http404, JsonResponse, HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import redirect
-from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from drf_excel.fields import XLSXListField
 from drf_excel.renderers import XLSXRenderer
@@ -34,15 +32,12 @@ from django.conf import settings
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten.models import Lesson
-from users.services.unienv import login_with_unienv_user_profile, get_profile, get_token, get_redirect_uri
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
-from users.models import RegistrationCode, AccountConfirm
-from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
-    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer, SpecialistTimetableSerializer, \
-    SpecialistTimetableExportExcelSerializer
-from users.services import update_specialist_experience
-from users.tasks import send_smtp
+from users.serializers import TokenSerializer, LoginSerializer, UserSerializer, \
+    ProfileSerializer, PasswordSerializer, SpecialistTimetableSerializer, SpecialistTimetableExportExcelSerializer
+from users.services import update_specialist_experience, get_user_from_unienv, get_profile_from_unienv, \
+    get_token_from_unienv, get_redirect_uri
 
 
 def get_authorization_start_url(request) -> HttpResponseRedirect:
@@ -63,11 +58,15 @@ def oauth_callback(request) -> HttpResponseRedirect:
     code = request.GET.get('code')
 
     if code:
-        token = get_token(request, code)
-        profile = get_profile(token)
-        login_with_unienv_user_profile(request, profile)
+        token = get_token_from_unienv(request, code)
+        profile = get_profile_from_unienv(token)
+        user = get_user_from_unienv(profile)
+        if user:
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            token, is_created = Token.objects.get_or_create(user=user)
+            return HttpResponseRedirect(f"{settings.FRONTEND_HOST}/?token={token}")
 
-        return HttpResponseRedirect(f'{settings.FRONTEND_HOST}/groups/')
+    return HttpResponseRedirect(f"{settings.LOGIN_URL}")
 
 
 class AuthViewSet(viewsets.GenericViewSet):
