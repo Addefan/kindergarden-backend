@@ -22,12 +22,10 @@ function App() {
         setShowModalSpecialist(true)
     }
     const aheadModalForm = () => {
-        // confirmData() TODO
         setShowModalForm(false)
         setShowModalSpecialist(true)
     }
     const aheadModalSpecialist = () => {
-        // confirmData() TODO
         setShowModalSpecialist(false)
         setShowModalConfirmConsultation(true)
     }
