@@ -26,6 +26,9 @@ def download_json(data):
 
 def import_json(data, user):
     is_load = True
+    variants = []
+    questions = []
+
     try:
         test = Test.objects.create(name=data["name"], description=data.get("description", ""), author=user)
         questions_data = data.pop("questions")
@@ -34,19 +37,23 @@ def import_json(data, user):
             if question_data["type"] > 1:
                 continue
             question_type = "select" if question_data["type"] == 0 else "multiselect"
-            question = Question.objects.create(test=test, type=question_type, name=question_data["name"],
-                                               order=question_order, is_required=question_data.get("is_required", True))
+            questions.append(Question(test=test, type=question_type, name=question_data["name"],
+                                      order=question_order, is_required=question_data.get("is_required", True)))
             question_order += 1
             variants_data = question_data.pop("answers")
             variant_order = 0
             for variant_data in variants_data:
-                Variant.objects.create(question=question, text=variant_data["value"],
-                                       score=variant_data.get("point_value", 0), ind_edu_program_text="",
-                                       order=variant_order)
+                variants.append(Variant(question=questions[-1], text=variant_data["value"],
+                                        score=variant_data.get("point_value", 0), ind_edu_program_text="",
+                                        interpretation_text="",
+                                        order=variant_order))
                 variant_order += 1
-
     except (KeyError, TypeError) as e:
         is_load = False
+    else:
+        Question.objects.bulk_create(questions)
+        Variant.objects.bulk_create(variants)
+
     return is_load
 
 

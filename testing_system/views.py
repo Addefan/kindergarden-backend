@@ -23,7 +23,7 @@ from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
@@ -374,7 +374,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated & ~IsParent]
 
     def get_queryset(self):
-        return Question.objects.filter(test_id=self.kwargs.get('test_id'))
+        return Question.objects.prefetch_related(Prefetch("variants")).filter(test_id=self.kwargs.get('test_id'))
 
     def create(self, request, *args, **kwargs):
         test_id = self.kwargs.get('test_id')
