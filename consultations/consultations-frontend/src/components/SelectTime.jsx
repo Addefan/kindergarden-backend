@@ -1,8 +1,12 @@
 import MyButton from "./UI/button/MyButton";
 import React from "react";
 import {weekDays} from "../utils/mappers";
+import {useDispatch, useSelector} from "react-redux";
+import {addConsultationInfo} from "../store/consultationSlice";
 
-const SelectTime = ({available_times, activeDay, aheadModalSpecialist}) => {
+const SelectTime = ({available_times, activeDay}) => {
+    const dispatch = useDispatch()
+
     return (
         <div className="d-flex flex-wrap justify-content-center">
             {available_times.map((day) => {
@@ -12,8 +16,14 @@ const SelectTime = ({available_times, activeDay, aheadModalSpecialist}) => {
                         {fullDate.getDay() === activeDay ?
                             <>
                                 {day.timeslots.map((time, index) => (
-                                    <MyButton onClick={() => aheadModalSpecialist()} key={index} variant="secondary" className="mybtn-time mybtn-time-active">
-                                        {(new Date(time.start)).getHours()}:{(new Date(time.start)).getMinutes().toString().padStart(2, '0')}</MyButton>
+                                    <MyButton value={JSON.stringify(time)}
+                                              onClick={(e) => dispatch(addConsultationInfo([
+                                                  {key: 'start_time', value: JSON.parse(e.target.value).start},
+                                                  {key: 'end_time', value: JSON.parse(e.target.value).end}])
+                                              )}
+                                              key={index} variant="secondary" className="mybtn-time mybtn-time">
+                                              {(new Date(time.start)).getHours()}:{(new Date(time.start)).getMinutes().toString().padStart(2, '0')}
+                                    </MyButton>
                                 ))}
                             </> :
                             ''}
