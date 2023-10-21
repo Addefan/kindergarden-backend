@@ -10,7 +10,7 @@ function App() {
     const [showModalForm, setShowModalForm] = useState(false);
     const [showModalSpecialist, setShowModalSpecialist] = useState(false);
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
-    const userInfo = useSelector(state => state.consultationInfo.consultationInfo)
+    const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
 
     const closeModalForm = (setCloseFunction) => {
         setCloseFunction(false)
@@ -55,15 +55,15 @@ function App() {
                     {{
                         child1 :<FormSelectSpecialist/>,
                         child2: <MyButton onClick={backModalSpecialist} className="mybtn-active w-25">Назад</MyButton>,
-                        child3: <MyButton disabled={!(userInfo.start_time && userInfo.end_time)} onClick={aheadModalSpecialist}
-                                          className={`${!(userInfo.start_time && userInfo.end_time) ? 'mybtn w-25' : 'mybtn-active w-25'}`}>Далее</MyButton>
+                        child3: <MyButton disabled={!(consultationFullInfo.start_time && consultationFullInfo.end_time)} onClick={aheadModalSpecialist}
+                                          className={`${!(consultationFullInfo.start_time && consultationFullInfo.end_time) ? 'mybtn w-25' : 'mybtn-active w-25'}`}>Далее</MyButton>
                     }}
                 </MyModal>
                 <MyModal title={"Подтвердить запись на консультацию"}
                          handleClose={() => closeModalForm(setShowModalConfirmConsultation)}
                          show={showModalConfirmConsultation}>
                     {{
-                        child1: <ConfirmConsultation/>,
+                        child1: <ConfirmConsultation info={consultationFullInfo}/>,
                         child2: <MyButton onClick={backModalConfirmConsultation} className="mybtn-active">Назад</MyButton>,
                         child3: <MyButton onClick={handleConfirmConsultation} className="mybtn-active">Подтвердить</MyButton>
                     }}
