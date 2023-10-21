@@ -20,8 +20,12 @@ const consultationSlice = createSlice({
             if (Array.isArray(action.payload)) {
                 action.payload.forEach((element) => {
                     const {key, value} = element
-                    state.consultationInfo[key] = value
-                    console.log(element)
+                    if (state.consultationInfo[key] === value && (key === 'start_time' || key === 'end_time')) {
+                        state.consultationInfo[key] = ""
+                    }
+                    else {
+                        state.consultationInfo[key] = value
+                    }
                 })
             }
             else {
