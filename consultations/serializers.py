@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytz
 from datetimerange import DateTimeRange
 from drf_yasg.utils import swagger_serializer_method
@@ -6,8 +8,8 @@ from rest_framework.exceptions import ValidationError
 
 from consultations.enums import AppointmentType
 from consultations.models import Appointment
-from consultations.services import get_specialist_available_slots, remove_non_available_slots, get_slots_related_info
-from consultations.tasks import send_successful_consultation_creation_mail
+from consultations.services import get_specialist_available_slots, remove_non_available_slots, get_slots_related_info, \
+    CONSULTATION_DURATION_MINUTES
 from staff.models import Specialist
 
 
@@ -15,8 +17,12 @@ class ConsultationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs.get("start_time") >= attrs.get("end_time"):
             raise ValidationError(detail="'start_time' have to be less than 'end_time'")
+        elif attrs.get("end_time") - attrs.get("start_time") != timedelta(minutes=CONSULTATION_DURATION_MINUTES):
+            raise ValidationError(detail=f"Timeslot duration have to be {CONSULTATION_DURATION_MINUTES} minutes")
+        elif attrs.get("start_time").date() != attrs.get("end_time").date():
+            raise ValidationError(detail="'start_time' and 'end_time' have to be inside of one calendar day")
 
-        slots = [DateTimeRange(
+        slots: list[DateTimeRange] = [DateTimeRange(
             start_datetime=attrs.get("start_time").astimezone(pytz.utc),
             end_datetime=attrs.get("end_time").astimezone(pytz.utc)
         )]
@@ -24,18 +30,13 @@ class ConsultationSerializer(serializers.ModelSerializer):
         remove_non_available_slots(slots, consultations, lessons, events, holidays)
 
         if not slots:
-            raise ValidationError(detail="You can't take given timeslot")
+            raise ValidationError(detail="You can't take given timeslot (already taken)")
 
         return attrs
 
     def create(self, validated_data: dict):
         validated_data.setdefault("type", AppointmentType.consultation)
         return super(ConsultationSerializer, self).create(validated_data)
-
-    def update(self, instance, validated_data):
-        if "start_time" in validated_data and "end_time" in validated_data:
-            send_successful_consultation_creation_mail.delay(instance.id)
-        return super().update(instance, validated_data)
 
     class Meta:
         model = Appointment

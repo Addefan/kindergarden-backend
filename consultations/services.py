@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta, time
+from datetime import datetime, timedelta, time, date as datetime_date
 from itertools import groupby
 
 import pytz
@@ -112,13 +112,13 @@ def remove_non_available_slots(slots: list[DateTimeRange], consultations: QueryS
         intersecting_slots = [slot for slot in slots if slot.start_datetime.date() == holiday.date]
         remove_intersecting_slots(slots, intersecting_slots)
 
-    intersecting_slots = [slot for slot in slots if is_slot_intersecting_lunch(slot)]
-    remove_intersecting_slots(slots, intersecting_slots)
-
     for lesson in lessons:
         intersecting_slots = [slot for slot in slots
                               if is_slot_intersecting_time_bounds(slot, lesson.start_time, lesson.finish_time)]
         remove_intersecting_slots(slots, intersecting_slots)
+
+    intersecting_slots = [slot for slot in slots if is_slot_intersecting_lunch(slot)]
+    remove_intersecting_slots(slots, intersecting_slots)
 
 
 def create_slots_grouped_by_day_objects(slots: list[DateTimeRange]) -> list[dict]:
