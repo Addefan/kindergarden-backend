@@ -2,7 +2,7 @@ import React, {useState} from "react";
 import SelectDay from "./SelectDay";
 import SelectTime from "./SelectTime";
 
-const SpecialistInfo = ({specialist, aheadModalSpecialist}) => {
+const SpecialistInfo = ({specialist}) => {
     const todayDayNumber = new Date().getDay()
     const [activeDay, setActiveDay] = useState(() => todayDayNumber === 6 || todayDayNumber === 7 ? 1 : todayDayNumber)
 
@@ -19,7 +19,7 @@ const SpecialistInfo = ({specialist, aheadModalSpecialist}) => {
             <div className="d-flex flex-column" style={{width: "350px"}}>
                 <SelectDay available_times={specialist.available_times} activeDay={activeDay}
                            changeActiveDay={changeActiveDay}/>
-                <SelectTime available_times={specialist.available_times} activeDay={activeDay} aheadModalSpecialist={aheadModalSpecialist}/>
+                <SelectTime available_times={specialist.available_times} activeDay={activeDay}/>
             </div>
         </>
     )

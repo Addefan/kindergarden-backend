@@ -3,14 +3,14 @@ import React, {useState} from "react";
 import SpecialistInfo from "./SpecialistInfo";
 import MyModal from "./UI/modal/MyModal";
 
-const SelectAvailableSpecialist = ({info, aheadModalSpecialist}) => {
+const SelectAvailableSpecialist = ({info}) => {
 
     return (
         <>
             {info?.map((specialist, index) => (
                 <span key={index}>
                     <div className="d-flex justify-content-between">
-                        <SpecialistInfo specialist={specialist} aheadModalSpecialist={aheadModalSpecialist}/>
+                        <SpecialistInfo specialist={specialist}/>
                     </div>
                     {info.length - 1 !== index && <hr/>}
                 </span>

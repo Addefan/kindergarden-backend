@@ -4,11 +4,13 @@ import React, {useState} from "react";
 import FormCreateConsultation from "./components/FormCreateConsultation";
 import FormSelectSpecialist from "./components/FormSelectSpecialist";
 import ConfirmConsultation from "./components/ConfirmConsultation";
+import {useSelector} from "react-redux";
 
 function App() {
     const [showModalForm, setShowModalForm] = useState(false);
     const [showModalSpecialist, setShowModalSpecialist] = useState(false);
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
+    const userInfo = useSelector(state => state.consultationInfo.consultationInfo)
 
     const closeModalForm = (setCloseFunction) => {
         setCloseFunction(false)
@@ -51,8 +53,10 @@ function App() {
                          handleClose={() => closeModalForm(setShowModalSpecialist)}
                          show={showModalSpecialist}>
                     {{
-                        child1 :<FormSelectSpecialist aheadModalSpecialist={aheadModalSpecialist}/>,
-                        child2: <MyButton onClick={backModalSpecialist} className="mybtn-active">Назад</MyButton>
+                        child1 :<FormSelectSpecialist/>,
+                        child2: <MyButton onClick={backModalSpecialist} className="mybtn-active w-25">Назад</MyButton>,
+                        child3: <MyButton disabled={!(userInfo.start_time && userInfo.end_time)} onClick={aheadModalSpecialist}
+                                          className={`${!(userInfo.start_time && userInfo.end_time) ? 'mybtn w-25' : 'mybtn-active w-25'}`}>Далее</MyButton>
                     }}
                 </MyModal>
                 <MyModal title={"Подтвердить запись на консультацию"}
