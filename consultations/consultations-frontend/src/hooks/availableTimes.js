@@ -13,7 +13,7 @@ export const useAvailableTimes = () => {
             const headers = {
                 'Content-Type': 'application/json',
                 'accept': 'application/json',
-                'Authorization': 'Token 68d3a662bd11205d544e3cf9d6a0fa4927a119ee'
+                'Authorization': 'Token 10686067dce929fa077791ca410fc0f8783d9892'
             }
             try {
                 const response = await axios(

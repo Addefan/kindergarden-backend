@@ -2,7 +2,7 @@ import React from "react";
 import {Col, Container, Form, Row} from "react-bootstrap";
 import MyButton from "./UI/button/MyButton";
 
-const FormCreateConsultation = ({handleConfirm}) => {
+const FormCreateConsultation = ({aheadModalForm}) => {
     return (
         <div>
             <Container>
@@ -67,7 +67,7 @@ const FormCreateConsultation = ({handleConfirm}) => {
                                     <a href={""}> условиями на обработку персональных данных</a></p>
                             </Col>
                             <Col className="d-flex align-items-center justify-content-end">
-                                <MyButton type="button" className="w-75 float-end mybtn-active" onClick={() => handleConfirm()}>
+                                <MyButton type="button" className="w-75 float-end mybtn-active" onClick={() => aheadModalForm()}>
                                     Отправить
                                 </MyButton>
                             </Col>
