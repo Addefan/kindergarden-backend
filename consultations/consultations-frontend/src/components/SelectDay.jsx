@@ -4,7 +4,8 @@ import {weekDays} from "../utils/mappers";
 
 const SelectDay = ({available_times, activeDay, changeActiveDay}) => {
     return (
-        <div className="d-flex mb-3 justify-content-center">
+        <div className="d-flex mb-3 justify-content-center align-items-center">
+            <i className="bi bi-arrow-left-circle me-2" style={{fontSize: "25px"}}></i>
             {available_times.map((day, index) => {
                 {
                     const fullDate = new Date(day?.date)
@@ -15,8 +16,8 @@ const SelectDay = ({available_times, activeDay, changeActiveDay}) => {
                             {weekDays[fullDate.getDay()]} {fullDate.getDate()}</MyButton>
                     )
                 }
-
             })}
+            <i className="bi bi-arrow-right-circle ms-2" style={{fontSize: "25px"}}></i>
         </div>
     )
 }
