@@ -1,16 +1,22 @@
 import MyButton from "./components/UI/button/MyButton";
 import MyModal from "./components/UI/modal/MyModal";
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import FormCreateConsultation from "./components/FormCreateConsultation";
 import FormSelectSpecialist from "./components/FormSelectSpecialist";
 import ConfirmConsultation from "./components/ConfirmConsultation";
-import {useSelector} from "react-redux";
+import {useDispatch, useSelector} from "react-redux";
+import {fetchAvailableTimes} from "./store/consultationSlice";
 
 function App() {
     const [showModalForm, setShowModalForm] = useState(false);
     const [showModalSpecialist, setShowModalSpecialist] = useState(false);
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
+    const dispatch = useDispatch()
+
+    useEffect(() => {
+        dispatch(fetchAvailableTimes())
+    }, [dispatch])
 
     const closeModalForm = (setCloseFunction) => {
         setCloseFunction(false)

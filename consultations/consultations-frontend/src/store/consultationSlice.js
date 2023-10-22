@@ -1,5 +1,34 @@
-import {createSlice} from "@reduxjs/toolkit";
-import {forEach} from "react-bootstrap/ElementChildren";
+import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
+import {useAvailableTimes} from "../hooks/availableTimes";
+import axios from "axios";
+
+
+export const fetchAvailableTimes = createAsyncThunk(
+    'consultationInfo/fetchAvailableTimes',
+    async function(_, {rejectWithValue}){
+        const urlAvailableTimes = 'https://ds.ya.uenv.ru/api/v1/consultations/availableTimes'
+        const headers = {
+            'Content-Type': 'application/json',
+            'accept': 'application/json',
+            'Authorization': 'Token 10686067dce929fa077791ca410fc0f8783d9892'
+        }
+        try {
+            const response = await axios(
+                {
+                    method: 'get',
+                    url: urlAvailableTimes,
+                    headers
+                }
+            )
+            return response.data
+        }
+        catch (e) {
+            return rejectWithValue(e.message)
+        }
+    }
+)
+
+
 
 const consultationSlice = createSlice({
     name: 'consultationInfo',
@@ -13,7 +42,10 @@ const consultationSlice = createSlice({
             start_time: "",
             end_time: "",
             specialist: null
-        }
+        },
+        availableTimes: [],
+        loading: false,
+        error: false
     },
     reducers: {
         addConsultationInfo(state, action) {
@@ -31,6 +63,18 @@ const consultationSlice = createSlice({
                 }
             })
         }
+    },
+    extraReducers: {
+        [fetchAvailableTimes.pending]: (state, action) => {
+            state.loading = true
+        },
+        [fetchAvailableTimes.fulfilled]: (state, action) => {
+            state.availableTimes = action.payload
+            state.loading = false
+        },
+        [fetchAvailableTimes.rejected]: (state, action) => {
+            state.error = action.payload
+        },
     }
 })
 
