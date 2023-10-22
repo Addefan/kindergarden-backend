@@ -23,7 +23,7 @@ from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
@@ -40,7 +40,7 @@ from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFo
 from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin, SelectGroupMixin, \
     SelectChildMixin
-from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
+from testing_system.models import Test, Session, Answer, Question, InterpretationRanges
 from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test, IsSpecialistTestMixin
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
@@ -259,6 +259,9 @@ class TestExportJSONView(LoginRequiredMixin, IsNotParentTestMixin, DetailView):
     slug_field = "id"
     slug_url_kwarg = "id"
     serializer_class = TestExportImportSerializer
+
+    def get_queryset(self):
+        return self.model.objects.prefetch_related("questions", "questions__variants")
 
     def get(self, request, *args, **kwargs):
         serialized_obj = self.serializer_class(self.get_object())
