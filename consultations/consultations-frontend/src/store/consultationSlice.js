@@ -17,24 +17,22 @@ const consultationSlice = createSlice({
     },
     reducers: {
         addConsultationInfo(state, action) {
-            if (Array.isArray(action.payload)) {
-                action.payload.forEach((element) => {
-                    const {key, value} = element
-                    if (state.consultationInfo[key] === value && (key === 'start_time' || key === 'end_time')) {
-                        state.consultationInfo[key] = ""
-                    }
-                    else {
-                        state.consultationInfo[key] = value
-                    }
-                })
-            }
-            else {
-                const {key, value} = action.payload
-                state.consultationInfo[key] = value
-            }
+            const {key, value} = action.payload
+            state.consultationInfo[key] = value
+        },
+        addConsultationTime(state, action) {
+            action.payload.forEach((element) => {
+                const {key, value} = element
+                if (state.consultationInfo[key] === value) {
+                    state.consultationInfo[key] = ""
+                }
+                else {
+                    state.consultationInfo[key] = value
+                }
+            })
         }
     }
 })
 
-export const {addConsultationInfo} = consultationSlice.actions
+export const {addConsultationInfo, addConsultationTime} = consultationSlice.actions
 export default consultationSlice.reducer

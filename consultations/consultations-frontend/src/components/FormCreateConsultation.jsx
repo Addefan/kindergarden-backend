@@ -5,7 +5,7 @@ import {useDispatch, useSelector} from "react-redux";
 import {addConsultationInfo} from "../store/consultationSlice";
 
 const FormCreateConsultation = ({aheadModalForm}) => {
-    const userInfo = useSelector(state => state.consultationInfo.consultationInfo)
+    const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
     const dispatch = useDispatch()
 
     return (
@@ -20,7 +20,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     type="text"
                                     placeholder="Введите ФИО"
                                     autoFocus
-                                    value={userInfo.full_name}
+                                    value={consultationFullInfo.full_name}
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'full_name', value: e.target.value}))}
                                 />
                             </Form.Group>
@@ -34,7 +34,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                 <Form.Control
                                     type="text"
                                     placeholder="Введине номер"
-                                    value={userInfo.phone_number}
+                                    value={consultationFullInfo.phone_number}
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'phone_number', value: e.target.value}))}
                                 />
                             </Form.Group>
@@ -47,7 +47,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                 <Form.Control
                                     type="email"
                                     placeholder="Введите почту"
-                                    value={userInfo.email}
+                                    value={consultationFullInfo.email}
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'email', value: e.target.value}))}
                                 />
                             </Form.Group>
@@ -58,7 +58,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                 <Form.Control
                                     type="number"
                                     placeholder="Введите возраст ребенка"
-                                    value={userInfo.child_age}
+                                    value={consultationFullInfo.child_age}
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'child_age', value: e.target.value}))}
                                 />
                             </Form.Group>
@@ -71,7 +71,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                 <Form.Control as="textarea"
                                               placeholder="Введите причину обращения"
                                               rows={5}
-                                              value={userInfo.reason}
+                                              value={consultationFullInfo.reason}
                                               onChange={(e) => dispatch(addConsultationInfo({key: 'reason', value: e.target.value}))}
                                 />
                             </Form.Group>
