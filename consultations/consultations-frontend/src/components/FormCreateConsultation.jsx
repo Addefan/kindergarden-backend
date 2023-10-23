@@ -1,5 +1,5 @@
 import React from "react";
-import {Col, Container, Form, Row} from "react-bootstrap";
+import {Col, Container, Form, Row, Spinner} from "react-bootstrap";
 import MyButton from "./UI/button/MyButton";
 import {useDispatch, useSelector} from "react-redux";
 import {addConsultationInfo} from "../store/consultationSlice";
@@ -84,9 +84,21 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     <a href={""}> условиями на обработку персональных данных</a></p>
                             </Col>
                             <Col className="d-flex align-items-center justify-content-end">
-                                <MyButton disabled={isLoading} type="button" className={`${isLoading ? "mybtn" : "mybtn-active"} w-75 float-end`} onClick={() => aheadModalForm()}>
-                                    Отправить
-                                </MyButton>
+                                {isLoading ?
+                                    <MyButton type="button" className={`${isLoading ? "mybtn" : "mybtn-active"} w-75 float-end`} disabled>
+                                    <Spinner
+                                        as="span"
+                                        animation="grow"
+                                        size="sm"
+                                        role="status"
+                                        aria-hidden="true"
+                                    />
+                                    Загрузка...
+                                    </MyButton> :
+                                    <MyButton disabled={isLoading} type="button" className={`${isLoading ? "mybtn" : "mybtn-active"} w-75 float-end`} onClick={() => aheadModalForm()}>
+                                        Отправить
+                                    </MyButton>
+                                }
                             </Col>
                     </Row>
                 </Form>

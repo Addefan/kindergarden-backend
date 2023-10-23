@@ -3,7 +3,7 @@ import SelectDay from "./SelectDay";
 import SelectTime from "./SelectTime";
 
 const SpecialistInfo = ({specialist}) => {
-    const todayDayNumber = new Date().getDay()
+    const todayDayNumber = new Date().getDate()
     const [activeDay, setActiveDay] = useState(() => todayDayNumber === 6 || todayDayNumber === 0 ? 1 : todayDayNumber)
 
     const changeActiveDay = (activeDay) => {

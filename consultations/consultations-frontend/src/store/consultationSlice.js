@@ -1,5 +1,4 @@
 import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
-import {useAvailableTimes} from "../hooks/availableTimes";
 import axios from "axios";
 
 

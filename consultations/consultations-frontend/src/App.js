@@ -70,8 +70,8 @@ function App() {
                          show={showModalConfirmConsultation}>
                     {{
                         child1: <ConfirmConsultation info={consultationFullInfo}/>,
-                        child2: <MyButton onClick={backModalConfirmConsultation} className="mybtn-active">Назад</MyButton>,
-                        child3: <MyButton onClick={handleConfirmConsultation} className="mybtn-active">Подтвердить</MyButton>
+                        child2: <MyButton onClick={backModalConfirmConsultation} className="mybtn-active w-25">Назад</MyButton>,
+                        child3: <MyButton onClick={handleConfirmConsultation} className="mybtn-active w-25">Подтвердить</MyButton>
                     }}
                 </MyModal>
             </div>
