@@ -44,6 +44,7 @@ const consultationSlice = createSlice({
             specialist: null
         },
         availableTimes: [],
+        specialists: {},
         loading: false,
         error: false
     },
@@ -70,6 +71,11 @@ const consultationSlice = createSlice({
         },
         [fetchAvailableTimes.fulfilled]: (state, action) => {
             state.availableTimes = action.payload
+            console.log(action.payload)
+            action.payload.forEach((specialist) =>
+            {
+                state.specialists[specialist.id] = {first_name: specialist.first_name, last_name: specialist.last_name}
+            })
             state.loading = false
         },
         [fetchAvailableTimes.rejected]: (state, action) => {

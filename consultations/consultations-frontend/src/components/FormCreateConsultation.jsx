@@ -6,6 +6,7 @@ import {addConsultationInfo} from "../store/consultationSlice";
 
 const FormCreateConsultation = ({aheadModalForm}) => {
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
+    const isLoading = useSelector(state => state.consultationInfo.loading)
     const dispatch = useDispatch()
 
     return (
@@ -83,7 +84,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     <a href={""}> условиями на обработку персональных данных</a></p>
                             </Col>
                             <Col className="d-flex align-items-center justify-content-end">
-                                <MyButton type="button" className="w-75 float-end mybtn-active" onClick={() => aheadModalForm()}>
+                                <MyButton disabled={isLoading} type="button" className={`${isLoading ? "mybtn" : "mybtn-active"} w-75 float-end`} onClick={() => aheadModalForm()}>
                                     Отправить
                                 </MyButton>
                             </Col>
