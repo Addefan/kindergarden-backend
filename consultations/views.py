@@ -17,6 +17,7 @@ from staff.models import Specialist, Event
 
 class BaseAppointmentViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post"]
+    permission_classes = []
 
 
 class ConsultationViewSet(BaseAppointmentViewSet):
@@ -40,6 +41,7 @@ class PrimaryDiagnosticViewSet(BaseAppointmentViewSet):
 
 class SpecialistsAvailableTimeView(ListAPIView):
     serializer_class = SpecialistsAvailableTimeSerializer
+    permission_classes = []
 
     def get_serializer_context(self):
         holidays = Holiday.objects.filter(date__gte=datetime.now(pytz.utc)).all()
