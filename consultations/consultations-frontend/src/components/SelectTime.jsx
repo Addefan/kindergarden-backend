@@ -1,10 +1,9 @@
 import MyButton from "./UI/button/MyButton";
 import React from "react";
-import {weekDays} from "../utils/mappers";
 import {useDispatch, useSelector} from "react-redux";
 import {addConsultationInfo, addConsultationTime} from "../store/consultationSlice";
 
-const SelectTime = ({available_times, activeDay, specialistId}) => {
+const SelectTime = ({available_times, activeDate, specialistId}) => {
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
     const dispatch = useDispatch()
 
@@ -24,7 +23,7 @@ const SelectTime = ({available_times, activeDay, specialistId}) => {
                 const fullDate = new Date(day?.date)
                 return(
                     <>
-                        {fullDate.getDay() === activeDay ?
+                        {fullDate.getDate() === activeDate ?
                             <>
                                 {day.timeslots.map((time, index) => (
                                     <MyButton value={JSON.stringify(time)}

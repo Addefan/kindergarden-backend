@@ -3,11 +3,12 @@ import SelectDay from "./SelectDay";
 import SelectTime from "./SelectTime";
 
 const SpecialistInfo = ({specialist}) => {
-    const todayDayNumber = new Date().getDate()
-    const [activeDay, setActiveDay] = useState(() => todayDayNumber === 6 || todayDayNumber === 0 ? 1 : todayDayNumber)
+    const defaultDate = new Date().getDate() + 1
+    console.log(defaultDate)
+    const [activeDate, setActiveDate] = useState(defaultDate)
 
-    const changeActiveDay = (activeDay) => {
-        setActiveDay(activeDay)
+    const changeActiveDate = (activeDate) => {
+        setActiveDate(activeDate)
     }
     return (
         <>
@@ -17,9 +18,9 @@ const SpecialistInfo = ({specialist}) => {
                 <span>Стаж работы 10 лет</span>
             </div>
             <div className="d-flex flex-column" style={{width: "400px"}}>
-                <SelectDay available_times={specialist.available_times} activeDay={activeDay}
-                           changeActiveDay={changeActiveDay} spcecialistId={specialist.id}/>
-                <SelectTime available_times={specialist.available_times} activeDay={activeDay}
+                <SelectDay available_times={specialist.available_times} activeDate={activeDate}
+                           changeActiveDate={changeActiveDate} spcecialistId={specialist.id}/>
+                <SelectTime available_times={specialist.available_times} activeDate={activeDate}
                             specialistId={specialist.id}/>
             </div>
         </>
