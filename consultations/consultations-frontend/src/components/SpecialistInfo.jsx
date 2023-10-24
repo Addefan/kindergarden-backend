@@ -4,12 +4,18 @@ import SelectTime from "./SelectTime";
 
 const SpecialistInfo = ({specialist}) => {
     const defaultDate = new Date().getDate() + 1
-    console.log(defaultDate)
+    const [leftRange, setLeftRange] = useState(0)
     const [activeDate, setActiveDate] = useState(defaultDate)
 
     const changeActiveDate = (activeDate) => {
         setActiveDate(activeDate)
     }
+    const changeRange = (leftRange) => {
+        if (leftRange >= 0 && ((leftRange + 6) < specialist.available_times.length)){
+            setLeftRange(leftRange)
+        }
+    }
+
     return (
         <>
             <div className="d-flex flex-column justify-content-center">
@@ -19,7 +25,7 @@ const SpecialistInfo = ({specialist}) => {
             </div>
             <div className="d-flex flex-column" style={{width: "400px"}}>
                 <SelectDay available_times={specialist.available_times} activeDate={activeDate}
-                           changeActiveDate={changeActiveDate} spcecialistId={specialist.id}/>
+                           changeActiveDate={changeActiveDate} spcecialistId={specialist.id} leftRange={leftRange} changeRange={changeRange}/>
                 <SelectTime available_times={specialist.available_times} activeDate={activeDate}
                             specialistId={specialist.id}/>
             </div>
