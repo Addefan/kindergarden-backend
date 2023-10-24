@@ -15,11 +15,9 @@ from staff.models import Specialist
 class ConsultationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs.get("start_time") >= attrs.get("end_time"):
-            raise ValidationError(detail="'start_time' have to be less than 'end_time'")
+            raise ValidationError(detail="Время конца консультации должно быть больше времени начала")
         elif attrs.get("end_time") - attrs.get("start_time") != timedelta(minutes=CONSULTATION_DURATION_MINUTES):
-            raise ValidationError(detail=f"Timeslot duration have to be {CONSULTATION_DURATION_MINUTES} minutes")
-        elif attrs.get("start_time").date() != attrs.get("end_time").date():
-            raise ValidationError(detail="'start_time' and 'end_time' have to be inside of one calendar day")
+            raise ValidationError(detail=f"Длительность консультации должна быть {CONSULTATION_DURATION_MINUTES} минут")
 
         slots: list[DateTimeRange] = [DateTimeRange(
             start_datetime=attrs.get("start_time").astimezone(pytz.utc),
@@ -28,7 +26,7 @@ class ConsultationSerializer(serializers.ModelSerializer):
         slots_service = SlotsService(specialist=attrs.get("specialist"), slots=slots)
 
         if not slots_service.is_any_slot_free():
-            raise ValidationError(detail="You can't take given timeslot (already taken)")
+            raise ValidationError(detail="Заданное время уже занято")
 
         return attrs
 

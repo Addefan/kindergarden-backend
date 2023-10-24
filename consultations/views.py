@@ -4,6 +4,7 @@ import pytz
 from django.db.models import Prefetch
 from rest_framework import viewsets
 from rest_framework.generics import ListAPIView
+from rest_framework.permissions import AllowAny
 
 from consultations.enums import AppointmentType
 from consultations.models import Appointment
@@ -17,7 +18,7 @@ from staff.models import Specialist, Event
 
 class BaseAppointmentViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post"]
-    permission_classes = []
+    permission_classes = [AllowAny]
 
 
 class ConsultationViewSet(BaseAppointmentViewSet):
@@ -41,7 +42,7 @@ class PrimaryDiagnosticViewSet(BaseAppointmentViewSet):
 
 class SpecialistsAvailableTimeView(ListAPIView):
     serializer_class = SpecialistsAvailableTimeSerializer
-    permission_classes = []
+    permission_classes = [AllowAny]
 
     def get_serializer_context(self):
         holidays = Holiday.objects.filter(date__gte=datetime.now(pytz.utc)).all()
