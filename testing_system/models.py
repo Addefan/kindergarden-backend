@@ -20,7 +20,7 @@ class TestQuerySet(QuerySet):
     def get_test_with_full_info_by_id(self, test_id):
         return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants",
                                                                                   queryset=Variant.objects.order_by(
-                                                                                      "id").all()))
+                                                                                      "order").all()))
 
     def get_test_with_sessions(self, child_id):
         return self.prefetch_related(
@@ -57,6 +57,7 @@ class Question(models.Model):
     class Meta:
         verbose_name = "Вопрос"
         verbose_name_plural = "Вопросы"
+        ordering = ["order"]
 
 
 class Variant(models.Model):
@@ -74,6 +75,7 @@ class Variant(models.Model):
     class Meta:
         verbose_name = "Вариант ответа"
         verbose_name_plural = "Варианты ответов"
+        ordering = ["order"]
 
 
 class Session(models.Model):

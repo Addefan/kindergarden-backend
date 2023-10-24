@@ -1,5 +1,5 @@
 import re
-from typing import Iterable, Optional
+from typing import Iterable
 
 from django.conf import settings
 from django.db.models import Model, QuerySet
