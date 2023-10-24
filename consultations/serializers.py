@@ -8,8 +8,7 @@ from rest_framework.exceptions import ValidationError
 
 from consultations.enums import AppointmentType
 from consultations.models import Appointment
-from consultations.services import get_specialist_available_slots, remove_non_available_slots, get_slots_related_info, \
-    CONSULTATION_DURATION_MINUTES
+from consultations.services import SlotsService, CONSULTATION_DURATION_MINUTES
 from staff.models import Specialist
 
 
@@ -26,10 +25,9 @@ class ConsultationSerializer(serializers.ModelSerializer):
             start_datetime=attrs.get("start_time").astimezone(pytz.utc),
             end_datetime=attrs.get("end_time").astimezone(pytz.utc)
         )]
-        consultations, holidays, lessons, events = get_slots_related_info(attrs.get("specialist"))
-        remove_non_available_slots(slots, consultations, lessons, events, holidays)
+        slots_service = SlotsService(specialist=attrs.get("specialist"), slots=slots)
 
-        if not slots:
+        if not slots_service.is_any_slot_free():
             raise ValidationError(detail="You can't take given timeslot (already taken)")
 
         return attrs
@@ -72,7 +70,8 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
 
     @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
     def get_available_times(self, obj):
-        available_slots = get_specialist_available_slots(
+        slots_service = SlotsService(specialist=None)
+        available_slots = slots_service.get_specialist_available_slots(
             consultations=obj.consultations.all(),
             events=obj.events.all(),
             lessons=obj.lessons.all(),
