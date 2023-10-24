@@ -37,7 +37,7 @@ class PrimaryDiagnosticViewSet(BaseAppointmentViewSet):
     serializer_class = PrimaryDiagnosticSerializer
 
     def get_queryset(self):
-        return Appointment.objects.filter(type=AppointmentType.diagnostic).all()
+        return Appointment.objects.filter(type=AppointmentType.diagnostic)
 
 
 class SpecialistsAvailableTimeView(ListAPIView):

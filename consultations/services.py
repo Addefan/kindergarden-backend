@@ -68,16 +68,12 @@ class SlotsService:
             self._slots.remove(intersecting_slot)
 
     def _is_slot_intersecting_lunch(self, slot: DateTimeRange) -> bool:
-        if LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR \
-                or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR:
-            return True
-        return False
+        return LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR \
+                or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
 
     def _is_slot_intersecting_time_bounds(self, slot: DateTimeRange, left_bound: time, right_bound: time) -> bool:
-        if left_bound <= slot.start_datetime.time() < right_bound \
-                or left_bound < slot.end_datetime.time() <= right_bound:
-            return True
-        return False
+        return left_bound <= slot.start_datetime.time() < right_bound \
+            or left_bound < slot.end_datetime.time() <= right_bound
 
     def _get_slots_related_info(self, time_bound: datetime = datetime.now(pytz.utc)) \
             -> tuple[QuerySet[Appointment], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
