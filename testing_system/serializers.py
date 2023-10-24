@@ -40,7 +40,7 @@ class QuestionSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         updated_variants = []
         created_variants = []
-        fields = set()
+        fields = [field.name for field in Variant._meta.fields if field.name != 'id']
 
         variants_data = validated_data.pop('variants', [])
         variants_data_dict = dict((v.id, v) for v in instance.variants.all())
@@ -48,27 +48,20 @@ class QuestionSerializer(serializers.ModelSerializer):
 
         for variant_data in variants_data:
             variant_id = variant_data.pop('id', None)
-            has_updated_fields: bool = False
 
             if variants_data_dict.get(variant_id) is not None:
                 variant = variants_data_dict.pop(variant_id)
                 for key in variant_data.keys():
-                    if getattr(variant, key) == variant_data[key]:
-                        continue
-
-                    has_updated_fields = True
-                    fields.add(key)
                     setattr(variant, key, variant_data[key])
 
-                if has_updated_fields:
-                    updated_variants.append(variant)
+                updated_variants.append(variant)
             else:
                 created_variants.append(Variant(question=instance, **variant_data))
 
         if created_variants:
             Variant.objects.bulk_create(created_variants)
         if updated_variants:
-            Variant.objects.bulk_update(updated_variants, fields=list(fields))
+            Variant.objects.bulk_update(updated_variants, fields=fields)
 
         if len(variants_data_dict) > 0:
             for item in variants_data_dict.values():

@@ -1,3 +1,4 @@
+import itertools
 import json
 from functools import cache
 from urllib.parse import urlencode
@@ -23,7 +24,7 @@ from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
@@ -297,8 +298,10 @@ class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
 @login_required
 def download_test_answers(request, test_id):
     test = Test.objects.get(id=test_id)
-    sessions = test.sessions.order_by('started_at').select_related("child").prefetch_related(
-        'test', 'test__questions', 'test__questions__variants', 'answer_set', 'answer_set__answervariant_set',
+    sessions = test.sessions.order_by('started_at').select_related("child").\
+        prefetch_related(Prefetch('answer_set', queryset=Answer.objects.filter(test=test))).\
+        prefetch_related(
+        'test', 'test__questions', 'test__questions__variants', 'answer_set__answervariant_set',
         'answer_set__answervariant_set__variant__question').all()
 
     file_name = test.slug if test.slug else test_id
@@ -342,17 +345,11 @@ def download_test_answers(request, test_id):
         questions = session.test.questions.all()
         answers = session.answer_set.all()
 
+        answers_list = list(itertools.chain(*[answer.answervariant_set.all() for answer in answers]))
+
         for question in questions:
-            answer_texts = []
-            for answer in answers:
-                if answer.test_id != session.test_id:
-                    continue
-
-                user_answer_variants = answer.answervariant_set.all()
-                variant_texts = [answer_variant.variant_text for answer_variant in user_answer_variants
-                                 if answer_variant.variant.question == question]
-                answer_texts.extend(variant_texts)
-
+            answer_texts = [answer_variant.variant_text for answer_variant
+                            in answers_list if answer_variant.variant.question == question]
             answer_text = ';'.join(answer_texts)
 
             sheet.cell(row=row_num, column=7, value=question.name).alignment = Alignment(horizontal='left')
