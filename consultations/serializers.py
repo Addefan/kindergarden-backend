@@ -56,19 +56,19 @@ class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
 
 
 class DateTimeRangeSerializer(serializers.Serializer):
-    start = serializers.DateTimeField()
-    end = serializers.DateTimeField()
+    start = serializers.DateTimeField(read_only=True)
+    end = serializers.DateTimeField(read_only=True)
 
 
 class SlotsGroupedByDaySerializer(serializers.Serializer):
-    date = serializers.DateField()
-    timeslots = serializers.ListField(child=DateTimeRangeSerializer())
+    date = serializers.DateField(read_only=True)
+    timeslots = serializers.ListField(child=DateTimeRangeSerializer(), read_only=True)
 
 
 class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="user.first_name", read_only=True)
     last_name = serializers.CharField(source="user.last_name", read_only=True)
-    patronymic = serializers.CharField(source="user.patronymic")
+    patronymic = serializers.CharField(source="user.patronymic", read_only=True)
     available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
 
     @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
@@ -94,3 +94,4 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
             "overall_exp_years_count",
             "available_times",
         ]
+        extra_kwargs = {"position": {"required": False}}
