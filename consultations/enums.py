@@ -1,6 +1,6 @@
 from django.db import models
 
 
-class SignupType(models.TextChoices):
+class AppointmentType(models.TextChoices):
     consultation = "consultation", "Консультация"
     diagnostic = "diagnostic", "Первичная диагностика"
