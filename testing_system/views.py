@@ -1,3 +1,4 @@
+import itertools
 import json
 from functools import cache
 from urllib.parse import urlencode
@@ -23,12 +24,13 @@ from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from children.forms import ChildForm
 from children.models import Child
+from core.defaults.permissions import IsParent
 from core.utils.db_utils import ConcatWS
 from kindergarten.models import Group
 from staff.models import Specialist
@@ -39,7 +41,7 @@ from testing_system.forms import TestForm, SessionForm, AnswerForm, BaseAnswerFo
 from testing_system.mappings import months_generalization
 from testing_system.mixins import BaseFilterOrderingMixin, PaginationMixin, DynamicFieldsMixin, SelectGroupMixin, \
     SelectChildMixin
-from testing_system.models import Test, Session, Answer, Question, AnswerVariant, InterpretationRanges
+from testing_system.models import Test, Session, Answer, Question, InterpretationRanges
 from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test, IsSpecialistTestMixin
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
@@ -259,6 +261,9 @@ class TestExportJSONView(LoginRequiredMixin, IsNotParentTestMixin, DetailView):
     slug_url_kwarg = "id"
     serializer_class = TestExportImportSerializer
 
+    def get_queryset(self):
+        return self.model.objects.prefetch_related("questions", "questions__variants")
+
     def get(self, request, *args, **kwargs):
         serialized_obj = self.serializer_class(self.get_object())
         return download_json(serialized_obj.data)
@@ -292,10 +297,12 @@ class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
 @user_passes_test(lambda user: is_not_parent_test(user))
 @login_required
 def download_test_answers(request, test_id):
-    test = Test.objects.only("name").get(id=test_id)
-    sessions = test.sessions.order_by('started_at').select_related("child").prefetch_related(
-        'test', 'test__questions',
-    ).all()
+    test = Test.objects.get(id=test_id)
+    sessions = test.sessions.order_by('started_at').select_related("child").\
+        prefetch_related(Prefetch('answer_set', queryset=Answer.objects.filter(test=test))).\
+        prefetch_related(
+        'test', 'test__questions', 'test__questions__variants', 'answer_set__answervariant_set',
+        'answer_set__answervariant_set__variant__question').all()
 
     file_name = test.slug if test.slug else test_id
 
@@ -335,16 +342,14 @@ def download_test_answers(request, test_id):
         sheet.cell(row=row_num, column=5, value=session.interpretation_text)
         sheet.cell(row=row_num, column=6, value=session.ind_edu_program_text)
 
-        questions = session.test.questions.prefetch_related('variants')
-        answers = session.answer_set.filter(test=session.test)
+        questions = session.test.questions.all()
+        answers = session.answer_set.all()
+
+        answers_list = list(itertools.chain(*[answer.answervariant_set.all() for answer in answers]))
 
         for question in questions:
-            answer_texts = []
-            for answer in answers:
-                user_answer_variants = AnswerVariant.objects.filter(answer=answer, variant__question=question)
-                variant_texts = [variant.variant_text for variant in user_answer_variants]
-                answer_texts.extend(variant_texts)
-
+            answer_texts = [answer_variant.variant_text for answer_variant
+                            in answers_list if answer_variant.variant.question == question]
             answer_text = ';'.join(answer_texts)
 
             sheet.cell(row=row_num, column=7, value=question.name).alignment = Alignment(horizontal='left')
@@ -364,12 +369,12 @@ def download_test_answers(request, test_id):
     return response
 
 
-class QuestionViewSet(viewsets.ModelViewSet):
+class QuestionViewSet(viewsets.ModelViewSet, LoginRequiredMixin):
     serializer_class = QuestionSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [~IsParent]
 
     def get_queryset(self):
-        return Question.objects.filter(test_id=self.kwargs.get('test_id'))
+        return Question.objects.prefetch_related(Prefetch("variants")).filter(test_id=self.kwargs.get('test_id'))
 
     def create(self, request, *args, **kwargs):
         test_id = self.kwargs.get('test_id')
@@ -381,13 +386,15 @@ class QuestionViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
-def create_test_questions_view(request, test_id):
-    return render(request, 'testing_system/test_questions_create.html', context={'test_id': test_id})
+class CreateTestQuestionsView(LoginRequiredMixin, IsNotParentTestMixin, View):
+    def get(self, request, *args, **kwargs):
+        test_id = self.kwargs["test_id"]
+        return render(request, 'testing_system/test_questions_create.html', context={"test_id": test_id})
 
 
-class InterpretationRangesViewSet(viewsets.ModelViewSet):
+class InterpretationRangesViewSet(viewsets.ModelViewSet, LoginRequiredMixin):
     serializer_class = InterpretationRangesSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [~IsParent]
 
     def get_queryset(self):
         return InterpretationRanges.objects.filter(test_id=self.kwargs.get('test_id'))
@@ -465,8 +472,8 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
                 order_by("session__answer__answervariant__variant__question__order")
         elif self.action == "list":
             queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
-            interpretation_levels: QuerySet = InterpretationRanges.objects.select_related("test").\
-                filter(test__is_main=True).\
+            interpretation_levels: QuerySet = InterpretationRanges.objects.select_related("test"). \
+                filter(test__is_main=True). \
                 annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")],
                                       order_by=[F("score_to")])).values("level", "score_from", "score_to", "test__name")
 
@@ -478,7 +485,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
                     for interpretation_level in interpretation_levels:
                         if results["title"] == interpretation_level["test__name"] \
-                            and interpretation_level["score_from"] <= results["score"] \
+                                and interpretation_level["score_from"] <= results["score"] \
                                 <= interpretation_level["score_to"]:
                             results["level"] = interpretation_level["level"]
                             break
@@ -636,7 +643,7 @@ def download_ind_edu_program_text_docx(request, session_id):
     return download_text_docx(
         request,
         session_id,
-        "Адаптивная образовательная программа",
+        "Адаптированная образовательная программа",
         "ind_edu_program_text",
         "ind_edu_program_text"
     )
@@ -649,7 +656,7 @@ class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormVie
     form_class = SelectGroupForm
 
     def get_queryset(self):
-        return self.model.objects.prefetch_related("specialists").\
+        return self.model.objects.prefetch_related("specialists"). \
             filter(specialists=Specialist.objects.get(user=self.request.user))
 
     def post(self, request, *args, **kwargs):
@@ -666,7 +673,7 @@ class SelectChildView(IsSpecialistTestMixin, SelectChildMixin, ListView, FormVie
     form_class = SelectChildForm
 
     def get_queryset(self):
-        return self.model.objects.filter(group=self.request.GET.get("group")).\
+        return self.model.objects.filter(group=self.request.GET.get("group")). \
             annotate(full_name=ConcatWS("last_name", "first_name", "patronymic"))
 
     def post(self, request, *args, **kwargs):

@@ -38,8 +38,9 @@
    - `cd testing_system/testing-system-frontend` - перемещение в директорию
    - `npm install` - установка пакетов
    - `npm run build` - сборка файла со стилями 
-9. Запустить скрипт `manage.py` с параметром `collectstatic`
-10. Запустить скрипт `manage.py` с параметром `runserver`
+9. `python manage.py collectstatic` - собрать статику
+10. `python manage.py runserver` - запустить веб-сервер
+11. `pre-commit install` - установить pre-commit hooks
 
 Документация к API (пути):
 
