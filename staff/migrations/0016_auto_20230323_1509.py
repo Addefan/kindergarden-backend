@@ -4,24 +4,23 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0015_remove_specialist_employee_category'),
+        ("staff", "0015_remove_specialist_employee_category"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='specialist',
-            name='retraining_year',
+            model_name="specialist",
+            name="retraining_year",
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='completion_of_retraining',
-            field=models.DateField(blank=True, null=True, verbose_name='Дата окончания проф. переподготовки'),
+            model_name="specialist",
+            name="completion_of_retraining",
+            field=models.DateField(blank=True, null=True, verbose_name="Дата окончания проф. переподготовки"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='start_of_retraining',
-            field=models.DateField(blank=True, null=True, verbose_name='Дата начала проф. переподготовки'),
+            model_name="specialist",
+            name="start_of_retraining",
+            field=models.DateField(blank=True, null=True, verbose_name="Дата начала проф. переподготовки"),
         ),
     ]

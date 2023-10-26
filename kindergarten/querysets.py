@@ -29,7 +29,7 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
                 "visits_count": len(visits_count_per_day),
                 "missing_count": len(missing_count_per_day),
                 "menu": menu_per_day,
-                "events": events_per_day
+                "events": events_per_day,
             }
         )
         temp_date += timedelta(days=1)

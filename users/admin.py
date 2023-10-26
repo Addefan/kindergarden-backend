@@ -30,25 +30,27 @@ def generate_password(modeladmin, request, queryset: Iterable[BaseUser]):
         user.set_password(password)
         user.save()
         send_mail_password_changed.delay(user.email, password)
-        LogEntry.objects.log_action(user_id=request.user.id,
-                                    object_id=user.id,
-                                    content_type_id=ContentType.objects.get_for_model(user).id,
-                                    object_repr=f"Администратор {request.user.email} установил новый пароль пользователю {user.email}",
-                                    action_flag=CHANGE,
-                                    change_message='Изменено')
+        LogEntry.objects.log_action(
+            user_id=request.user.id,
+            object_id=user.id,
+            content_type_id=ContentType.objects.get_for_model(user).id,
+            object_repr=f"Администратор {request.user.email} установил новый пароль пользователю {user.email}",
+            action_flag=CHANGE,
+            change_message="Изменено",
+        )
 
 
 class ChildInline(admin.TabularInline):
     model = Child
     extra = 0
-    fields = ('first_name', 'last_name', 'patronymic')
+    fields = ("first_name", "last_name", "patronymic")
     show_change_link = True
 
 
 class ParentInline(admin.TabularInline):
     model = Parent
     extra = 0
-    fields = ('first_name', 'last_name', 'patronymic')
+    fields = ("first_name", "last_name", "patronymic")
     show_change_link = True
 
 
@@ -59,68 +61,69 @@ class RegistrationCodeAdmin(admin.ModelAdmin):
 
 class BaseUserResource(resources.ModelResource):
     def before_import_row(self, row, **kwargs):
-        value = str(row['password'])
-        row['password'] = make_password(value)
+        value = str(row["password"])
+        row["password"] = make_password(value)
 
     class Meta:
         model = BaseUser
-        fields = (
-            'password',
-            'email',
-            'first_name',
-            'last_name',
-            'is_email_confirmed',
-            'patronymic',
-            'role'
-        )
+        fields = ("password", "email", "first_name", "last_name", "is_email_confirmed", "patronymic", "role")
 
-        import_id_fields = (
-            'email',
-        )
+        import_id_fields = ("email",)
 
 
 @admin.register(BaseUser)
 class UserAdmin(UserAdmin, ImportExportModelAdmin):
     fieldsets = None
-    list_display_links = ('id', 'email', 'first_name', 'last_name')
+    list_display_links = ("id", "email", "first_name", "last_name")
     resource_class = BaseUserResource
-    list_display = ('id',
-                    'email',
-                    'last_name',
-                    'first_name',
-                    'patronymic',
-                    'authorized_at_least_ones',
-                    'display_user',
-                    'role')
-    search_fields = ('first_name', 'last_name', 'patronymic', 'email', 'role')
+    list_display = (
+        "id",
+        "email",
+        "last_name",
+        "first_name",
+        "patronymic",
+        "authorized_at_least_ones",
+        "display_user",
+        "role",
+    )
+    search_fields = ("first_name", "last_name", "patronymic", "email", "role")
     inlines = [ChildInline, ParentInline]
-    list_filter = ('role',)
+    list_filter = ("role",)
     actions = [generate_password]
 
     fieldsets = (
-        (None, {'fields': ('email', 'password')}),
-        ('Личная информация', {'fields': ('username', 'first_name', 'last_name', 'patronymic')}),
-        ('Разрешения', {'fields': ('is_email_confirmed', 'role')}),
+        (None, {"fields": ("email", "password")}),
+        ("Личная информация", {"fields": ("username", "first_name", "last_name", "patronymic")}),
+        ("Разрешения", {"fields": ("is_email_confirmed", "role")}),
     )
     add_fieldsets = (
-        (None, {
-            'classes': ('wide',),
-            'fields': ('email', 'password1', 'password2', 'is_email_confirmed', 'role'),
-        }),
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": ("email", "password1", "password2", "is_email_confirmed", "role"),
+            },
+        ),
     )
 
-    @admin.display(description='Входил ли пользователь в систему', boolean=True)
+    @admin.display(description="Входил ли пользователь в систему", boolean=True)
     def authorized_at_least_ones(self, obj: BaseUser):
         if obj.last_login is not None or user_token_exists(obj):
             return True
         return False
 
-    @admin.display(description='Пользователь')
+    @admin.display(description="Пользователь")
     def display_user(self, obj: BaseUser):
         if obj is None:
-            return '-'
-        return format_html('<a href="{}">{} {} {} {}</a>', get_model_change(obj), obj.last_name,
-                           obj.first_name, obj.patronymic if obj.patronymic else "-", obj.email)
+            return "-"
+        return format_html(
+            '<a href="{}">{} {} {} {}</a>',
+            get_model_change(obj),
+            obj.last_name,
+            obj.first_name,
+            obj.patronymic if obj.patronymic else "-",
+            obj.email,
+        )
 
     display_user.allow_tags = True
 

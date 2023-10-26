@@ -5,27 +5,31 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0022_alter_child_user'),
-        ('kindergarten', '0050_rename_menudish_dish'),
+        ("children", "0022_alter_child_user"),
+        ("kindergarten", "0050_rename_menudish_dish"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='lesson',
-            name='child_individual',
-            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='children.child', verbose_name='Ребенок'),
+            model_name="lesson",
+            name="child_individual",
+            field=models.ForeignKey(
+                null=True, on_delete=django.db.models.deletion.CASCADE, to="children.child", verbose_name="Ребенок"
+            ),
         ),
         migrations.AddField(
-            model_name='lesson',
-            name='group_individual',
-            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.group', verbose_name='Группа'),
+            model_name="lesson",
+            name="group_individual",
+            field=models.ForeignKey(
+                null=True, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.group", verbose_name="Группа"
+            ),
         ),
         migrations.AlterField(
-            model_name='lesson',
-            name='educational_area',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='lessons', to='kindergarten.educationalarea'),
+            model_name="lesson",
+            name="educational_area",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, related_name="lessons", to="kindergarten.educationalarea"
+            ),
         ),
-
     ]

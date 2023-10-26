@@ -13,7 +13,7 @@ class GroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Group
-        fields = '__all__'
+        fields = "__all__"
 
 
 class GroupSimpleSerializer(serializers.ModelSerializer):
@@ -21,7 +21,7 @@ class GroupSimpleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Group
-        fields = '__all__'
+        fields = "__all__"
 
 
 class GroupWithChildrenSerializer(serializers.ModelSerializer):
@@ -35,7 +35,7 @@ class GroupWithChildrenSerializer(serializers.ModelSerializer):
 class DashboardGroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
-        fields = '__all__'
+        fields = "__all__"
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -43,13 +43,13 @@ class CourseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Course
-        fields = '__all__'
+        fields = "__all__"
 
 
 class NotNestedCourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
-        fields = '__all__'
+        fields = "__all__"
 
 
 class DashboardTotalVisitAndTruancySerializer(serializers.Serializer):  # only used in DashboardSerializer
@@ -59,7 +59,6 @@ class DashboardTotalVisitAndTruancySerializer(serializers.Serializer):  # only u
 
 
 class DashboardSerializer(serializers.Serializer):  # only used for schema generation
-
     class DashboradTotalVisitsSerializer(serializers.Serializer):
         visits = DashboardTotalVisitAndTruancySerializer()
         truancies = DashboardTotalVisitAndTruancySerializer()

@@ -5,24 +5,28 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0034_auto_20220510_1630'),
+        ("kindergarten", "0034_auto_20220510_1630"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='individualvisit',
-            name='course',
+            model_name="individualvisit",
+            name="course",
         ),
         migrations.RemoveField(
-            model_name='individualvisit',
-            name='date',
+            model_name="individualvisit",
+            name="date",
         ),
         migrations.AddField(
-            model_name='individualvisit',
-            name='course_event',
-            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.courseevent', verbose_name='Курс'),
+            model_name="individualvisit",
+            name="course_event",
+            field=models.ForeignKey(
+                default=0,
+                on_delete=django.db.models.deletion.CASCADE,
+                to="kindergarten.courseevent",
+                verbose_name="Курс",
+            ),
             preserve_default=False,
         ),
     ]

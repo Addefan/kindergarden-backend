@@ -4,12 +4,10 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0005_auto_20230703_1730'),
-        ('testing_system', '0006_alter_test_options'),
-        ('testing_system', '0006_auto_20230705_1309'),
+        ("testing_system", "0005_auto_20230703_1730"),
+        ("testing_system", "0006_alter_test_options"),
+        ("testing_system", "0006_auto_20230705_1309"),
     ]
 
-    operations = [
-    ]
+    operations = []

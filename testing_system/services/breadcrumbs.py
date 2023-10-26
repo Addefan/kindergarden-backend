@@ -52,6 +52,7 @@ class AbstractBreadcrumbsFactory(ABC):
     BreadcrumbFactory creates `Breadcrumb` class instances.
     Derived classes should implement `generate_breadcrumbs()` method.
     """
+
     def __init__(self, context, path: str):
         self._context = context
         self.path = path
@@ -69,6 +70,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
     """
     Implementation of `AbstractBreadcrumbsFactory` abstract class.
     """
+
     root = "testing_system"
     translator = BREADCRUMBS_TRANSLATION
     dynamic_urls_rules = BREADCRUMBS_DYNAMIC_URLS_RULES
@@ -126,7 +128,7 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
         breadcrumbs: list[Breadcrumb] = []
         curr_url: str = ""
         excluded_set: set[str] = set()
-        
+
         for re_path in self.excluded:
             if re.match(re_path, self.path):
                 excluded_set = self.excluded[re_path]
@@ -147,10 +149,9 @@ class BaseBreadcrumbsFactory(AbstractBreadcrumbsFactory):
                 previous_options = self.get_model_meta_options(url_parts[i - 1])
                 model_verbose_name = getattr(previous_options, "verbose_name", "").lower()
                 breadcrumb = f"{breadcrumb} {model_verbose_name}"
-            breadcrumb = min(breadcrumb, breadcrumb[:self.breadcrumb_max_size] + "...", key=len)
+            breadcrumb = min(breadcrumb, breadcrumb[: self.breadcrumb_max_size] + "...", key=len)
 
             if url_part not in excluded_set:
                 breadcrumbs.append(Breadcrumb(url=curr_url, label=breadcrumb))
 
         return breadcrumbs
-

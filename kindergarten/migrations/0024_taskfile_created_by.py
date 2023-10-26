@@ -5,16 +5,17 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0011_alter_specialist_category_category'),
-        ('kindergarten', '0023_alter_grouptaskmark_commentary'),
+        ("staff", "0011_alter_specialist_category_category"),
+        ("kindergarten", "0023_alter_grouptaskmark_commentary"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='taskfile',
-            name='created_by',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='staff.specialist'),
+            model_name="taskfile",
+            name="created_by",
+            field=models.ForeignKey(
+                blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to="staff.specialist"
+            ),
         ),
     ]

@@ -30,26 +30,98 @@ from core.defaults.pagination import DefaultPagination
 from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
-from kindergarten.filters import VbmappThirdLevelFilterSet, VbmappSecondLevelFilterSet, VbmappFirstLevelFilterSet, \
-    VBMAPPFilterSet, GroupTaskFilterSet, GroupTaskMarkFilterSet, CourseEventFilterSet, CourseTaskFilterSet, \
-    CourseTaskMarkFilterSet, LessonCommentFilterSet
-from kindergarten.group_and_course_serializers import GroupSerializer, DashboardSerializer, \
-    DashboardGroupSerializer, CourseSerializer
-from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Group, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    Lesson, HomeWork, LessonComment, GroupAbsence, OrganizedEducationalActivity, EducationalArea, Menu, Dish
-from kindergarten.permissions import VbmappPermissions, CoursePermissions, GroupVisitPermissions, \
-    CourseVisitPermissions, GroupPermissions, GroupTaskPermissions, TaskFilePermissions, TaskMarkPermissions, \
-    CourseTaskPermissions, CourseTaskMarkPermissions, LessonPermissions, HomeWorkPermissions, \
-    LessonCommentPermissions, AbsencePermissions, MenuPermissions
-from kindergarten.serializers import VBMAPPSerializer, VBMAPPFirstLevelSerializer, VBMAPPSecondLevelSerializer, \
-    VBMAPPThirdLevelSerializer, IndividualVisitSerializer, GroupVisitSerializer, \
-    CountSerializer, GroupVisitListSerializer, TestDateSerializer, GroupTaskSerializer, GroupTaskMarkSerializer, \
-    TaskFileSerializer, CreateTaskSerializer, NotNestedCourseEventSerializer, CourseTaskCreateSerializer, \
-    CourseTaskSerializer, CourseTaskMarkSerializer, CreateIndividualVisitSerializer, \
-    CourseEventWithTaskSerializer, LessonSerializer, HomeWorkSerializer, LessonCommentCreateSerializer, \
-    LessonCommentViewSerializer, LessonCreateSerializer, HomeWorkCreateSerializer, GroupAbsenceSerializer, \
-    LessonUpdateSerializer, MenuSerializer, MenuCreatingSerializer, DishSerializer, ReportSerializer
+from kindergarten.filters import (
+    VbmappThirdLevelFilterSet,
+    VbmappSecondLevelFilterSet,
+    VbmappFirstLevelFilterSet,
+    VBMAPPFilterSet,
+    GroupTaskFilterSet,
+    GroupTaskMarkFilterSet,
+    CourseEventFilterSet,
+    CourseTaskFilterSet,
+    CourseTaskMarkFilterSet,
+    LessonCommentFilterSet,
+)
+from kindergarten.group_and_course_serializers import (
+    GroupSerializer,
+    DashboardSerializer,
+    DashboardGroupSerializer,
+    CourseSerializer,
+)
+from kindergarten.models import (
+    VBMAPP,
+    VbmappFirstLevel,
+    VbmappSecondLevel,
+    VbmappThirdLevel,
+    Group,
+    Course,
+    IndividualVisit,
+    GroupVisit,
+    GroupTask,
+    GroupTaskMark,
+    TaskFile,
+    CourseEvent,
+    CourseEventTask,
+    CourseEventTaskMark,
+    Lesson,
+    HomeWork,
+    LessonComment,
+    GroupAbsence,
+    OrganizedEducationalActivity,
+    EducationalArea,
+    Menu,
+    Dish,
+)
+from kindergarten.permissions import (
+    VbmappPermissions,
+    CoursePermissions,
+    GroupVisitPermissions,
+    CourseVisitPermissions,
+    GroupPermissions,
+    GroupTaskPermissions,
+    TaskFilePermissions,
+    TaskMarkPermissions,
+    CourseTaskPermissions,
+    CourseTaskMarkPermissions,
+    LessonPermissions,
+    HomeWorkPermissions,
+    LessonCommentPermissions,
+    AbsencePermissions,
+    MenuPermissions,
+)
+from kindergarten.serializers import (
+    VBMAPPSerializer,
+    VBMAPPFirstLevelSerializer,
+    VBMAPPSecondLevelSerializer,
+    VBMAPPThirdLevelSerializer,
+    IndividualVisitSerializer,
+    GroupVisitSerializer,
+    CountSerializer,
+    GroupVisitListSerializer,
+    TestDateSerializer,
+    GroupTaskSerializer,
+    GroupTaskMarkSerializer,
+    TaskFileSerializer,
+    CreateTaskSerializer,
+    NotNestedCourseEventSerializer,
+    CourseTaskCreateSerializer,
+    CourseTaskSerializer,
+    CourseTaskMarkSerializer,
+    CreateIndividualVisitSerializer,
+    CourseEventWithTaskSerializer,
+    LessonSerializer,
+    HomeWorkSerializer,
+    LessonCommentCreateSerializer,
+    LessonCommentViewSerializer,
+    LessonCreateSerializer,
+    HomeWorkCreateSerializer,
+    GroupAbsenceSerializer,
+    LessonUpdateSerializer,
+    MenuSerializer,
+    MenuCreatingSerializer,
+    DishSerializer,
+    ReportSerializer,
+)
 from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -66,10 +138,25 @@ class VBMappViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('id', 'child', 'child_age', 'test_date', 'tester', 'first_level', 'second_level', 'third_level',)
-    ordering_fields = ('id', 'child', 'child_age', 'test_date', 'tester',)
+    search_fields = (
+        "id",
+        "child",
+        "child_age",
+        "test_date",
+        "tester",
+        "first_level",
+        "second_level",
+        "third_level",
+    )
+    ordering_fields = (
+        "id",
+        "child",
+        "child_age",
+        "test_date",
+        "tester",
+    )
     filterset_class = VBMAPPFilterSet
-    ordering = ('id',)
+    ordering = ("id",)
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -77,21 +164,21 @@ class VBMappViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     @swagger_auto_schema(
-        operation_description='Get dates of VBMAPP tests for child with {child_id}',
+        operation_description="Get dates of VBMAPP tests for child with {child_id}",
         responses={
-            200: openapi.Response('Successful response', TestDateSerializer(many=True)),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful response", TestDateSerializer(many=True)),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+            401: openapi.Response("Invalid credentials response", ExceptionSerializer),
+        },
     )
     @action(
-        methods=['get'],
-        url_path=r'(?P<child_id>[^/.]+)/dates',
-        url_name='dates-for-child',
+        methods=["get"],
+        url_path=r"(?P<child_id>[^/.]+)/dates",
+        url_name="dates-for-child",
         detail=False,
     )
     def get_dates(self, request, child_id):
-        return Response(data=VBMAPP.objects.filter(child_id=child_id).values('test_date'))
+        return Response(data=VBMAPP.objects.filter(child_id=child_id).values("test_date"))
 
 
 class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
@@ -103,10 +190,13 @@ class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('id',)
-    ordering_fields = ('id', 'vbmapp')
+    search_fields = ("id",)
+    ordering_fields = ("id", "vbmapp")
     filterset_class = VbmappFirstLevelFilterSet
-    ordering = ('id', 'vbmapp',)
+    ordering = (
+        "id",
+        "vbmapp",
+    )
 
 
 class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
@@ -118,10 +208,13 @@ class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('id',)
-    ordering_fields = ('id', 'vbmapp')
+    search_fields = ("id",)
+    ordering_fields = ("id", "vbmapp")
     filterset_class = VbmappSecondLevelFilterSet
-    ordering = ('id', 'vbmapp',)
+    ordering = (
+        "id",
+        "vbmapp",
+    )
 
 
 class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
@@ -133,10 +226,13 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('id',)
-    ordering_fields = ('id', 'vbmapp')
+    search_fields = ("id",)
+    ordering_fields = ("id", "vbmapp")
     filterset_class = VbmappThirdLevelFilterSet
-    ordering = ('id', 'vbmapp',)
+    ordering = (
+        "id",
+        "vbmapp",
+    )
 
 
 class GroupViewSet(viewsets.ModelViewSet):
@@ -147,18 +243,23 @@ class GroupViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'name')
-    ordering_fields = ('id', 'name')
-    filterset_fields = ('id', 'name',)
-    ordering = ('id',)
+    search_fields = ("=id", "name")
+    ordering_fields = ("id", "name")
+    filterset_fields = (
+        "id",
+        "name",
+    )
+    ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == 'specialist':
+        if self.request.user.role == "specialist":
             return Group.objects.filter(specialists=self.request.user.specialist)
-        elif self.request.user.role in ['supervisor', 'superuser']:
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return Group.objects.all()
         else:
-            return Group.objects.none()  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
+            return (
+                Group.objects.none()
+            )  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
 
 
 class CousreViewSet(viewsets.ModelViewSet):
@@ -170,10 +271,17 @@ class CousreViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'title', 'specialist', 'attenders', 'start_date', 'finish_date',)
-    ordering_fields = ('id', 'title', 'specialist', 'start_date', 'finish_date')
-    filterset_fields = ('id', 'title', 'specialist', 'start_date', 'finish_date')
-    ordering = ('id',)
+    search_fields = (
+        "=id",
+        "title",
+        "specialist",
+        "attenders",
+        "start_date",
+        "finish_date",
+    )
+    ordering_fields = ("id", "title", "specialist", "start_date", "finish_date")
+    filterset_fields = ("id", "title", "specialist", "start_date", "finish_date")
+    ordering = ("id",)
 
 
 class IndividualVisitViewSet(viewsets.ModelViewSet):
@@ -184,27 +292,34 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'course_event', 'child', 'status')
-    ordering_fields = ('id', 'course_event', 'child', 'status',)
+    search_fields = ("=id", "course_event", "child", "status")
+    ordering_fields = (
+        "id",
+        "course_event",
+        "child",
+        "status",
+    )
     filterset_class = filters.IndividualVisitFilterSet
-    ordering = ('id',)
+    ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == 'specialist':
+        if self.request.user.role == "specialist":
             return IndividualVisit.objects.filter(
-                course_event__course__in=self.request.user.specialist.course_set.all())
-        elif self.request.user.role == 'parent':
+                course_event__course__in=self.request.user.specialist.course_set.all()
+            )
+        elif self.request.user.role == "parent":
             return IndividualVisit.objects.filter(child__in=self.request.user.parent.user.child_set.all())
-        elif self.request.user.role in ['supervisor', 'superuser']:
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return IndividualVisit.objects.all()
 
     def create(self, request, *args, **kwargs):
         self.serializer_class = CreateIndividualVisitSerializer
-        if request.data['status'] != '':
+        if request.data["status"] != "":
             return super(IndividualVisitViewSet, self).create(request, *args, **kwargs)
         else:
-            IndividualVisit.objects.filter(date=request.data['date'], child=request.data['child'],
-                                           course=request.data['course']).delete()
+            IndividualVisit.objects.filter(
+                date=request.data["date"], child=request.data["child"], course=request.data["course"]
+            ).delete()
             return Response({}, status=status.HTTP_200_OK)
 
     def update(self, request, *args, **kwargs):
@@ -216,37 +331,38 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
         return super(IndividualVisitViewSet, self).partial_update(request, *args, **kwargs)
 
     @swagger_auto_schema(
-        operation_description='Count visits',
+        operation_description="Count visits",
         responses={
-            200: openapi.Response('Successful authentication response', CountSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful authentication response", CountSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     @action(
-        methods=['get'],
+        methods=["get"],
         detail=False,
-        url_path='count',
-        url_name='count',
+        url_path="count",
+        url_name="count",
     )
     def count(self, request, **kwargs):
         count = self.filter_queryset(self.get_queryset()).count()
-        serializer = CountSerializer(data={
-            "total": count
-        })
+        serializer = CountSerializer(data={"total": count})
         serializer.is_valid(raise_exception=True)
         return Response(data=serializer.data)
 
 
-@method_decorator(name='create', decorator=swagger_auto_schema(
-    operation_description="Create group visit. You can update created visits by passing same child with the same date"
-))
-@method_decorator(name='update', decorator=swagger_auto_schema(
-    operation_description="Use POST with same child and date to update"
-))
-@method_decorator(name='partial_update', decorator=swagger_auto_schema(
-    operation_description="Use POST with same child and date to update"
-))
+@method_decorator(
+    name="create",
+    decorator=swagger_auto_schema(
+        operation_description="Create group visit. You can update created visits by passing same child with the same date"
+    ),
+)
+@method_decorator(
+    name="update", decorator=swagger_auto_schema(operation_description="Use POST with same child and date to update")
+)
+@method_decorator(
+    name="partial_update",
+    decorator=swagger_auto_schema(operation_description="Use POST with same child and date to update"),
+)
 class GroupVisitViewSet(viewsets.ModelViewSet):
     serializer_class = GroupVisitSerializer
 
@@ -255,92 +371,92 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'child', 'date', 'status')
-    ordering_fields = ('id', 'child', 'date',)
+    search_fields = ("=id", "child", "date", "status")
+    ordering_fields = (
+        "id",
+        "child",
+        "date",
+    )
     filterset_class = filters.GroupVisitFilterSet
-    ordering = ('id',)
+    ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == 'parent':
+        if self.request.user.role == "parent":
             return GroupVisit.objects.filter(child__in=self.request.user.child_set.all())
         else:
             return GroupVisit.objects
 
     def create(self, request, *args, **kwargs):
-        if request.data['status'] != '':
+        if request.data["status"] != "":
             return super(GroupVisitViewSet, self).create(request, *args, **kwargs)
         else:
-            GroupVisit.objects.filter(date=request.data['date'], child=request.data['child']).delete()
+            GroupVisit.objects.filter(date=request.data["date"], child=request.data["child"]).delete()
             return Response({}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
-        operation_description='Count visits',
+        operation_description="Count visits",
         responses={
-            200: openapi.Response('Successful response', GroupVisitListSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", GroupVisitListSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def list(self, request: Request, *args, **kwargs):
-        date_filters = dict((filter(lambda s: s[0].startswith('date'), request.query_params.items())))
+        date_filters = dict((filter(lambda s: s[0].startswith("date"), request.query_params.items())))
         holidays = Holiday.objects.filter(**date_filters)
         results = self.filter_queryset(self.get_queryset())
-        serializer = GroupVisitListSerializer({
-            "holidays": holidays,
-            "results": results,
-        })
+        serializer = GroupVisitListSerializer(
+            {
+                "holidays": holidays,
+                "results": results,
+            }
+        )
         # serializer.is_valid(raise_exception=True)
         return Response(data=serializer.data)
 
     @swagger_auto_schema(
-        operation_description='Count visits',
+        operation_description="Count visits",
         responses={
-            200: openapi.Response('Successful response', HolidaySerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful response", HolidaySerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     @action(
-        methods=['get'],
+        methods=["get"],
         detail=False,
-        url_path='holidays',
-        url_name='holidays',
+        url_path="holidays",
+        url_name="holidays",
         filterset_class=None,
     )
     def holidays(self, request: Request, *args, **kwargs):
         return Response(data=HolidaySerializer(Holiday.objects.all(), many=True).data)
 
     @swagger_auto_schema(
-        operation_description='Count visits',
+        operation_description="Count visits",
         responses={
-            200: openapi.Response('Successful response', CountSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", CountSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     @action(
-        methods=['get'],
+        methods=["get"],
         detail=False,
-        url_path='count',
-        url_name='count',
+        url_path="count",
+        url_name="count",
     )
     def count(self, request, **kwargs):
         count = self.filter_queryset(self.get_queryset()).count()
-        serializer = CountSerializer(data={
-            "total": count
-        })
+        serializer = CountSerializer(data={"total": count})
         serializer.is_valid(raise_exception=True)
         return Response(data=serializer.data)
 
 
 class DashboardView(views.APIView):
-
     @swagger_auto_schema(
-        operation_description='Dashboard analytics',
+        operation_description="Dashboard analytics",
         responses={
-            200: openapi.Response('Successful response', DashboardSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", DashboardSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     # TODO: Needs correct recalculation which is kinda hard becasue we only store truancies
     def get(self, request, format=None):
@@ -379,12 +495,14 @@ class DashboardView(views.APIView):
         total["visits"]["two_months_before"] = two_months_days - holidays_two_months - two_months_total
 
         for truancy in current:
-            truancies.append({
-                "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
-                "current": truancy["vcount"],
-                "prev": 0,
-                "two_months_before": 0
-            })
+            truancies.append(
+                {
+                    "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
+                    "current": truancy["vcount"],
+                    "prev": 0,
+                    "two_months_before": 0,
+                }
+            )
         for truancy in prev:
             found = False
             for tr in truancies:
@@ -392,12 +510,14 @@ class DashboardView(views.APIView):
                     found = True
                     tr["prev"] = truancy["vcount"]
             if not found:
-                truancies.append({
-                    "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
-                    "current": 0,
-                    "prev": truancy["vcount"],
-                    "two_months_before": 0
-                })
+                truancies.append(
+                    {
+                        "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
+                        "current": 0,
+                        "prev": truancy["vcount"],
+                        "two_months_before": 0,
+                    }
+                )
 
         for truancy in two_months:
             found = False
@@ -406,23 +526,25 @@ class DashboardView(views.APIView):
                     found = True
                     tr["two_months_before"] = truancy["vcount"]
             if not found:
-                truancies.append({
-                    "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
-                    "current": 0,
-                    "prev": 0,
-                    "two_months_before": truancy["vcount"]
-                })
+                truancies.append(
+                    {
+                        "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
+                        "current": 0,
+                        "prev": 0,
+                        "two_months_before": truancy["vcount"],
+                    }
+                )
 
         for truancy in truancies:
             visit = {
                 "group": truancy["group"],
                 "current": current_days - truancy["current"] - holidays_current,
                 "prev": prev_days - truancy["prev"] - holiday_prev,
-                "two_months_before": two_months_days - truancy["two_months_before"] - holidays_two_months
+                "two_months_before": two_months_days - truancy["two_months_before"] - holidays_two_months,
             }
             visits_list.append(visit)
 
-        return Response(data={"visits": visits_list, "truancies": truancies, 'total': total})
+        return Response(data={"visits": visits_list, "truancies": truancies, "total": total})
 
 
 class GroupTaskViewSet(viewsets.ModelViewSet):
@@ -433,10 +555,16 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'date',)
-    ordering_fields = ('id', 'date',)
+    search_fields = (
+        "=id",
+        "date",
+    )
+    ordering_fields = (
+        "id",
+        "date",
+    )
     filterset_class = GroupTaskFilterSet
-    ordering = ('id',)
+    ordering = ("id",)
 
     def create(self, request, *args, **kwargs):
         serializer = CreateTaskSerializer(data=request.data, context={"request": request})
@@ -454,32 +582,31 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def get_queryset(self):
-        if self.request.user.role == 'parent':
+        if self.request.user.role == "parent":
             return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all()).distinct()
 
-        if self.request.user.role == 'specialist':
+        if self.request.user.role == "specialist":
             return GroupTask.objects.filter(group__specialists=self.request.user.specialist)
 
-        if self.request.user.role == 'supervisor':
+        if self.request.user.role == "supervisor":
             return GroupTask.objects.all()
 
         else:
             raise PermissionDenied()
 
     @action(
-        methods=['POST'],
+        methods=["POST"],
         detail=True,
-        url_path='setMark',
-        url_name='set-mark',
+        url_path="setMark",
+        url_name="set-mark",
         serializer_class=GroupTaskMarkSerializer,
-
     )
     def set_mark(self, request, pk=None):
         try:
             group_task = GroupTask.objects.get(pk=pk)
         except ObjectDoesNotExist:
             raise Http404()
-        serializer = self.get_serializer(data=request.data, context={"request": request, 'task': group_task})
+        serializer = self.get_serializer(data=request.data, context={"request": request, "task": group_task})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(data=serializer.data, status=status.HTTP_201_CREATED)
@@ -495,7 +622,7 @@ class TaskFileViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    ordering = ('id',)
+    ordering = ("id",)
 
 
 class GroupTaskMarkViewSet(viewsets.ModelViewSet):
@@ -509,28 +636,25 @@ class GroupTaskMarkViewSet(viewsets.ModelViewSet):
 
 
 class CourseTimetableEventsViewSet(views.APIView):
-
     @swagger_auto_schema(
         manual_parameters=[
-            Parameter(name='start_date', type='string', in_='query', description="Дата начала", pattern='yyyy-mm-dd'),
-            Parameter(name='finish_date', type='string', in_='query', description="Дата конца", pattern='yyyy-mm-dd')
+            Parameter(name="start_date", type="string", in_="query", description="Дата начала", pattern="yyyy-mm-dd"),
+            Parameter(name="finish_date", type="string", in_="query", description="Дата конца", pattern="yyyy-mm-dd"),
         ],
         responses={
-            200: openapi.Response('Successful logout response', NotNestedCourseEventSerializer(many=True)),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful logout response", NotNestedCourseEventSerializer(many=True)),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def get(self, request, course_id):
-
-        date_format = '%Y-%m-%d'
-        if start_date := request.GET.get('start_date'):
+        date_format = "%Y-%m-%d"
+        if start_date := request.GET.get("start_date"):
             try:
                 start_date = datetime.strptime(start_date, date_format).date()
             except Exception as e:
                 raise DateParseException(f"{start_date} didn't match {date_format} format")
 
-        if finish_date := request.GET.get('finish_date'):
+        if finish_date := request.GET.get("finish_date"):
             try:
                 finish_date = datetime.strptime(finish_date, date_format).date()
             except Exception as e:
@@ -539,7 +663,7 @@ class CourseTimetableEventsViewSet(views.APIView):
         try:
             course = Course.objects.get(id=course_id)
         except Course.DoesNotExist:
-            return Response(status=404, data={'message': 'Page not found'})
+            return Response(status=404, data={"message": "Page not found"})
 
         if not start_date:
             start_date = course.start_date
@@ -561,31 +685,35 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    ordering = ('start', 'end', 'course',)
+    ordering = (
+        "start",
+        "end",
+        "course",
+    )
     filterset_class = CourseEventFilterSet
 
     def get_queryset(self):
-        if self.request.GET.get('individual') == 'true':
-            query = CourseEvent.objects.annotate(attenders_count=Count('course__attenders')).filter(attenders_count=1)
+        if self.request.GET.get("individual") == "true":
+            query = CourseEvent.objects.annotate(attenders_count=Count("course__attenders")).filter(attenders_count=1)
         else:
             query = CourseEvent.objects
-        if self.request.user.role == 'specialist':
+        if self.request.user.role == "specialist":
             return query.filter(course__specialist=self.request.user.specialist)
-        elif self.request.user.role in ['supervisor', 'superuser']:
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return query
-        elif self.request.user.role == 'parent':
+        elif self.request.user.role == "parent":
             return query.filter(course__attenders__in=self.request.user.child_set.all())
         else:
             return CourseEvent.objects.none()
 
     @swagger_auto_schema(
         manual_parameters=[
-            Parameter(name='individual', type='boolean', in_='query', description="Show individual events only"),
+            Parameter(name="individual", type="boolean", in_="query", description="Show individual events only"),
         ],
         responses={
-            200: openapi.Response('Successful logout response', NotNestedCourseEventSerializer(many=True)),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful logout response", NotNestedCourseEventSerializer(many=True)),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -606,10 +734,16 @@ class CourseTaskViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'date',)
-    ordering_fields = ('id', 'date',)
+    search_fields = (
+        "=id",
+        "date",
+    )
+    ordering_fields = (
+        "id",
+        "date",
+    )
     filterset_class = CourseTaskFilterSet
-    ordering = ('id',)
+    ordering = ("id",)
 
     def create(self, request, *args, **kwargs):
         serializer = CourseTaskCreateSerializer(data=request.data, context={"request": request})
@@ -627,33 +761,33 @@ class CourseTaskViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def get_queryset(self):
-        if self.request.user.role == 'parent':
+        if self.request.user.role == "parent":
             return CourseEventTask.objects.filter(
-                course_event__course__attenders__in=self.request.user.child_set.all()).distinct()
+                course_event__course__attenders__in=self.request.user.child_set.all()
+            ).distinct()
 
-        if self.request.user.role == 'specialist':
+        if self.request.user.role == "specialist":
             return CourseEventTask.objects.filter(course_event__course__specialist=self.request.user.specialist)
 
-        if self.request.user.role == 'supervisor':
+        if self.request.user.role == "supervisor":
             return CourseEventTask.objects.all()
 
         else:
             raise PermissionDenied()
 
     @action(
-        methods=['POST'],
+        methods=["POST"],
         detail=True,
-        url_path='setMark',
-        url_name='set-mark',
+        url_path="setMark",
+        url_name="set-mark",
         serializer_class=CourseTaskMarkSerializer,
-
     )
     def set_mark(self, request, pk=None):
         try:
             course_task = CourseEventTask.objects.get(pk=pk)
         except ObjectDoesNotExist:
             raise Http404()
-        serializer = self.get_serializer(data=request.data, context={"request": request, 'task': course_task})
+        serializer = self.get_serializer(data=request.data, context={"request": request, "task": course_task})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(data=serializer.data, status=status.HTTP_201_CREATED)
@@ -682,32 +816,32 @@ class LessonViewSet(viewsets.ModelViewSet):
         if self.action == "list" or self.action == "retrieve":
             self.queryset = self.queryset.prefetch_related("comments")
 
-        if self.request.user.role == 'specialist':
+        if self.request.user.role == "specialist":
             specialist = Specialist.objects.filter(user_id=self.request.user.id).first()
             return self.queryset.filter(specialist__id=specialist.id)
 
-        elif self.request.user.role == 'parent':
+        elif self.request.user.role == "parent":
             children = Child.objects.filter(user__id=self.request.user.id).all()
             group_ids = [child.group_id for child in children]
             return self.queryset.filter(Q(child__id__in=children) | Q(group__id__in=group_ids)).all()
 
-        elif self.request.user.role in ['supervisor', 'superuser']:
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return self.queryset.all()
 
     def get_serializer_class(self):
-        if self.action == 'update':
+        if self.action == "update":
             return LessonUpdateSerializer
         elif self.action == "list" or self.action == "retrieve":
             return LessonSerializer
         return LessonCreateSerializer
 
     @swagger_auto_schema(
-        operation_description='Get all educational activities for lesson',
+        operation_description="Get all educational activities for lesson",
         responses={
-            200: openapi.Response('Successful response', OrganizedEducationalActivitySerializer(many=True)),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful response", OrganizedEducationalActivitySerializer(many=True)),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+            401: openapi.Response("Invalid credentials response", ExceptionSerializer),
+        },
     )
     def get_educational_activities(self, request, pk):
         queryset = OrganizedEducationalActivity.objects.filter(lesson_id=pk)
@@ -715,29 +849,29 @@ class LessonViewSet(viewsets.ModelViewSet):
         return Response(data=serializer.data)
 
     @swagger_auto_schema(
-        operation_description='Create educational activities for lesson',
+        operation_description="Create educational activities for lesson",
         responses={
-            200: openapi.Response('Successful response', OrganizedEducationalActivitySerializer(many=True)),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful response", OrganizedEducationalActivitySerializer(many=True)),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+            401: openapi.Response("Invalid credentials response", ExceptionSerializer),
+        },
     )
     def post_educational_activities(self, request, pk):
         data = request.data
         for obj in data:
-            obj['lesson'] = pk
+            obj["lesson"] = pk
         serializer = OrganizedEducationalActivitySerializer(data=data, many=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(data=serializer.data)
 
     @swagger_auto_schema(
-        operation_description='Delete educational activity for lesson',
+        operation_description="Delete educational activity for lesson",
         responses={
-            200: openapi.Response('Successful response'),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful response"),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+            401: openapi.Response("Invalid credentials response", ExceptionSerializer),
+        },
     )
     def delete_educational_activities(self, request, pk, educational_activity_id):
         OrganizedEducationalActivity.objects.filter(id=educational_activity_id, lesson_id=pk).delete()
@@ -764,20 +898,23 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
     serializer_class = LessonCommentCreateSerializer
 
     authentication_classes = (TokenAuthentication,)
-    permission_classes = (IsAuthenticated, LessonCommentPermissions,)
+    permission_classes = (
+        IsAuthenticated,
+        LessonCommentPermissions,
+    )
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('id',)
-    ordering_fields = ('id', 'creator', 'lesson')
+    search_fields = ("id",)
+    ordering_fields = ("id", "creator", "lesson")
     filterset_class = LessonCommentFilterSet
-    ordering = ('id', 'creator', 'lesson')
+    ordering = ("id", "creator", "lesson")
 
     def get_queryset(self):
-        if self.request.user.role in ['specialist', 'superuser']:
+        if self.request.user.role in ["specialist", "superuser"]:
             return LessonComment.objects
 
-        elif self.request.user.role == 'parent':
+        elif self.request.user.role == "parent":
             return LessonComment.objects.filter(is_internal=False).all()
 
     def list(self, request, *args, **kwargs):
@@ -803,18 +940,25 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
 class GroupAbsenceViewSet(viewsets.ModelViewSet):
     serializer_class = GroupAbsenceSerializer
 
-    permission_classes = (IsAuthenticated, AbsencePermissions,)
+    permission_classes = (
+        IsAuthenticated,
+        AbsencePermissions,
+    )
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'child', 'date', 'reasons')
-    ordering_fields = ('id', 'child', 'date',)
+    search_fields = ("=id", "child", "date", "reasons")
+    ordering_fields = (
+        "id",
+        "child",
+        "date",
+    )
     filterset_class = filters.GroupAbsenceFilterSet
-    ordering = ('id',)
+    ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == 'parent':
+        if self.request.user.role == "parent":
             return GroupAbsence.objects.filter(child__in=self.request.user.child_set.all())
         else:
             return GroupAbsence.objects
@@ -826,12 +970,12 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
         if page is not None:
             serializer = self.get_serializer(page, many=True)
             for object in serializer.data:
-                object['reasons'] = object['reasons'].split(',')
+                object["reasons"] = object["reasons"].split(",")
             return self.get_paginated_response(serializer.data)
 
         serializer = self.get_serializer(queryset, many=True)
         for object in serializer.data.results:
-            object.reasons = object.reasons.split(',')
+            object.reasons = object.reasons.split(",")
             print(serializer.data)
         return Response(serializer.data)
 
@@ -839,11 +983,11 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         for object in serializer.data:
-            object.reasons = object.reasons.split(',')
+            object.reasons = object.reasons.split(",")
         return Response(serializer.data)
 
     def create(self, request, *args, **kwargs):
-        instance = GroupAbsence.objects.filter(child=request.data['child'], date=request.data['date']).first()
+        instance = GroupAbsence.objects.filter(child=request.data["child"], date=request.data["date"]).first()
         if instance:
             serializer = self.get_serializer(instance, data=request.data)
             serializer.is_valid(raise_exception=True)
@@ -894,26 +1038,37 @@ class ReportView(generics.ListAPIView):
         return get_queryset_for_report(start_date, end_date)
 
     @swagger_auto_schema(
-        operation_description='Report per days for specialist',
-        manual_parameters=[openapi.Parameter("start_date", openapi.IN_QUERY,
-                                             description="Дата начала отчета в формате YYYY-MM-DD",
-                                             type=openapi.TYPE_STRING),
-                           openapi.Parameter("end_date", openapi.IN_QUERY,
-                                             description="Дата окончания отчета в формате YYYY-MM-DD",
-                                             type=openapi.TYPE_STRING)],
+        operation_description="Report per days for specialist",
+        manual_parameters=[
+            openapi.Parameter(
+                "start_date",
+                openapi.IN_QUERY,
+                description="Дата начала отчета в формате YYYY-MM-DD",
+                type=openapi.TYPE_STRING,
+            ),
+            openapi.Parameter(
+                "end_date",
+                openapi.IN_QUERY,
+                description="Дата окончания отчета в формате YYYY-MM-DD",
+                type=openapi.TYPE_STRING,
+            ),
+        ],
         responses={
-            200: openapi.Response('Successful response', ReportSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response'),
-            403: openapi.Response('Access denied, not specialist'),
-        }
+            200: openapi.Response("Successful response", ReportSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+            401: openapi.Response("Invalid credentials response"),
+            403: openapi.Response("Access denied, not specialist"),
+        },
     )
     def get(self, request, *args, **kwargs):
         queryset = self.get_queryset()
         if len(queryset) == 0:
-            return Response(ExceptionSerializer(
-                {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}).data,
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                ExceptionSerializer(
+                    {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}
+                ).data,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         return Response(self.get_serializer(queryset, many=True).data, status=status.HTTP_200_OK)
 
 
@@ -925,26 +1080,37 @@ class ReportDownloadXLSXView(views.APIView):
         return get_queryset_for_report(start_date, end_date)
 
     @swagger_auto_schema(
-        operation_description='Download report per day in .xlsx',
-        manual_parameters=[openapi.Parameter("start_date", openapi.IN_QUERY,
-                                             description="Дата начала отчета в формате YYYY-MM-DD",
-                                             type=openapi.TYPE_STRING),
-                           openapi.Parameter("end_date", openapi.IN_QUERY,
-                                             description="Дата окончания отчета в формате YYYY-MM-DD",
-                                             type=openapi.TYPE_STRING)],
+        operation_description="Download report per day in .xlsx",
+        manual_parameters=[
+            openapi.Parameter(
+                "start_date",
+                openapi.IN_QUERY,
+                description="Дата начала отчета в формате YYYY-MM-DD",
+                type=openapi.TYPE_STRING,
+            ),
+            openapi.Parameter(
+                "end_date",
+                openapi.IN_QUERY,
+                description="Дата окончания отчета в формате YYYY-MM-DD",
+                type=openapi.TYPE_STRING,
+            ),
+        ],
         responses={
-            200: openapi.Response('Successful response'),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response'),
-            403: openapi.Response('Access denied, not specialist'),
-        }
+            200: openapi.Response("Successful response"),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+            401: openapi.Response("Invalid credentials response"),
+            403: openapi.Response("Access denied, not specialist"),
+        },
     )
     def get(self, request, *args, **kwargs):
         queryset = self.get_queryset()
         if len(queryset) == 0:
-            return Response(ExceptionSerializer(
-                {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}).data,
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                ExceptionSerializer(
+                    {"message": {"detail": "Параметры start_date и end_date не верны или не были предоставлены"}}
+                ).data,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         start_date, end_date = request.GET.get("start_date", ""), request.GET.get("end_date", "")
         response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -952,8 +1118,13 @@ class ReportDownloadXLSXView(views.APIView):
 
         workbook = Workbook()
         sheet = workbook.active
-        headers = ["Дата", "Присутствующие", "Отсутствующие по болезни и другим причинам", "Меню на определенную дату",
-                   "Запланированные мероприятия"]
+        headers = [
+            "Дата",
+            "Присутствующие",
+            "Отсутствующие по болезни и другим причинам",
+            "Меню на определенную дату",
+            "Запланированные мероприятия",
+        ]
         for col_num, header in enumerate(headers, 1):
             cell = sheet.cell(row=1, column=col_num, value=header)
             cell.alignment = Alignment(horizontal="center")
@@ -988,4 +1159,3 @@ class ReportDownloadXLSXView(views.APIView):
         workbook.save(response)
 
         return response
-

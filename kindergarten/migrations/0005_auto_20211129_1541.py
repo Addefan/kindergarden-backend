@@ -5,40 +5,39 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0004_alter_group_graduated_at'),
+        ("kindergarten", "0004_alter_group_graduated_at"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='vbmapp',
-            name='first_level',
+            model_name="vbmapp",
+            name="first_level",
         ),
         migrations.RemoveField(
-            model_name='vbmapp',
-            name='second_level',
+            model_name="vbmapp",
+            name="second_level",
         ),
         migrations.RemoveField(
-            model_name='vbmapp',
-            name='third_level',
+            model_name="vbmapp",
+            name="third_level",
         ),
         migrations.AddField(
-            model_name='vbmappfirstlevel',
-            name='vbmapp',
-            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappfirstlevel",
+            name="vbmapp",
+            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='vbmappsecondlevel',
-            name='vbmapp',
-            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappsecondlevel",
+            name="vbmapp",
+            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='vbmappthirdlevel',
-            name='vbmapp',
-            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappthirdlevel",
+            name="vbmapp",
+            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"),
             preserve_default=False,
         ),
     ]

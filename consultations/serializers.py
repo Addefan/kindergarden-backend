@@ -19,10 +19,12 @@ class ConsultationSerializer(serializers.ModelSerializer):
         elif attrs.get("end_time") - attrs.get("start_time") != timedelta(minutes=CONSULTATION_DURATION_MINUTES):
             raise ValidationError(detail=f"Длительность консультации должна быть {CONSULTATION_DURATION_MINUTES} минут")
 
-        slots: list[DateTimeRange] = [DateTimeRange(
-            start_datetime=attrs.get("start_time").astimezone(pytz.utc),
-            end_datetime=attrs.get("end_time").astimezone(pytz.utc)
-        )]
+        slots: list[DateTimeRange] = [
+            DateTimeRange(
+                start_datetime=attrs.get("start_time").astimezone(pytz.utc),
+                end_datetime=attrs.get("end_time").astimezone(pytz.utc),
+            )
+        ]
         slots_service = SlotsService(specialist=attrs.get("specialist"), slots=slots)
 
         if not slots_service.is_any_slot_free():
@@ -47,7 +49,11 @@ class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Appointment
-        exclude = ("type", "start_time", "end_time",)
+        exclude = (
+            "type",
+            "start_time",
+            "end_time",
+        )
 
 
 class DateTimeRangeSerializer(serializers.Serializer):
@@ -73,12 +79,19 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
             consultations=obj.consultations.all(),
             events=obj.events.all(),
             lessons=obj.lessons.all(),
-            holidays=self.context.get("holidays")
+            holidays=self.context.get("holidays"),
         )
 
         return SlotsGroupedByDaySerializer(data=available_slots, many=True).initial_data
 
     class Meta:
         model = Specialist
-        fields = ["id", "first_name", "last_name", "patronymic", "position", "overall_exp_years_count",
-                  "available_times"]
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "patronymic",
+            "position",
+            "overall_exp_years_count",
+            "available_times",
+        ]

@@ -7,6 +7,7 @@ from django.db import models
 from django.db.models import QuerySet
 
 from users.enums import BaseUserRole
+
 # Create your models here.
 from users.utils import get_tomorrow
 
@@ -17,10 +18,7 @@ class UserManager(BaseUserManager):
             raise ValueError("Поле email должно быть не пустым")
         if not password:
             raise ValueError("Поле password должно быть не пустым")
-        user = self.model(
-            email=self.normalize_email(email),
-            **extra_fields
-        )
+        user = self.model(email=self.normalize_email(email), **extra_fields)
         user.set_password(password)
         user.is_email_confirmed = False  # is_active property will be responding with True
         user.save(using=self._db)
@@ -32,11 +30,9 @@ class UserManager(BaseUserManager):
         if not password:
             raise ValueError("Поле password должно быть не пустым")
 
-        user = self.model(
-            email=self.normalize_email(email)
-        )
+        user = self.model(email=self.normalize_email(email))
         user.set_password(password)
-        user.role = 'superuser'
+        user.role = "superuser"
         user.is_email_confirmed = True  # is_active property will be responding with True
         user.save(using=self._db)
         return user
@@ -52,7 +48,7 @@ class BaseUser(AbstractUser):
     role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль")
     objects = UserManager()
 
-    USERNAME_FIELD = 'email'
+    USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
     @property
@@ -97,7 +93,7 @@ class RegistrationCode(models.Model):
 
 
 class AccountConfirm(models.Model):
-    user = models.ForeignKey('BaseUser', on_delete=models.CASCADE, verbose_name="Пользователь")
+    user = models.ForeignKey("BaseUser", on_delete=models.CASCADE, verbose_name="Пользователь")
     expires = models.DateTimeField(default=get_tomorrow, verbose_name="Истекает")
     confirm_code = models.CharField(default=uuid4, max_length=50, verbose_name="Код подтверждения")
 

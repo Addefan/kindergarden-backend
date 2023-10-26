@@ -5,25 +5,24 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0005_auto_20211129_1541'),
+        ("kindergarten", "0005_auto_20211129_1541"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='vbmappfirstlevel',
-            name='vbmapp',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappfirstlevel",
+            name="vbmapp",
+            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"),
         ),
         migrations.AlterField(
-            model_name='vbmappsecondlevel',
-            name='vbmapp',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappsecondlevel",
+            name="vbmapp",
+            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"),
         ),
         migrations.AlterField(
-            model_name='vbmappthirdlevel',
-            name='vbmapp',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappthirdlevel",
+            name="vbmapp",
+            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"),
         ),
     ]

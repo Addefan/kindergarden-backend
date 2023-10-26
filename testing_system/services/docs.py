@@ -18,9 +18,9 @@ def download_json(data):
     json_string = json.dumps(data)
     with NamedTemporaryFile(suffix=".json", delete=False) as tmp:
         file_path = tmp.name
-        with open(file_path, 'w') as json_file:
+        with open(file_path, "w") as json_file:
             json_file.write(json_string)
-    response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+    response = FileResponse(open(file_path, "rb"), as_attachment=True)
     return response
 
 
@@ -37,16 +37,29 @@ def import_json(data, user):
             if question_data["type"] > 1:
                 continue
             question_type = "select" if question_data["type"] == 0 else "multiselect"
-            questions.append(Question(test=test, type=question_type, name=question_data["name"],
-                                      order=question_order, is_required=question_data.get("is_required", True)))
+            questions.append(
+                Question(
+                    test=test,
+                    type=question_type,
+                    name=question_data["name"],
+                    order=question_order,
+                    is_required=question_data.get("is_required", True),
+                )
+            )
             question_order += 1
             variants_data = question_data.pop("answers")
             variant_order = 0
             for variant_data in variants_data:
-                variants.append(Variant(question=questions[-1], text=variant_data["value"],
-                                        score=variant_data.get("point_value", 0), ind_edu_program_text="",
-                                        interpretation_text="",
-                                        order=variant_order))
+                variants.append(
+                    Variant(
+                        question=questions[-1],
+                        text=variant_data["value"],
+                        score=variant_data.get("point_value", 0),
+                        ind_edu_program_text="",
+                        interpretation_text="",
+                        order=variant_order,
+                    )
+                )
                 variant_order += 1
     except (KeyError, TypeError) as e:
         is_load = False
@@ -76,7 +89,7 @@ def download_docx(test):
         file_path = tmp.name
         document.save(file_path)
 
-    response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+    response = FileResponse(open(file_path, "rb"), as_attachment=True)
 
     return response
 

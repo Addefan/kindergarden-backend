@@ -4,30 +4,33 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0001_initial'),
+        ("surveys", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='survey',
-            name='is_active',
-            field=models.BooleanField(default=False, verbose_name='Активный'),
+            model_name="survey",
+            name="is_active",
+            field=models.BooleanField(default=False, verbose_name="Активный"),
         ),
         migrations.AlterField(
-            model_name='survey',
-            name='place',
-            field=models.CharField(choices=[('portrait', 'Цифровой портрет ребенка'), ('common', 'Общий')], max_length=31, verbose_name='Расположение'),
+            model_name="survey",
+            name="place",
+            field=models.CharField(
+                choices=[("portrait", "Цифровой портрет ребенка"), ("common", "Общий")],
+                max_length=31,
+                verbose_name="Расположение",
+            ),
         ),
         migrations.AlterField(
-            model_name='survey',
-            name='title',
-            field=models.CharField(max_length=255, verbose_name='Название'),
+            model_name="survey",
+            name="title",
+            field=models.CharField(max_length=255, verbose_name="Название"),
         ),
         migrations.AlterField(
-            model_name='survey',
-            name='url',
-            field=models.URLField(verbose_name='Ссылка'),
+            model_name="survey",
+            name="url",
+            field=models.URLField(verbose_name="Ссылка"),
         ),
     ]

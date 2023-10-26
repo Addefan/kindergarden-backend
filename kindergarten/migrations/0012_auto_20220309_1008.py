@@ -4,20 +4,27 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0011_auto_20220223_1404'),
+        ("kindergarten", "0011_auto_20220223_1404"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='groupvisit',
-            name='status',
-            field=models.CharField(choices=[('НУ', 'Not attended with unknown reason'), ('НЯ', 'Not attended with known reason')], max_length=2, verbose_name='Статус'),
+            model_name="groupvisit",
+            name="status",
+            field=models.CharField(
+                choices=[("НУ", "Not attended with unknown reason"), ("НЯ", "Not attended with known reason")],
+                max_length=2,
+                verbose_name="Статус",
+            ),
         ),
         migrations.AlterField(
-            model_name='individualvisit',
-            name='status',
-            field=models.CharField(choices=[('НУ', 'Not attended with unknown reason'), ('НЯ', 'Not attended with known reason')], max_length=2, verbose_name='Статус'),
+            model_name="individualvisit",
+            name="status",
+            field=models.CharField(
+                choices=[("НУ", "Not attended with unknown reason"), ("НЯ", "Not attended with known reason")],
+                max_length=2,
+                verbose_name="Статус",
+            ),
         ),
     ]

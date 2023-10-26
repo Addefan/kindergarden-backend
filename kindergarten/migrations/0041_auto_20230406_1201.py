@@ -4,20 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0040_auto_20230405_1903'),
+        ("kindergarten", "0040_auto_20230405_1903"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='groupvisit',
-            name='status',
-            field=models.CharField(max_length=2, verbose_name='Статус'),
+            model_name="groupvisit",
+            name="status",
+            field=models.CharField(max_length=2, verbose_name="Статус"),
         ),
         migrations.AlterField(
-            model_name='individualvisit',
-            name='status',
-            field=models.CharField(max_length=2, verbose_name='Статус'),
+            model_name="individualvisit",
+            name="status",
+            field=models.CharField(max_length=2, verbose_name="Статус"),
         ),
     ]

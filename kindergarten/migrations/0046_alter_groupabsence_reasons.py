@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0045_groupabsence'),
+        ("kindergarten", "0045_groupabsence"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='groupabsence',
-            name='reasons',
-            field=models.CharField(max_length=127, verbose_name='Причины'),
+            model_name="groupabsence",
+            name="reasons",
+            field=models.CharField(max_length=127, verbose_name="Причины"),
         ),
     ]

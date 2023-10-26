@@ -4,20 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0004_auto_20230702_2057'),
+        ("testing_system", "0004_auto_20230702_2057"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='session',
-            name='ended_at',
-            field=models.DateTimeField(blank=True, null=True, verbose_name='Дата окончания прохождения теста'),
+            model_name="session",
+            name="ended_at",
+            field=models.DateTimeField(blank=True, null=True, verbose_name="Дата окончания прохождения теста"),
         ),
         migrations.AlterField(
-            model_name='session',
-            name='started_at',
-            field=models.DateTimeField(verbose_name='Дата прохождения теста'),
+            model_name="session",
+            name="started_at",
+            field=models.DateTimeField(verbose_name="Дата прохождения теста"),
         ),
     ]

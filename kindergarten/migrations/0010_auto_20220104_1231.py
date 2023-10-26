@@ -5,154 +5,183 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0002_auto_20220104_1231'),
-        ('children', '0016_auto_20220104_1231'),
-        ('kindergarten', '0009_auto_20211213_0630'),
+        ("staff", "0002_auto_20220104_1231"),
+        ("children", "0016_auto_20220104_1231"),
+        ("kindergarten", "0009_auto_20211213_0630"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='course',
-            options={'verbose_name': 'Курс', 'verbose_name_plural': 'Курсы'},
+            name="course",
+            options={"verbose_name": "Курс", "verbose_name_plural": "Курсы"},
         ),
         migrations.AlterModelOptions(
-            name='group',
-            options={'verbose_name': 'Группа', 'verbose_name_plural': 'Группы'},
+            name="group",
+            options={"verbose_name": "Группа", "verbose_name_plural": "Группы"},
         ),
         migrations.AlterModelOptions(
-            name='groupvisit',
-            options={'verbose_name': 'Посещение', 'verbose_name_plural': 'Посещения'},
+            name="groupvisit",
+            options={"verbose_name": "Посещение", "verbose_name_plural": "Посещения"},
         ),
         migrations.AlterModelOptions(
-            name='individualvisit',
-            options={'verbose_name': 'Индивидуальное посещение', 'verbose_name_plural': 'Индивидуальные посещения'},
+            name="individualvisit",
+            options={"verbose_name": "Индивидуальное посещение", "verbose_name_plural": "Индивидуальные посещения"},
         ),
         migrations.AlterModelOptions(
-            name='vbmapp',
-            options={'verbose_name': 'VB-MAPP', 'verbose_name_plural': 'VB-MAPPs'},
+            name="vbmapp",
+            options={"verbose_name": "VB-MAPP", "verbose_name_plural": "VB-MAPPs"},
         ),
         migrations.AlterModelOptions(
-            name='vbmappfirstlevel',
-            options={'verbose_name': 'Первый уровень VB-MAPP', 'verbose_name_plural': 'Первые уровни VB-MAPP'},
+            name="vbmappfirstlevel",
+            options={"verbose_name": "Первый уровень VB-MAPP", "verbose_name_plural": "Первые уровни VB-MAPP"},
         ),
         migrations.AlterModelOptions(
-            name='vbmappsecondlevel',
-            options={'verbose_name': 'Второй уровень VB-MAPP', 'verbose_name_plural': 'Вторые уровни VB-MAPP'},
+            name="vbmappsecondlevel",
+            options={"verbose_name": "Второй уровень VB-MAPP", "verbose_name_plural": "Вторые уровни VB-MAPP"},
         ),
         migrations.AlterModelOptions(
-            name='vbmappthirdlevel',
-            options={'verbose_name': 'Третий уровень VB-MAPP', 'verbose_name_plural': 'Третьи уровни VB-MAPP'},
+            name="vbmappthirdlevel",
+            options={"verbose_name": "Третий уровень VB-MAPP", "verbose_name_plural": "Третьи уровни VB-MAPP"},
         ),
         migrations.AlterField(
-            model_name='course',
-            name='attenders',
-            field=models.ManyToManyField(to='children.Child', verbose_name='Участники'),
+            model_name="course",
+            name="attenders",
+            field=models.ManyToManyField(to="children.Child", verbose_name="Участники"),
         ),
         migrations.AlterField(
-            model_name='course',
-            name='description',
-            field=models.TextField(verbose_name='Описание'),
+            model_name="course",
+            name="description",
+            field=models.TextField(verbose_name="Описание"),
         ),
         migrations.AlterField(
-            model_name='course',
-            name='finish_date',
-            field=models.DateField(verbose_name='Дата завершения'),
+            model_name="course",
+            name="finish_date",
+            field=models.DateField(verbose_name="Дата завершения"),
         ),
         migrations.AlterField(
-            model_name='course',
-            name='specialist',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='staff.specialist', verbose_name='Преподаватель'),
+            model_name="course",
+            name="specialist",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="staff.specialist", verbose_name="Преподаватель"
+            ),
         ),
         migrations.AlterField(
-            model_name='course',
-            name='start_date',
-            field=models.DateField(verbose_name='Дата начала'),
+            model_name="course",
+            name="start_date",
+            field=models.DateField(verbose_name="Дата начала"),
         ),
         migrations.AlterField(
-            model_name='course',
-            name='title',
-            field=models.CharField(max_length=255, verbose_name='Название'),
+            model_name="course",
+            name="title",
+            field=models.CharField(max_length=255, verbose_name="Название"),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='created_at',
-            field=models.DateField(verbose_name='Дата создания'),
+            model_name="group",
+            name="created_at",
+            field=models.DateField(verbose_name="Дата создания"),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='graduated_at',
-            field=models.DateField(verbose_name='Дата изменения'),
+            model_name="group",
+            name="graduated_at",
+            field=models.DateField(verbose_name="Дата изменения"),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='logo',
-            field=models.ImageField(upload_to='kindergarten/group_logos', verbose_name='Логотип'),
+            model_name="group",
+            name="logo",
+            field=models.ImageField(upload_to="kindergarten/group_logos", verbose_name="Логотип"),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='name',
-            field=models.CharField(max_length=255, verbose_name='Название'),
+            model_name="group",
+            name="name",
+            field=models.CharField(max_length=255, verbose_name="Название"),
         ),
         migrations.AlterField(
-            model_name='groupvisit',
-            name='child',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='children.child', verbose_name='Ребенок'),
+            model_name="groupvisit",
+            name="child",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="children.child", verbose_name="Ребенок"
+            ),
         ),
         migrations.AlterField(
-            model_name='groupvisit',
-            name='date',
-            field=models.DateField(verbose_name='Дата'),
+            model_name="groupvisit",
+            name="date",
+            field=models.DateField(verbose_name="Дата"),
         ),
         migrations.AlterField(
-            model_name='groupvisit',
-            name='status',
-            field=models.CharField(choices=[('+', 'Attended'), ('В', 'Holiday'), ('НП', 'Not attended with unknown reason'), ('УП', 'Not attended with known reason')], max_length=2, verbose_name='Статус'),
+            model_name="groupvisit",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("+", "Attended"),
+                    ("В", "Holiday"),
+                    ("НП", "Not attended with unknown reason"),
+                    ("УП", "Not attended with known reason"),
+                ],
+                max_length=2,
+                verbose_name="Статус",
+            ),
         ),
         migrations.AlterField(
-            model_name='individualvisit',
-            name='child',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='children.child', verbose_name='Ребенок'),
+            model_name="individualvisit",
+            name="child",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="children.child", verbose_name="Ребенок"
+            ),
         ),
         migrations.AlterField(
-            model_name='individualvisit',
-            name='course',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.course', verbose_name='Курс'),
+            model_name="individualvisit",
+            name="course",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="kindergarten.course", verbose_name="Курс"
+            ),
         ),
         migrations.AlterField(
-            model_name='individualvisit',
-            name='date',
-            field=models.DateField(verbose_name='Дата'),
+            model_name="individualvisit",
+            name="date",
+            field=models.DateField(verbose_name="Дата"),
         ),
         migrations.AlterField(
-            model_name='individualvisit',
-            name='status',
-            field=models.CharField(choices=[('+', 'Attended'), ('В', 'Holiday'), ('НП', 'Not attended with unknown reason'), ('УП', 'Not attended with known reason')], max_length=2, verbose_name='Статус'),
+            model_name="individualvisit",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("+", "Attended"),
+                    ("В", "Holiday"),
+                    ("НП", "Not attended with unknown reason"),
+                    ("УП", "Not attended with known reason"),
+                ],
+                max_length=2,
+                verbose_name="Статус",
+            ),
         ),
         migrations.AlterField(
-            model_name='vbmapp',
-            name='child',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='children.child', verbose_name='Ребенок'),
+            model_name="vbmapp",
+            name="child",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="children.child", verbose_name="Ребенок"
+            ),
         ),
         migrations.AlterField(
-            model_name='vbmapp',
-            name='child_age',
-            field=models.PositiveSmallIntegerField(verbose_name='Возраст при тестировании'),
+            model_name="vbmapp",
+            name="child_age",
+            field=models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании"),
         ),
         migrations.AlterField(
-            model_name='vbmapp',
-            name='color',
-            field=models.CharField(max_length=7, verbose_name='Цвет'),
+            model_name="vbmapp",
+            name="color",
+            field=models.CharField(max_length=7, verbose_name="Цвет"),
         ),
         migrations.AlterField(
-            model_name='vbmapp',
-            name='test_date',
-            field=models.DateField(verbose_name='Дата проведения'),
+            model_name="vbmapp",
+            name="test_date",
+            field=models.DateField(verbose_name="Дата проведения"),
         ),
         migrations.AlterField(
-            model_name='vbmapp',
-            name='tester',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='staff.specialist', verbose_name='Тестирующий'),
+            model_name="vbmapp",
+            name="tester",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="staff.specialist", verbose_name="Тестирующий"
+            ),
         ),
     ]

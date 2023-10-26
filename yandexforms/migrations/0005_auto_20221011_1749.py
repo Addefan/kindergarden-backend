@@ -4,16 +4,15 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('yandexforms', '0004_auto_20220104_1231'),
+        ("yandexforms", "0004_auto_20220104_1231"),
     ]
 
     operations = [
         migrations.DeleteModel(
-            name='Answer',
+            name="Answer",
         ),
         migrations.DeleteModel(
-            name='Form',
+            name="Form",
         ),
     ]

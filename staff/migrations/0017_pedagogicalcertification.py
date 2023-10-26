@@ -5,19 +5,34 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0016_auto_20230323_1509'),
+        ("staff", "0016_auto_20230323_1509"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='PedagogicalCertification',
+            name="PedagogicalCertification",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('year', models.IntegerField(verbose_name='Год прохождения')),
-                ('category', models.CharField(choices=[('High category', 'Высшая категория'), ('First category', 'Первая категория'), ('Fitness for the job', 'Соответствие занимаемой должности')], max_length=25, verbose_name='Категория')),
-                ('specialist', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='staff.specialist', verbose_name='Специалист')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("year", models.IntegerField(verbose_name="Год прохождения")),
+                (
+                    "category",
+                    models.CharField(
+                        choices=[
+                            ("High category", "Высшая категория"),
+                            ("First category", "Первая категория"),
+                            ("Fitness for the job", "Соответствие занимаемой должности"),
+                        ],
+                        max_length=25,
+                        verbose_name="Категория",
+                    ),
+                ),
+                (
+                    "specialist",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="staff.specialist", verbose_name="Специалист"
+                    ),
+                ),
             ],
         ),
     ]

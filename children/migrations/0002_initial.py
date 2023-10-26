@@ -5,34 +5,33 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('kindergarten', '0001_initial'),
-        ('children', '0001_initial'),
-        ('parents', '0001_initial'),
+        ("kindergarten", "0001_initial"),
+        ("children", "0001_initial"),
+        ("parents", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='child',
-            name='group',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.group'),
+            model_name="child",
+            name="group",
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="kindergarten.group"),
         ),
         migrations.AddField(
-            model_name='child',
-            name='parent',
-            field=models.ManyToManyField(through='children.Parentship', to='parents.Parent'),
+            model_name="child",
+            name="parent",
+            field=models.ManyToManyField(through="children.Parentship", to="parents.Parent"),
         ),
         migrations.AddField(
-            model_name='birthcertificate',
-            name='child',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to='children.child'),
+            model_name="birthcertificate",
+            name="child",
+            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to="children.child"),
         ),
         migrations.AddField(
-            model_name='anamnesis',
-            name='child',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to='children.child'),
+            model_name="anamnesis",
+            name="child",
+            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to="children.child"),
         ),
     ]

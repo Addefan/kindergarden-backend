@@ -5,15 +5,19 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0009_variant_order'),
+        ("testing_system", "0009_variant_order"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='session',
-            name='test',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='sessions', to='testing_system.test', verbose_name='Тест'),
+            model_name="session",
+            name="test",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="sessions",
+                to="testing_system.test",
+                verbose_name="Тест",
+            ),
         ),
     ]
