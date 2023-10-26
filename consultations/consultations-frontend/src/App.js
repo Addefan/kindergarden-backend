@@ -5,12 +5,13 @@ import FormCreateConsultation from "./components/FormCreateConsultation";
 import FormSelectSpecialist from "./components/FormSelectSpecialist";
 import ConfirmConsultation from "./components/ConfirmConsultation";
 import {useDispatch, useSelector} from "react-redux";
-import {fetchAvailableTimes} from "./store/consultationSlice";
+import {fetchAvailableTimes, selectAvailableTimes} from "./store/consultationSlice";
 
 function App() {
     const [showModalForm, setShowModalForm] = useState(false);
     const [showModalSpecialist, setShowModalSpecialist] = useState(false);
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
+    const [showFinishModal, setShowFinishModal] = useState(false)
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
     const dispatch = useDispatch()
 
@@ -39,9 +40,11 @@ function App() {
     }
 
     const handleConfirmConsultation = () => {
-        // confirmData() TODO
+        dispatch(selectAvailableTimes(consultationFullInfo))
         setShowModalConfirmConsultation(false)
+        setFinishModal(true)
     }
+
 
 
     return (
@@ -72,6 +75,13 @@ function App() {
                         child1: <ConfirmConsultation info={consultationFullInfo}/>,
                         child2: <MyButton onClick={backModalConfirmConsultation} className="mybtn-active w-25">Назад</MyButton>,
                         child3: <MyButton onClick={handleConfirmConsultation} className="mybtn-active w-25">Подтвердить</MyButton>
+                    }}
+                </MyModal>
+                <MyModal title={"Подтверждение"}
+                         handleClose={() => closeModalForm(setShowFinishModal)}
+                         show={show}>
+                    {{
+                        child1: <MyButton onClick={() => closeModalForm(setShowFinishModal)}>Закрыть</MyButton>,
                     }}
                 </MyModal>
             </div>

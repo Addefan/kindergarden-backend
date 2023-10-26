@@ -19,9 +19,9 @@ const SpecialistInfo = ({specialist}) => {
     return (
         <>
             <div className="d-flex flex-column justify-content-center">
-                <h4>{specialist.first_name} {specialist.last_name}</h4>
-                <span>Психолог</span>
-                <span>Стаж работы 10 лет</span>
+                <h4>{specialist.first_name} {specialist.last_name} {specialist.patronymic}</h4>
+                <span>{specialist.position}</span>
+                <span>Стаж работы {specialist.overall_exp_years_count} год</span>
             </div>
             <div className="d-flex flex-column" style={{width: "400px"}}>
                 <SelectDay available_times={specialist.available_times} activeDate={activeDate}

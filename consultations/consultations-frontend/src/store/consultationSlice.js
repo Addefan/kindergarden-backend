@@ -27,6 +27,30 @@ export const fetchAvailableTimes = createAsyncThunk(
     }
 )
 
+export const selectAvailableTimes = createAsyncThunk(
+    'consultationInfo/selectAvailableTimes',
+    async function(fullInfo, {rejectWithValue}){
+        const urlAvailableTimes = 'https://ds.ya.uenv.ru/api/v1/consultations/'
+        const headers = {
+            'Content-Type': 'application/json',
+            'accept': 'application/json',
+        }
+        try {
+            const response = await axios(
+                {
+                    method: 'post',
+                    url: urlAvailableTimes,
+                    headers,
+                    data: fullInfo,
+                }
+            )
+            return response.data
+        }
+        catch (e) {
+            return rejectWithValue(e.message)
+        }
+    }
+)
 
 
 const consultationSlice = createSlice({
@@ -78,6 +102,15 @@ const consultationSlice = createSlice({
             state.loading = false
         },
         [fetchAvailableTimes.rejected]: (state, action) => {
+            state.error = action.payload
+        },
+        [selectAvailableTimes.pending]: (state, action) => {
+            state.loading = true
+        },
+        [selectAvailableTimes.fulfilled]: (state, action) => {
+            state.loading = false
+        },
+        [selectAvailableTimes.rejected]: (state, action) => {
             state.error = action.payload
         },
     }
