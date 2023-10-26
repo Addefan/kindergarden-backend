@@ -5,27 +5,26 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0019_child_pmpk'),
-        ('staff', '0011_alter_specialist_category_category'),
+        ("children", "0019_child_pmpk"),
+        ("staff", "0011_alter_specialist_category_category"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Feedback',
+            name="Feedback",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('text', models.TextField()),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('is_internal', models.BooleanField()),
-                ('author', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='staff.specialist')),
-                ('child', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='children.child')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("text", models.TextField()),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("is_internal", models.BooleanField()),
+                ("author", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="staff.specialist")),
+                ("child", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="children.child")),
             ],
             options={
-                'verbose_name': 'Комментарий к детям',
-                'verbose_name_plural': 'Комментарии к детям',
+                "verbose_name": "Комментарий к детям",
+                "verbose_name_plural": "Комментарии к детям",
             },
         ),
     ]

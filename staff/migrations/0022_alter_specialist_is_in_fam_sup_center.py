@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0021_specialist_is_in_fam_sup_center'),
+        ("staff", "0021_specialist_is_in_fam_sup_center"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='specialist',
-            name='is_in_fam_sup_center',
-            field=models.BooleanField(blank=True, default=True, null=True, verbose_name='Сотрудник центра сопр. семьи'),
+            model_name="specialist",
+            name="is_in_fam_sup_center",
+            field=models.BooleanField(blank=True, default=True, null=True, verbose_name="Сотрудник центра сопр. семьи"),
         ),
     ]

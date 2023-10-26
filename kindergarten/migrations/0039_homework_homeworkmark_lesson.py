@@ -6,52 +6,100 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0021_alter_child_birthdate'),
-        ('staff', '0016_auto_20230323_1509'),
-        ('kindergarten', '0038_alter_groupvisit_child'),
+        ("children", "0021_alter_child_birthdate"),
+        ("staff", "0016_auto_20230323_1509"),
+        ("kindergarten", "0038_alter_groupvisit_child"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Lesson',
+            name="Lesson",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255, verbose_name='Название')),
-                ('description', models.TextField(verbose_name='Описание')),
-                ('is_individual', models.BooleanField(default=True, verbose_name='Индивидуальное ли занятие')),
-                ('start_date', models.DateField(verbose_name='Дата начала')),
-                ('start_time', models.TimeField(verbose_name='Время начала')),
-                ('finish_time', models.TimeField(verbose_name='Время завершения')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Время создания')),
-                ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Время изменения')),
-                ('child', models.ManyToManyField(blank=True, related_name='lessons', to='children.Child', verbose_name='Участники')),
-                ('group', models.ManyToManyField(blank=True, related_name='lessons', to='kindergarten.Group', verbose_name='Группы')),
-                ('specialist', models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, to='staff.specialist', verbose_name='Преподаватель')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255, verbose_name="Название")),
+                ("description", models.TextField(verbose_name="Описание")),
+                ("is_individual", models.BooleanField(default=True, verbose_name="Индивидуальное ли занятие")),
+                ("start_date", models.DateField(verbose_name="Дата начала")),
+                ("start_time", models.TimeField(verbose_name="Время начала")),
+                ("finish_time", models.TimeField(verbose_name="Время завершения")),
+                ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="Время создания")),
+                ("updated_at", models.DateTimeField(auto_now=True, verbose_name="Время изменения")),
+                (
+                    "child",
+                    models.ManyToManyField(
+                        blank=True, related_name="lessons", to="children.Child", verbose_name="Участники"
+                    ),
+                ),
+                (
+                    "group",
+                    models.ManyToManyField(
+                        blank=True, related_name="lessons", to="kindergarten.Group", verbose_name="Группы"
+                    ),
+                ),
+                (
+                    "specialist",
+                    models.ForeignKey(
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="staff.specialist",
+                        verbose_name="Преподаватель",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='HomeWorkMark',
+            name="HomeWorkMark",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('mark', models.PositiveSmallIntegerField(validators=[django.core.validators.MinValueValidator(1), django.core.validators.MaxValueValidator(5)], verbose_name='Оценка')),
-                ('commentary', models.TextField(blank=True, null=True, verbose_name='Комментарий к оценке')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Время создания')),
-                ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Время изменения')),
-                ('child', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='home_work_marks', to='children.child', verbose_name='Ребенок')),
-                ('home_work', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='home_work_mark', to='kindergarten.lesson')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "mark",
+                    models.PositiveSmallIntegerField(
+                        validators=[
+                            django.core.validators.MinValueValidator(1),
+                            django.core.validators.MaxValueValidator(5),
+                        ],
+                        verbose_name="Оценка",
+                    ),
+                ),
+                ("commentary", models.TextField(blank=True, null=True, verbose_name="Комментарий к оценке")),
+                ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="Время создания")),
+                ("updated_at", models.DateTimeField(auto_now=True, verbose_name="Время изменения")),
+                (
+                    "child",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="home_work_marks",
+                        to="children.child",
+                        verbose_name="Ребенок",
+                    ),
+                ),
+                (
+                    "home_work",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="home_work_mark",
+                        to="kindergarten.lesson",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='HomeWork',
+            name="HomeWork",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255, verbose_name='Название')),
-                ('description', models.TextField(blank=True, null=True, verbose_name='Описание')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Время создания')),
-                ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Время изменения')),
-                ('lesson', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='home_work', to='kindergarten.lesson')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255, verbose_name="Название")),
+                ("description", models.TextField(blank=True, null=True, verbose_name="Описание")),
+                ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="Время создания")),
+                ("updated_at", models.DateTimeField(auto_now=True, verbose_name="Время изменения")),
+                (
+                    "lesson",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, related_name="home_work", to="kindergarten.lesson"
+                    ),
+                ),
             ],
         ),
     ]

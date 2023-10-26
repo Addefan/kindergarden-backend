@@ -8,16 +8,16 @@ from users.models import BaseUser
 
 @app.task
 def send_smtp(email: str, confirm_code: str):
-    subject = 'Подтвердите ваш аккаунт. Детский сад КФУ'
+    subject = "Подтвердите ваш аккаунт. Детский сад КФУ"
     user = BaseUser.objects.get(email=email)
     html = render_to_string(
-        'email.html',
+        "email.html",
         {
-            'CONFIRM_CODE': confirm_code,
-            'BACKEND_HOST': settings.BACKEND_HOST,
-            'FRONTEND_HOST': settings.FRONTEND_HOST,
-            'first_name': user.first_name
-        }
+            "CONFIRM_CODE": confirm_code,
+            "BACKEND_HOST": settings.BACKEND_HOST,
+            "FRONTEND_HOST": settings.FRONTEND_HOST,
+            "first_name": user.first_name,
+        },
     )
     email_from = settings.DEFAULT_FROM_EMAIL
     recipient = [email]
@@ -26,16 +26,16 @@ def send_smtp(email: str, confirm_code: str):
 
 @app.task
 def send_mail_password_changed(email: str, password: str):
-    subject = 'Новый пароль. Детский сад КФУ'
+    subject = "Новый пароль. Детский сад КФУ"
     user = BaseUser.objects.get(email=email)
     html = render_to_string(
-        'email_password_change.html',
+        "email_password_change.html",
         {
-            'EMAIL': email,
-            'PASSWORD': password,
-            'FRONTEND_HOST': settings.FRONTEND_HOST,
-            'CREDENTIALS': user.credentials
-        }
+            "EMAIL": email,
+            "PASSWORD": password,
+            "FRONTEND_HOST": settings.FRONTEND_HOST,
+            "CREDENTIALS": user.credentials,
+        },
     )
     email_from = settings.DEFAULT_FROM_EMAIL
     recipient = [email]

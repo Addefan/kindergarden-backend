@@ -4,20 +4,31 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0006_accountconfirm'),
+        ("users", "0006_accountconfirm"),
     ]
 
     operations = [
         migrations.AlterModelManagers(
-            name='baseuser',
-            managers=[
-            ],
+            name="baseuser",
+            managers=[],
         ),
         migrations.AlterField(
-            model_name='baseuser',
-            name='role',
-            field=models.CharField(choices=[('superuser', 'Суперпольhttps://translate.google.com/translate?hl=ru&sl=en&u=https://stackoverflow.com/questions/49474632/typeerror-create-superuser-missing-1-required-positional-argument-profile-p&prev=search&pto=aueзователь'), ('admin', 'Администратор'), ('supervisor', 'Руководитель'), ('parent', 'Родитель'), ('specialist', 'Специалист')], default='parent', max_length=15),
+            model_name="baseuser",
+            name="role",
+            field=models.CharField(
+                choices=[
+                    (
+                        "superuser",
+                        "Суперпольhttps://translate.google.com/translate?hl=ru&sl=en&u=https://stackoverflow.com/questions/49474632/typeerror-create-superuser-missing-1-required-positional-argument-profile-p&prev=search&pto=aueзователь",
+                    ),
+                    ("admin", "Администратор"),
+                    ("supervisor", "Руководитель"),
+                    ("parent", "Родитель"),
+                    ("specialist", "Специалист"),
+                ],
+                default="parent",
+                max_length=15,
+            ),
         ),
     ]

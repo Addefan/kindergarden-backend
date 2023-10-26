@@ -11,32 +11,33 @@ from users.models import RegistrationCode, AccountConfirm
 class CreateUserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(max_length=128, write_only=True)
     role = serializers.CharField(read_only=True)
-    code = serializers.CharField(write_only=True, max_length=32, required=False,
-                                 help_text="Код регистрации специалистов")
+    code = serializers.CharField(
+        write_only=True, max_length=32, required=False, help_text="Код регистрации специалистов"
+    )
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'code')
+        fields = ("id", "first_name", "last_name", "patronymic", "email", "password", "role", "code")
 
     def create(self, validated_data: dict) -> get_user_model():
         user = super().create(validated_data)
-        user.set_password(validated_data['password'])
-        user.save(update_fields=('password',))
+        user.set_password(validated_data["password"])
+        user.save(update_fields=("password",))
         return user
 
     def validate(self, data):
-        if data.get('code') is not None:
+        if data.get("code") is not None:
             try:
-                RegistrationCode.objects.get(code=data['code'], used=False)
+                RegistrationCode.objects.get(code=data["code"], used=False)
             except ObjectDoesNotExist:
-                raise serializers.ValidationError({'code': 'Incorrect code'})
+                raise serializers.ValidationError({"code": "Incorrect code"})
         return data
 
 
 class NotNestedGroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
-        exclude = ('specialists',)
+        exclude = ("specialists",)
 
 
 class ChildWithGroupSerializer(serializers.ModelSerializer):
@@ -44,7 +45,7 @@ class ChildWithGroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Child
-        exclude = ('user',)
+        exclude = ("user",)
 
 
 class UserSerializer(CreateUserSerializer):
@@ -59,14 +60,22 @@ class UserSerializer(CreateUserSerializer):
     class Meta:
         model = get_user_model()
         fields = (
-            'id', 'first_name', 'last_name', 'patronymic', 'email', 'password', 'role', 'parent_set',
-            'is_email_confirmed')
+            "id",
+            "first_name",
+            "last_name",
+            "patronymic",
+            "email",
+            "password",
+            "role",
+            "parent_set",
+            "is_email_confirmed",
+        )
 
     def update(self, instance, validated_data) -> get_user_model():
         user: get_user_model() = super().update(instance, validated_data)
-        if 'password' in validated_data:
-            user.set_password(validated_data.get('password'))
-            user.save(update_fields=('password',))
+        if "password" in validated_data:
+            user.set_password(validated_data.get("password"))
+            user.save(update_fields=("password",))
         return user
 
 
@@ -78,9 +87,7 @@ class NotNestedUserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = (
-            'id', 'first_name', 'last_name', 'patronymic', 'email', 'role',
-            'is_email_confirmed')
+        fields = ("id", "first_name", "last_name", "patronymic", "email", "role", "is_email_confirmed")
 
 
 class LoginSerializer(serializers.Serializer):
@@ -99,12 +106,12 @@ class TokenSerializer(serializers.Serializer):
 class ConfirmCodeSerializer(serializers.ModelSerializer):
     class Meta:
         model = AccountConfirm
-        fields = ('confirm_code',)
+        fields = ("confirm_code",)
 
     def validate(self, data):
-        if data.get('confirm_code') is not None:
+        if data.get("confirm_code") is not None:
             try:
-                AccountConfirm.objects.get(confirm_code=data['confirm_code'])
+                AccountConfirm.objects.get(confirm_code=data["confirm_code"])
             except ObjectDoesNotExist:
                 raise serializers.ValidationError({"confirm_code": "Incorrect code"})
         return data
@@ -128,13 +135,13 @@ class PasswordSerializer(serializers.Serializer):
 class OrganizedEducationalActivitySerializer(serializers.ModelSerializer):
     class Meta:
         model = OrganizedEducationalActivity
-        fields = '__all__'
+        fields = "__all__"
 
 
 class EducationalAreaSerializer(serializers.ModelSerializer):
     class Meta:
         model = EducationalArea
-        fields = '__all__'
+        fields = "__all__"
 
 
 class SpecialistTimetableSerializer(serializers.ModelSerializer):
@@ -145,33 +152,46 @@ class SpecialistTimetableSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Lesson
-        fields = ['id', 'title', 'description', 'specialist', 'is_individual', 'child', 'group', 'start_date',
-                  'start_time', 'finish_time', 'created_at', 'updated_at', 'educational_area',
-                  'organized_educational_activities']
-        extra_kwargs = {field: {'required': False} for field in fields}
+        fields = [
+            "id",
+            "title",
+            "description",
+            "specialist",
+            "is_individual",
+            "child",
+            "group",
+            "start_date",
+            "start_time",
+            "finish_time",
+            "created_at",
+            "updated_at",
+            "educational_area",
+            "organized_educational_activities",
+        ]
+        extra_kwargs = {field: {"required": False} for field in fields}
 
 
 class EducationalAreaExportExcelSerializer(serializers.ModelSerializer):
     class Meta:
         model = EducationalArea
-        fields = ['title']
+        fields = ["title"]
 
 
 class OrganizedEducationalActivityExportExcelSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrganizedEducationalActivity
-        fields = ['title', 'theme', 'purpose', 'literature']
+        fields = ["title", "theme", "purpose", "literature"]
 
 
 class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
-    group_or_child = serializers.SerializerMethodField('get_group_or_child')
-    time = serializers.SerializerMethodField('get_time')
-    date = serializers.SerializerMethodField('get_date')
+    group_or_child = serializers.SerializerMethodField("get_group_or_child")
+    time = serializers.SerializerMethodField("get_time")
+    date = serializers.SerializerMethodField("get_date")
     educational_area = EducationalAreaExportExcelSerializer(many=False)
-    educational_activities = serializers.SerializerMethodField('get_educational_activities')
+    educational_activities = serializers.SerializerMethodField("get_educational_activities")
 
     def get_time(self, obj):
-        return 'c ' + obj.start_time.strftime('%H:%M') + ' по ' + obj.finish_time.strftime('%H:%M')
+        return "c " + obj.start_time.strftime("%H:%M") + " по " + obj.finish_time.strftime("%H:%M")
 
     def get_date(self, obj):
         return obj.start_date.strftime("%d.%m.%Y")
@@ -179,11 +199,11 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     def get_group_or_child(self, obj):
         if len(obj.child.all()) > len(obj.group.all()):
             child = obj.child.all()[0]
-            return child.last_name or '' + " " + child.first_name or '' + ' ' + child.patronymic or ''
+            return child.last_name or "" + " " + child.first_name or "" + " " + child.patronymic or ""
         groups = obj.group.all()
         if groups:
             return obj.group.all()[0].name
-        return ''
+        return ""
 
     def get_educational_activities(self, obj):
         educational_activities = OrganizedEducationalActivity.objects.filter(lesson=obj).all()
@@ -192,4 +212,4 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Lesson
-        fields = ['date', 'time', 'title', 'group_or_child', 'educational_area', 'educational_activities']
+        fields = ["date", "time", "title", "group_or_child", "educational_area", "educational_activities"]

@@ -5,43 +5,44 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('yandexforms', '0003_alter_form_form_id'),
+        ("yandexforms", "0003_alter_form_form_id"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='answer',
-            options={'verbose_name': 'Ответ', 'verbose_name_plural': 'Ответы'},
+            name="answer",
+            options={"verbose_name": "Ответ", "verbose_name_plural": "Ответы"},
         ),
         migrations.AlterModelOptions(
-            name='form',
-            options={'verbose_name': 'Форма', 'verbose_name_plural': 'Формы'},
+            name="form",
+            options={"verbose_name": "Форма", "verbose_name_plural": "Формы"},
         ),
         migrations.AlterField(
-            model_name='answer',
-            name='answer',
-            field=models.TextField(verbose_name='Ответ'),
+            model_name="answer",
+            name="answer",
+            field=models.TextField(verbose_name="Ответ"),
         ),
         migrations.AlterField(
-            model_name='answer',
-            name='form',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='yandexforms.form', verbose_name='Форма'),
+            model_name="answer",
+            name="form",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="yandexforms.form", verbose_name="Форма"
+            ),
         ),
         migrations.AlterField(
-            model_name='answer',
-            name='question',
-            field=models.TextField(verbose_name='Вопрос'),
+            model_name="answer",
+            name="question",
+            field=models.TextField(verbose_name="Вопрос"),
         ),
         migrations.AlterField(
-            model_name='form',
-            name='form_id',
-            field=models.CharField(max_length=255, verbose_name='ID формы'),
+            model_name="form",
+            name="form_id",
+            field=models.CharField(max_length=255, verbose_name="ID формы"),
         ),
         migrations.AlterField(
-            model_name='form',
-            name='title',
-            field=models.TextField(verbose_name='Название'),
+            model_name="form",
+            name="title",
+            field=models.TextField(verbose_name="Название"),
         ),
     ]

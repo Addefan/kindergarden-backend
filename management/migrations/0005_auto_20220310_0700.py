@@ -4,18 +4,17 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('management', '0004_remove_holiday_type'),
+        ("management", "0004_remove_holiday_type"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='holiday',
-            name='course',
+            model_name="holiday",
+            name="course",
         ),
         migrations.RemoveField(
-            model_name='holiday',
-            name='group',
+            model_name="holiday",
+            name="group",
         ),
     ]

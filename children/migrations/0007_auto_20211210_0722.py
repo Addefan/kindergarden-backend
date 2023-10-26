@@ -6,30 +6,29 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('children', '0006_auto_20211210_0655'),
+        ("children", "0006_auto_20211210_0655"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='child',
-            name='parent',
+            model_name="child",
+            name="parent",
         ),
         migrations.RemoveField(
-            model_name='parentship',
-            name='parent',
+            model_name="parentship",
+            name="parent",
         ),
         migrations.AddField(
-            model_name='child',
-            name='parent_user',
-            field=models.ManyToManyField(through='children.Parentship', to=settings.AUTH_USER_MODEL),
+            model_name="child",
+            name="parent_user",
+            field=models.ManyToManyField(through="children.Parentship", to=settings.AUTH_USER_MODEL),
         ),
         migrations.AddField(
-            model_name='parentship',
-            name='user',
-            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to='users.baseuser'),
+            model_name="parentship",
+            name="user",
+            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to="users.baseuser"),
             preserve_default=False,
         ),
     ]

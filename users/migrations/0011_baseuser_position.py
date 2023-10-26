@@ -4,16 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0010_remove_baseuser_is_active'),
+        ("users", "0010_remove_baseuser_is_active"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='baseuser',
-            name='position',
-            field=models.TextField(default='Нет', verbose_name='Должность'),
+            model_name="baseuser",
+            name="position",
+            field=models.TextField(default="Нет", verbose_name="Должность"),
             preserve_default=False,
         ),
     ]

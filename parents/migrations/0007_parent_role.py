@@ -4,16 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0006_alter_parent_user'),
+        ("parents", "0006_alter_parent_user"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='parent',
-            name='role',
-            field=models.CharField(default='', max_length=64),
+            model_name="parent",
+            name="role",
+            field=models.CharField(default="", max_length=64),
             preserve_default=False,
         ),
     ]

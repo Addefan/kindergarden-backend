@@ -4,15 +4,16 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0010_results_year'),
+        ("staff", "0010_results_year"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='specialist',
-            name='category_category',
-            field=models.CharField(blank=True, max_length=64, null=True, verbose_name='кв.категори/ СЗД/ без категории'),
+            model_name="specialist",
+            name="category_category",
+            field=models.CharField(
+                blank=True, max_length=64, null=True, verbose_name="кв.категори/ СЗД/ без категории"
+            ),
         ),
     ]

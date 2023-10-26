@@ -43,11 +43,10 @@ class SessionListField(serializers.JSONField):
                             type=openapi.TYPE_STRING,
                         ),
                         "date": openapi.Schema(
-                            title="Diagnostics passing date in ISO format",
-                            type=openapi.TYPE_STRING
-                        )
+                            title="Diagnostics passing date in ISO format", type=openapi.TYPE_STRING
+                        ),
                     },
-                    required=["score", "result", "date"]
+                    required=["score", "result", "date"],
                 )
             },
             "required": ["<diagnostics title>"],
@@ -69,12 +68,14 @@ class ChildVariantListField(serializers.ListField):
 
     class Meta:
         swagger_schema_fields = {
-            'title': 'Child\'s chosen variant detail nested serializers list',
-            'type': openapi.TYPE_ARRAY,
-            'items': openapi.Items(type=openapi.TYPE_OBJECT, properties={
-                'child': openapi.Schema(type=openapi.TYPE_STRING),
-                'score': openapi.Schema(type=openapi.TYPE_NUMBER),
-            }),
-            'required': ['child', 'score']
+            "title": "Child's chosen variant detail nested serializers list",
+            "type": openapi.TYPE_ARRAY,
+            "items": openapi.Items(
+                type=openapi.TYPE_OBJECT,
+                properties={
+                    "child": openapi.Schema(type=openapi.TYPE_STRING),
+                    "score": openapi.Schema(type=openapi.TYPE_NUMBER),
+                },
+            ),
+            "required": ["child", "score"],
         }
-

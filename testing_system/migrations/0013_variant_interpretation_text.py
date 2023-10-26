@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0012_alter_variant_ind_edu_program_text'),
+        ("testing_system", "0012_alter_variant_ind_edu_program_text"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='variant',
-            name='interpretation_text',
-            field=models.TextField(blank=True, null=True, verbose_name='Текст заключения'),
+            model_name="variant",
+            name="interpretation_text",
+            field=models.TextField(blank=True, null=True, verbose_name="Текст заключения"),
         ),
     ]

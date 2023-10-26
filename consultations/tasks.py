@@ -12,7 +12,7 @@ def send_success_mail(consultation: Appointment, recipient: str, html_file_name:
         message="",
         html_message=render_to_string(f"consultations/{html_file_name}", context={"consultation": consultation}),
         from_email=settings.EMAIL_HOST_USER,
-        recipient_list=[recipient]
+        recipient_list=[recipient],
     )
 
 

@@ -4,20 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0017_alter_application_status'),
+        ("children", "0017_alter_application_status"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='child',
-            name='address_official',
-            field=models.TextField(blank=True, null=True, verbose_name='Адрес места регистрации'),
+            model_name="child",
+            name="address_official",
+            field=models.TextField(blank=True, null=True, verbose_name="Адрес места регистрации"),
         ),
         migrations.AlterField(
-            model_name='child',
-            name='address_real',
-            field=models.TextField(blank=True, null=True, verbose_name='Адрес фактического места пребывания'),
+            model_name="child",
+            name="address_real",
+            field=models.TextField(blank=True, null=True, verbose_name="Адрес фактического места пребывания"),
         ),
     ]

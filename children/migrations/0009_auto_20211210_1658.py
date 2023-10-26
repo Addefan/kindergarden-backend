@@ -5,21 +5,20 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0006_alter_parent_user'),
-        ('children', '0008_rename_birt_certificate_scan_child_birth_certificate_scan'),
+        ("parents", "0006_alter_parent_user"),
+        ("children", "0008_rename_birt_certificate_scan_child_birth_certificate_scan"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='child',
-            name='parent_user',
-            field=models.ManyToManyField(through='children.Parentship', to='parents.Parent'),
+            model_name="child",
+            name="parent_user",
+            field=models.ManyToManyField(through="children.Parentship", to="parents.Parent"),
         ),
         migrations.AlterField(
-            model_name='parentship',
-            name='user',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='parents.parent'),
+            model_name="parentship",
+            name="user",
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="parents.parent"),
         ),
     ]

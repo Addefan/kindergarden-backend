@@ -4,21 +4,24 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Survey',
+            name="Survey",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255)),
-                ('place', models.CharField(choices=[('portrait', 'Цифровой портрет ребенка'), ('common', 'Общий')], max_length=31)),
-                ('url', models.URLField()),
-                ('is_active', models.BooleanField(default=False)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255)),
+                (
+                    "place",
+                    models.CharField(
+                        choices=[("portrait", "Цифровой портрет ребенка"), ("common", "Общий")], max_length=31
+                    ),
+                ),
+                ("url", models.URLField()),
+                ("is_active", models.BooleanField(default=False)),
             ],
         ),
     ]

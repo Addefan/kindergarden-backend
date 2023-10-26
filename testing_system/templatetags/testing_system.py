@@ -58,10 +58,9 @@ def query_params_link(query_params: dict, **kwargs):
 
 @register.inclusion_tag(Path("testing_system") / "tags" / "breadcrumbs.html", takes_context=True)
 def breadcrumbs(context) -> dict[str, list[Breadcrumb]]:
-    url_path: str = context['request'].path
+    url_path: str = context["request"].path
 
     breadcrumbs_factory: AbstractBreadcrumbsFactory = BaseBreadcrumbsFactory(context, url_path)
     breadcrumbs_list: list[Breadcrumb] = breadcrumbs_factory.generate_breadcrumbs()
 
-    return {"breadcrumbs": breadcrumbs_list,
-            "current_url": url_path if url_path[-1] != "/" else url_path[:-1]}
+    return {"breadcrumbs": breadcrumbs_list, "current_url": url_path if url_path[-1] != "/" else url_path[:-1]}

@@ -5,16 +5,20 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0021_alter_child_birthdate'),
-        ('kindergarten', '0037_alter_vbmapp_child_age'),
+        ("children", "0021_alter_child_birthdate"),
+        ("kindergarten", "0037_alter_vbmapp_child_age"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='groupvisit',
-            name='child',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='group_visits', to='children.child', verbose_name='Ребенок'),
+            model_name="groupvisit",
+            name="child",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="group_visits",
+                to="children.child",
+                verbose_name="Ребенок",
+            ),
         ),
     ]

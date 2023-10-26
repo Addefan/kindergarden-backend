@@ -49,15 +49,13 @@ def get_user_from_unienv(unienv_user_profile: dict) -> BaseUser | None:
         user, is_created = BaseUser.objects.get_or_create(
             email=email,
             defaults={
-                'first_name': first_name,
-                'last_name': last_name,
-                'patronymic': middle_name,
-                'role': role,
-            })
+                "first_name": first_name,
+                "last_name": last_name,
+                "patronymic": middle_name,
+                "role": role,
+            },
+        )
 
         if role == BaseUserRole.SPECIALIST:
-            Specialist.objects.update_or_create(user=user,
-                                                defaults={
-                                                    "kpfu_employee_page_url": kpfu_employee_page_url
-                                                })
+            Specialist.objects.update_or_create(user=user, defaults={"kpfu_employee_page_url": kpfu_employee_page_url})
         return user

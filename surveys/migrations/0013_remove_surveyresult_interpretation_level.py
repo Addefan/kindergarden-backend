@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0012_merge_20230316_1853'),
+        ("surveys", "0012_merge_20230316_1853"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='surveyresult',
-            name='interpretation_level',
+            model_name="surveyresult",
+            name="interpretation_level",
         ),
     ]

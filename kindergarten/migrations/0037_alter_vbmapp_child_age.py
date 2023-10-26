@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0036_auto_20221005_0031'),
+        ("kindergarten", "0036_auto_20221005_0031"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='vbmapp',
-            name='child_age',
-            field=models.PositiveSmallIntegerField(null=True, verbose_name='Возраст при тестировании'),
+            model_name="vbmapp",
+            name="child_age",
+            field=models.PositiveSmallIntegerField(null=True, verbose_name="Возраст при тестировании"),
         ),
     ]

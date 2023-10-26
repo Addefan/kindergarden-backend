@@ -5,4 +5,4 @@ from .models import Child
 class ChildForm(forms.ModelForm):
     class Meta:
         model = Child
-        fields = ['first_name', 'last_name', 'birthdate']
+        fields = ["first_name", "last_name", "birthdate"]

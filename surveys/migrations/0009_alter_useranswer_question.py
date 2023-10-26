@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0008_alter_useranswer_options'),
+        ("surveys", "0008_alter_useranswer_options"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='useranswer',
-            name='question',
+            model_name="useranswer",
+            name="question",
             field=models.TextField(),
         ),
     ]

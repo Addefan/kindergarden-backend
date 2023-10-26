@@ -5,20 +5,26 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0006_surveyresult_useranswer'),
+        ("surveys", "0006_surveyresult_useranswer"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='surveyresult',
-            name='survey',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='survey_results', to='surveys.survey', verbose_name='Опрос'),
+            model_name="surveyresult",
+            name="survey",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="survey_results",
+                to="surveys.survey",
+                verbose_name="Опрос",
+            ),
         ),
         migrations.AlterField(
-            model_name='useranswer',
-            name='survey_result',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='user_answers', to='surveys.surveyresult'),
+            model_name="useranswer",
+            name="survey_result",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, related_name="user_answers", to="surveys.surveyresult"
+            ),
         ),
     ]

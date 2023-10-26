@@ -5,40 +5,45 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0008_auto_20211212_1623'),
+        ("kindergarten", "0008_auto_20211212_1623"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='vbmapp',
-            name='first_level',
+            model_name="vbmapp",
+            name="first_level",
         ),
         migrations.RemoveField(
-            model_name='vbmapp',
-            name='second_level',
+            model_name="vbmapp",
+            name="second_level",
         ),
         migrations.RemoveField(
-            model_name='vbmapp',
-            name='third_level',
+            model_name="vbmapp",
+            name="third_level",
         ),
         migrations.AddField(
-            model_name='vbmappfirstlevel',
-            name='vbmapp',
-            field=models.OneToOneField(default=1, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappfirstlevel",
+            name="vbmapp",
+            field=models.OneToOneField(
+                default=1, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"
+            ),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='vbmappsecondlevel',
-            name='vbmapp',
-            field=models.OneToOneField(default=1, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappsecondlevel",
+            name="vbmapp",
+            field=models.OneToOneField(
+                default=1, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"
+            ),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='vbmappthirdlevel',
-            name='vbmapp',
-            field=models.OneToOneField(default=1, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.vbmapp'),
+            model_name="vbmappthirdlevel",
+            name="vbmapp",
+            field=models.OneToOneField(
+                default=1, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.vbmapp"
+            ),
             preserve_default=False,
         ),
     ]

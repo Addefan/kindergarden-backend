@@ -4,15 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0019_child_pmpk'),
+        ("children", "0019_child_pmpk"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='child',
-            name='pmpk',
-            field=models.FileField(blank=True, null=True, upload_to='children/pmpk', verbose_name='Психолого-медико-педагогическая комиссия'),
+            model_name="child",
+            name="pmpk",
+            field=models.FileField(
+                blank=True,
+                null=True,
+                upload_to="children/pmpk",
+                verbose_name="Психолого-медико-педагогическая комиссия",
+            ),
         ),
     ]

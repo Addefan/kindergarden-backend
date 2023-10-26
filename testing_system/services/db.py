@@ -25,11 +25,13 @@ def select_related(attribute: str) -> Callable:
 def create_questions_dict(qs: QuerySet) -> list:
     result = []
     for question in qs:
-        result.append({
-            "name": question.name,
-            "type": question.type,
-            "variants": question.variants.values_list("id", flat=True),
-        })
+        result.append(
+            {
+                "name": question.name,
+                "type": question.type,
+                "variants": question.variants.values_list("id", flat=True),
+            }
+        )
 
     return result
 

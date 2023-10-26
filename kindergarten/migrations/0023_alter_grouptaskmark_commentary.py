@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0022_auto_20220331_1145'),
+        ("kindergarten", "0022_auto_20220331_1145"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='grouptaskmark',
-            name='commentary',
-            field=models.TextField(blank=True, null=True, verbose_name='Комментарий к оценке'),
+            model_name="grouptaskmark",
+            name="commentary",
+            field=models.TextField(blank=True, null=True, verbose_name="Комментарий к оценке"),
         ),
     ]

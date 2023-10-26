@@ -13,39 +13,54 @@ from kindergarten.models import Group
 from staff.filters import FeedbackFilterSet
 from staff.models import Feedback, PedagogicalCertification, Event, Specialist
 from staff.permissions import FeedbackPermissions
-from staff.serializers import FeedbackCreateSerializer, FeedbackViewSerializer, PedagogicalCertificationSerializer, \
-    EventSerializer, SpecialistBaseInfoSerializer, PedagogicalCertificationStatsSerializer
+from staff.serializers import (
+    FeedbackCreateSerializer,
+    FeedbackViewSerializer,
+    PedagogicalCertificationSerializer,
+    EventSerializer,
+    SpecialistBaseInfoSerializer,
+    PedagogicalCertificationStatsSerializer,
+)
 
 
 class SpecialistViewSet(viewsets.ModelViewSet):
     serializer_class = SpecialistBaseInfoSerializer
-    http_method_names = ("get", "put",)
+    http_method_names = (
+        "get",
+        "put",
+    )
     permission_classes = (IsSuperuser,)
 
     def get_queryset(self):
-        return Specialist.objects.select_related("user")\
-            .prefetch_related(Prefetch("group_set", queryset=Group.objects.only("name")))\
-            .prefetch_related("pedagogical_certifications").all()
+        return (
+            Specialist.objects.select_related("user")
+            .prefetch_related(Prefetch("group_set", queryset=Group.objects.only("name")))
+            .prefetch_related("pedagogical_certifications")
+            .all()
+        )
 
 
 class FeedBackViewSet(viewsets.ModelViewSet):
     serializer_class = FeedbackCreateSerializer
 
-    permission_classes = (IsAuthenticated, FeedbackPermissions,)
+    permission_classes = (
+        IsAuthenticated,
+        FeedbackPermissions,
+    )
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('id',)
-    ordering_fields = ('id', 'author', 'child')
+    search_fields = ("id",)
+    ordering_fields = ("id", "author", "child")
     filterset_class = FeedbackFilterSet
-    ordering = ('id', 'author', 'child')
+    ordering = ("id", "author", "child")
 
     def get_queryset(self):
-        if self.request.user.role in ['specialist', 'superuser']:
+        if self.request.user.role in ["specialist", "superuser"]:
             return Feedback.objects
 
-        elif self.request.user.role == 'parent':
+        elif self.request.user.role == "parent":
             return Feedback.objects.filter(is_internal=False).all()
 
     def list(self, request, *args, **kwargs):

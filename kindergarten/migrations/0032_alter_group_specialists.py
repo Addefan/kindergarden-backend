@@ -4,16 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0011_alter_specialist_category_category'),
-        ('kindergarten', '0031_auto_20220427_1857'),
+        ("staff", "0011_alter_specialist_category_category"),
+        ("kindergarten", "0031_auto_20220427_1857"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='group',
-            name='specialists',
-            field=models.ManyToManyField(to='staff.Specialist', verbose_name='Специалисты, работающие с группой'),
+            model_name="group",
+            name="specialists",
+            field=models.ManyToManyField(to="staff.Specialist", verbose_name="Специалисты, работающие с группой"),
         ),
     ]

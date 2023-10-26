@@ -5,36 +5,35 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0002_initial'),
+        ("children", "0002_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='child',
-            name='disability_scan',
-            field=models.FileField(null=True, upload_to='children/disability_scans'),
+            model_name="child",
+            name="disability_scan",
+            field=models.FileField(null=True, upload_to="children/disability_scans"),
         ),
         migrations.AddField(
-            model_name='child',
-            name='medcomission_scan',
-            field=models.FileField(null=True, upload_to='children/medcomission_scans'),
+            model_name="child",
+            name="medcomission_scan",
+            field=models.FileField(null=True, upload_to="children/medcomission_scans"),
         ),
         migrations.AlterField(
-            model_name='child',
-            name='birt_certificate_scan',
-            field=models.FileField(null=True, upload_to='children/birth_certificate_scans'),
+            model_name="child",
+            name="birt_certificate_scan",
+            field=models.FileField(null=True, upload_to="children/birth_certificate_scans"),
         ),
         migrations.CreateModel(
-            name='Application',
+            name="Application",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('is_adapted_study', models.BooleanField()),
-                ('is_special_environ', models.BooleanField()),
-                ('start_study_at', models.DateField()),
-                ('approved', models.BooleanField(default=False)),
-                ('child', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='children.child')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("is_adapted_study", models.BooleanField()),
+                ("is_special_environ", models.BooleanField()),
+                ("start_study_at", models.DateField()),
+                ("approved", models.BooleanField(default=False)),
+                ("child", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="children.child")),
             ],
         ),
     ]

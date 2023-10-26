@@ -4,20 +4,19 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0028_auto_20220427_1852'),
+        ("kindergarten", "0028_auto_20220427_1852"),
     ]
 
     operations = [
         migrations.RenameField(
-            model_name='course',
-            old_name='finish_date',
-            new_name='finish_time',
+            model_name="course",
+            old_name="finish_date",
+            new_name="finish_time",
         ),
         migrations.RenameField(
-            model_name='course',
-            old_name='start_date',
-            new_name='start_time',
+            model_name="course",
+            old_name="start_date",
+            new_name="start_time",
         ),
     ]

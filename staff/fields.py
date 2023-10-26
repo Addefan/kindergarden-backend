@@ -10,4 +10,4 @@ class CategoryChoiceField(serializers.ChoiceField):
             if key.label == data:
                 return key
 
-        self.fail('invalid_choice', input=data)
+        self.fail("invalid_choice", input=data)

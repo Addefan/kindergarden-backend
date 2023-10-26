@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0013_auto_20221009_0729'),
+        ("staff", "0013_auto_20221009_0729"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='specialist',
-            name='date_of_birth',
-            field=models.DateField(blank=True, null=True, verbose_name='Дата рождения'),
+            model_name="specialist",
+            name="date_of_birth",
+            field=models.DateField(blank=True, null=True, verbose_name="Дата рождения"),
         ),
     ]

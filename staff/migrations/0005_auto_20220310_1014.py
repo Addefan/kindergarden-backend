@@ -4,46 +4,45 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0004_governmentachievements_results_specialist'),
+        ("staff", "0004_governmentachievements_results_specialist"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='specialist',
-            options={'verbose_name': 'Специалист', 'verbose_name_plural': 'Специалисты'},
+            name="specialist",
+            options={"verbose_name": "Специалист", "verbose_name_plural": "Специалисты"},
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='current_organization_exp_years_count',
+            model_name="specialist",
+            name="current_organization_exp_years_count",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='current_position_exp_years_count',
+            model_name="specialist",
+            name="current_position_exp_years_count",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='kpfu_exp_years_count',
+            model_name="specialist",
+            name="kpfu_exp_years_count",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='overall_exp_years_count',
+            model_name="specialist",
+            name="overall_exp_years_count",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='profile_exp_years_count',
+            model_name="specialist",
+            name="profile_exp_years_count",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='science_exp_years_count',
+            model_name="specialist",
+            name="science_exp_years_count",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='seniority_years_count',
+            model_name="specialist",
+            name="seniority_years_count",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='uni_exp_years_count',
+            model_name="specialist",
+            name="uni_exp_years_count",
         ),
     ]

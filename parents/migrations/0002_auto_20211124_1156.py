@@ -4,35 +4,34 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0001_initial'),
+        ("parents", "0001_initial"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='parent',
-            name='disability_scan',
+            model_name="parent",
+            name="disability_scan",
         ),
         migrations.RemoveField(
-            model_name='parent',
-            name='is_adapted_study',
+            model_name="parent",
+            name="is_adapted_study",
         ),
         migrations.RemoveField(
-            model_name='parent',
-            name='is_special_environ',
+            model_name="parent",
+            name="is_special_environ",
         ),
         migrations.RemoveField(
-            model_name='parent',
-            name='medcomission_scan',
+            model_name="parent",
+            name="medcomission_scan",
         ),
         migrations.RemoveField(
-            model_name='parent',
-            name='start_study_at',
+            model_name="parent",
+            name="start_study_at",
         ),
         migrations.AddField(
-            model_name='parent',
-            name='is_confirmed',
+            model_name="parent",
+            name="is_confirmed",
             field=models.BooleanField(default=False),
         ),
     ]

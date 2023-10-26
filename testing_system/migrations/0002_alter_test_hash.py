@@ -5,15 +5,14 @@ import uuid
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0001_initial'),
+        ("testing_system", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='test',
-            name='hash',
+            model_name="test",
+            name="hash",
             field=models.UUIDField(default=uuid.uuid4, editable=False),
         ),
     ]

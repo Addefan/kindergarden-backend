@@ -4,13 +4,36 @@ from rest_framework import serializers
 from children.models import Child
 from children.serializers import NotNestedChildSimpleSerializer
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupWithChildrenSerializer
-from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork, LessonComment, GroupAbsence, Menu, Dish
+from kindergarten.models import (
+    VBMAPP,
+    VbmappFirstLevel,
+    VbmappSecondLevel,
+    VbmappThirdLevel,
+    Course,
+    IndividualVisit,
+    GroupVisit,
+    GroupTask,
+    GroupTaskMark,
+    TaskFile,
+    CourseEvent,
+    CourseEventTask,
+    CourseEventTaskMark,
+    HomeWorkMark,
+    Lesson,
+    HomeWork,
+    LessonComment,
+    GroupAbsence,
+    Menu,
+    Dish,
+)
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
-from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
-    NotNestedSpecialistShortSerializer, EventWithoutUserSerializer
+from staff.serializers import (
+    NotNestedSpecialistSerializer,
+    NotNestedSpecialistSmallSerializer,
+    NotNestedSpecialistShortSerializer,
+    EventWithoutUserSerializer,
+)
 from users.serializers import NotNestedUserSerializer, EducationalAreaSerializer
 
 
@@ -44,14 +67,16 @@ class VBMAPPSerializer(serializers.ModelSerializer):
         except ObjectDoesNotExist:
             third_level_points = None
 
-        serializer = InterpretationSerializer(data={
-            "level_1": vbmapp_interpreter(first_level_points, 1),
-            "level_2": vbmapp_interpreter(second_level_points, 2),
-            "level_3": vbmapp_interpreter(third_level_points, 3),
-            "level_1_percent": vbmapp_interpretation_percent(first_level_points, 1),
-            "level_2_percent": vbmapp_interpretation_percent(second_level_points, 2),
-            "level_3_percent": vbmapp_interpretation_percent(third_level_points, 3),
-        })
+        serializer = InterpretationSerializer(
+            data={
+                "level_1": vbmapp_interpreter(first_level_points, 1),
+                "level_2": vbmapp_interpreter(second_level_points, 2),
+                "level_3": vbmapp_interpreter(third_level_points, 3),
+                "level_1_percent": vbmapp_interpretation_percent(first_level_points, 1),
+                "level_2_percent": vbmapp_interpretation_percent(second_level_points, 2),
+                "level_3_percent": vbmapp_interpretation_percent(third_level_points, 3),
+            }
+        )
         serializer.is_valid()
         return serializer.validated_data
 
@@ -92,7 +117,8 @@ class GroupVisitSerializer(serializers.ModelSerializer):
         child: Child = validated_data["child"]
         if not child.group.created_at <= validated_data["date"] <= child.group.graduated_at:
             raise serializers.ValidationError(
-                f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}")
+                f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}"
+            )
         return super(GroupVisitSerializer, self).create(validated_data)
 
 
@@ -270,8 +296,9 @@ class CreateIndividualVisitSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
-        IndividualVisit.objects.filter(child=validated_data["child"],
-                                       course_event=validated_data["course_event"]).delete()
+        IndividualVisit.objects.filter(
+            child=validated_data["child"], course_event=validated_data["course_event"]
+        ).delete()
         return super(CreateIndividualVisitSerializer, self).create(validated_data)
 
 
@@ -292,24 +319,25 @@ class LessonChangeSerializer(serializers.ModelSerializer):
         if attrs["start_time"] > attrs["finish_time"]:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
 
-        is_individual = attrs.get('is_individual', None)
+        is_individual = attrs.get("is_individual", None)
         if is_individual is None:
             return attrs
         if is_individual:
             if not attrs.get("child"):
                 raise serializers.ValidationError(
-                    "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное")
+                    "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное"
+                )
             attrs["group"] = None
         else:
             if not attrs.get("group"):
                 raise serializers.ValidationError(
-                    "Вы должны выбрать группу или отметить, что это занятие индивидуальное")
+                    "Вы должны выбрать группу или отметить, что это занятие индивидуальное"
+                )
             attrs["child"] = None
         return attrs
 
 
 class LessonCreateSerializer(LessonChangeSerializer):
-
     def create(self, validated_data):
         validated_data["specialist"] = self.context["request"].user.specialist
         return super(LessonCreateSerializer, self).create(validated_data)
@@ -320,17 +348,16 @@ class LessonCreateSerializer(LessonChangeSerializer):
 
 
 class LessonUpdateSerializer(LessonChangeSerializer):
-
     class Meta:
         model = Lesson
         exclude = ("specialist",)
         extra_kwargs = {
-            'title': {'required': False},
-            'description': {'required': False},
-            'start_date': {'required': False},
-            'start_time': {'required': False},
-            'finish_time': {'required': False},
-            'educational_area': {'required': False}
+            "title": {"required": False},
+            "description": {"required": False},
+            "start_date": {"required": False},
+            "start_time": {"required": False},
+            "finish_time": {"required": False},
+            "educational_area": {"required": False},
         }
 
 
@@ -388,7 +415,6 @@ class HomeWorkMarkSerializer(serializers.ModelSerializer):
 
 
 class LessonCommentCreateSerializer(serializers.ModelSerializer):
-
     def create(self, validated_data):
         validated_data["creator"] = self.context["request"].user.specialist
         return super(LessonCommentCreateSerializer, self).create(validated_data)

@@ -4,25 +4,32 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0002_alter_baseuser_role'),
+        ("users", "0002_alter_baseuser_role"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='baseuser',
-            name='first_name',
+            model_name="baseuser",
+            name="first_name",
             field=models.CharField(max_length=255),
         ),
         migrations.AlterField(
-            model_name='baseuser',
-            name='last_name',
+            model_name="baseuser",
+            name="last_name",
             field=models.CharField(max_length=255),
         ),
         migrations.AlterField(
-            model_name='baseuser',
-            name='role',
-            field=models.CharField(choices=[('admin', 'Администратор'), ('supervisor', 'Руководитель'), ('parent', 'Родитель'), ('specialist', 'Специалист')], max_length=15),
+            model_name="baseuser",
+            name="role",
+            field=models.CharField(
+                choices=[
+                    ("admin", "Администратор"),
+                    ("supervisor", "Руководитель"),
+                    ("parent", "Родитель"),
+                    ("specialist", "Специалист"),
+                ],
+                max_length=15,
+            ),
         ),
     ]

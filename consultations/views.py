@@ -8,8 +8,11 @@ from rest_framework.permissions import AllowAny
 
 from consultations.enums import AppointmentType
 from consultations.models import Appointment
-from consultations.serializers import ConsultationSerializer, SpecialistsAvailableTimeSerializer, \
-    PrimaryDiagnosticSerializer
+from consultations.serializers import (
+    ConsultationSerializer,
+    SpecialistsAvailableTimeSerializer,
+    PrimaryDiagnosticSerializer,
+)
 from consultations.tasks import send_successful_consultation_creation_mail
 from kindergarten.models import Lesson
 from management.models import Holiday
@@ -49,12 +52,19 @@ class SpecialistsAvailableTimeView(ListAPIView):
         return super().get_serializer_context() | {"holidays": holidays}
 
     def get_queryset(self):
-        queryset = Specialist.objects.filter(is_in_fam_sup_center=True).select_related("user").prefetch_related(
-            Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc)))
-        ).prefetch_related(
-            Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc)).all())
-        ).prefetch_related(
-            Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)).all())
-        ).all()
+        queryset = (
+            Specialist.objects.filter(is_in_fam_sup_center=True)
+            .select_related("user")
+            .prefetch_related(
+                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc)))
+            )
+            .prefetch_related(
+                Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc)).all())
+            )
+            .prefetch_related(
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)).all())
+            )
+            .all()
+        )
 
         return queryset
