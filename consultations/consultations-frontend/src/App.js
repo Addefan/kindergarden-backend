@@ -6,6 +6,7 @@ import FormSelectSpecialist from "./components/FormSelectSpecialist";
 import ConfirmConsultation from "./components/ConfirmConsultation";
 import {useDispatch, useSelector} from "react-redux";
 import {fetchAvailableTimes, selectAvailableTimes} from "./store/consultationSlice";
+import CompletingAppointment from "./components/CompletingAppointment";
 
 function App() {
     const [showModalForm, setShowModalForm] = useState(false);
@@ -40,9 +41,9 @@ function App() {
     }
 
     const handleConfirmConsultation = () => {
-        dispatch(selectAvailableTimes(consultationFullInfo))
+        // dispatch(selectAvailableTimes(consultationFullInfo))
         setShowModalConfirmConsultation(false)
-        setFinishModal(true)
+        setShowFinishModal(true)
     }
 
 
@@ -79,9 +80,9 @@ function App() {
                 </MyModal>
                 <MyModal title={"Подтверждение"}
                          handleClose={() => closeModalForm(setShowFinishModal)}
-                         show={show}>
+                         show={showFinishModal}>
                     {{
-                        child1: <MyButton onClick={() => closeModalForm(setShowFinishModal)}>Закрыть</MyButton>,
+                        child1: <CompletingAppointment closeFunction={() => closeModalForm(setShowFinishModal)}/>,
                     }}
                 </MyModal>
             </div>
