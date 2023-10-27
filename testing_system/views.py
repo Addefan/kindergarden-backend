@@ -83,7 +83,7 @@ from testing_system.services import (
     import_json,
     download_docx,
 )
-from testing_system.services.docs import download_text_docx
+from testing_system.services.docs import download_text_docx, download_xlsx
 from testing_system.services.utils import login_user
 
 
@@ -348,83 +348,12 @@ class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
 @login_required
 def download_test_answers(request, test_id):
     test = Test.objects.get(id=test_id)
-    sessions = (
-        test.sessions.order_by("started_at")
-        .select_related("child")
-        .prefetch_related(Prefetch("answer_set", queryset=Answer.objects.filter(test=test)))
-        .prefetch_related(
-            "test",
-            "test__questions",
-            "test__questions__variants",
-            "answer_set__answervariant_set",
-            "answer_set__answervariant_set__variant__question",
-        )
-        .all()
-    )
-
-    file_name = test.slug if test.slug else test_id
+    file_name = test.slug if test.slug else test.id
 
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="{file_name}_answers.xlsx"'
 
-    workbook = Workbook()
-    sheet = workbook.active
-
-    headers = [
-        "ФИО ребенка",
-        "Дата прохождения",
-        "Название тестирования",
-        "Количество полученных баллов",
-        "Текст заключения",
-        "Текст адаптивной образовательной программы",
-        "Вопрос",
-        "Ответ",
-    ]
-
-    for col_num, header in enumerate(headers, 1):
-        col_letter = get_column_letter(col_num)
-        cell = sheet.cell(row=1, column=col_num, value=header)
-        cell.alignment = Alignment(horizontal="center")  # выравнивание header'а по центру
-        sheet.column_dimensions[col_letter].width = len(header) + 2
-
-    row_num = 2
-
-    for session in sessions:
-        child = session.child
-        full_name = " ".join([child.last_name or "", child.first_name or "", child.patronymic or ""])
-
-        sheet.cell(row=row_num, column=1, value=full_name)
-        sheet.cell(row=row_num, column=2, value=session.started_at.strftime("%d %B %Y"))
-        sheet.cell(row=row_num, column=3, value=session.test.name)
-        sheet.cell(row=row_num, column=4, value=session.score_count)
-        sheet.cell(row=row_num, column=5, value=session.interpretation_text)
-        sheet.cell(row=row_num, column=6, value=session.ind_edu_program_text)
-
-        questions = session.test.questions.all()
-        answers = session.answer_set.all()
-
-        answers_list = list(itertools.chain(*[answer.answervariant_set.all() for answer in answers]))
-
-        for question in questions:
-            answer_texts = [
-                answer_variant.variant_text
-                for answer_variant in answers_list
-                if answer_variant.variant.question == question
-            ]
-            answer_text = ";".join(answer_texts)
-
-            sheet.cell(row=row_num, column=7, value=question.name).alignment = Alignment(horizontal="left")
-            sheet.cell(row=row_num, column=8, value=answer_text).alignment = Alignment(horizontal="left")
-
-            row_num += 1
-
-        row_num += 1  # пустая строка между сессиями
-
-    for col_num in range(1, len(headers) + 1):
-        col_letter = get_column_letter(col_num)
-        column = sheet.column_dimensions[col_letter]
-        column.alignment = Alignment(horizontal="left")  # выравнивание контента по левому краю
-
+    workbook = download_xlsx(test)
     workbook.save(response)
 
     return response
