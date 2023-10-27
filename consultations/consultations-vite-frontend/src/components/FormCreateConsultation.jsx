@@ -51,6 +51,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     type="email"
                                     placeholder="Введите почту"
                                     value={consultationFullInfo.email}
+                                    required
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'email', value: e.target.value}))}
                                 />
                             </Form.Group>
@@ -62,6 +63,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     type="number"
                                     placeholder="Введите возраст ребенка"
                                     value={consultationFullInfo.child_age}
+                                    required
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'child_age', value: e.target.value}))}
                                 />
                             </Form.Group>

@@ -57,11 +57,13 @@ function App() {
                 </MyButton>
                 <MyModal title={"Заявление на консультацию"}
                          handleClose={() => closeModalForm(setShowModalForm)}
+                         size="lg"
                          show={showModalForm}>
                     <FormCreateConsultation aheadModalForm={aheadModalForm}/>
                 </MyModal>
                 <MyModal title={"Выбор времени записи на консультацию"}
                          handleClose={() => closeModalForm(setShowModalSpecialist)}
+                         size="lg"
                          show={showModalSpecialist}>
                     {{
                         child1: <FormSelectSpecialist/>,

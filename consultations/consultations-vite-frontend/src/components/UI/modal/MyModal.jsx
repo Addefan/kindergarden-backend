@@ -1,14 +1,14 @@
 import React from "react";
 import Modal from 'react-bootstrap/Modal';
 import './styles.css'
-const MyModal = ({title, show, handleClose, children}) => {
+const MyModal = ({children, ...props}) => {
     return (
-        <Modal show={show} onHide={() => handleClose(false)}
-               size="lg"
+        <Modal show={props.show} onHide={() => props.handleClose(false)}
                aria-labelledby="contained-modal-title-vcenter"
+               size={props.size ? props.size : undefined}
                centered>
             <Modal.Header closeButton>
-                <Modal.Title>{title}</Modal.Title>
+                <Modal.Title>{props.title}</Modal.Title>
             </Modal.Header>
             <Modal.Body className="my-modal">
                 {children?.child1 ? children.child1 : children}
