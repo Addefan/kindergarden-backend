@@ -458,18 +458,24 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
             "interpretation_levels": InterpretationRanges.objects.fetch_interpretation_ranges_levels(),
         }
 
-    def handle_action(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
+    def get_object(self):
+        return self.filter_queryset(self.get_queryset())
 
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        serializer = self.get_serializer(queryset, many=True)
+    def retrieve(self, request, *args, **kwargs):
+        instance = (
+            self.get_object()
+            .fetch_session_details_aggregated_by_children()
+            .order_by("session__answer__answervariant__variant__question__order")
+        )
+        serializer = self.get_serializer(instance, many=True)
         return Response(serializer.data)
 
-    retrieve = list = handle_action
+    def list(self, request, *args, **kwargs):
+        queryset = (
+            self.filter_queryset(self.get_queryset()).fetch_sessions_aggregated_by_children().order_by("full_name")
+        )
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
 
 class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
@@ -499,35 +505,19 @@ class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
             )
         )
 
+    def get_serializer_context(self):
+        return super(SessionConclusionRetrieveAPIView, self).get_serializer_context() | {
+            "interpretation_levels": InterpretationRanges.objects.filter(
+                test__is_main=True, test=self.kwargs[self.lookup_field]
+            ).fetch_interpretation_ranges_levels(),
+        }
+
+    def get_object(self):
+        return self.filter_queryset(self.get_queryset())
+
     def retrieve(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
-
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        interpretation_levels: QuerySet = (
-            InterpretationRanges.objects.select_related("test")
-            .filter(test__is_main=True, test=self.kwargs[self.lookup_field])
-            .annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")], order_by=[F("score_to")]))
-            .values("level", "score_from", "score_to")
-        )
-
-        for instance in queryset:
-            if interpretation_levels:
-                for interpretation_level in interpretation_levels:
-                    if (
-                        interpretation_level["score_from"]
-                        <= instance["session__score_count"]
-                        <= interpretation_level["score_to"]
-                    ):
-                        instance["level"] = interpretation_level["level"]
-                        break
-            else:
-                instance["level"] = 1
-
-        serializer = self.get_serializer(queryset, many=True)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, many=True)
         return Response(serializer.data)
 
 

@@ -103,7 +103,16 @@ class ChildVariantSerializer(serializers.Serializer):
 
 
 class SessionConclusionSerializer(ChildVariantSerializer):
-    level = serializers.IntegerField()
+    level = serializers.SerializerMethodField(method_name="get_level")
+
+    def get_level(self, obj):
+        level = 1
+        for interpretation_level in self.context["interpretation_levels"]:
+            if interpretation_level["score_from"] <= obj["session__score_count"] <= interpretation_level["score_to"]:
+                level = interpretation_level["level"]
+                break
+
+        return level
 
 
 class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
