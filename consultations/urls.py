@@ -10,4 +10,5 @@ router.register("consultations", views.ConsultationViewSet, basename="consultati
 urlpatterns = [
     path("", include(router.urls)),
     path("consultations/availableTimes", views.SpecialistsAvailableTimeView.as_view(), name="available_times"),
+    path("selectAvailableTime", views.index_view, name="select_available_time")
 ]

@@ -1,12 +1,19 @@
 from datetime import datetime, timedelta
+
 from datetimerange import DateTimeRange
 from django.db.models import Prefetch
+from django.shortcuts import render
 from rest_framework import viewsets
 from rest_framework.generics import ListAPIView
 
 from consultations.models import Consultation
 from consultations.serializers import ConsultationSerializer, SpecialistsAvailableTimeSerializer
 from staff.models import Specialist
+
+
+def index_view(request):
+    if request.method == 'GET':
+        return render(request, 'consultations/test.html')
 
 
 class ConsultationViewSet(viewsets.ModelViewSet):
