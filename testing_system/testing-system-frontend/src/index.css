@@ -17,6 +17,13 @@
   width: 35%;
 }
 
+.w-custom{
+  width: 100px;
+}
+
 .cursor-grab {
   cursor: grab;
+}
+.form-floating-text {
+  color: grey !important;
 }

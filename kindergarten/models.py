@@ -350,8 +350,6 @@ class Lesson(models.Model):
         "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True, related_name='lessons'
     )
     is_individual = models.BooleanField(verbose_name="Индивидуальное ли занятие", default=True)
-    child = models.ManyToManyField("children.Child", verbose_name="Участники", related_name="lessons", blank=True)
-    group = models.ManyToManyField("Group", verbose_name="Группы", related_name="lessons", blank=True)
     start_date = models.DateField(verbose_name="Дата начала")
     start_time = models.TimeField(verbose_name="Время начала")
     finish_time = models.TimeField(verbose_name="Время завершения")
@@ -360,7 +358,13 @@ class Lesson(models.Model):
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
 
     educational_area = models.ForeignKey(
-        'EducationalArea', related_name='lessons', null=False, on_delete=models.DO_NOTHING
+        "EducationalArea", related_name="lessons", null=False, on_delete=models.CASCADE
+    )
+    group = models.ForeignKey(
+        "Group", on_delete=models.CASCADE, related_name="lessons", null=True, verbose_name="Группа"
+    )
+    child = models.ForeignKey(
+        "children.Child", on_delete=models.CASCADE, related_name="lessons", null=True, verbose_name="Ребенок"
     )
 
 

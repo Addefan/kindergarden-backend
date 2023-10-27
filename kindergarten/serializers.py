@@ -2,16 +2,16 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from children.models import Child
-from children.serializers import ChildSerializer, NotNestedChildSerializer, NotNestedChildSimpleSerializer
-from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
+from children.serializers import NotNestedChildSimpleSerializer
+from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupWithChildrenSerializer
 from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
     IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork, Group, LessonComment, GroupAbsence, OrganizedEducationalActivity, Menu, Dish
+    HomeWorkMark, Lesson, HomeWork, LessonComment, GroupAbsence, Menu, Dish
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
 from management.serializers import HolidaySerializer
 from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
-    NotNestedSpecialistShortSerializer
-from users.serializers import NotNestedUserSerializer, OrganizedEducationalActivitySerializer, EducationalAreaSerializer
+    NotNestedSpecialistShortSerializer, EventWithoutUserSerializer
+from users.serializers import NotNestedUserSerializer, EducationalAreaSerializer
 
 
 class InterpretationSerializer(serializers.Serializer):
@@ -287,19 +287,28 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
         exclude = ("lesson", "creator")
 
 
-class LessonCreateSerializer(serializers.ModelSerializer):
+class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs["start_time"] > attrs["finish_time"]:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
 
-        is_individual = attrs.get('is_individual')
+        is_individual = attrs.get('is_individual', None)
         if is_individual is None:
-            return super(LessonCreateSerializer, self).validate(attrs)
+            return attrs
         if is_individual:
-            attrs["group"] = tuple()
+            if not attrs.get("child"):
+                raise serializers.ValidationError(
+                    "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное")
+            attrs["group"] = None
         else:
-            attrs["child"] = tuple()
-        return super(LessonCreateSerializer, self).validate(attrs)
+            if not attrs.get("group"):
+                raise serializers.ValidationError(
+                    "Вы должны выбрать группу или отметить, что это занятие индивидуальное")
+            attrs["child"] = None
+        return attrs
+
+
+class LessonCreateSerializer(LessonChangeSerializer):
 
     def create(self, validated_data):
         validated_data["specialist"] = self.context["request"].user.specialist
@@ -310,21 +319,7 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         exclude = ("specialist",)
 
 
-class LessonUpdateSerializer(serializers.ModelSerializer):
-    def validate(self, attrs):
-        start_time = attrs.get('start_time', self.instance.start_time)
-        finish_time = attrs.get('finish_time', self.instance.finish_time)
-        if start_time > finish_time:
-            raise serializers.ValidationError("Неправильно указано время начала и конца")
-
-        is_individual = attrs.get('is_individual')
-        if is_individual is None:
-            return super(LessonUpdateSerializer, self).validate(attrs)
-        if is_individual:
-            attrs["group"] = tuple()
-        else:
-            attrs["child"] = tuple()
-        return super(LessonUpdateSerializer, self).validate(attrs)
+class LessonUpdateSerializer(LessonChangeSerializer):
 
     class Meta:
         model = Lesson
@@ -340,8 +335,8 @@ class LessonUpdateSerializer(serializers.ModelSerializer):
 
 
 class LessonSerializer(serializers.ModelSerializer):
-    group = NotNestedGroupSerializer(read_only=True, many=True)
-    child = NotNestedChildSimpleSerializer(read_only=True, many=True)
+    group = GroupWithChildrenSerializer(read_only=True)
+    child = NotNestedChildSimpleSerializer(read_only=True)
     specialist = NotNestedSpecialistShortSerializer(read_only=True)
     comments = NotNestedLessonCommentSerializer(read_only=True, many=True)
     educational_area = EducationalAreaSerializer(many=False, required=False)
@@ -450,3 +445,11 @@ class MenuCreatingSerializer(MenuSerializer):
             Dish.objects.bulk_create(dish_objects)
 
         return menu
+
+
+class ReportSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    visits_count = serializers.IntegerField(min_value=0)
+    missing_count = serializers.IntegerField(min_value=0)
+    menu = MenuCreatingSerializer(many=True)
+    events = EventWithoutUserSerializer(many=True)

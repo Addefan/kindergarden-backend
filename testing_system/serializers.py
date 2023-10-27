@@ -1,8 +1,8 @@
 from rest_framework import serializers
 
-from children.models import Child
 from testing_system.fields import SessionListField
-from testing_system.models import Test, InterpretationRanges, Question, Variant
+from testing_system.fields.serializers import ChildVariantListField
+from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -29,9 +29,11 @@ class QuestionSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         variants_data = validated_data.pop('variants', [])
         question = Question.objects.create(**validated_data)
+        variants = []
 
         for variant_data in variants_data:
-            Variant.objects.create(question=question, **variant_data)
+            variants.append(Variant(question=question, **variant_data))
+        Variant.objects.bulk_create(variants)
 
         return question
 
@@ -41,9 +43,9 @@ class QuestionSerializer(serializers.ModelSerializer):
         instance = super().update(instance, validated_data)
 
         for variant_data in variants_data:
-            if 'id' in variant_data:
-                variant = variants_data_dict.pop(variant_data['id'])
-                variant_data.pop('id')
+            variant_id = variant_data.pop('id', None)
+            if variants_data_dict.get(variant_id) is not None:
+                variant = variants_data_dict.pop(variant_id)
                 for key in variant_data.keys():
                     setattr(variant, key, variant_data[key])
 
@@ -77,7 +79,7 @@ class TestListSerializer(TestSerializer):
     is_passed = serializers.BooleanField(read_only=True)
 
     class Meta(TestSerializer.Meta):
-        fields = ["name", "hash", "description", "is_passed"]
+        fields = ["name", "hash", "description", "is_passed", "is_main"]
 
 
 class SessionListAggregatedByChildSerializer(serializers.Serializer):
@@ -86,3 +88,35 @@ class SessionListAggregatedByChildSerializer(serializers.Serializer):
     results = SessionListField()
 
 
+class ChildVariantSerializer(serializers.Serializer):
+    child = serializers.CharField()
+    score = serializers.FloatField(source="session__score_count")
+
+
+class SessionConclusionSerializer(ChildVariantSerializer):
+    level = serializers.IntegerField()
+
+
+class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
+    results = ChildVariantListField(child=ChildVariantSerializer(many=True))
+    question = serializers.CharField(source="session__answer__answervariant__variant__question__name")
+
+
+class RadarChartSessionSerializer(serializers.ModelSerializer):
+    test_id = serializers.IntegerField(source="test.id")
+    test_name = serializers.CharField(source="test.name")
+    level = serializers.IntegerField(default=1)
+
+    class Meta:
+        model = Session
+        fields = ["id", "test_id", "test_name", "started_at", "score_count", "level",]
+
+
+class GroupedByMonthRadarChartSessionSerializer(serializers.Serializer):
+    month = serializers.IntegerField(max_value=12, min_value=1)
+    sessions = RadarChartSessionSerializer(many=True, read_only=True)
+
+
+class GroupedByTestRadarChartSessionSerializer(serializers.Serializer):
+    test_name = serializers.CharField(max_length=500)
+    sessions_grouped_by_month = GroupedByMonthRadarChartSessionSerializer(many=True, read_only=True)

@@ -57,6 +57,8 @@ class Specialist(models.Model):
     seniority_date_from = models.DateField(null=True, blank=True, verbose_name='С какого года')
     seniority_years_count = models.IntegerField(null=True, blank=True, verbose_name='Количество лет')
     kpfu_employee_page_url = models.URLField(null=True, blank=True, verbose_name="Ссылка на профиль")
+    is_in_fam_sup_center = models.BooleanField(null=True, blank=True, default=True,
+                                               verbose_name="Сотрудник центра сопр. семьи")
 
     class Meta:
         verbose_name = 'Специалист'

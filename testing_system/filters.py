@@ -1,11 +1,13 @@
 import operator
 
 import coreapi
+import coreschema
 import django_filters
 from django import forms
-from django.db.models import Q, QuerySet
+from django.db.models import Q, QuerySet, Subquery
+from django_filters import NumberFilter
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
-from django_filters import rest_framework as filters, NumberFilter
 
 from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
@@ -60,7 +62,7 @@ class SessionFilterSet(django_filters.FilterSet):
                                                           label=Session.started_at.field.verbose_name,
                                                           widget=forms.SplitDateTimeWidget(attrs={
                                                               "type": "datetime-local",
-                                                              "class": "form-control"
+                                                              "class": "form-control mb-2"
                                                           }))
     group = GroupMultipleChoiceFilter(field_name="child__group__name",
                                       label=Group._meta.verbose_name_plural,
@@ -121,10 +123,38 @@ class AuthTokenCheckFilter(BaseFilterBackend):
         return fields
 
 
-class SessionListAggregatedByChildFilter(filters.FilterSet):
+class SessionAggregatedByChildFilter(django_filters.FilterSet):
     group = NumberFilter(field_name="group_id")
     child = NumberFilter(field_name="id")
-    diagnostics = NumberFilter(field_name="session__test_id")
 
     class Meta:
-        fields = ["group", "child", "diagnostics"]
+        fields = ["group", "child"]
+
+
+class SessionFilterBackend(DjangoFilterBackend):
+    def get_schema_fields(self, view):
+        return [
+            coreapi.Field(name="group", description="Kingergarten children group ID",
+                          required=False, location="query",
+                          schema=coreschema.Integer()),
+            coreapi.Field(name="child", description="Child ID",
+                          required=False, location="query",
+                          schema=coreschema.Integer()),
+        ]
+
+    def filter_queryset(self, request, queryset, view):
+        if view.action == "retrieve":
+            subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+            filter_conditions: Q = Q(session__started_at__in=subquery) \
+                                   & Q(session__test_id=int(view.kwargs[view.lookup_field]))
+            queryset = queryset.filter(filter_conditions)
+
+        return super(SessionFilterBackend, self).filter_queryset(request, queryset, view)
+
+
+class RadarChartChildFilter(BaseFilterBackend):
+    def get_schema_fields(self, view):
+        fields = [
+            coreapi.Field(name="child_id", description="Child ID for DB", required=True, location="query")
+        ]
+        return fields

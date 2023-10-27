@@ -1,5 +1,5 @@
-import React, {Fragment, useEffect} from 'react';
-import {Button, Card, Col, Container, Form, Row} from "react-bootstrap";
+import React, {Fragment, useEffect, useState} from 'react';
+import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import {Check, Pencil, Trash} from "react-bootstrap-icons";
 import {useDispatch, useSelector} from "react-redux";
 import {
@@ -11,6 +11,12 @@ import {
   selectRanges,
   setResults
 } from "../store/ranges.js";
+import {
+  checkForDuplicateRanges,
+  checkForPositiveValue, checkForRightPosition,
+  checkRangesIntersection
+} from '../utils/checkRangesIntersection.js';
+import {selectResults} from "../store/questions.js";
 
 export const InterpretationRanges = () => {
   const dispatch = useDispatch();
@@ -24,10 +30,32 @@ export const InterpretationRanges = () => {
   }
   const ranges = useSelector(selectRanges);
   const isLoading = useSelector(selectIsLoading);
-
+  const questions = useSelector(selectResults);
+  const [isShowAlert, setIsShowAlert] = useState(false)
 
   const addNewRange = () => {
-    dispatch(setResults([...ranges, {...emptyRange, id: Date.now()}]));
+    if (questions.length === 0) {
+      setIsShowAlert(true)
+      setTimeout(() => {
+        setIsShowAlert(false);
+      }, 5000);
+    }
+    else {
+      dispatch(setResults([...ranges, {...emptyRange, id: Date.now()}]));
+    }
+  }
+  function getErrors(error) {
+    if (!error.isRightPosition) {
+      return <p>В порядке возрастания</p>;
+    } else if (!error.isPositive) {
+      return <p>Положительные значения</p>;
+    } else if (error.isDuplicate) {
+      return <p>Дублирование диапазона</p>;
+    } else if (error.isIntersected) {
+      return <p>Пересечение диапазонов</p>;
+    } else {
+      return null;
+    }
   }
 
   useEffect(() => {
@@ -37,19 +65,20 @@ export const InterpretationRanges = () => {
   const prevDefault = (e) => {
     e.preventDefault();
   }
+  const [validationErrors, setValidationErrors] = useState([]);
 
   return (
-    <>
       <Container className="d-flex flex-column align-items-center mb-5 mt-5">
+        {isShowAlert && <Alert variant="danger" className="w-100">Добавьте сначала вопросы</Alert>}
         <Card className="d-flex flex-column p-sm-3 gap-2 w-100">
           {!isLoading && <>
-            <Form className='m-sm-2 d-flex flex-column gap-2' onSubmit={prevDefault}>
+            <Form className='m-sm-2 d-flex flex-column gap-2 ' onSubmit={prevDefault}>
               <Row>
                 <Col className='col-sm-1'>Балл от</Col>
                 <Col className='col-sm-1'>Балл до</Col>
                 <Col className='col-lg'>Формулировка</Col>
               </Row>
-              {ranges.slice().map(range => (
+              {ranges.slice().sort((a, b) => a.id > b.id ? 1: -1).map(range => (
                 <Fragment key={range.id}>
                   <Row>
                     <Col className='p-0 col-sm-1'>
@@ -67,9 +96,20 @@ export const InterpretationRanges = () => {
                             r.id === range.id ? updatedRange : r
                           )
                           dispatch(setResults(updatedRanges))
+
                         }}
+                        isInvalid={validationErrors.some(
+                            (error) => error.id === range.id && (error.isDuplicate || error.isIntersected || !error.isPositive || !error.isRightPosition)
+                        )}
                       >
                       </Form.Control>
+                      <Form.Control.Feedback type='invalid'>
+                        {validationErrors.map( (error) => {
+                          if (error.id === range.id){
+                            return getErrors(error)
+                          }
+                        })}
+                      </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0 col-sm-1'>
                       <Form.Control
@@ -87,8 +127,18 @@ export const InterpretationRanges = () => {
                           )
                           dispatch(setResults(updatedRanges))
                         }}
+                        isInvalid={validationErrors.some(
+                            (error) => error.id === range.id && (error.isDuplicate || error.isIntersected || !error.isPositive || !error.isRightPosition)
+                        )}
                       >
                       </Form.Control>
+                      <Form.Control.Feedback type='invalid'>
+                        {validationErrors.map((error) => {
+                          if (error.id === range.id){
+                            return getErrors(error)
+                          }
+                        })}
+                      </Form.Control.Feedback>
                     </Col>
                     <Col className='p-0'>
                       <Form.Control
@@ -119,7 +169,10 @@ export const InterpretationRanges = () => {
                                   )
                                   dispatch(setResults(updatedRanges))
                                 }}>
-                          <Pencil/>
+                          <div className="w-custom">
+                            <span className="me-2">Изменить</span>
+                            <Pencil/>
+                          </div>
                         </Button>
                       }
                       {range.isEditing &&
@@ -127,15 +180,19 @@ export const InterpretationRanges = () => {
                                 type='submit'
                                 variant='outline-success'
                                 onClick={() => {
-                                  if (range.score_from
-                                      && range.score_to
-                                      && range.interpretation_text)
+                                  const isDuplicate = checkForDuplicateRanges(range.score_from, range.score_to, ranges.filter((rangeFromRanges) => range.id !== rangeFromRanges.id));
+                                  const isPositive = checkForPositiveValue(range.score_from, range.score_to)
+                                  const isIntersected = checkRangesIntersection(range.score_from, range.score_to,ranges.filter((rangeFromRanges) => range.id !== rangeFromRanges.id))
+                                  const isRightPosition = checkForRightPosition(range.score_from, range.score_to)
+                                  if (range.score_from && range.score_to && range.interpretation_text
+                                      && isPositive && isRightPosition && !isDuplicate && !isIntersected)
                                   {
                                   const updatedRange = {...range, isEditing: false};
                                   const updatedRanges = ranges.map(r =>
                                     r.id === range.id ? updatedRange : r
                                   )
                                   dispatch(setResults(updatedRanges))
+                                  setValidationErrors(validationErrors.filter((error) => range.id !== error.id))
                                   if (range.is_created) {
                                     const updatedRange = {...range, is_created: false, isEditing: false};
                                     const updatedRanges = ranges.map(r =>
@@ -148,8 +205,16 @@ export const InterpretationRanges = () => {
                                   } else {
                                     dispatch(editRange(updatedRange))
                                   }
-                                }}}>
-                          <Check/>
+                                }
+                                else {
+                                    const errors = validationErrors.filter((error) => error.id !== range.id)
+                                    setValidationErrors([...errors,
+                                      { id: range.id, isDuplicate, isPositive, isIntersected, isRightPosition}])
+                                  }}}>
+                          <div className="w-custom">
+                            <span className="me-1">Сохранить</span>
+                            <Check/>
+                          </div>
                         </Button>
                       }
                     </Col>
@@ -179,6 +244,5 @@ export const InterpretationRanges = () => {
           {isLoading && <h3>Загрузка...</h3>}
         </Card>
       </Container>
-    </>
   )
 }

@@ -15,9 +15,8 @@ export async function deleteQuestionApi(id) {
 
 export async function addQuestionApi(text, type, variants, isRequired, order) {
   const test_id =  document.querySelector('#test-id').textContent;
-  const qType = type === "1" ? "select" : "multiselect";
   const question = {
-    name: text, type: qType, variants: variants.map((v) => {
+    name: text, type: type, variants: variants.map((v) => {
       delete v.id
       return v
     }), is_required: isRequired, order: order, test: test_id
@@ -33,7 +32,7 @@ export async function editQuestionApi(newQuestion) {
   const test_id = document.querySelector('#test-id').textContent;
   const question = {
     ...newQuestion, variants: newQuestion.variants.map((v) => {
-      delete v.id
+      // delete v.id
       return v
     })
   }
@@ -42,6 +41,6 @@ export async function editQuestionApi(newQuestion) {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(question)
+      body: JSON.stringify(question)
   })
 }
