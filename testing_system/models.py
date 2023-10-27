@@ -4,7 +4,7 @@ from django.db import models
 from django.db.models import Prefetch, QuerySet
 
 from .enums import QuestionType
-from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet
+from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet, InterpretationRangesQuerySet
 
 
 class TestQuerySet(QuerySet):
@@ -118,6 +118,8 @@ class AnswerVariant(models.Model):
 
 
 class InterpretationRanges(models.Model):
+    objects = InterpretationRangesQuerySet.as_manager()
+
     test = models.ForeignKey(
         "Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="interpretation_ranges"
     )

@@ -1,6 +1,6 @@
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, Sum, Max
-from django.db.models.functions import Concat
+from django.db.models import QuerySet, Sum, Max, F, Window
+from django.db.models.functions import Concat, RowNumber
 
 
 class SessionQuerySet(QuerySet):
@@ -64,3 +64,13 @@ class AnswerQuerySet(QuerySet):
             key: int = query.pop("variants__question_id")
             answers[key] = query
         return answers
+
+
+class InterpretationRangesQuerySet(QuerySet):
+    def fetch_interpretation_ranges_levels(self):
+        return (
+            self.select_related("test")
+            .filter(test__is_main=True)
+            .annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")], order_by=[F("score_to")]))
+            .values("level", "score_from", "score_to", "test__name")
+        )

@@ -453,6 +453,11 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
         return Child.objects.prefetch_related(Prefetch("session_set"), Prefetch("session_set__test"))
 
+    def get_serializer_context(self):
+        return super(AggregatedByChildSessionViewSet, self).get_serializer_context() | {
+            "interpretation_levels": InterpretationRanges.objects.fetch_interpretation_ranges_levels(),
+        }
+
     def handle_action(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
@@ -460,35 +465,6 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
         if page is not None:
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
-
-        if self.action == "retrieve":
-            queryset = queryset.fetch_session_details_aggregated_by_children().order_by(
-                "session__answer__answervariant__variant__question__order"
-            )
-        elif self.action == "list":
-            queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
-            interpretation_levels: QuerySet = (
-                InterpretationRanges.objects.select_related("test")
-                .filter(test__is_main=True)
-                .annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")], order_by=[F("score_to")]))
-                .values("level", "score_from", "score_to", "test__name")
-            )
-
-            for instance in queryset:
-                for results in instance["results"]:
-                    if not results:
-                        continue
-                    results["level"] = 1
-
-                    for interpretation_level in interpretation_levels:
-                        if (
-                            results["title"] == interpretation_level["test__name"]
-                            and interpretation_level["score_from"]
-                            <= results["score"]
-                            <= interpretation_level["score_to"]
-                        ):
-                            results["level"] = interpretation_level["level"]
-                            break
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)

@@ -164,9 +164,18 @@ class SessionFilterBackend(DjangoFilterBackend):
             filter_conditions: Q = Q(session__started_at__in=subquery) & Q(
                 session__test_id=int(view.kwargs[view.lookup_field])
             )
-            queryset = queryset.filter(filter_conditions)
+            queryset = (
+                queryset.filter(filter_conditions)
+                .fetch_session_details_aggregated_by_children()
+                .order_by("session__answer__answervariant__variant__question__order")
+            )
 
-        return super(SessionFilterBackend, self).filter_queryset(request, queryset, view)
+        return (
+            super(SessionFilterBackend, self)
+            .filter_queryset(request, queryset, view)
+            .fetch_sessions_aggregated_by_children()
+            .order_by("full_name")
+        )
 
 
 class RadarChartChildFilter(BaseFilterBackend):
