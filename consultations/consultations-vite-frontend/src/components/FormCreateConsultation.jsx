@@ -12,7 +12,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
     return (
         <div>
             <Container>
-                <Form>
+                <Form onSubmit={(e) => aheadModalForm(e)}>
                     <Row>
                         <Col>
                             <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
@@ -21,6 +21,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     type="text"
                                     placeholder="Введите ФИО"
                                     autoFocus
+                                    required
                                     value={consultationFullInfo.full_name}
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'full_name', value: e.target.value}))}
                                 />
@@ -35,6 +36,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                 <Form.Control
                                     type="text"
                                     placeholder="Введине номер"
+                                    required
                                     value={consultationFullInfo.phone_number}
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'phone_number', value: e.target.value}))}
                                 />
@@ -95,7 +97,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     />
                                     Загрузка...
                                     </MyButton> :
-                                    <MyButton disabled={isLoading} type="button" className={`${isLoading ? "mybtn" : "mybtn-active"} w-75 float-end`} onClick={() => aheadModalForm()}>
+                                    <MyButton disabled={isLoading} className={`${isLoading ? "mybtn" : "mybtn-active"} w-75 float-end`}>
                                         Отправить
                                     </MyButton>
                                 }
