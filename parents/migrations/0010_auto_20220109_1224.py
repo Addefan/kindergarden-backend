@@ -4,22 +4,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0009_auto_20220104_1231'),
+        ("parents", "0009_auto_20220104_1231"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='parent',
-            name='address_official',
-            field=models.TextField(default=0, verbose_name='Адрес места регистрации'),
+            model_name="parent",
+            name="address_official",
+            field=models.TextField(default=0, verbose_name="Адрес места регистрации"),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='parent',
-            name='address_real',
-            field=models.TextField(default=0, verbose_name='Адрес фактического места пребывания'),
+            model_name="parent",
+            name="address_real",
+            field=models.TextField(default=0, verbose_name="Адрес фактического места пребывания"),
             preserve_default=False,
         ),
     ]

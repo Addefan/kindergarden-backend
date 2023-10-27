@@ -5,21 +5,26 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0020_merge_20230923_1441'),
-        ('consultations', '0002_auto_20230927_1121'),
+        ("staff", "0020_merge_20230923_1441"),
+        ("consultations", "0002_auto_20230927_1121"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='consultation',
-            name='type',
-            field=models.CharField(choices=[('consultation', 'Консультация'), ('diagnostic', 'Первичная диагностика')], default='consultation', max_length=31),
+            model_name="consultation",
+            name="type",
+            field=models.CharField(
+                choices=[("consultation", "Консультация"), ("diagnostic", "Первичная диагностика")],
+                default="consultation",
+                max_length=31,
+            ),
         ),
         migrations.AlterField(
-            model_name='consultation',
-            name='specialist',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='consultations', to='staff.specialist'),
+            model_name="consultation",
+            name="specialist",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, related_name="consultations", to="staff.specialist"
+            ),
         ),
     ]

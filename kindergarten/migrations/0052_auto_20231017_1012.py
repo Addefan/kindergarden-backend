@@ -4,7 +4,7 @@ from django.db import migrations
 
 
 def move_group_and_child_field(apps, schema_editor):
-    Lesson = apps.get_model('kindergarten', 'Lesson')
+    Lesson = apps.get_model("kindergarten", "Lesson")
     lessons = Lesson.objects.prefetch_related("group").prefetch_related("child")
     for lesson in lessons:
         group = lesson.group.all()
@@ -18,7 +18,7 @@ def move_group_and_child_field(apps, schema_editor):
 
 
 def move_backward(apps, schema_editor):
-    Lesson = apps.get_model('kindergarten', 'Lesson')
+    Lesson = apps.get_model("kindergarten", "Lesson")
     lessons = Lesson.objects.select_related("group_individual").select_related("child_individual")
     for lesson in lessons:
         if lesson.group_individual:
@@ -32,11 +32,8 @@ def move_backward(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0051_auto_20231017_0049'),
+        ("kindergarten", "0051_auto_20231017_0049"),
     ]
 
-    operations = [
-        migrations.RunPython(move_group_and_child_field, move_backward)
-    ]
+    operations = [migrations.RunPython(move_group_and_child_field, move_backward)]

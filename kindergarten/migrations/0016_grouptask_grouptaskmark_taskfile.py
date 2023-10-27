@@ -6,43 +6,84 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0011_alter_specialist_category_category'),
-        ('parents', '0010_auto_20220109_1224'),
-        ('kindergarten', '0015_auto_20220319_1119'),
+        ("staff", "0011_alter_specialist_category_category"),
+        ("parents", "0010_auto_20220109_1224"),
+        ("kindergarten", "0015_auto_20220319_1119"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='GroupTask',
+            name="GroupTask",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('date', models.DateField(verbose_name='Дата задания')),
-                ('description', models.DateField(verbose_name='Содержание задания')),
-                ('assigned_at', models.DateField(auto_now_add=True, verbose_name='Дата создания')),
-                ('updated_at', models.DateField(auto_now=True, verbose_name='Дата обновления')),
-                ('assignee', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='staff.specialist', verbose_name='Кем задано')),
-                ('group', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.group', verbose_name='Группа')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("date", models.DateField(verbose_name="Дата задания")),
+                ("description", models.DateField(verbose_name="Содержание задания")),
+                ("assigned_at", models.DateField(auto_now_add=True, verbose_name="Дата создания")),
+                ("updated_at", models.DateField(auto_now=True, verbose_name="Дата обновления")),
+                (
+                    "assignee",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="staff.specialist",
+                        verbose_name="Кем задано",
+                    ),
+                ),
+                (
+                    "group",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="kindergarten.group", verbose_name="Группа"
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='TaskFile',
+            name="TaskFile",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('file', models.FileField(upload_to='group_tasks/', verbose_name='Приложение')),
-                ('task', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.grouptask', verbose_name='Задание')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("file", models.FileField(upload_to="group_tasks/", verbose_name="Приложение")),
+                (
+                    "task",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="kindergarten.grouptask", verbose_name="Задание"
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='GroupTaskMark',
+            name="GroupTaskMark",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('mark', models.PositiveSmallIntegerField(validators=[django.core.validators.MinValueValidator(1), django.core.validators.MaxValueValidator(5)], verbose_name='Оценка')),
-                ('assigned_at', models.DateField(auto_now_add=True, verbose_name='Дата создания')),
-                ('updated_at', models.DateField(auto_now=True, verbose_name='Дата обновления')),
-                ('assignee', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='parents.parent', verbose_name='Кем поставлено')),
-                ('task', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.grouptask', verbose_name='Задание')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "mark",
+                    models.PositiveSmallIntegerField(
+                        validators=[
+                            django.core.validators.MinValueValidator(1),
+                            django.core.validators.MaxValueValidator(5),
+                        ],
+                        verbose_name="Оценка",
+                    ),
+                ),
+                ("assigned_at", models.DateField(auto_now_add=True, verbose_name="Дата создания")),
+                ("updated_at", models.DateField(auto_now=True, verbose_name="Дата обновления")),
+                (
+                    "assignee",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="parents.parent",
+                        verbose_name="Кем поставлено",
+                    ),
+                ),
+                (
+                    "task",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="kindergarten.grouptask", verbose_name="Задание"
+                    ),
+                ),
             ],
         ),
     ]

@@ -4,15 +4,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0022_alter_specialist_is_in_fam_sup_center'),
-        ('consultations', '0003_auto_20230927_1709'),
+        ("staff", "0022_alter_specialist_is_in_fam_sup_center"),
+        ("consultations", "0003_auto_20230927_1709"),
     ]
 
     operations = [
         migrations.RenameModel(
-            old_name='Consultation',
-            new_name='Appointment',
+            old_name="Consultation",
+            new_name="Appointment",
         ),
     ]

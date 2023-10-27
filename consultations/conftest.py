@@ -22,7 +22,7 @@ def consultation(specialist) -> Appointment:
         specialist=specialist,
         type=AppointmentType.consultation,
         start_time=current_datetime.astimezone(MOSCOW_TZ),
-        end_time=(current_datetime + timedelta(minutes=CONSULTATION_DURATION_MINUTES)).astimezone(MOSCOW_TZ)
+        end_time=(current_datetime + timedelta(minutes=CONSULTATION_DURATION_MINUTES)).astimezone(MOSCOW_TZ),
     )
 
     return consultation
@@ -44,7 +44,7 @@ def event(specialist) -> Event:
         description="Event description",
         started_at=current_datetime.astimezone(MOSCOW_TZ),
         ended_at=(current_datetime + timedelta(hours=2)).astimezone(MOSCOW_TZ),
-        specialist=specialist
+        specialist=specialist,
     )
 
     return event
@@ -59,7 +59,7 @@ def lesson(specialist) -> Lesson:
         specialist=specialist,
         start_date=current_datetime.date() - timedelta(days=1),
         start_time=current_datetime.time(),
-        finish_time=(current_datetime + timedelta(minutes=30)).time()
+        finish_time=(current_datetime + timedelta(minutes=30)).time(),
     )
 
     return lesson

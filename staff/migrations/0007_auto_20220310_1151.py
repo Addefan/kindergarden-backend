@@ -4,26 +4,25 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0006_auto_20220310_1015'),
+        ("staff", "0006_auto_20220310_1015"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='specialist',
-            name='additional_year',
+            model_name="specialist",
+            name="additional_year",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='category_year',
+            model_name="specialist",
+            name="category_year",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='retraining_year',
+            model_name="specialist",
+            name="retraining_year",
         ),
         migrations.RemoveField(
-            model_name='specialist',
-            name='university_year',
+            model_name="specialist",
+            name="university_year",
         ),
     ]

@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0020_alter_child_pmpk'),
+        ("children", "0020_alter_child_pmpk"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='child',
-            name='birthdate',
-            field=models.DateField(blank=True, null=True, verbose_name='Дата рождения'),
+            model_name="child",
+            name="birthdate",
+            field=models.DateField(blank=True, null=True, verbose_name="Дата рождения"),
         ),
     ]

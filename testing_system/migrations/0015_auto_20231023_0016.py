@@ -4,18 +4,21 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0014_auto_20231019_2115'),
+        ("testing_system", "0014_auto_20231019_2115"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='question',
-            options={'ordering': ['order'], 'verbose_name': 'Вопрос', 'verbose_name_plural': 'Вопросы'},
+            name="question",
+            options={"ordering": ["order"], "verbose_name": "Вопрос", "verbose_name_plural": "Вопросы"},
         ),
         migrations.AlterModelOptions(
-            name='variant',
-            options={'ordering': ['order'], 'verbose_name': 'Вариант ответа', 'verbose_name_plural': 'Варианты ответов'},
+            name="variant",
+            options={
+                "ordering": ["order"],
+                "verbose_name": "Вариант ответа",
+                "verbose_name_plural": "Варианты ответов",
+            },
         ),
     ]

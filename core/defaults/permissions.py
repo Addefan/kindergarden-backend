@@ -4,7 +4,6 @@ from users.enums import BaseUserRole
 
 
 class NoPermissions(permissions.BasePermission):
-
     def has_permission(self, request, view) -> bool:
         return False
 
@@ -25,7 +24,6 @@ class NoPermissions(permissions.BasePermission):
 
 
 class IsSpecialist(NoPermissions):
-
     def has_permission(self, request, view) -> bool:
         return self._is_authenticated(request) and request.user.role == BaseUserRole.SPECIALIST
 
@@ -34,7 +32,6 @@ class IsSpecialist(NoPermissions):
 
 
 class IsParent(NoPermissions):
-
     def has_permission(self, request, view) -> bool:
         return self._is_authenticated(request) and request.user.role == BaseUserRole.PARENT
 
@@ -43,7 +40,6 @@ class IsParent(NoPermissions):
 
 
 class IsSupervisor(NoPermissions):
-
     def has_permission(self, request, view) -> bool:
         return self._is_authenticated(request) and request.user.role == BaseUserRole.SUPERVISOR
 
@@ -52,7 +48,6 @@ class IsSupervisor(NoPermissions):
 
 
 class IsSuperuser(NoPermissions):
-
     def has_permission(self, request, view) -> bool:
         return self._is_authenticated(request) and request.user.role == BaseUserRole.SUPERUSER
 

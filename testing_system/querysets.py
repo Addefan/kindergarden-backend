@@ -8,8 +8,7 @@ class SessionQuerySet(QuerySet):
         """
         adds new field `credentials` = child.last_name + child.first_name + child.patronymic
         """
-        return self.annotate(credentials=Concat("child__last_name", "child__first_name",
-                                                "child__patronymic"))
+        return self.annotate(credentials=Concat("child__last_name", "child__first_name", "child__patronymic"))
 
     def fetch_sessions_aggregated_by_time(self) -> QuerySet:
         return self.values("child_id", "test_id").annotate(started_at=Max("started_at")).values("started_at")
@@ -44,11 +43,16 @@ class AnswerQuerySet(QuerySet):
          'ind_edu_program_texts': ['daf'], 'answers': [5]},
          {'variants__question_id': 3, 'total_score': 4.0, 'ind_edu_program_texts': ['sadasda'], 'answers': [6]}]>
         """
-        return self.prefetch_related("variants").values(
-            "variants__question_id").annotate(total_score=Sum("variants__score"),
-                                              ind_edu_program_texts=ArrayAgg("variants__ind_edu_program_text"),
-                                              interpretation_texts=ArrayAgg("variants__interpretation_text"),
-                                              answers=ArrayAgg("variants__id"))
+        return (
+            self.prefetch_related("variants")
+            .values("variants__question_id")
+            .annotate(
+                total_score=Sum("variants__score"),
+                ind_edu_program_texts=ArrayAgg("variants__ind_edu_program_text"),
+                interpretation_texts=ArrayAgg("variants__interpretation_text"),
+                answers=ArrayAgg("variants__id"),
+            )
+        )
 
     def get_aggregated_answers(self) -> dict[int, dict]:
         """parents_parent

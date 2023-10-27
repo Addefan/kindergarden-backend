@@ -5,29 +5,38 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0004_auto_20230702_2057'),
+        ("testing_system", "0004_auto_20230702_2057"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='answer',
-            name='variant',
+            model_name="answer",
+            name="variant",
         ),
         migrations.AddField(
-            model_name='answer',
-            name='variant',
-            field=models.ManyToManyField(to='testing_system.Variant', verbose_name='Вариант'),
+            model_name="answer",
+            name="variant",
+            field=models.ManyToManyField(to="testing_system.Variant", verbose_name="Вариант"),
         ),
         migrations.AlterField(
-            model_name='question',
-            name='test',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='questions', to='testing_system.test', verbose_name='Тест'),
+            model_name="question",
+            name="test",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="questions",
+                to="testing_system.test",
+                verbose_name="Тест",
+            ),
         ),
         migrations.AlterField(
-            model_name='variant',
-            name='question',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='variants', to='testing_system.question', verbose_name='Вопрос'),
+            model_name="variant",
+            name="question",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="variants",
+                to="testing_system.question",
+                verbose_name="Вопрос",
+            ),
         ),
     ]

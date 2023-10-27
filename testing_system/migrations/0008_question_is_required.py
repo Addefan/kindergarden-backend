@@ -4,16 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0007_merge_20230710_1044'),
+        ("testing_system", "0007_merge_20230710_1044"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='question',
-            name='is_required',
-            field=models.BooleanField(default=True, verbose_name='Обязательный вопрос'),
+            model_name="question",
+            name="is_required",
+            field=models.BooleanField(default=True, verbose_name="Обязательный вопрос"),
             preserve_default=False,
         ),
     ]

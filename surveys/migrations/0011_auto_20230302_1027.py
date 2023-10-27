@@ -4,35 +4,34 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0010_surveyresult_interpretation_percent'),
+        ("surveys", "0010_surveyresult_interpretation_percent"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='useranswer',
-            name='point_value',
+            model_name="useranswer",
+            name="point_value",
             field=models.FloatField(default=0),
         ),
         migrations.AlterField(
-            model_name='useranswer',
-            name='is_correct',
-            field=models.BooleanField(verbose_name='Ответ верный?'),
+            model_name="useranswer",
+            name="is_correct",
+            field=models.BooleanField(verbose_name="Ответ верный?"),
         ),
         migrations.AlterField(
-            model_name='useranswer',
-            name='question',
-            field=models.TextField(verbose_name='Вопрос'),
+            model_name="useranswer",
+            name="question",
+            field=models.TextField(verbose_name="Вопрос"),
         ),
         migrations.AlterField(
-            model_name='useranswer',
-            name='type',
-            field=models.CharField(max_length=50, verbose_name='Тип вопроса'),
+            model_name="useranswer",
+            name="type",
+            field=models.CharField(max_length=50, verbose_name="Тип вопроса"),
         ),
         migrations.AlterField(
-            model_name='useranswer',
-            name='user_answer',
-            field=models.TextField(verbose_name='Ответ'),
+            model_name="useranswer",
+            name="user_answer",
+            field=models.TextField(verbose_name="Ответ"),
         ),
     ]

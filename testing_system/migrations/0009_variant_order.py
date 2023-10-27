@@ -4,16 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0008_question_is_required'),
+        ("testing_system", "0008_question_is_required"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='variant',
-            name='order',
-            field=models.IntegerField(default=1, verbose_name='Порядковый номер'),
+            model_name="variant",
+            name="order",
+            field=models.IntegerField(default=1, verbose_name="Порядковый номер"),
             preserve_default=False,
         ),
     ]

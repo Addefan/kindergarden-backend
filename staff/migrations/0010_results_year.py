@@ -4,16 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0009_remove_results_year'),
+        ("staff", "0009_remove_results_year"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='results',
-            name='year',
-            field=models.IntegerField(default=2000, verbose_name='Год'),
+            model_name="results",
+            name="year",
+            field=models.IntegerField(default=2000, verbose_name="Год"),
             preserve_default=False,
         ),
     ]

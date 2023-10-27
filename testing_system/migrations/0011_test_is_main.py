@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0010_alter_session_test'),
+        ("testing_system", "0010_alter_session_test"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='test',
-            name='is_main',
-            field=models.BooleanField(default=False, verbose_name='Основной тест'),
+            model_name="test",
+            name="is_main",
+            field=models.BooleanField(default=False, verbose_name="Основной тест"),
         ),
     ]

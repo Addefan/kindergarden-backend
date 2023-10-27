@@ -24,29 +24,32 @@ class StatusView(views.APIView):
 
         try:
             with django.db.connection.cursor() as cursor:
-                cursor.execute('SELECT version()')
+                cursor.execute("SELECT version()")
                 cursor.fetchone()
         except Exception:
-            db = 'fail'
+            db = "fail"
             overall_ok = False
         else:
-            db = 'ok'
+            db = "ok"
 
         if overall_ok:
             s = status.HTTP_200_OK
         else:
             s = status.HTTP_500_INTERNAL_SERVER_ERROR
 
-        return Response({
-            'web': 'ok',
-            'db': db,
-        }, status=s)
+        return Response(
+            {
+                "web": "ok",
+                "db": db,
+            },
+            status=s,
+        )
 
 
 @csrf_exempt
 def auth_admin(request):
     if request.method == "POST":
-        token = request.POST.get('token')
+        token = request.POST.get("token")
         try:
             user = Token.objects.get(key=token).user
         except ObjectDoesNotExist as e:
@@ -66,7 +69,7 @@ def timer_worker_view(request, key: str):
     if settings.CELERY_YANDEX_SERVERLESS_KEY != key:
         return JsonResponse({"status": "error", "message": "not found"}, status=404)
 
-    for message in request.data['messages']:
+    for message in request.data["messages"]:
         function = synchronize_surveys_task
 
         # делаем принудительное сохранение результатов (об этом ниже)

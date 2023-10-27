@@ -4,15 +4,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0003_auto_20211210_0747'),
+        ("parents", "0003_auto_20211210_0747"),
     ]
 
     operations = [
         migrations.RenameField(
-            model_name='passport',
-            old_name='user',
-            new_name='parent',
+            model_name="passport",
+            old_name="user",
+            new_name="parent",
         ),
     ]

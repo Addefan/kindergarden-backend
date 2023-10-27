@@ -5,22 +5,22 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ('testing_system', '0003_alter_test_slug'),
+        ("testing_system", "0003_alter_test_slug"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='test',
-            options={'ordering': ['name'], 'verbose_name': 'Тест', 'verbose_name_plural': 'Тесты'},
+            name="test",
+            options={"ordering": ["name"], "verbose_name": "Тест", "verbose_name_plural": "Тесты"},
         ),
         migrations.AlterField(
-            model_name='test',
-            name='created_at',
-            field=models.DateTimeField(auto_now_add=True, verbose_name='Дата создания'),
+            model_name="test",
+            name="created_at",
+            field=models.DateTimeField(auto_now_add=True, verbose_name="Дата создания"),
         ),
         migrations.AlterField(
-            model_name='test',
-            name='updated_at',
-            field=models.DateTimeField(auto_now=True, verbose_name='Дата изменения'),
+            model_name="test",
+            name="updated_at",
+            field=models.DateTimeField(auto_now=True, verbose_name="Дата изменения"),
         ),
     ]

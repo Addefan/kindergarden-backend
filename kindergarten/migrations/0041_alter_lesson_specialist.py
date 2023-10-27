@@ -5,16 +5,21 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0016_auto_20230323_1509'),
-        ('kindergarten', '0040_auto_20230405_1903'),
+        ("staff", "0016_auto_20230323_1509"),
+        ("kindergarten", "0040_auto_20230405_1903"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='lesson',
-            name='specialist',
-            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='lessons', to='staff.specialist', verbose_name='Преподаватель'),
+            model_name="lesson",
+            name="specialist",
+            field=models.ForeignKey(
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="lessons",
+                to="staff.specialist",
+                verbose_name="Преподаватель",
+            ),
         ),
     ]

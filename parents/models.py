@@ -4,10 +4,11 @@ from phonenumber_field.modelfields import PhoneNumberField
 
 # Create your models here.
 
+
 class Parent(models.Model):
     class Role(models.TextChoices):
-        MOTHER = 'мать', 'Мать'
-        FATHER = 'отец', 'Отец'
+        MOTHER = "мать", "Мать"
+        FATHER = "отец", "Отец"
 
     user = models.ForeignKey(
         "users.BaseUser", null=True, blank=True, on_delete=models.SET_NULL, verbose_name="Пользователь"
@@ -39,7 +40,7 @@ class Parent(models.Model):
 
 # Only RF Passport ???
 class Passport(models.Model):
-    parent = models.OneToOneField('Parent', on_delete=models.CASCADE, verbose_name="Родитель")
+    parent = models.OneToOneField("Parent", on_delete=models.CASCADE, verbose_name="Родитель")
     series = models.CharField(max_length=4, verbose_name="Серия")
     number = models.CharField(max_length=6, verbose_name="Номер")
     received_at = models.DateField(verbose_name="Дата получения")

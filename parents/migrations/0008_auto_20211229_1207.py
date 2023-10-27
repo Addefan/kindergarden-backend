@@ -4,27 +4,26 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0007_parent_role'),
+        ("parents", "0007_parent_role"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='parent',
-            name='first_name',
-            field=models.CharField(default='', max_length=255),
+            model_name="parent",
+            name="first_name",
+            field=models.CharField(default="", max_length=255),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='parent',
-            name='last_name',
-            field=models.CharField(default='', max_length=255),
+            model_name="parent",
+            name="last_name",
+            field=models.CharField(default="", max_length=255),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='parent',
-            name='patronymic',
+            model_name="parent",
+            name="patronymic",
             field=models.CharField(blank=True, max_length=255, null=True),
         ),
     ]

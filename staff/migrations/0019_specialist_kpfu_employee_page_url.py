@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0018_alter_pedagogicalcertification_specialist'),
+        ("staff", "0018_alter_pedagogicalcertification_specialist"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='specialist',
-            name='kpfu_employee_page_url',
-            field=models.URLField(blank=True, null=True, verbose_name='Ссылка на профиль'),
+            model_name="specialist",
+            name="kpfu_employee_page_url",
+            field=models.URLField(blank=True, null=True, verbose_name="Ссылка на профиль"),
         ),
     ]

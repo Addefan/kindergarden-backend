@@ -6,7 +6,7 @@ from surveys.models import Survey, SurveyResult
 
 @admin.register(Survey)
 class SurveyAdmin(admin.ModelAdmin):
-    list_display = ('title', 'place', 'url', 'is_active')
+    list_display = ("title", "place", "url", "is_active")
 
 
 @admin.register(SurveyResult)

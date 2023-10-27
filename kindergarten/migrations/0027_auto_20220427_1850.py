@@ -4,19 +4,30 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0026_coursetimetableevent'),
+        ("kindergarten", "0026_coursetimetableevent"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='coursetimetableevent',
-            options={'ordering': ''},
+            name="coursetimetableevent",
+            options={"ordering": ""},
         ),
         migrations.AlterField(
-            model_name='coursetimetableevent',
-            name='weekday',
-            field=models.CharField(choices=[('0', 'Понедельник'), ('1', 'Вторник'), ('2', 'Среда'), ('3', 'Четверг'), ('4', 'Пятница'), ('5', 'Суббота'), ('6', 'Воскресенье')], max_length=1, verbose_name='День недели'),
+            model_name="coursetimetableevent",
+            name="weekday",
+            field=models.CharField(
+                choices=[
+                    ("0", "Понедельник"),
+                    ("1", "Вторник"),
+                    ("2", "Среда"),
+                    ("3", "Четверг"),
+                    ("4", "Пятница"),
+                    ("5", "Суббота"),
+                    ("6", "Воскресенье"),
+                ],
+                max_length=1,
+                verbose_name="День недели",
+            ),
         ),
     ]

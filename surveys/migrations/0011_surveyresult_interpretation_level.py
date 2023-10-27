@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0010_surveyresult_interpretation_percent'),
+        ("surveys", "0010_surveyresult_interpretation_percent"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='surveyresult',
-            name='interpretation_level',
+            model_name="surveyresult",
+            name="interpretation_level",
             field=models.FloatField(null=True),
         ),
     ]

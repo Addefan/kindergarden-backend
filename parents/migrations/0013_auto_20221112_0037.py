@@ -4,20 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0012_auto_20221005_0016'),
+        ("parents", "0012_auto_20221005_0016"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='parent',
-            name='first_name',
-            field=models.CharField(blank=True, max_length=255, null=True, verbose_name='Имя'),
+            model_name="parent",
+            name="first_name",
+            field=models.CharField(blank=True, max_length=255, null=True, verbose_name="Имя"),
         ),
         migrations.AlterField(
-            model_name='parent',
-            name='last_name',
-            field=models.CharField(blank=True, max_length=255, null=True, verbose_name='Фамилия'),
+            model_name="parent",
+            name="last_name",
+            field=models.CharField(blank=True, max_length=255, null=True, verbose_name="Фамилия"),
         ),
     ]

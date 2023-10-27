@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0003_vbmapp_max_level'),
+        ("kindergarten", "0003_vbmapp_max_level"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='group',
-            name='graduated_at',
+            model_name="group",
+            name="graduated_at",
             field=models.DateField(blank=True, null=True),
         ),
     ]

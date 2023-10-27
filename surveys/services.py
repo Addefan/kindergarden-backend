@@ -3,18 +3,18 @@ from surveys.models import SurveyResult
 
 def survey_results_by_dates(survey_results):
     """
-        It was decided to break all the months into segments one month before
-        the exam and two after, in order to include those
-        who are behind and run a little ahead
+    It was decided to break all the months into segments one month before
+    the exam and two after, in order to include those
+    who are behind and run a little ahead
 
-        survey_results - list of surveys.models.SurveyResult
+    survey_results - list of surveys.models.SurveyResult
 
-        return:
-        survey_results - list with three elements surveys.models.SurveyResult
-        elements sorted by month they were created
-        first - may
-        second - september
-        third - december
+    return:
+    survey_results - list with three elements surveys.models.SurveyResult
+    elements sorted by month they were created
+    first - may
+    second - september
+    third - december
     """
 
     # April, MAY, June, July

@@ -6,22 +6,28 @@ import phonenumber_field.modelfields
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Consultation',
+            name="Consultation",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('full_name', models.CharField(max_length=255)),
-                ('phone_number', phonenumber_field.modelfields.PhoneNumberField(max_length=128, region='RU')),
-                ('email', models.EmailField(max_length=255)),
-                ('child_age', models.IntegerField(validators=[django.core.validators.MinValueValidator(0), django.core.validators.MaxValueValidator(8)])),
-                ('reason', models.TextField(blank=True, null=True)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("full_name", models.CharField(max_length=255)),
+                ("phone_number", phonenumber_field.modelfields.PhoneNumberField(max_length=128, region="RU")),
+                ("email", models.EmailField(max_length=255)),
+                (
+                    "child_age",
+                    models.IntegerField(
+                        validators=[
+                            django.core.validators.MinValueValidator(0),
+                            django.core.validators.MaxValueValidator(8),
+                        ]
+                    ),
+                ),
+                ("reason", models.TextField(blank=True, null=True)),
             ],
         ),
     ]

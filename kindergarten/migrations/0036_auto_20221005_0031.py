@@ -4,31 +4,34 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0012_feedback'),
-        ('kindergarten', '0035_auto_20220514_1156'),
+        ("staff", "0012_feedback"),
+        ("kindergarten", "0035_auto_20220514_1156"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='group',
-            name='created_at',
-            field=models.DateField(blank=True, verbose_name='Дата начала обучения'),
+            model_name="group",
+            name="created_at",
+            field=models.DateField(blank=True, verbose_name="Дата начала обучения"),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='graduated_at',
-            field=models.DateField(blank=True, verbose_name='Дата выпуска'),
+            model_name="group",
+            name="graduated_at",
+            field=models.DateField(blank=True, verbose_name="Дата выпуска"),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='logo',
-            field=models.ImageField(blank=True, null=True, upload_to='kindergarten/group_logos', verbose_name='Логотип'),
+            model_name="group",
+            name="logo",
+            field=models.ImageField(
+                blank=True, null=True, upload_to="kindergarten/group_logos", verbose_name="Логотип"
+            ),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='specialists',
-            field=models.ManyToManyField(blank=True, to='staff.Specialist', verbose_name='Специалисты, работающие с группой'),
+            model_name="group",
+            name="specialists",
+            field=models.ManyToManyField(
+                blank=True, to="staff.Specialist", verbose_name="Специалисты, работающие с группой"
+            ),
         ),
     ]

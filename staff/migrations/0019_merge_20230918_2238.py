@@ -4,11 +4,9 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0017_event'),
-        ('staff', '0018_alter_pedagogicalcertification_specialist'),
+        ("staff", "0017_event"),
+        ("staff", "0018_alter_pedagogicalcertification_specialist"),
     ]
 
-    operations = [
-    ]
+    operations = []

@@ -7,7 +7,7 @@ class FeedbackFilterSet(filters.FilterSet):
     class Meta:
         model = Feedback
         fields = {
-            'id': ['exact'],
-            'author': ['exact'],
-            'child': ['exact'],
+            "id": ["exact"],
+            "author": ["exact"],
+            "child": ["exact"],
         }

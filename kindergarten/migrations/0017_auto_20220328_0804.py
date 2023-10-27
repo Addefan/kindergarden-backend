@@ -4,27 +4,29 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0016_grouptask_grouptaskmark_taskfile'),
+        ("kindergarten", "0016_grouptask_grouptaskmark_taskfile"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='grouptask',
-            options={'verbose_name': 'Задание для группы', 'verbose_name_plural': 'Задания для групп'},
+            name="grouptask",
+            options={"verbose_name": "Задание для группы", "verbose_name_plural": "Задания для групп"},
         ),
         migrations.AlterModelOptions(
-            name='grouptaskmark',
-            options={'verbose_name': 'Оценка задания', 'verbose_name_plural': 'Оценки заданий'},
+            name="grouptaskmark",
+            options={"verbose_name": "Оценка задания", "verbose_name_plural": "Оценки заданий"},
         ),
         migrations.AlterModelOptions(
-            name='taskfile',
-            options={'verbose_name': 'Приложение к заданию для группы', 'verbose_name_plural': 'Приложения к заданиям групп'},
+            name="taskfile",
+            options={
+                "verbose_name": "Приложение к заданию для группы",
+                "verbose_name_plural": "Приложения к заданиям групп",
+            },
         ),
         migrations.AlterField(
-            model_name='grouptask',
-            name='description',
-            field=models.TextField(verbose_name='Содержание задания'),
+            model_name="grouptask",
+            name="description",
+            field=models.TextField(verbose_name="Содержание задания"),
         ),
     ]
