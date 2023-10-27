@@ -21,7 +21,7 @@ from django.urls import path, include, re_path
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
 from rest_framework import permissions
-from celery_yandex_serverless.django import worker_view_factory
+# from celery_yandex_serverless.django import worker_view_factory
 
 from core import settings, views
 from core.views import auth_admin, timer_worker_view
@@ -60,9 +60,10 @@ urlpatterns = [
     path('api/v1/', include(api_v1_urls)),
     path('object-tools/', object_tools.tools.urls),
     path('', lambda request: redirect('admin:index')),
-    path("api/v1/worker/<str:key>/", worker_view_factory(app)),
+    # path("api/v1/worker/<str:key>/", worker_view_factory(app)),
     path("api/v1/timer_worker/<str:key>/", timer_worker_view),
     path("testing_system/", include('testing_system.urls')),
+    path("consultations/", include('consultations.urls'))
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,5 +1,4 @@
 import React from 'react';
-import {useAvailableTimes} from "../hooks/availableTimes";
 import MyButton from "./UI/button/MyButton";
 import Loader from "./UI/loader/MyLoader";
 import {useDispatch, useSelector} from "react-redux";

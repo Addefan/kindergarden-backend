@@ -1,11 +1,11 @@
+import React, {useEffect, useState} from "react";
 import MyButton from "./components/UI/button/MyButton";
 import MyModal from "./components/UI/modal/MyModal";
-import React, {useEffect, useState} from "react";
 import FormCreateConsultation from "./components/FormCreateConsultation";
 import FormSelectSpecialist from "./components/FormSelectSpecialist";
 import ConfirmConsultation from "./components/ConfirmConsultation";
 import {useDispatch, useSelector} from "react-redux";
-import {fetchAvailableTimes, selectAvailableTimes} from "./store/consultationSlice";
+import {fetchAvailableTimes} from "./store/consultationSlice";
 import CompletingAppointment from "./components/CompletingAppointment";
 
 function App() {
@@ -47,12 +47,11 @@ function App() {
     }
 
 
-
     return (
         <div className="App">
             <div className="d-flex justify-content-center align-items-center vh-100">
                 <MyButton className="center-block mybtn-active" onClick={() => setShowModalForm(true)}>
-                    Запись на консультацию
+                    Запись на консультацию!
                 </MyButton>
                 <MyModal title={"Заявление на консультацию"}
                          handleClose={() => closeModalForm(setShowModalForm)}
@@ -63,9 +62,10 @@ function App() {
                          handleClose={() => closeModalForm(setShowModalSpecialist)}
                          show={showModalSpecialist}>
                     {{
-                        child1 :<FormSelectSpecialist/>,
+                        child1: <FormSelectSpecialist/>,
                         child2: <MyButton onClick={backModalSpecialist} className="mybtn-active w-25">Назад</MyButton>,
-                        child3: <MyButton disabled={!(consultationFullInfo.start_time && consultationFullInfo.end_time)} onClick={aheadModalSpecialist}
+                        child3: <MyButton disabled={!(consultationFullInfo.start_time && consultationFullInfo.end_time)}
+                                          onClick={aheadModalSpecialist}
                                           className={`${!(consultationFullInfo.start_time && consultationFullInfo.end_time) ? 'mybtn w-25' : 'mybtn-active w-25'}`}>Далее</MyButton>
                     }}
                 </MyModal>
@@ -74,8 +74,10 @@ function App() {
                          show={showModalConfirmConsultation}>
                     {{
                         child1: <ConfirmConsultation info={consultationFullInfo}/>,
-                        child2: <MyButton onClick={backModalConfirmConsultation} className="mybtn-active w-25">Назад</MyButton>,
-                        child3: <MyButton onClick={handleConfirmConsultation} className="mybtn-active w-25">Подтвердить</MyButton>
+                        child2: <MyButton onClick={backModalConfirmConsultation}
+                                          className="mybtn-active w-25">Назад</MyButton>,
+                        child3: <MyButton onClick={handleConfirmConsultation}
+                                          className="mybtn-active w-25">Подтвердить</MyButton>
                     }}
                 </MyModal>
                 <MyModal title={"Подтверждение"}
