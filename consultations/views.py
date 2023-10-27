@@ -19,6 +19,11 @@ from management.models import Holiday
 from staff.models import Specialist, Event
 
 
+def index_view(request):
+    if request.method == "GET":
+        return render(request, "consultations/test.html")
+
+
 class BaseAppointmentViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post"]
     permission_classes = [AllowAny]

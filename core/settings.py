@@ -136,7 +136,7 @@ DATABASES = {
         "USER": env("DB_USER", "ds"),
         "PASSWORD": env("DB_PASSWORD", "ds"),
         "HOST": env("DB_HOST", "localhost"),
-        "PORT": env("DB_PORT", "5433"),
+        "PORT": env("DB_PORT", "5432"),
     }
 }
 
