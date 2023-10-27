@@ -1,4 +1,5 @@
 from datetime import datetime
+from django.shortcuts import render
 
 import pytz
 from django.db.models import Prefetch
@@ -17,11 +18,6 @@ from consultations.tasks import send_successful_consultation_creation_mail
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Specialist, Event
-
-
-def index_view(request):
-    if request.method == "GET":
-        return render(request, "consultations/test.html")
 
 
 class BaseAppointmentViewSet(viewsets.ModelViewSet):
@@ -73,3 +69,7 @@ class SpecialistsAvailableTimeView(ListAPIView):
         )
 
         return queryset
+
+def index_view(request):
+    if request.method == "GET":
+        return render(request, "consultations/test.html")
