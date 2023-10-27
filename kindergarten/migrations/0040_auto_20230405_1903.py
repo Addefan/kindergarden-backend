@@ -5,37 +5,58 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0016_auto_20230323_1509'),
-        ('kindergarten', '0039_homework_homeworkmark_lesson'),
+        ("staff", "0016_auto_20230323_1509"),
+        ("kindergarten", "0039_homework_homeworkmark_lesson"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='course',
-            name='specialist',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='courses', to='staff.specialist', verbose_name='Преподаватель'),
+            model_name="course",
+            name="specialist",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="courses",
+                to="staff.specialist",
+                verbose_name="Преподаватель",
+            ),
         ),
         migrations.AlterField(
-            model_name='coursetimetableevent',
-            name='course',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='timetable_events', to='kindergarten.course', verbose_name='Курс'),
+            model_name="coursetimetableevent",
+            name="course",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="timetable_events",
+                to="kindergarten.course",
+                verbose_name="Курс",
+            ),
         ),
         migrations.CreateModel(
-            name='LessonComment',
+            name="LessonComment",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('text', models.TextField()),
-                ('is_internal', models.BooleanField()),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Время создания')),
-                ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Время изменения')),
-                ('creator', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='staff.specialist', verbose_name='Создатель комментария')),
-                ('lesson', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='comments', to='kindergarten.lesson')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("text", models.TextField()),
+                ("is_internal", models.BooleanField()),
+                ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="Время создания")),
+                ("updated_at", models.DateTimeField(auto_now=True, verbose_name="Время изменения")),
+                (
+                    "creator",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="staff.specialist",
+                        verbose_name="Создатель комментария",
+                    ),
+                ),
+                (
+                    "lesson",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, related_name="comments", to="kindergarten.lesson"
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Комментарий к уроку',
-                'verbose_name_plural': 'Комментарии к урокам',
+                "verbose_name": "Комментарий к уроку",
+                "verbose_name_plural": "Комментарии к урокам",
             },
         ),
     ]

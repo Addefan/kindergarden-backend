@@ -9,18 +9,26 @@ from docx.shared import Pt
 from testing_system.models import Test, Question, Variant, Session
 
 
+def add_attribute(variant_paragraph, attr, value):
+    variant_paragraph.add_run(f"\n{attr}: ").italic = True
+    variant_paragraph.add_run(f"{value}")
+
+
 def download_json(data):
     json_string = json.dumps(data)
     with NamedTemporaryFile(suffix=".json", delete=False) as tmp:
         file_path = tmp.name
-        with open(file_path, 'w') as json_file:
+        with open(file_path, "w") as json_file:
             json_file.write(json_string)
-    response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+    response = FileResponse(open(file_path, "rb"), as_attachment=True)
     return response
 
 
 def import_json(data, user):
     is_load = True
+    variants = []
+    questions = []
+
     try:
         test = Test.objects.create(name=data["name"], description=data.get("description", ""), author=user)
         questions_data = data.pop("questions")
@@ -29,19 +37,36 @@ def import_json(data, user):
             if question_data["type"] > 1:
                 continue
             question_type = "select" if question_data["type"] == 0 else "multiselect"
-            question = Question.objects.create(test=test, type=question_type, name=question_data["name"],
-                                               order=question_order, is_required=question_data.get("is_required", True))
+            questions.append(
+                Question(
+                    test=test,
+                    type=question_type,
+                    name=question_data["name"],
+                    order=question_order,
+                    is_required=question_data.get("is_required", True),
+                )
+            )
             question_order += 1
             variants_data = question_data.pop("answers")
             variant_order = 0
             for variant_data in variants_data:
-                Variant.objects.create(question=question, text=variant_data["value"],
-                                       score=variant_data.get("point_value", 0), ind_edu_program_text="",
-                                       order=variant_order)
+                variants.append(
+                    Variant(
+                        question=questions[-1],
+                        text=variant_data["value"],
+                        score=variant_data.get("point_value", 0),
+                        ind_edu_program_text="",
+                        interpretation_text="",
+                        order=variant_order,
+                    )
+                )
                 variant_order += 1
-
     except (KeyError, TypeError) as e:
         is_load = False
+    else:
+        Question.objects.bulk_create(questions)
+        Variant.objects.bulk_create(variants)
+
     return is_load
 
 
@@ -56,16 +81,15 @@ def download_docx(test):
 
         for variant in question.variants.all():
             variant_paragraph = document.add_paragraph(variant.text, style="List Bullet")
-            variant_paragraph.add_run("\nКоличество баллов: ").italic = True
-            variant_paragraph.add_run(str(variant.score))
-            variant_paragraph.add_run("\nИнтерпретация: ").italic = True
-            variant_paragraph.add_run(f"{variant.ind_edu_program_text}\n")
+            add_attribute(variant_paragraph, "Количество баллов", variant.score)
+            add_attribute(variant_paragraph, "Интерпретация", variant.ind_edu_program_text)
+            add_attribute(variant_paragraph, "Заключение", (variant.interpretation_text or "") + "\n")
 
     with NamedTemporaryFile(suffix=".docx", delete=False) as tmp:
         file_path = tmp.name
         document.save(file_path)
 
-    response = FileResponse(open(file_path, 'rb'), as_attachment=True)
+    response = FileResponse(open(file_path, "rb"), as_attachment=True)
 
     return response
 

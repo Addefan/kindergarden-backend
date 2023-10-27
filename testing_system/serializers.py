@@ -10,7 +10,7 @@ class VariantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Variant
-        exclude = ['question']
+        exclude = ["question"]
 
 
 class TestSerializer(serializers.ModelSerializer):
@@ -27,7 +27,7 @@ class QuestionSerializer(serializers.ModelSerializer):
         fields = ["name", "order", "type", "variants", "is_required", "test", "id"]
 
     def create(self, validated_data):
-        variants_data = validated_data.pop('variants', [])
+        variants_data = validated_data.pop("variants", [])
         question = Question.objects.create(**validated_data)
         variants = []
 
@@ -38,20 +38,30 @@ class QuestionSerializer(serializers.ModelSerializer):
         return question
 
     def update(self, instance, validated_data):
-        variants_data = validated_data.pop('variants', [])
+        updated_variants = []
+        created_variants = []
+        fields = [field.name for field in Variant._meta.fields if field.name != "id"]
+
+        variants_data = validated_data.pop("variants", [])
         variants_data_dict = dict((v.id, v) for v in instance.variants.all())
         instance = super().update(instance, validated_data)
 
         for variant_data in variants_data:
-            variant_id = variant_data.pop('id', None)
+            variant_id = variant_data.pop("id", None)
+
             if variants_data_dict.get(variant_id) is not None:
                 variant = variants_data_dict.pop(variant_id)
                 for key in variant_data.keys():
                     setattr(variant, key, variant_data[key])
 
-                variant.save()
+                updated_variants.append(variant)
             else:
-                Variant.objects.create(question=instance, **variant_data)
+                created_variants.append(Variant(question=instance, **variant_data))
+
+        if created_variants:
+            Variant.objects.bulk_create(created_variants)
+        if updated_variants:
+            Variant.objects.bulk_update(updated_variants, fields=fields)
 
         if len(variants_data_dict) > 0:
             for item in variants_data_dict.values():
@@ -63,16 +73,15 @@ class QuestionSerializer(serializers.ModelSerializer):
 class InterpretationRangesSerializer(serializers.ModelSerializer):
     class Meta:
         model = InterpretationRanges
-        fields = ["interpretation_text", "score_from", "score_to", 'test', 'id']
+        fields = ["interpretation_text", "score_from", "score_to", "test", "id"]
 
 
 class TestExportImportSerializer(serializers.ModelSerializer):
-    interpretation_ranges = InterpretationRangesSerializer(many=True)
     questions = QuestionSerializer(many=True)
 
     class Meta:
         model = Test
-        fields = ["name", "description", "interpretation_ranges", "questions"]
+        fields = ["name", "description", "questions"]
 
 
 class TestListSerializer(TestSerializer):
@@ -109,7 +118,14 @@ class RadarChartSessionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Session
-        fields = ["id", "test_id", "test_name", "started_at", "score_count", "level",]
+        fields = [
+            "id",
+            "test_id",
+            "test_name",
+            "started_at",
+            "score_count",
+            "level",
+        ]
 
 
 class GroupedByMonthRadarChartSessionSerializer(serializers.Serializer):

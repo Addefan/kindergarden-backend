@@ -4,21 +4,20 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0011_auto_20220223_1404'),
-        ('staff', '0002_auto_20220104_1231'),
+        ("kindergarten", "0011_auto_20220223_1404"),
+        ("staff", "0002_auto_20220104_1231"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='supervisor',
-            name='user',
+            model_name="supervisor",
+            name="user",
         ),
         migrations.DeleteModel(
-            name='Specialist',
+            name="Specialist",
         ),
         migrations.DeleteModel(
-            name='Supervisor',
+            name="Supervisor",
         ),
     ]

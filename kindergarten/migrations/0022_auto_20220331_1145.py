@@ -6,21 +6,26 @@ import django.utils.timezone
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0021_auto_20220328_0934'),
+        ("kindergarten", "0021_auto_20220328_0934"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='taskfile',
-            name='added_at',
+            model_name="taskfile",
+            name="added_at",
             field=models.DateField(auto_now_add=True, default=django.utils.timezone.now),
             preserve_default=False,
         ),
         migrations.AlterField(
-            model_name='taskfile',
-            name='task',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.grouptask', verbose_name='Задание'),
+            model_name="taskfile",
+            name="task",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                to="kindergarten.grouptask",
+                verbose_name="Задание",
+            ),
         ),
     ]

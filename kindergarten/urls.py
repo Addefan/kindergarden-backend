@@ -5,36 +5,41 @@ from kindergarten import views
 
 router = DefaultRouter(trailing_slash=True)
 
-router.register('vbmapps', views.VBMappViewSet, basename='vbmapps')
-router.register('vbmapps/levels/1', views.VBMappFirstLevelViewSet, basename='vbmapps-levels-1')
-router.register('vbmapps/levels/2', views.VBMappSecondLevelViewSet, basename='vbmapps-levels-2')
-router.register('vbmapps/levels/3', views.VBMappThirdLevelViewSet, basename='vbmapps-levels-3')
-router.register('courses', views.CousreViewSet, basename='courses')
-router.register('groups', views.GroupViewSet, basename='groups')
-router.register('groupVisits', views.GroupVisitViewSet, basename='group-visits')
-router.register('individualVisits', views.IndividualVisitViewSet, basename='individual-visits')
-router.register('groupTasks', views.GroupTaskViewSet, basename='group-tasks')
-router.register('taskFiles', views.TaskFileViewSet, basename='task-files')
-router.register('groupTaskMarks', views.GroupTaskMarkViewSet, basename='group-task-marks')
-router.register('courseEvents', views.CourseEventsViewSet, basename='course-events')
-router.register('courseTasks', views.CourseTaskViewSet, basename='course-tasks')
-router.register('courseTaskMarks', views.CourseTaskMarkViewSet, basename='course-task-marks')
-router.register('lesson', views.LessonViewSet, basename='lessons')
-router.register('homeWork', views.HomeWorkViewSet, basename='home-works')
-router.register('lessonComment', views.LessonCommentViewSet, basename='lesson-comment')
-router.register('groupAbsence', views.GroupAbsenceViewSet, basename='groupAbsence')
-router.register('educationalArea', views.EducationalAreaViewSet, basename='educationalArea')
-router.register('menu', views.MenuViewSet, basename="menu")
-router.register('menuDishes', views.MenuDishViewSet, basename="dishes")
+router.register("vbmapps", views.VBMappViewSet, basename="vbmapps")
+router.register("vbmapps/levels/1", views.VBMappFirstLevelViewSet, basename="vbmapps-levels-1")
+router.register("vbmapps/levels/2", views.VBMappSecondLevelViewSet, basename="vbmapps-levels-2")
+router.register("vbmapps/levels/3", views.VBMappThirdLevelViewSet, basename="vbmapps-levels-3")
+router.register("courses", views.CousreViewSet, basename="courses")
+router.register("groups", views.GroupViewSet, basename="groups")
+router.register("groupVisits", views.GroupVisitViewSet, basename="group-visits")
+router.register("individualVisits", views.IndividualVisitViewSet, basename="individual-visits")
+router.register("groupTasks", views.GroupTaskViewSet, basename="group-tasks")
+router.register("taskFiles", views.TaskFileViewSet, basename="task-files")
+router.register("groupTaskMarks", views.GroupTaskMarkViewSet, basename="group-task-marks")
+router.register("courseEvents", views.CourseEventsViewSet, basename="course-events")
+router.register("courseTasks", views.CourseTaskViewSet, basename="course-tasks")
+router.register("courseTaskMarks", views.CourseTaskMarkViewSet, basename="course-task-marks")
+router.register("lesson", views.LessonViewSet, basename="lessons")
+router.register("homeWork", views.HomeWorkViewSet, basename="home-works")
+router.register("lessonComment", views.LessonCommentViewSet, basename="lesson-comment")
+router.register("groupAbsence", views.GroupAbsenceViewSet, basename="groupAbsence")
+router.register("educationalArea", views.EducationalAreaViewSet, basename="educationalArea")
+router.register("menu", views.MenuViewSet, basename="menu")
+router.register("menuDishes", views.MenuDishViewSet, basename="dishes")
 
 urlpatterns = [
-    path('', include(router.urls)),
-    path('dashboard/', views.DashboardView.as_view()),
-    path('courses/<int:course_id>/events/', views.CourseTimetableEventsViewSet.as_view()),
-    path('lesson/<int:pk>/educational_activities/<int:educational_activity_id>/',
-         views.LessonViewSet.as_view({'delete': 'delete_educational_activities'}), name='delete_educational_activities'),
-    path('lesson/<int:pk>/educational_activities/',
-         views.LessonViewSet.as_view({'get': 'get_educational_activities', 'post': 'post_educational_activities'})),
+    path("", include(router.urls)),
+    path("dashboard/", views.DashboardView.as_view()),
+    path("courses/<int:course_id>/events/", views.CourseTimetableEventsViewSet.as_view()),
+    path(
+        "lesson/<int:pk>/educational_activities/<int:educational_activity_id>/",
+        views.LessonViewSet.as_view({"delete": "delete_educational_activities"}),
+        name="delete_educational_activities",
+    ),
+    path(
+        "lesson/<int:pk>/educational_activities/",
+        views.LessonViewSet.as_view({"get": "get_educational_activities", "post": "post_educational_activities"}),
+    ),
     path("report/", views.ReportView.as_view(), name="report_by_days"),
     path("report/download/", views.ReportDownloadXLSXView.as_view(), name="download_report"),
 ]

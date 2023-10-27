@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0049_menu_menudish'),
+        ("kindergarten", "0049_menu_menudish"),
     ]
 
     operations = [
         migrations.RenameModel(
-            old_name='MenuDish',
-            new_name='Dish',
+            old_name="MenuDish",
+            new_name="Dish",
         ),
     ]

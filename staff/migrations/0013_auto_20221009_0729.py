@@ -4,20 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0012_feedback'),
+        ("staff", "0012_feedback"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='specialist',
-            name='employee_category',
-            field=models.CharField(blank=True, max_length=255, null=True, verbose_name='Категория сотрудника'),
+            model_name="specialist",
+            name="employee_category",
+            field=models.CharField(blank=True, max_length=255, null=True, verbose_name="Категория сотрудника"),
         ),
         migrations.AlterField(
-            model_name='specialist',
-            name='university_degree',
-            field=models.CharField(blank=True, max_length=64, null=True, verbose_name='Уровень образования'),
+            model_name="specialist",
+            name="university_degree",
+            field=models.CharField(blank=True, max_length=64, null=True, verbose_name="Уровень образования"),
         ),
     ]

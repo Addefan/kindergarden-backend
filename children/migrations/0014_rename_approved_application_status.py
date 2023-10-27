@@ -4,15 +4,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0013_alter_application_approved'),
+        ("children", "0013_alter_application_approved"),
     ]
 
     operations = [
         migrations.RenameField(
-            model_name='application',
-            old_name='approved',
-            new_name='status',
+            model_name="application",
+            old_name="approved",
+            new_name="status",
         ),
     ]

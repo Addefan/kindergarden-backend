@@ -6,7 +6,7 @@ from django.db import migrations
 def forwards_func(apps, schema_editor):
     Country = apps.get_model("kindergarten", "EducationalArea")
     db_alias = schema_editor.connection.alias
-    Country.objects.using(db_alias).create(id=0, title='Образовательная область по умолчанию')
+    Country.objects.using(db_alias).create(id=0, title="Образовательная область по умолчанию")
 
 
 def reverse_func(apps, schema_editor):
@@ -16,9 +16,8 @@ def reverse_func(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0045_auto_20230518_0911'),
+        ("kindergarten", "0045_auto_20230518_0911"),
     ]
 
     operations = [

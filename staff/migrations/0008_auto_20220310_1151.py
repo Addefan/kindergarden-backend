@@ -4,30 +4,29 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0007_auto_20220310_1151'),
+        ("staff", "0007_auto_20220310_1151"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='specialist',
-            name='additional_year',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Год'),
+            model_name="specialist",
+            name="additional_year",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Год"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='category_year',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Год присвоения'),
+            model_name="specialist",
+            name="category_year",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Год присвоения"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='retraining_year',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Год'),
+            model_name="specialist",
+            name="retraining_year",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Год"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='university_year',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Год'),
+            model_name="specialist",
+            name="university_year",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Год"),
         ),
     ]

@@ -18,117 +18,113 @@ from corsheaders.defaults import default_headers
 from sentry_sdk.integrations.django import DjangoIntegration
 
 from dotenv import load_dotenv
+
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-BACKEND_HOST = env('BACKEND_HOST')
-FRONTEND_HOST = env('FRONTEND_HOST')
+BACKEND_HOST = env("BACKEND_HOST")
+FRONTEND_HOST = env("FRONTEND_HOST")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env('SECRET_KEY', 'django-insecure-secret-key')
+SECRET_KEY = env("SECRET_KEY", "django-insecure-secret-key")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env("DEBUG", "true").lower() == "true"
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ["*"]
 
 REST_FRAMEWORK = {
-    'COMPONENT_SPLIT_REQUEST': True,
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework.authentication.TokenAuthentication',
+    "COMPONENT_SPLIT_REQUEST": True,
+    "DEFAULT_AUTHENTICATION_CLASSES": ("rest_framework.authentication.TokenAuthentication",),
+    "EXCEPTION_HANDLER": "core.defaults.exception_handler.ExceptionHandler",
+    "DEFAULT_PARSER_CLASSES": (
+        "rest_framework.parsers.FormParser",
+        "rest_framework.parsers.MultiPartParser",
+        "rest_framework.parsers.JSONParser",
     ),
-    'EXCEPTION_HANDLER': 'core.defaults.exception_handler.ExceptionHandler',
-    'DEFAULT_PARSER_CLASSES': (
-        'rest_framework.parsers.FormParser',
-        'rest_framework.parsers.MultiPartParser',
-        'rest_framework.parsers.JSONParser',
-    ),
-    'SECURITY_DEFINITIONS': {
-        'api_key': {
-            'type': 'apiKey',
-            'in': 'header',
-            'name': 'Authorization',
+    "SECURITY_DEFINITIONS": {
+        "api_key": {
+            "type": "apiKey",
+            "in": "header",
+            "name": "Authorization",
         },
     },
-    'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
-    ),
-    'COERCE_DECIMAL_TO_STRING': False,
-    'SHOW_REQUEST_HEADERS': True,
-    'TEST_REQUEST_DEFAULT_FORMAT': 'json',
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
+    "COERCE_DECIMAL_TO_STRING": False,
+    "SHOW_REQUEST_HEADERS": True,
+    "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
 AUTHENTICATION_BACKENDS = (
-    'django.contrib.auth.backends.ModelBackend',  # default backend for django-admin
-    'users.services.authentication.EmailAuthBackend',  # custom backend for authenticating with email
+    "django.contrib.auth.backends.ModelBackend",  # default backend for django-admin
+    "users.services.authentication.EmailAuthBackend",  # custom backend for authenticating with email
 )
 
 # Application definition
 
 INSTALLED_APPS = [
-    'object_tools',
-    'core.apps.OverrideAdminConfig',  # overrides templates titles and site name in admin panel
-    'consultations',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'drf_yasg',
-    'phonenumber_field',
-    'rest_framework',
-    'rest_framework.authtoken',
-    'django_filters',
-    'users',
-    'parents',
-    'children',
-    'kindergarten',
-    'staff',
-    'yandexforms',
-    'management',
-    'import_export',
+    "object_tools",
+    "core.apps.OverrideAdminConfig",  # overrides templates titles and site name in admin panel
+    "consultations",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "drf_yasg",
+    "phonenumber_field",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "django_filters",
+    "users",
+    "parents",
+    "children",
+    "kindergarten",
+    "staff",
+    "yandexforms",
+    "management",
+    "import_export",
     "corsheaders",
-    'surveys',
+    "surveys",
     "testing_system",
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 if DEBUG:
     MIDDLEWARE.append("core.debug.SqlPrintingMiddleware")
 
-ROOT_URLCONF = 'core.urls'
+ROOT_URLCONF = "core.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'testing_system.context_processors.frontend_host',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "testing_system.context_processors.frontend_host",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'core.wsgi.application'
+WSGI_APPLICATION = "core.wsgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
@@ -144,7 +140,7 @@ DATABASES = {
     }
 }
 
-AUTH_USER_MODEL = 'users.BaseUser'
+AUTH_USER_MODEL = "users.BaseUser"
 
 # Login parameters
 LOGIN_URL = "/auth/login/"
@@ -154,25 +150,25 @@ LOGIN_URL = "/auth/login/"
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
 # Internationalization
 # https://docs.djangoproject.com/en/3.2/topics/i18n/
 
-LANGUAGE_CODE = 'ru-RU'
+LANGUAGE_CODE = "ru-RU"
 
-TIME_ZONE = 'Europe/Moscow'
+TIME_ZONE = "Europe/Moscow"
 
 USE_I18N = True
 
@@ -183,27 +179,27 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
 
-STATIC_ROOT = 'static'
-STATIC_URL = '/static/'
+STATIC_ROOT = "static"
+STATIC_URL = "/static/"
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+MEDIA_URL = "/media/"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 # pagination
 
-DEFAULT_PAGE_SIZE = int(env('DEFAULT_PAGE_SIZE', '20'))
-MAX_PAGE_SIZE = int(env('MAX_PAGE_SIZE', '100'))
+DEFAULT_PAGE_SIZE = int(env("DEFAULT_PAGE_SIZE", "20"))
+MAX_PAGE_SIZE = int(env("MAX_PAGE_SIZE", "100"))
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS
 CORS_ALLOW_HEADERS = default_headers + (
-    'Pragma',
-    'Cache-Control',
-    'Expires',
+    "Pragma",
+    "Cache-Control",
+    "Expires",
 )
 if DEBUG:
     CORS_ORIGIN_ALLOW_ALL = True
@@ -213,44 +209,41 @@ else:
         "http://asd.kpfu.ru",
         "https://asd.kpfu.ru",
         "http://localhost:3000",
-        "http://localhost:8000"
+        "http://localhost:8000",
     )
 
 # smtp
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = env('EMAIL_HOST')
-EMAIL_HOST_USER = env('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
-EMAIL_PORT = env('EMAIL_PORT')
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = env("EMAIL_HOST")
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+EMAIL_PORT = env("EMAIL_PORT")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
-if os.environ.get("EMAIL_USE_TLS", 'true').lower() == 'true':
-    EMAIL_USE_TLS = True
-else:
+if os.environ.get("EMAIL_USE_SSL", "false").lower() == "true":
     EMAIL_USE_SSL = True
+else:
+    EMAIL_USE_TLS = True
 
 # CELERY configs
-CELERY_BROKER_URL = env('BROKER_URL')
-CELERY_BROKER_TRANSPORT_OPTIONS = {
-    'is_secure': os.environ.get("CELERY_BROKER_IS_SECURE", 'false').lower() == 'true'
-}
-CELERY_YANDEX_SERVERLESS_KEY = env('CELERY_YANDEX_SERVERLESS_KEY')
+CELERY_BROKER_URL = env("BROKER_URL")
+CELERY_BROKER_TRANSPORT_OPTIONS = {"is_secure": os.environ.get("CELERY_BROKER_IS_SECURE", "false").lower() == "true"}
+CELERY_YANDEX_SERVERLESS_KEY = env("CELERY_YANDEX_SERVERLESS_KEY")
 
 sentry_sdk.init(
-    dsn=env('SENTRY_DSN'),
-    environment=env('SENTRY_ENVIRONMENT', 'staging'),
+    dsn=env("SENTRY_DSN"),
+    environment=env("SENTRY_ENVIRONMENT", "staging"),
     integrations=[DjangoIntegration()],
-
     # If you wish to associate users to errors (assuming you are using
     # django.contrib.auth) you may enable sending PII data.
-    send_default_pii=True
+    send_default_pii=True,
 )
 
 # SURVEYS SETTINGS
-SURVEYS_HOST = env('SURVEYS_HOST')
-SURVEYS_LOGIN = env('SURVEYS_LOGIN')
-SURVEYS_PASSWORD = env('SURVEYS_PASSWORD')
+SURVEYS_HOST = env("SURVEYS_HOST")
+SURVEYS_LOGIN = env("SURVEYS_LOGIN")
+SURVEYS_PASSWORD = env("SURVEYS_PASSWORD")
 
-HASH_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+HASH_REGEX = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 
 LOGGING = {
     "version": 1,

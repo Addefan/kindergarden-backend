@@ -28,7 +28,12 @@ class TestForm(forms.ModelForm):
 
     class Meta:
         model = Test
-        fields = ("name", "description", "slug", "is_main",)
+        fields = (
+            "name",
+            "description",
+            "slug",
+            "is_main",
+        )
 
 
 class SessionForm(forms.ModelForm):
@@ -39,7 +44,11 @@ class SessionForm(forms.ModelForm):
 
     class Meta:
         model = Session
-        fields = ("test", "started_at", "child",)
+        fields = (
+            "test",
+            "started_at",
+            "child",
+        )
 
 
 class AnswerForm(forms.ModelForm):
@@ -79,7 +88,7 @@ class BaseAnswerFormSet(BaseFormSet):
         return {
             "answer_variants": question["variants"],
             "question_type": question["type"],
-            "question_name": question["name"]
+            "question_name": question["name"],
         }
 
 
@@ -100,11 +109,17 @@ class BaseSelectForm(forms.Form):
         queryset = kwargs.pop("queryset")
         field_name = kwargs.pop("field_name")
         super().__init__(*args, **kwargs)
-        self.fields[field_name] = self.field_class(queryset=queryset,
-                                                         widget=forms.Select(attrs={
-                                                             "class": "mt-3 select-group selectpicker form-control",
-                                                             "title": "Ничего не выбрано", }),
-                                                   empty_label=None, label="")
+        self.fields[field_name] = self.field_class(
+            queryset=queryset,
+            widget=forms.Select(
+                attrs={
+                    "class": "mt-3 select-group selectpicker form-control",
+                    "title": "Ничего не выбрано",
+                }
+            ),
+            empty_label=None,
+            label="",
+        )
         self.fields["test"] = forms.UUIDField(widget=forms.HiddenInput())
 
 
@@ -114,5 +129,3 @@ class SelectGroupForm(BaseSelectForm):
 
 class SelectChildForm(BaseSelectForm):
     field_class = SelectChildChoiceField
-
-

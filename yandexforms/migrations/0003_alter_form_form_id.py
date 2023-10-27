@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('yandexforms', '0002_auto_20211227_1348'),
+        ("yandexforms", "0002_auto_20211227_1348"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='form',
-            name='form_id',
+            model_name="form",
+            name="form_id",
             field=models.CharField(max_length=255),
         ),
     ]

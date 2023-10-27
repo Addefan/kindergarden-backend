@@ -6,108 +6,166 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('children', '0022_alter_child_user'),
+        ("children", "0022_alter_child_user"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Question',
+            name="Question",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('order', models.IntegerField(verbose_name='Номер')),
-                ('name', models.TextField(verbose_name='Формулировка')),
-                ('type', models.CharField(choices=[('select', 'Select'), ('multiselect', 'Multiselect')], default='select', max_length=15, verbose_name='Тип')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("order", models.IntegerField(verbose_name="Номер")),
+                ("name", models.TextField(verbose_name="Формулировка")),
+                (
+                    "type",
+                    models.CharField(
+                        choices=[("select", "Select"), ("multiselect", "Multiselect")],
+                        default="select",
+                        max_length=15,
+                        verbose_name="Тип",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Вопрос',
-                'verbose_name_plural': 'Вопросы',
+                "verbose_name": "Вопрос",
+                "verbose_name_plural": "Вопросы",
             },
         ),
         migrations.CreateModel(
-            name='Variant',
+            name="Variant",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('text', models.TextField(verbose_name='Текст')),
-                ('score', models.FloatField(verbose_name='Балл')),
-                ('ind_edu_program_text', models.TextField(verbose_name='Текст для адаптивной образовательной программы')),
-                ('question', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.question', verbose_name='Вопрос')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("text", models.TextField(verbose_name="Текст")),
+                ("score", models.FloatField(verbose_name="Балл")),
+                (
+                    "ind_edu_program_text",
+                    models.TextField(verbose_name="Текст для адаптивной образовательной программы"),
+                ),
+                (
+                    "question",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="testing_system.question", verbose_name="Вопрос"
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Вариант ответа',
-                'verbose_name_plural': 'Варианты ответов',
+                "verbose_name": "Вариант ответа",
+                "verbose_name_plural": "Варианты ответов",
             },
         ),
         migrations.CreateModel(
-            name='Test',
+            name="Test",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('hash', models.UUIDField()),
-                ('name', models.CharField(max_length=500, verbose_name='Название')),
-                ('description', models.TextField(verbose_name='Описание')),
-                ('slug', models.CharField(blank=True, max_length=500, null=True, verbose_name='Системное название')),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('author', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Автор')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("hash", models.UUIDField()),
+                ("name", models.CharField(max_length=500, verbose_name="Название")),
+                ("description", models.TextField(verbose_name="Описание")),
+                ("slug", models.CharField(blank=True, max_length=500, null=True, verbose_name="Системное название")),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "author",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name="Автор"
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Тест',
-                'verbose_name_plural': 'Тесты',
+                "verbose_name": "Тест",
+                "verbose_name_plural": "Тесты",
             },
         ),
         migrations.CreateModel(
-            name='Session',
+            name="Session",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('started_at', models.DateTimeField()),
-                ('ended_at', models.DateTimeField(blank=True, null=True)),
-                ('interpretation_text', models.TextField(verbose_name='Текст заключения')),
-                ('ind_edu_program_text', models.TextField(verbose_name='Текст для адаптивной образовательной программы')),
-                ('score_count', models.IntegerField(verbose_name='Количество баллов')),
-                ('child', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='children.child', verbose_name='Ребенок')),
-                ('test', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.test', verbose_name='Тест')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("started_at", models.DateTimeField()),
+                ("ended_at", models.DateTimeField(blank=True, null=True)),
+                ("interpretation_text", models.TextField(verbose_name="Текст заключения")),
+                (
+                    "ind_edu_program_text",
+                    models.TextField(verbose_name="Текст для адаптивной образовательной программы"),
+                ),
+                ("score_count", models.IntegerField(verbose_name="Количество баллов")),
+                (
+                    "child",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="children.child", verbose_name="Ребенок"
+                    ),
+                ),
+                (
+                    "test",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="testing_system.test", verbose_name="Тест"
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Сессия',
-                'verbose_name_plural': 'Сессии',
+                "verbose_name": "Сессия",
+                "verbose_name_plural": "Сессии",
             },
         ),
         migrations.AddField(
-            model_name='question',
-            name='test',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.test', verbose_name='Тест'),
+            model_name="question",
+            name="test",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="testing_system.test", verbose_name="Тест"
+            ),
         ),
         migrations.CreateModel(
-            name='InterpretationRanges',
+            name="InterpretationRanges",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('interpretation_text', models.TextField(verbose_name='Текст заключения')),
-                ('score_from', models.FloatField()),
-                ('score_to', models.FloatField()),
-                ('test', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.test', verbose_name='Тест')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("interpretation_text", models.TextField(verbose_name="Текст заключения")),
+                ("score_from", models.FloatField()),
+                ("score_to", models.FloatField()),
+                (
+                    "test",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="testing_system.test", verbose_name="Тест"
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Диапазон заключения',
-                'verbose_name_plural': 'Диапазоны заключения',
+                "verbose_name": "Диапазон заключения",
+                "verbose_name_plural": "Диапазоны заключения",
             },
         ),
         migrations.CreateModel(
-            name='Answer',
+            name="Answer",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('variant_text', models.TextField(verbose_name='Текст варианта ответа')),
-                ('ind_edu_program_text', models.TextField(verbose_name='Текст для адаптивной образовательной программы')),
-                ('session', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.session', verbose_name='Сессия')),
-                ('test', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.test', verbose_name='Тест')),
-                ('variant', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.variant', verbose_name='Вариант')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("variant_text", models.TextField(verbose_name="Текст варианта ответа")),
+                (
+                    "ind_edu_program_text",
+                    models.TextField(verbose_name="Текст для адаптивной образовательной программы"),
+                ),
+                (
+                    "session",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="testing_system.session", verbose_name="Сессия"
+                    ),
+                ),
+                (
+                    "test",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="testing_system.test", verbose_name="Тест"
+                    ),
+                ),
+                (
+                    "variant",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="testing_system.variant", verbose_name="Вариант"
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Ответ',
-                'verbose_name_plural': 'Ответы',
+                "verbose_name": "Ответ",
+                "verbose_name_plural": "Ответы",
             },
         ),
     ]

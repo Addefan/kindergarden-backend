@@ -4,15 +4,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0019_child_pmpk'),
-        ('kindergarten', '0019_grouptaskmark_child'),
+        ("children", "0019_child_pmpk"),
+        ("kindergarten", "0019_grouptaskmark_child"),
     ]
 
     operations = [
         migrations.AlterUniqueTogether(
-            name='grouptaskmark',
-            unique_together={('task', 'child')},
+            name="grouptaskmark",
+            unique_together={("task", "child")},
         ),
     ]

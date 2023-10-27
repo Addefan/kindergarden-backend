@@ -4,15 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0014_rename_approved_application_status'),
+        ("children", "0014_rename_approved_application_status"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='application',
-            name='status',
-            field=models.CharField(choices=[('approved', 'Approved'), ('declined', 'Declined'), ('on_approval', 'On approval')], default='on_approval', max_length=15),
+            model_name="application",
+            name="status",
+            field=models.CharField(
+                choices=[("approved", "Approved"), ("declined", "Declined"), ("on_approval", "On approval")],
+                default="on_approval",
+                max_length=15,
+            ),
         ),
     ]

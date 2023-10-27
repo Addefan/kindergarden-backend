@@ -6,23 +6,24 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('children', '0011_alter_child_group'),
+        ("children", "0011_alter_child_group"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='child',
-            name='parent',
+            model_name="child",
+            name="parent",
         ),
         migrations.AddField(
-            model_name='child',
-            name='user',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL),
+            model_name="child",
+            name="user",
+            field=models.ForeignKey(
+                blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL
+            ),
         ),
         migrations.DeleteModel(
-            name='Parentship',
+            name="Parentship",
         ),
     ]

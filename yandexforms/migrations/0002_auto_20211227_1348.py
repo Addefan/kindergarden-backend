@@ -5,34 +5,33 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('yandexforms', '0001_initial'),
+        ("yandexforms", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Answer',
+            name="Answer",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('question', models.TextField()),
-                ('answer', models.TextField()),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("question", models.TextField()),
+                ("answer", models.TextField()),
             ],
         ),
         migrations.CreateModel(
-            name='Form',
+            name="Form",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('form_id', models.CharField(max_length=255, unique=True)),
-                ('title', models.TextField()),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("form_id", models.CharField(max_length=255, unique=True)),
+                ("title", models.TextField()),
             ],
         ),
         migrations.DeleteModel(
-            name='JsonAnswerModel',
+            name="JsonAnswerModel",
         ),
         migrations.AddField(
-            model_name='answer',
-            name='form',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='yandexforms.form'),
+            model_name="answer",
+            name="form",
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="yandexforms.form"),
         ),
     ]

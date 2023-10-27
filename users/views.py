@@ -1,12 +1,10 @@
-import http
 import json
 
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth import login as log_in, logout as log_out
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import Http404, JsonResponse, HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import redirect
-from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from drf_excel.fields import XLSXListField
 from drf_excel.renderers import XLSXRenderer
@@ -34,22 +32,31 @@ from django.conf import settings
 from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten.models import Lesson
-from users.services.unienv import login_with_unienv_user_profile, get_profile, get_token, get_redirect_uri
 from staff.models import Specialist
 from staff.serializers import SpecialistSerializer, NotNestedSpecialistSerializer
-from users.models import RegistrationCode, AccountConfirm
-from users.serializers import TokenSerializer, LoginSerializer, CreateUserSerializer, UserSerializer, \
-    ConfirmCodeSerializer, ProfileSerializer, PasswordSerializer, SpecialistTimetableSerializer, \
-    SpecialistTimetableExportExcelSerializer
-from users.services import update_specialist_experience
-from users.tasks import send_smtp
+from users.serializers import (
+    TokenSerializer,
+    LoginSerializer,
+    UserSerializer,
+    ProfileSerializer,
+    PasswordSerializer,
+    SpecialistTimetableSerializer,
+    SpecialistTimetableExportExcelSerializer,
+)
+from users.services import (
+    update_specialist_experience,
+    get_user_from_unienv,
+    get_profile_from_unienv,
+    get_token_from_unienv,
+    get_redirect_uri,
+)
 
 
 def get_authorization_start_url(request) -> HttpResponseRedirect:
     params = {
         "response_type": "code",
         "client_id": settings.UNIENV_CLIENT_ID,
-        "redirect_uri": get_redirect_uri(request)
+        "redirect_uri": get_redirect_uri(request),
     }
 
     query_string = urlencode(params)
@@ -60,38 +67,43 @@ def get_authorization_start_url(request) -> HttpResponseRedirect:
 
 @csrf_exempt
 def oauth_callback(request) -> HttpResponseRedirect:
-    code = request.GET.get('code')
+    code = request.GET.get("code")
 
     if code:
-        token = get_token(request, code)
-        profile = get_profile(token)
-        login_with_unienv_user_profile(request, profile)
+        token = get_token_from_unienv(request, code)
+        profile = get_profile_from_unienv(token)
+        user = get_user_from_unienv(profile)
+        if user:
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            token, is_created = Token.objects.get_or_create(user=user)
+            return HttpResponseRedirect(f"{settings.FRONTEND_HOST}/?token={token}")
 
-        return HttpResponseRedirect(f'{settings.FRONTEND_HOST}/groups/')
+    return HttpResponseRedirect(f"{settings.LOGIN_URL}")
 
 
 class AuthViewSet(viewsets.GenericViewSet):
     """
     ViewSet with user model
     """
+
     queryset = get_user_model().objects
     serializer_class = UserSerializer
 
     permission_classes = (AllowAny,)
 
     @swagger_auto_schema(
-        operation_description='User Authentication. Add received token to header [Authorization: Token TOKEN]',
+        operation_description="User Authentication. Add received token to header [Authorization: Token TOKEN]",
         responses={
-            200: openapi.Response('Successful authentication response', TokenSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-            401: openapi.Response('Invalid credentials response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful authentication response", TokenSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+            401: openapi.Response("Invalid credentials response", ExceptionSerializer),
+        },
     )
     @action(
-        methods=['post'],
+        methods=["post"],
         detail=False,
-        url_path='login',
-        url_name='login',
+        url_path="login",
+        url_name="login",
         serializer_class=LoginSerializer,
     )
     def login(self, request: Request, *args, **kwargs) -> Response:
@@ -107,17 +119,18 @@ class AuthViewSet(viewsets.GenericViewSet):
         """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = authenticate(email=serializer.data['email'], password=serializer.data['password'])
+        user = authenticate(email=serializer.data["email"], password=serializer.data["password"])
 
         if not user:
             raise AuthenticationFailed()
 
-        if next := request.GET.get('next'):
+        if next := request.GET.get("next"):
             return redirect(next)
 
         if not user.is_active:
             raise AuthenticationFailed(
-                detail="На вашу почту отправлено письмо. Необходимо подтвердить почту, перейдя по ссылке в письме.")
+                detail="На вашу почту отправлено письмо. Необходимо подтвердить почту, перейдя по ссылке в письме."
+            )
 
         if user.last_login is None:
             log_in(request, user)
@@ -125,29 +138,30 @@ class AuthViewSet(viewsets.GenericViewSet):
 
         user_token, created = Token.objects.get_or_create(user=user)
 
-        serializer = TokenSerializer(data={
-            'token': user_token.key,
-            'user_id': user_token.user.pk,
-            'first_name': user.first_name,
-            'last_name': user.last_name,
-            'role': user.role
-        })
+        serializer = TokenSerializer(
+            data={
+                "token": user_token.key,
+                "user_id": user_token.user.pk,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "role": user.role,
+            }
+        )
         serializer.is_valid(raise_exception=True)
         return Response(serializer.data)
 
     @swagger_auto_schema(
-        operation_description='User token deleting to logout',
+        operation_description="User token deleting to logout",
         responses={
-            200: openapi.Response('Successful logout response', UserSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful logout response", UserSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     @action(
-        methods=['post'],
+        methods=["post"],
         detail=False,
-        url_path='logout',
-        url_name='logout',
+        url_path="logout",
+        url_name="logout",
         authentication_classes=(TokenAuthentication,),
         permission_classes=(IsAuthenticated,),
     )
@@ -169,42 +183,42 @@ class ProfileAPIView(APIView):
     permission_classes = (IsAuthenticated,)
 
     @swagger_auto_schema(
-        operation_description='Get current user',
+        operation_description="Get current user",
         responses={
-            200: openapi.Response('Successful response', ProfileSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", ProfileSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def get(self, request: Request, format=None):
-        profile = ProfileSerializer({
-            "id": request.user.id,
-            "first_name": request.user.first_name,
-            "last_name": request.user.last_name,
-            "patronymic": "" if request.user.patronymic in [None, ""] else request.user.patronymic,
-            "role": request.user.role,
-            "email": request.user.email,
-            "child_set": [] if request.user.role != "parent" else list(request.user.child_set.all()),
-        })
+        profile = ProfileSerializer(
+            {
+                "id": request.user.id,
+                "first_name": request.user.first_name,
+                "last_name": request.user.last_name,
+                "patronymic": "" if request.user.patronymic in [None, ""] else request.user.patronymic,
+                "role": request.user.role,
+                "email": request.user.email,
+                "child_set": [] if request.user.role != "parent" else list(request.user.child_set.all()),
+            }
+        )
 
         return Response(data=profile.data)
 
     @swagger_auto_schema(
-        operation_description='Password change',
+        operation_description="Password change",
         request_body=PasswordSerializer,
         responses={
-            200: openapi.Response('Successful response', None),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", None),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def put(self, request: Request, format=None):
         password_serializer = PasswordSerializer(data=request.data)
         password_serializer.is_valid(raise_exception=True)
         Token.objects.filter(user=request.user).delete()  # delete all existing tokens after password change
-        if request.user.check_password(password_serializer.validated_data['password']):
+        if request.user.check_password(password_serializer.validated_data["password"]):
             raise APIException(detail="Нельзя изменить пароль на текущий", code=400)
-        request.user.set_password(password_serializer.validated_data['password'])
+        request.user.set_password(password_serializer.validated_data["password"])
         request.user.save()
         return Response({}, status=status.HTTP_200_OK)
 
@@ -214,12 +228,11 @@ class ProfileSpecialistAPIView(APIView):
     permission_classes = (IsSpecialist | IsSupervisor | IsSuperuser,)
 
     @swagger_auto_schema(
-        operation_description='Current user specialist info',
+        operation_description="Current user specialist info",
         responses={
-            200: openapi.Response('Successful response', SpecialistSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", SpecialistSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def get(self, request: Request, format=None):
         try:
@@ -231,26 +244,26 @@ class ProfileSpecialistAPIView(APIView):
             raise Http404()
 
     @swagger_auto_schema(
-        operation_description='Create specialist info for current user',
+        operation_description="Create specialist info for current user",
         request_body=SpecialistSerializer,
         responses={
-            200: openapi.Response('Successful response', SpecialistSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful response", SpecialistSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def post(self, request: Request, format=None):
-        serializer = SpecialistSerializer(data=request.data, context={'request': request})
+        serializer = SpecialistSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(data=serializer.data)
 
     @swagger_auto_schema(
-        operation_description='Create specialist info for current user. Only changed fields need to be saved',
+        operation_description="Create specialist info for current user. Only changed fields need to be saved",
         request_body=NotNestedSpecialistSerializer,
         responses={
-            200: openapi.Response('Successful response', SpecialistSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-        }
+            200: openapi.Response("Successful response", SpecialistSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def patch(self, request: Request, format=None):
         instance = Specialist.objects.get(user=request.user)
@@ -266,24 +279,28 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
     permission_classes = (IsSpecialist,)
 
     @swagger_auto_schema(
-        operation_description='Current user specialist timetable',
+        operation_description="Current user specialist timetable",
         responses={
-            200: openapi.Response('Successful response', SpecialistTimetableSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", SpecialistTimetableSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def list(self, request: Request, *args, **kwargs):
         try:
             specialist = Specialist.objects.get(user=request.user)
-            start_date = request.query_params.get('start_date')
-            end_date = request.query_params.get('end_date')
+            start_date = request.query_params.get("start_date")
+            end_date = request.query_params.get("end_date")
 
-            fields = request.query_params.getlist('fields')
+            fields = request.query_params.getlist("fields")
 
-            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child') \
-                .prefetch_related('group').prefetch_related('educational_area') \
-                .prefetch_related('organized_educational_activities').order_by('start_date')
+            queryset = (
+                Lesson.objects.filter(specialist=specialist)
+                .prefetch_related("child")
+                .prefetch_related("group")
+                .prefetch_related("educational_area")
+                .prefetch_related("organized_educational_activities")
+                .order_by("start_date")
+            )
 
             queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
             queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset
@@ -320,15 +337,11 @@ class CustomRenderer(XLSXRenderer):
         if img_addr:
             img = Image(img_addr)
             self.ws.add_image(img, "A1")
-        header_style = (
-            XLSXStyle(header.get("style")) if header and "style" in header else None
-        )
+        header_style = XLSXStyle(header.get("style")) if header and "style" in header else None
 
         column_header = get_attribute(drf_view, "column_header", {})
         column_header_style = (
-            XLSXStyle(column_header.get("style"))
-            if column_header and "style" in column_header
-            else None
+            XLSXStyle(column_header.get("style")) if column_header and "style" in column_header else None
         )
         column_count = 0
         row_count = 1
@@ -340,7 +353,6 @@ class CustomRenderer(XLSXRenderer):
         # If we have results, then flatten field
         # names
         if len(results):
-
             # Set `xlsx_use_labels = True` inside the API View to enable labels.
             use_labels = getattr(drf_view, "xlsx_use_labels", False)
 
@@ -361,9 +373,7 @@ class CustomRenderer(XLSXRenderer):
             # 	      'format': '0.00E+00'
             # 	  },
             # }
-            self.column_data_styles = get_attribute(
-                drf_view, "column_data_styles", dict()
-            )
+            self.column_data_styles = get_attribute(drf_view, "column_data_styles", dict())
 
             # Set dict of additional columns. Can be useful when wanting to add columns
             # that don't exist in the API response. For example, you could want to
@@ -385,17 +395,12 @@ class CustomRenderer(XLSXRenderer):
 
             self.fields_dict = self._serializer_fields(drf_view.get_serializer())
 
-            xlsx_header_dict = self._flatten_serializer_keys(
-                drf_view.get_serializer(), use_labels=use_labels
-            )
+            xlsx_header_dict = self._flatten_serializer_keys(drf_view.get_serializer(), use_labels=use_labels)
             if self.custom_cols:
                 custom_header_dict = {
-                    key: self.custom_cols[key].get("label", None) or key
-                    for key in self.custom_cols.keys()
+                    key: self.custom_cols[key].get("label", None) or key for key in self.custom_cols.keys()
                 }
-                self.combined_header_dict = dict(
-                    list(xlsx_header_dict.items()) + list(custom_header_dict.items())
-                )
+                self.combined_header_dict = dict(list(xlsx_header_dict.items()) + list(custom_header_dict.items()))
             else:
                 self.combined_header_dict = xlsx_header_dict
 
@@ -409,9 +414,7 @@ class CustomRenderer(XLSXRenderer):
             #         column_name_display = column_titles[column_count - 1]
             for column_name_display in column_titles:
                 column_count += 1
-                header_cell = self.ws.cell(
-                    row=row_count, column=column_count, value=column_name_display
-                )
+                header_cell = self.ws.cell(row=row_count, column=column_count, value=column_name_display)
                 set_cell_style(header_cell, column_header_style)
             self.ws.row_dimensions[row_count].height = column_header.get("height", 45)
 
@@ -439,9 +442,7 @@ class CustomRenderer(XLSXRenderer):
 
         # Make body
         body = get_attribute(drf_view, "body", {})
-        self.body_style = (
-            XLSXStyle(body.get("style")) if body and "style" in body else None
-        )
+        self.body_style = XLSXStyle(body.get("style")) if body and "style" in body else None
         if isinstance(results, dict):
             self._make_body(body, results, row_count)
         elif isinstance(results, list):
@@ -480,15 +481,11 @@ class CustomRenderer(XLSXRenderer):
                     row_count += 1
                 row_count -= 1
             else:
-                field.cell(self.ws, row_count, column_count) if field else self.ws.cell(
-                    row_count, column_count
-                )
+                field.cell(self.ws, row_count, column_count) if field else self.ws.cell(row_count, column_count)
         self.ws.row_dimensions[row_count].height = body.get("height", 40)
         if "row_color" in row:
             last_letter = get_column_letter(column_count)
-            cell_range = self.ws[
-                         "A{}".format(row_count): "{}{}".format(last_letter, row_count)
-                         ]
+            cell_range = self.ws["A{}".format(row_count) : "{}{}".format(last_letter, row_count)]
             fill = PatternFill(fill_type="solid", start_color=row["row_color"])
             for r in cell_range:
                 for c in r:
@@ -500,75 +497,79 @@ class SpecialistTimetableExportExcelAPIView(mixins.ListModelMixin, viewsets.Gene
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsSpecialist,)
     renderer_classes = (CustomRenderer,)
-    filename = 'export.xlsx'
+    filename = "export.xlsx"
     serializer_class = SpecialistTimetableExportExcelSerializer
 
     column_header = {
-        'titles': [
-            'Дата',
-            'Время',
-            'Название',
-            'ФИО или группа',
-            'Образовательная область',
-            'Название организованной образовательной деятельности (ООД)',
-            'Тема организованной образовательной деятельности (ООД)',
-            'Цель организованной образовательной деятельности (ООД)',
-            'Используемая литература (автор, название, № ООД, страница)',
+        "titles": [
+            "Дата",
+            "Время",
+            "Название",
+            "ФИО или группа",
+            "Образовательная область",
+            "Название организованной образовательной деятельности (ООД)",
+            "Тема организованной образовательной деятельности (ООД)",
+            "Цель организованной образовательной деятельности (ООД)",
+            "Используемая литература (автор, название, № ООД, страница)",
         ],
-        'column_width': [15, 22, 30, 30, 38, 38, 33, 32, 37],
-        'height': 72,
-        'style': {
-            'alignment': {
-                'horizontal': 'center',
-                'vertical': 'center',
-                'wrapText': True,
-                'shrink_to_fit': True,
+        "column_width": [15, 22, 30, 30, 38, 38, 33, 32, 37],
+        "height": 72,
+        "style": {
+            "alignment": {
+                "horizontal": "center",
+                "vertical": "center",
+                "wrapText": True,
+                "shrink_to_fit": True,
             },
-            'font': {
-                'name': 'Arial',
-                'size': 14,
-                'bold': True,
-                'color': 'FF000000',
+            "font": {
+                "name": "Arial",
+                "size": 14,
+                "bold": True,
+                "color": "FF000000",
             },
         },
     }
 
     body = {
-        'style': {
-            'alignment': {
-                'horizontal': 'center',
-                'vertical': 'center',
-                'wrapText': True,
-                'shrink_to_fit': True,
+        "style": {
+            "alignment": {
+                "horizontal": "center",
+                "vertical": "center",
+                "wrapText": True,
+                "shrink_to_fit": True,
             },
-            'font': {
-                'name': 'Arial',
-                'size': 14,
-                'bold': False,
-                'color': 'FF000000',
-            }
+            "font": {
+                "name": "Arial",
+                "size": 14,
+                "bold": False,
+                "color": "FF000000",
+            },
         },
-        'height': 40,
+        "height": 40,
     }
 
     @swagger_auto_schema(
-        operation_description='Current user specialist timetable',
+        operation_description="Current user specialist timetable",
         responses={
-            200: openapi.Response('Successful response', SpecialistTimetableExportExcelSerializer),
-            400: openapi.Response('Bad request response', ExceptionSerializer),
-
-        }
+            200: openapi.Response("Successful response", SpecialistTimetableExportExcelSerializer),
+            400: openapi.Response("Bad request response", ExceptionSerializer),
+        },
     )
     def list(self, request: Request, *args, **kwargs):
         try:
             specialist = Specialist.objects.get(user=request.user)
-            start_date = request.query_params.get('start_date')
-            end_date = request.query_params.get('end_date')
+            start_date = request.query_params.get("start_date")
+            end_date = request.query_params.get("end_date")
 
-            fields = request.query_params.getlist('fields')
+            fields = request.query_params.getlist("fields")
 
-            queryset = Lesson.objects.filter(specialist=specialist).prefetch_related('child') \
-                .prefetch_related('group').order_by('start_date').all()
+            queryset = (
+                Lesson.objects.filter(specialist=specialist)
+                .prefetch_related("child")
+                .prefetch_related("group")
+                .order_by("start_date")
+                .all()
+            )
 
             queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
             queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset

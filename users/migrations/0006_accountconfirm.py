@@ -10,19 +10,18 @@ import users.utils
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0005_alter_baseuser_role'),
+        ("users", "0005_alter_baseuser_role"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='AccountConfirm',
+            name="AccountConfirm",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('expires', models.DateTimeField(default=users.utils.get_tomorrow)),
-                ('confirm_code', models.CharField(default=uuid.uuid4, max_length=50)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("expires", models.DateTimeField(default=users.utils.get_tomorrow)),
+                ("confirm_code", models.CharField(default=uuid.uuid4, max_length=50)),
+                ("user", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
             ],
         ),
     ]

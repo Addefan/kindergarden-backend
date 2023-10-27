@@ -6,31 +6,34 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('kindergarten', '0010_auto_20220104_1231'),
+        ("kindergarten", "0010_auto_20220104_1231"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='course',
-            name='specialist',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Преподаватель'),
+            model_name="course",
+            name="specialist",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name="Преподаватель"
+            ),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='created_at',
-            field=models.DateField(verbose_name='Дата начала обучения'),
+            model_name="group",
+            name="created_at",
+            field=models.DateField(verbose_name="Дата начала обучения"),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='graduated_at',
-            field=models.DateField(verbose_name='Дата выпуска'),
+            model_name="group",
+            name="graduated_at",
+            field=models.DateField(verbose_name="Дата выпуска"),
         ),
         migrations.AlterField(
-            model_name='vbmapp',
-            name='tester',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Тестирующий'),
+            model_name="vbmapp",
+            name="tester",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name="Тестирующий"
+            ),
         ),
     ]

@@ -5,23 +5,27 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0032_alter_group_specialists'),
+        ("kindergarten", "0032_alter_group_specialists"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='CourseEvent',
+            name="CourseEvent",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('start', models.DateTimeField(verbose_name='Дата и время начала')),
-                ('end', models.DateTimeField(verbose_name='Дата и время конца')),
-                ('course', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.course', verbose_name='Курс')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("start", models.DateTimeField(verbose_name="Дата и время начала")),
+                ("end", models.DateTimeField(verbose_name="Дата и время конца")),
+                (
+                    "course",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="kindergarten.course", verbose_name="Курс"
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Занятие',
-                'verbose_name_plural': 'Занятия',
+                "verbose_name": "Занятие",
+                "verbose_name_plural": "Занятия",
             },
         ),
     ]

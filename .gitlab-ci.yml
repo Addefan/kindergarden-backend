@@ -17,17 +17,19 @@ deploy_prod:
   only:
     - master
 
-# test_python:
-#   stage: test
-#   script:
-#     - docker-compose -f docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
-#   after_script:
-#     - docker-compose -f docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} down -v
-#   except:
-#     refs:
-#       - tags
-#     variables:
-#       - $CI_COMMIT_MESSAGE =~ /\[skip[ _-]tests?\]/i
+test_python:
+  stage: test
+  script:
+    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
+  after_script:
+    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} down -v
+  tags:
+    - unienv_shared
+  except:
+    refs:
+      - tags
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /\[skip[ _-]tests?\]/i
 
 deploy_cloud:
   image: atnartur/yc:latest

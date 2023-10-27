@@ -6,39 +6,42 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('staff', '0001_initial'),
+        ("staff", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='specialist',
-            options={'verbose_name': 'Специалист', 'verbose_name_plural': 'Специалисты'},
+            name="specialist",
+            options={"verbose_name": "Специалист", "verbose_name_plural": "Специалисты"},
         ),
         migrations.AlterModelOptions(
-            name='supervisor',
-            options={'verbose_name': 'Руководитель', 'verbose_name_plural': 'Руководители'},
+            name="supervisor",
+            options={"verbose_name": "Руководитель", "verbose_name_plural": "Руководители"},
         ),
         migrations.AlterField(
-            model_name='specialist',
-            name='position',
-            field=models.TextField(verbose_name='Должность'),
+            model_name="specialist",
+            name="position",
+            field=models.TextField(verbose_name="Должность"),
         ),
         migrations.AlterField(
-            model_name='specialist',
-            name='user',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Пользователь'),
+            model_name="specialist",
+            name="user",
+            field=models.OneToOneField(
+                on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name="Пользователь"
+            ),
         ),
         migrations.AlterField(
-            model_name='supervisor',
-            name='position',
-            field=models.TextField(verbose_name='Должность'),
+            model_name="supervisor",
+            name="position",
+            field=models.TextField(verbose_name="Должность"),
         ),
         migrations.AlterField(
-            model_name='supervisor',
-            name='user',
-            field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Пользователь'),
+            model_name="supervisor",
+            name="user",
+            field=models.OneToOneField(
+                on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name="Пользователь"
+            ),
         ),
     ]

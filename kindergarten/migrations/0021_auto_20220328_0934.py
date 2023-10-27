@@ -4,22 +4,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0020_alter_grouptaskmark_unique_together'),
+        ("kindergarten", "0020_alter_grouptaskmark_unique_together"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='grouptask',
-            name='title',
-            field=models.CharField(default=' ', max_length=255, verbose_name='Название'),
+            model_name="grouptask",
+            name="title",
+            field=models.CharField(default=" ", max_length=255, verbose_name="Название"),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='grouptaskmark',
-            name='commentary',
-            field=models.TextField(default=' ', verbose_name='Комментарий к оценке'),
+            model_name="grouptaskmark",
+            name="commentary",
+            field=models.TextField(default=" ", verbose_name="Комментарий к оценке"),
             preserve_default=False,
         ),
     ]

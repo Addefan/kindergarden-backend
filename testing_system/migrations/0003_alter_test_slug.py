@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0002_alter_test_hash'),
+        ("testing_system", "0002_alter_test_hash"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='test',
-            name='slug',
-            field=models.SlugField(blank=True, max_length=500, null=True, verbose_name='Системное название (латиница)'),
+            model_name="test",
+            name="slug",
+            field=models.SlugField(blank=True, max_length=500, null=True, verbose_name="Системное название (латиница)"),
         ),
     ]

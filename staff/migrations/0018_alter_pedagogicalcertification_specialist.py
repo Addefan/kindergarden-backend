@@ -5,15 +5,19 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0017_pedagogicalcertification'),
+        ("staff", "0017_pedagogicalcertification"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='pedagogicalcertification',
-            name='specialist',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='pedagogical_certifications', to='staff.specialist', verbose_name='Специалист'),
+            model_name="pedagogicalcertification",
+            name="specialist",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="pedagogical_certifications",
+                to="staff.specialist",
+                verbose_name="Специалист",
+            ),
         ),
     ]

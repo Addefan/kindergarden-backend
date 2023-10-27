@@ -23,13 +23,13 @@ class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.Dest
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'created_at', 'updated_at', 'first_name', 'last_name', 'patronymic')
-    ordering_fields = ('id', 'created_at', 'updated_at', 'first_name', 'last_name', 'patronymic')
-    filterset_fields = ['id', 'user', 'created_at', 'updated_at', 'first_name', 'last_name', 'patronymic']
-    ordering = ('id',)
+    search_fields = ("=id", "created_at", "updated_at", "first_name", "last_name", "patronymic")
+    ordering_fields = ("id", "created_at", "updated_at", "first_name", "last_name", "patronymic")
+    filterset_fields = ["id", "user", "created_at", "updated_at", "first_name", "last_name", "patronymic"]
+    ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == 'parent':
+        if self.request.user.role == "parent":
             parents = Parent.objects.filter(user=self.request.user)
             if len(parents) >= 2:
                 return parents
@@ -47,16 +47,21 @@ class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.Dest
         else:
             return Parent.objects.all()
 
-    @swagger_auto_schema(method='PUT', request_body=ParentSerializer, tags=['parents'],
-                         operation_description='Create or update parent', operation_summary='Parent create/update')
+    @swagger_auto_schema(
+        method="PUT",
+        request_body=ParentSerializer,
+        tags=["parents"],
+        operation_description="Create or update parent",
+        operation_summary="Parent create/update",
+    )
     @action(
-        methods=['PUT'],
+        methods=["PUT"],
         detail=False,
-        url_path=r'(?P<role>[^./]+)',
-        url_name='put',
+        url_path=r"(?P<role>[^./]+)",
+        url_name="put",
     )
     def create_or_update(self, *args, **kwargs):
-        role = kwargs['role']
+        role = kwargs["role"]
         if role not in Parent.Role:
             raise Http404()
 
@@ -66,7 +71,7 @@ class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.Dest
         except Parent.DoesNotExist:
             serializer = self.get_serializer(data=self.request.data)
 
-        serializer.context.update({'role': role})
+        serializer.context.update({"role": role})
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
@@ -81,10 +86,10 @@ class PassportsViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ('=id', 'parent')
-    ordering_fields = ('id', 'parent')
-    filterset_fields = ['id', 'parent']
-    ordering = ('id',)
+    search_fields = ("=id", "parent")
+    ordering_fields = ("id", "parent")
+    filterset_fields = ["id", "parent"]
+    ordering = ("id",)
 
     def get_queryset(self):
         return Passport.objects.filter(parent__user=self.request.user)

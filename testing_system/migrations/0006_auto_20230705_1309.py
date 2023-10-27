@@ -5,32 +5,34 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0005_auto_20230704_1100'),
+        ("testing_system", "0005_auto_20230704_1100"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='answer',
-            name='variant',
+            model_name="answer",
+            name="variant",
         ),
         migrations.RemoveField(
-            model_name='answer',
-            name='variant_text',
+            model_name="answer",
+            name="variant_text",
         ),
         migrations.CreateModel(
-            name='AnswerVariant',
+            name="AnswerVariant",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('variant_text', models.TextField(verbose_name='Текст варианта ответа')),
-                ('answer', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.answer')),
-                ('variant', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testing_system.variant')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("variant_text", models.TextField(verbose_name="Текст варианта ответа")),
+                ("answer", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="testing_system.answer")),
+                (
+                    "variant",
+                    models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="testing_system.variant"),
+                ),
             ],
         ),
         migrations.AddField(
-            model_name='answer',
-            name='variants',
-            field=models.ManyToManyField(through='testing_system.AnswerVariant', to='testing_system.Variant'),
+            model_name="answer",
+            name="variants",
+            field=models.ManyToManyField(through="testing_system.AnswerVariant", to="testing_system.Variant"),
         ),
     ]

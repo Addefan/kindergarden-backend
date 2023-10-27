@@ -4,50 +4,49 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0005_auto_20220310_1014'),
+        ("staff", "0005_auto_20220310_1014"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='specialist',
-            name='current_organization_exp_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="current_organization_exp_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='current_position_exp_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="current_position_exp_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='kpfu_exp_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="kpfu_exp_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='overall_exp_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="overall_exp_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='profile_exp_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="profile_exp_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='science_exp_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="science_exp_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='seniority_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="seniority_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
         migrations.AddField(
-            model_name='specialist',
-            name='uni_exp_years_count',
-            field=models.IntegerField(blank=True, null=True, verbose_name='Количество лет'),
+            model_name="specialist",
+            name="uni_exp_years_count",
+            field=models.IntegerField(blank=True, null=True, verbose_name="Количество лет"),
         ),
     ]

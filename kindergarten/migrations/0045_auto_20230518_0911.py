@@ -5,32 +5,38 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0044_merge_0038_auto_20230424_2116_0043_lesson_purpose'),
+        ("kindergarten", "0044_merge_0038_auto_20230424_2116_0043_lesson_purpose"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='EducationalArea',
+            name="EducationalArea",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255, verbose_name='Название')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255, verbose_name="Название")),
             ],
         ),
         migrations.RemoveField(
-            model_name='lesson',
-            name='purpose',
+            model_name="lesson",
+            name="purpose",
         ),
         migrations.CreateModel(
-            name='OrganizedEducationalActivity',
+            name="OrganizedEducationalActivity",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255, verbose_name='Название')),
-                ('theme', models.CharField(max_length=255, verbose_name='Тема')),
-                ('purpose', models.TextField(verbose_name='Цель')),
-                ('literature', models.TextField(verbose_name='Литература')),
-                ('lesson', models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, related_name='organized_educational_activities', to='kindergarten.lesson')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255, verbose_name="Название")),
+                ("theme", models.CharField(max_length=255, verbose_name="Тема")),
+                ("purpose", models.TextField(verbose_name="Цель")),
+                ("literature", models.TextField(verbose_name="Литература")),
+                (
+                    "lesson",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.DO_NOTHING,
+                        related_name="organized_educational_activities",
+                        to="kindergarten.lesson",
+                    ),
+                ),
             ],
         ),
     ]

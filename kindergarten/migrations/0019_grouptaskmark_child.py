@@ -5,16 +5,21 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0019_child_pmpk'),
-        ('kindergarten', '0018_alter_grouptaskmark_assignee'),
+        ("children", "0019_child_pmpk"),
+        ("kindergarten", "0018_alter_grouptaskmark_assignee"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='grouptaskmark',
-            name='child',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='children.child', verbose_name='Ребенок'),
+            model_name="grouptaskmark",
+            name="child",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                to="children.child",
+                verbose_name="Ребенок",
+            ),
         ),
     ]

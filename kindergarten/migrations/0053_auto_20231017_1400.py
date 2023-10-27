@@ -5,29 +5,28 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0022_alter_child_user'),
-        ('kindergarten', '0052_auto_20231017_1012'),
+        ("children", "0022_alter_child_user"),
+        ("kindergarten", "0052_auto_20231017_1012"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='lesson',
-            name='child',
+            model_name="lesson",
+            name="child",
         ),
         migrations.RemoveField(
-            model_name='lesson',
-            name='group',
+            model_name="lesson",
+            name="group",
         ),
         migrations.RenameField(
-            model_name='lesson',
-            old_name='group_individual',
-            new_name='group',
+            model_name="lesson",
+            old_name="group_individual",
+            new_name="group",
         ),
         migrations.RenameField(
-            model_name='lesson',
-            old_name='child_individual',
-            new_name='child',
+            model_name="lesson",
+            old_name="child_individual",
+            new_name="child",
         ),
     ]

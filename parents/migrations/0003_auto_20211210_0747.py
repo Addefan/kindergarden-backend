@@ -5,20 +5,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0002_auto_20211124_1156'),
+        ("parents", "0002_auto_20211124_1156"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='parent',
-            name='passport',
+            model_name="parent",
+            name="passport",
         ),
         migrations.AddField(
-            model_name='passport',
-            name='user',
-            field=models.OneToOneField(default=0, on_delete=django.db.models.deletion.CASCADE, to='parents.parent'),
+            model_name="passport",
+            name="user",
+            field=models.OneToOneField(default=0, on_delete=django.db.models.deletion.CASCADE, to="parents.parent"),
             preserve_default=False,
         ),
     ]

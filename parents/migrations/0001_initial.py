@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -16,32 +15,40 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='Passport',
+            name="Passport",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('series', models.CharField(max_length=4)),
-                ('number', models.CharField(max_length=6)),
-                ('recieved_at', models.DateField()),
-                ('emitter', models.TextField()),
-                ('emitter_unit_code', models.CharField(max_length=7)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("series", models.CharField(max_length=4)),
+                ("number", models.CharField(max_length=6)),
+                ("recieved_at", models.DateField()),
+                ("emitter", models.TextField()),
+                ("emitter_unit_code", models.CharField(max_length=7)),
             ],
         ),
         migrations.CreateModel(
-            name='Parent',
+            name="Parent",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('work_company', models.TextField()),
-                ('work_position', models.CharField(max_length=255)),
-                ('phone', phonenumber_field.modelfields.PhoneNumberField(max_length=128, region=None)),
-                ('is_adapted_study', models.BooleanField()),
-                ('is_special_environ', models.BooleanField()),
-                ('medcomission_scan', models.FileField(upload_to='parents/medcomission_scans')),
-                ('disability_scan', models.FileField(upload_to='parents/disability_scans')),
-                ('start_study_at', models.DateField()),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('passport', models.OneToOneField(null=True, on_delete=django.db.models.deletion.SET_NULL, to='parents.passport')),
-                ('user', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("work_company", models.TextField()),
+                ("work_position", models.CharField(max_length=255)),
+                ("phone", phonenumber_field.modelfields.PhoneNumberField(max_length=128, region=None)),
+                ("is_adapted_study", models.BooleanField()),
+                ("is_special_environ", models.BooleanField()),
+                ("medcomission_scan", models.FileField(upload_to="parents/medcomission_scans")),
+                ("disability_scan", models.FileField(upload_to="parents/disability_scans")),
+                ("start_study_at", models.DateField()),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "passport",
+                    models.OneToOneField(
+                        null=True, on_delete=django.db.models.deletion.SET_NULL, to="parents.passport"
+                    ),
+                ),
+                (
+                    "user",
+                    models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL),
+                ),
             ],
         ),
     ]

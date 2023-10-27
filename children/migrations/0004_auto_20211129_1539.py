@@ -4,30 +4,29 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0003_auto_20211124_1156'),
+        ("children", "0003_auto_20211124_1156"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='child',
-            name='birt_certificate_scan',
-            field=models.FileField(blank=True, null=True, upload_to='children/birth_certificate_scans'),
+            model_name="child",
+            name="birt_certificate_scan",
+            field=models.FileField(blank=True, null=True, upload_to="children/birth_certificate_scans"),
         ),
         migrations.AlterField(
-            model_name='child',
-            name='disability_scan',
-            field=models.FileField(blank=True, null=True, upload_to='children/disability_scans'),
+            model_name="child",
+            name="disability_scan",
+            field=models.FileField(blank=True, null=True, upload_to="children/disability_scans"),
         ),
         migrations.AlterField(
-            model_name='child',
-            name='medcomission_scan',
-            field=models.FileField(blank=True, null=True, upload_to='children/medcomission_scans'),
+            model_name="child",
+            name="medcomission_scan",
+            field=models.FileField(blank=True, null=True, upload_to="children/medcomission_scans"),
         ),
         migrations.AlterField(
-            model_name='child',
-            name='registration_scan',
-            field=models.FileField(blank=True, null=True, upload_to='children/registration_scans'),
+            model_name="child",
+            name="registration_scan",
+            field=models.FileField(blank=True, null=True, upload_to="children/registration_scans"),
         ),
     ]

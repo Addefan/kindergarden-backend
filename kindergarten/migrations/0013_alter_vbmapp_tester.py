@@ -5,16 +5,17 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0004_governmentachievements_results_specialist'),
-        ('kindergarten', '0012_auto_20220309_1008'),
+        ("staff", "0004_governmentachievements_results_specialist"),
+        ("kindergarten", "0012_auto_20220309_1008"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='vbmapp',
-            name='tester',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='staff.specialist', verbose_name='Тестирующий'),
+            model_name="vbmapp",
+            name="tester",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="staff.specialist", verbose_name="Тестирующий"
+            ),
         ),
     ]

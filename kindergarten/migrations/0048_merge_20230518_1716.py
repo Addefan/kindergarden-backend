@@ -4,11 +4,9 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0046_alter_groupabsence_reasons'),
-        ('kindergarten', '0047_lesson_educational_area'),
+        ("kindergarten", "0046_alter_groupabsence_reasons"),
+        ("kindergarten", "0047_lesson_educational_area"),
     ]
 
-    operations = [
-    ]
+    operations = []
