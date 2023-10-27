@@ -43,6 +43,7 @@ class DateGroupedAppointmentsView(ListAPIView):
 
 
 class ConsultationViewSet(viewsets.ModelViewSet):
+    permission_classes = [AllowAny]
     serializer_class = ConsultationSerializer
     http_method_names = ["get", "post"]
 
@@ -56,6 +57,7 @@ class ConsultationViewSet(viewsets.ModelViewSet):
 
 
 class PrimaryDiagnosticViewSet(viewsets.ModelViewSet):
+    permission_classes = [AllowAny]
     serializer_class = PrimaryDiagnosticSerializer
     http_method_names = ["get", "post"]
 
