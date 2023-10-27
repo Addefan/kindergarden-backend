@@ -5,12 +5,13 @@ import pytz
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.db.models import Prefetch, Count, F
 from django.db.models.functions import JSONObject
-from rest_framework import viewsets
+from rest_framework import viewsets, filters
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from consultations.enums import AppointmentType
+from consultations.filters import AppointmentsSpecialistFilter
 from consultations.models import Appointment
 from consultations.serializers import (
     ConsultationSerializer,
@@ -24,22 +25,22 @@ from management.models import Holiday
 from staff.models import Specialist, Event
 
 
-class AppointmentViewSet(viewsets.ModelViewSet):
-    http_method_names = ["get"]
+class DateGroupedAppointmentsView(ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = DateGroupedAppointmentsSerializer
+    filter_backends = [AppointmentsSpecialistFilter]
 
     def get_queryset(self):
         return (
             Appointment.objects.filter(start_time__isnull=False)
             .annotate(date=F("start_time__date"))
-            .annotate(json_data=JSONObject(id="id", type="type", start_time="start_time"))
+            .annotate(json_data=JSONObject(id="id", specialist="specialist", type="type", start_time="start_time"))
             .values("date")
             .annotate(appointments=ArrayAgg("json_data"))
         )
 
 
-class ConsultationViewSet(AppointmentViewSet):
+class ConsultationViewSet(viewsets.ModelViewSet):
     serializer_class = ConsultationSerializer
     http_method_names = ["get", "post"]
 
@@ -52,7 +53,7 @@ class ConsultationViewSet(AppointmentViewSet):
         return response
 
 
-class PrimaryDiagnosticViewSet(AppointmentViewSet):
+class PrimaryDiagnosticViewSet(viewsets.ModelViewSet):
     serializer_class = PrimaryDiagnosticSerializer
     http_method_names = ["get", "post"]
 

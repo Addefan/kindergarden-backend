@@ -9,6 +9,6 @@ router.register("primaryDiagnostics", views.PrimaryDiagnosticViewSet, basename="
 
 urlpatterns = [
     path("", include(router.urls)),
-    path("appointments", views.AppointmentViewSet.as_view({"get": "list"}), name="appointments"),
+    path("appointments", views.DateGroupedAppointmentsView.as_view(), name="appointments"),
     path("consultations/availableTimes", views.SpecialistsAvailableTimeView.as_view(), name="available_times"),
 ]
