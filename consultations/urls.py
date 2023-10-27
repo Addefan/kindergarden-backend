@@ -16,8 +16,8 @@ urlpatterns = [
         name="consultation_available_times",
     ),
     path(
-        "primaryDiagnostics/availableTimes/<int:pk>",
-        views.SpecialistsPrimaryDiagnosticAvailableTimesView.as_view(),
+        "primaryDiagnostics/specialistAvailableTimes/<int:pk>",
+        views.SpecialistsPrimaryDiagnosticAvailableTimesView.as_view({"get": "retrieve"}),
         name="diagnostic_available_times",
     ),
 ]

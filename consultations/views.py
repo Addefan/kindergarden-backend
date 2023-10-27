@@ -1,14 +1,12 @@
 from datetime import datetime
-from itertools import groupby
 
 import pytz
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import Prefetch, Count, F, Q
+from django.db.models import Prefetch, F, Q
 from django.db.models.functions import JSONObject
-from rest_framework import viewsets, filters
+from rest_framework import viewsets, mixins
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
 
 from consultations.enums import AppointmentType
 from consultations.filters import AppointmentsSpecialistFilter
@@ -89,7 +87,9 @@ class SpecialistsConsultationAvailableTimesView(AvailableTimesContextMixin, List
         )
 
 
-class SpecialistsPrimaryDiagnosticAvailableTimesView(AvailableTimesContextMixin, RetrieveAPIView):
+class SpecialistsPrimaryDiagnosticAvailableTimesView(
+    AvailableTimesContextMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
     serializer_class = SpecialistPrimaryDiagnosticAvailableTimesSerializer
     permission_classes = [IsSpecialist]
 

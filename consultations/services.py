@@ -190,7 +190,7 @@ class SlotsService:
         days_until_friday = (4 - current_date.weekday()) % 7  # getting closest friday date
         next_friday = get_date_with_offset(current_date + timedelta(days=days_until_friday))
         self._get_possible_slots(
-            start_datetime=next_friday,
+            start_datetime=next_friday if next_friday.date() != current_date else next_friday + timedelta(days=7),
             days_ahead=days_ahead,
             days_interval=7,
             start_hour=DIAGNOSTICS_WORK_START_HOUR,
