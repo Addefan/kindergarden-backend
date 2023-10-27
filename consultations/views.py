@@ -3,10 +3,10 @@ from itertools import groupby
 
 import pytz
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import Prefetch, Count, F
+from django.db.models import Prefetch, Count, F, Q
 from django.db.models.functions import JSONObject
 from rest_framework import viewsets, filters
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
@@ -15,11 +15,13 @@ from consultations.filters import AppointmentsSpecialistFilter
 from consultations.models import Appointment
 from consultations.serializers import (
     ConsultationSerializer,
-    SpecialistsAvailableTimeSerializer,
+    SpecialistsConsultationAvailableTimeSerializer,
     PrimaryDiagnosticSerializer,
     DateGroupedAppointmentsSerializer,
+    SpecialistPrimaryDiagnosticAvailableTimeSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
+from core.defaults.permissions import IsSpecialist
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Specialist, Event
@@ -61,28 +63,43 @@ class PrimaryDiagnosticViewSet(viewsets.ModelViewSet):
         return Appointment.objects.filter(type=AppointmentType.diagnostic)
 
 
-class SpecialistsAvailableTimeView(ListAPIView):
-    serializer_class = SpecialistsAvailableTimeSerializer
-    permission_classes = [AllowAny]
-
+class AvailableTimesContextMixin:
     def get_serializer_context(self):
         holidays = Holiday.objects.filter(date__gte=datetime.now(pytz.utc))
         return super().get_serializer_context() | {"holidays": holidays}
 
+
+class SpecialistsConsultationAvailableTimeView(AvailableTimesContextMixin, ListAPIView):
+    serializer_class = SpecialistsConsultationAvailableTimeSerializer
+    permission_classes = [AllowAny]
+
     def get_queryset(self):
-        queryset = (
+        return (
             Specialist.objects.filter(is_in_fam_sup_center=True)
             .select_related("user")
             .prefetch_related(
                 Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc)))
             )
+            .prefetch_related(Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))))
             .prefetch_related(
-                Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc)).all())
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)))
             )
-            .prefetch_related(
-                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)).all())
-            )
-            .all()
         )
 
-        return queryset
+
+class SpecialistsPrimaryDiagnosticAvailableTimeView(AvailableTimesContextMixin, RetrieveAPIView):
+    serializer_class = SpecialistPrimaryDiagnosticAvailableTimeSerializer
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        return (
+            Specialist.objects.filter(Q(is_in_fam_sup_center=True) & Q(id=self.kwargs.get("pk")))
+            .select_related("user")
+            .prefetch_related(
+                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc)))
+            )
+            .prefetch_related(Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))))
+            .prefetch_related(
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)))
+            )
+        )

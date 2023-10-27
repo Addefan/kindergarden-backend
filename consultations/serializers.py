@@ -74,7 +74,7 @@ class SlotsGroupedByDaySerializer(serializers.Serializer):
     timeslots = serializers.ListField(child=DateTimeRangeSerializer(), read_only=True)
 
 
-class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
+class SpecialistsConsultationAvailableTimeSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="user.first_name", read_only=True)
     last_name = serializers.CharField(source="user.last_name", read_only=True)
     patronymic = serializers.CharField(source="user.patronymic", read_only=True)
@@ -83,11 +83,11 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
     @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
     def get_available_times(self, obj):
         slots_service = SlotsService(specialist=None)
-        available_slots = slots_service.get_specialist_available_slots(
+        available_slots = slots_service.get_specialists_consultation_available_slots(
             consultations=obj.consultations.all(),
-            events=obj.events.all(),
-            lessons=obj.lessons.all(),
             holidays=self.context.get("holidays"),
+            lessons=obj.lessons.all(),
+            events=obj.events.all(),
         )
 
         return SlotsGroupedByDaySerializer(data=available_slots, many=True).initial_data
@@ -104,3 +104,23 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
             "available_times",
         ]
         extra_kwargs = {"position": {"required": False}}
+
+
+class SpecialistPrimaryDiagnosticAvailableTimeSerializer(serializers.ModelSerializer):
+    available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
+
+    @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
+    def get_available_times(self, obj):
+        slots_service = SlotsService(specialist=None)
+        available_slots = slots_service.get_specialists_diagnostic_available_slots(
+            consultations=obj.consultations.all(),
+            holidays=self.context.get("holidays"),
+            lessons=obj.lessons.all(),
+            events=obj.events.all(),
+        )
+
+        return SlotsGroupedByDaySerializer(data=available_slots, many=True).initial_data
+
+    class Meta:
+        model = Specialist
+        fields = ["id", "available_times"]
