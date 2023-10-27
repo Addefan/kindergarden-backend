@@ -15,10 +15,10 @@ from consultations.filters import AppointmentsSpecialistFilter
 from consultations.models import Appointment
 from consultations.serializers import (
     ConsultationSerializer,
-    SpecialistsConsultationAvailableTimeSerializer,
+    SpecialistsConsultationAvailableTimesSerializer,
     PrimaryDiagnosticSerializer,
     DateGroupedAppointmentsSerializer,
-    SpecialistPrimaryDiagnosticAvailableTimeSerializer,
+    SpecialistPrimaryDiagnosticAvailableTimesSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
 from core.defaults.permissions import IsSpecialist
@@ -69,8 +69,8 @@ class AvailableTimesContextMixin:
         return super().get_serializer_context() | {"holidays": holidays}
 
 
-class SpecialistsConsultationAvailableTimeView(AvailableTimesContextMixin, ListAPIView):
-    serializer_class = SpecialistsConsultationAvailableTimeSerializer
+class SpecialistsConsultationAvailableTimesView(AvailableTimesContextMixin, ListAPIView):
+    serializer_class = SpecialistsConsultationAvailableTimesSerializer
     permission_classes = [AllowAny]
 
     def get_queryset(self):
@@ -87,8 +87,8 @@ class SpecialistsConsultationAvailableTimeView(AvailableTimesContextMixin, ListA
         )
 
 
-class SpecialistsPrimaryDiagnosticAvailableTimeView(AvailableTimesContextMixin, RetrieveAPIView):
-    serializer_class = SpecialistPrimaryDiagnosticAvailableTimeSerializer
+class SpecialistsPrimaryDiagnosticAvailableTimesView(AvailableTimesContextMixin, RetrieveAPIView):
+    serializer_class = SpecialistPrimaryDiagnosticAvailableTimesSerializer
     permission_classes = [IsSpecialist]
 
     def get_queryset(self):

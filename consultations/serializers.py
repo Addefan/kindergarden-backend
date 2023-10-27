@@ -1,4 +1,6 @@
+from abc import abstractmethod
 from datetime import timedelta
+from typing import Callable
 
 import pytz
 from datetimerange import DateTimeRange
@@ -74,16 +76,14 @@ class SlotsGroupedByDaySerializer(serializers.Serializer):
     timeslots = serializers.ListField(child=DateTimeRangeSerializer(), read_only=True)
 
 
-class SpecialistsConsultationAvailableTimeSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(source="user.first_name", read_only=True)
-    last_name = serializers.CharField(source="user.last_name", read_only=True)
-    patronymic = serializers.CharField(source="user.patronymic", read_only=True)
-    available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
+class AvailableTimesGettingMixin:
+    @abstractmethod
+    def get_slots_getting_method(self) -> Callable:
+        pass
 
     @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
     def get_available_times(self, obj):
-        slots_service = SlotsService(specialist=None)
-        available_slots = slots_service.get_specialists_consultation_available_slots(
+        available_slots = self.get_slots_getting_method()(
             consultations=obj.consultations.all(),
             holidays=self.context.get("holidays"),
             lessons=obj.lessons.all(),
@@ -91,6 +91,17 @@ class SpecialistsConsultationAvailableTimeSerializer(serializers.ModelSerializer
         )
 
         return SlotsGroupedByDaySerializer(data=available_slots, many=True).initial_data
+
+
+class SpecialistsConsultationAvailableTimesSerializer(AvailableTimesGettingMixin, serializers.ModelSerializer):
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+    patronymic = serializers.CharField(source="user.patronymic", read_only=True)
+    available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
+
+    def get_slots_getting_method(self) -> Callable:
+        slots_service = SlotsService()
+        return slots_service.get_specialists_consultation_available_slots
 
     class Meta:
         model = Specialist
@@ -106,20 +117,12 @@ class SpecialistsConsultationAvailableTimeSerializer(serializers.ModelSerializer
         extra_kwargs = {"position": {"required": False}}
 
 
-class SpecialistPrimaryDiagnosticAvailableTimeSerializer(serializers.ModelSerializer):
+class SpecialistPrimaryDiagnosticAvailableTimesSerializer(AvailableTimesGettingMixin, serializers.ModelSerializer):
     available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
 
-    @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
-    def get_available_times(self, obj):
-        slots_service = SlotsService(specialist=None)
-        available_slots = slots_service.get_specialists_diagnostic_available_slots(
-            consultations=obj.consultations.all(),
-            holidays=self.context.get("holidays"),
-            lessons=obj.lessons.all(),
-            events=obj.events.all(),
-        )
-
-        return SlotsGroupedByDaySerializer(data=available_slots, many=True).initial_data
+    def get_slots_getting_method(self) -> Callable:
+        slots_service = SlotsService()
+        return slots_service.get_specialists_diagnostic_available_slots
 
     class Meta:
         model = Specialist

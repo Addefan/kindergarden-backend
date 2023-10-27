@@ -22,14 +22,14 @@ CONSULTATION_DURATION_MINUTES = os.environ.get("CONSULTATION_DURATION_MINUTES", 
 MOSCOW_TZ = pytz.timezone("Europe/Moscow")
 
 
-def get_date_with_offset(date: datetime.date, hours: int, minutes: int = 0) -> datetime:
+def get_date_with_offset(date: datetime.date, hours: int = 0, minutes: int = 0) -> datetime:
     """Making datetime from date with given hours and minutes offset"""
     datetime_obj: datetime = datetime.strptime(str(date), "%Y-%m-%d")
     return datetime_obj + timedelta(hours=hours, minutes=minutes)
 
 
 class SlotsService:
-    def __init__(self, specialist: Specialist | None, slots: list[DateTimeRange] | None = None):
+    def __init__(self, specialist: Specialist | None = None, slots: list[DateTimeRange] | None = None):
         self._slots: list[DateTimeRange] = slots or []
         self.specialist: Specialist = specialist
 
@@ -73,12 +73,14 @@ class SlotsService:
             self._slots.remove(intersecting_slot)
 
     def _is_slot_intersecting_lunch(self, slot: DateTimeRange) -> bool:
+        """Checking if timeslot is intersecting lunchtime"""
         return (
             LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
             or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
         )
 
     def _is_slot_intersecting_time_bounds(self, slot: DateTimeRange, left_bound: time, right_bound: time) -> bool:
+        """Checking if timeslots is inside given time bounds"""
         return (
             left_bound <= slot.start_datetime.time() < right_bound
             or left_bound < slot.end_datetime.time() <= right_bound
@@ -150,6 +152,7 @@ class SlotsService:
         self._remove_intersecting_slots(intersecting_slots)
 
     def is_any_slot_free(self) -> bool:
+        """Checking if any of self._slots free"""
         consultations, holidays, lessons, events = self._get_slots_related_info()
         self.remove_unavailable_slots(consultations=consultations, holidays=holidays, lessons=lessons, events=events)
 
@@ -182,10 +185,10 @@ class SlotsService:
         events: QuerySet[Event],
         days_ahead: int = 30,
     ) -> list[dict[datetime, list[DateTimeRange]]]:
+        """Getting primary diagnostic timeslots for one specialist"""
         current_date = datetime_date.today()
-        days_until_friday = (4 - current_date.weekday()) % 7
-        next_friday = get_date_with_offset(current_date + timedelta(days=days_until_friday), hours=9)
-        self.remove_unavailable_slots(consultations=consultations, holidays=holidays, lessons=lessons, events=events)
+        days_until_friday = (4 - current_date.weekday()) % 7  # getting closest friday date
+        next_friday = get_date_with_offset(current_date + timedelta(days=days_until_friday))
         self._get_possible_slots(
             start_datetime=next_friday,
             days_ahead=days_ahead,
@@ -193,5 +196,6 @@ class SlotsService:
             start_hour=DIAGNOSTICS_WORK_START_HOUR,
             end_hour=DIAGNOSTICS_WORK_END_HOUR,
         )
+        self.remove_unavailable_slots(consultations=consultations, holidays=holidays, lessons=lessons, events=events)
 
         return self._group_slots_by_day()

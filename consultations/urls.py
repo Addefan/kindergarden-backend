@@ -12,12 +12,12 @@ urlpatterns = [
     path("appointments", views.DateGroupedAppointmentsView.as_view(), name="appointments"),
     path(
         "consultations/availableTimes",
-        views.SpecialistsConsultationAvailableTimeView.as_view(),
+        views.SpecialistsConsultationAvailableTimesView.as_view(),
         name="consultation_available_times",
     ),
     path(
         "primaryDiagnostics/availableTimes/<int:pk>",
-        views.SpecialistsPrimaryDiagnosticAvailableTimeView.as_view(),
+        views.SpecialistsPrimaryDiagnosticAvailableTimesView.as_view(),
         name="diagnostic_available_times",
     ),
 ]
