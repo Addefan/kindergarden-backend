@@ -2,7 +2,9 @@ from datetime import datetime
 from itertools import groupby
 
 import pytz
-from django.db.models import Prefetch
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.db.models import Prefetch, Count, F
+from django.db.models.functions import JSONObject
 from rest_framework import viewsets
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
@@ -14,6 +16,7 @@ from consultations.serializers import (
     ConsultationSerializer,
     SpecialistsAvailableTimeSerializer,
     PrimaryDiagnosticSerializer,
+    DateGroupedAppointmentsSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
 from kindergarten.models import Lesson
@@ -24,24 +27,16 @@ from staff.models import Specialist, Event
 class AppointmentViewSet(viewsets.ModelViewSet):
     http_method_names = ["get"]
     permission_classes = [AllowAny]
-
-    def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        result: list[ConsultationSerializer | PrimaryDiagnosticSerializer] = []
-        for appointment in queryset:
-            result.append(
-                ConsultationSerializer(appointment).data
-                if appointment.type == AppointmentType.consultation
-                else PrimaryDiagnosticSerializer(appointment).data
-            )
-
-        return Response(result)
+    serializer_class = DateGroupedAppointmentsSerializer
 
     def get_queryset(self):
-        appointments = Appointment.objects.all()
-        # appointments_grouped_by_day = groupby(appointments, lambda x: x.start_time.date())
-        # print(list(appointments_grouped_by_day))
-        return appointments
+        return (
+            Appointment.objects.filter(start_time__isnull=False)
+            .annotate(date=F("start_time__date"))
+            .annotate(json_data=JSONObject(id="id", type="type", start_time="start_time"))
+            .values("date")
+            .annotate(appointments=ArrayAgg("json_data"))
+        )
 
 
 class ConsultationViewSet(AppointmentViewSet):

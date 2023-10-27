@@ -6,9 +6,9 @@ from consultations import views
 router = DefaultRouter(trailing_slash=True)
 router.register("consultations", views.ConsultationViewSet, basename="consultations")
 router.register("primaryDiagnostics", views.PrimaryDiagnosticViewSet, basename="primary_diagnostics")
-router.register("appointments", views.AppointmentViewSet, basename="appointments")
 
 urlpatterns = [
     path("", include(router.urls)),
+    path("appointments", views.AppointmentViewSet.as_view({"get": "list"}), name="appointments"),
     path("consultations/availableTimes", views.SpecialistsAvailableTimeView.as_view(), name="available_times"),
 ]
