@@ -70,6 +70,8 @@ class PrimaryDiagnosticViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "put"]
 
     def get_queryset(self):
+        if self.action == "list":
+            return Appointment.objects.filter(Q(type=AppointmentType.diagnostic) & Q(start_time__isnull=True))
         return Appointment.objects.filter(type=AppointmentType.diagnostic)
 
     def get_serializer_class(self):
