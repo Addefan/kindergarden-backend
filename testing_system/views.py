@@ -1,5 +1,6 @@
 import itertools
 import json
+import operator
 from functools import cache
 from urllib.parse import urlencode
 
@@ -34,6 +35,7 @@ from core.defaults.permissions import IsParent
 from core.utils.db_utils import ConcatWS
 from kindergarten.models import Group
 from staff.models import Specialist
+from testing_system.enums import AgeRanges
 from testing_system.filters import (
     TestFilterSet,
     SessionFilterSet,
@@ -550,8 +552,7 @@ class SubjectAreasView(View):
 
 
 def external(request):
-    age_ranges = ["1-3 года", "3-4 года", "4-5 лет", "5-6 лет", "6-7 лет"]
-    return render(request, "testing_system/external.html", {"age_ranges": age_ranges})
+    return render(request, "testing_system/external.html", {"age_ranges": map(operator.attrgetter("value"), AgeRanges)})
 
 
 def external_child(request):
@@ -593,7 +594,9 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         splitted_sessions = {}
         for session in queryset:
             name = session.test.name
-            month = months_generalization[session.started_at.month]  # getting month generalization (one of three)
+            for month_generalization in months_generalization:
+                if session.started_at.month in months_generalization[month_generalization]:
+                    month = month_generalization  # getting month generalization (one of three)
 
             splitted_sessions.setdefault(name, {})
             splitted_sessions[name].setdefault(month, [])
