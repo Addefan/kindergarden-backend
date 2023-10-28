@@ -24,7 +24,7 @@ class Appointment(models.Model):
     )
     start_time = models.DateTimeField(verbose_name="Время начала записи", blank=True, null=True)
     end_time = models.DateTimeField(verbose_name="Время конца записи", blank=True, null=True)
-    is_aut_spec_dis = models.CharField(
+    diagnosis = models.CharField(
         verbose_name="Диагноз", max_length=15, choices=DiagnosisType.choices, blank=True, null=True
     )
     comment = models.TextField(verbose_name="Комментарий", blank=True, null=True)

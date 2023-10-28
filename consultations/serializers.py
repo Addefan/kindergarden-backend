@@ -15,12 +15,18 @@ from consultations.services import SlotsService, CONSULTATION_DURATION_MINUTES
 from staff.models import Specialist
 
 
-class ConsultationSerializer(serializers.ModelSerializer):
+class AppointmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        fields = "__all__"
+
+
+class AppointmentValidationMixin:
     def validate(self, attrs):
         if attrs.get("start_time") >= attrs.get("end_time"):
-            raise ValidationError(detail="Время конца консультации должно быть больше времени начала")
+            raise ValidationError(detail="Время конца записи должно быть больше времени начала")
         elif attrs.get("end_time") - attrs.get("start_time") != timedelta(minutes=CONSULTATION_DURATION_MINUTES):
-            raise ValidationError(detail=f"Длительность консультации должна быть {CONSULTATION_DURATION_MINUTES} минут")
+            raise ValidationError(detail=f"Длительность записи должна быть {CONSULTATION_DURATION_MINUTES} минут")
 
         slots: list[DateTimeRange] = [
             DateTimeRange(
@@ -35,24 +41,38 @@ class ConsultationSerializer(serializers.ModelSerializer):
 
         return attrs
 
+
+class ConsultationCreatingSerializer(AppointmentValidationMixin, serializers.ModelSerializer):
     def create(self, validated_data: dict):
         validated_data.setdefault("type", AppointmentType.consultation)
-        return super(ConsultationSerializer, self).create(validated_data)
+        return super(ConsultationCreatingSerializer, self).create(validated_data)
 
     class Meta:
         model = Appointment
-        exclude = ("type",)
+        exclude = ("type", "diagnosis", "comment")
         extra_kwargs = {"start_time": {"required": True}, "end_time": {"required": True}}
 
 
-class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
+class ConsultationUpdatingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        exclude = ("type", "start_time", "end_time")
+
+
+class PrimaryDiagnosticCreatingSerializer(serializers.ModelSerializer):
     def create(self, validated_data: dict):
         validated_data.setdefault("type", AppointmentType.diagnostic)
-        return super(PrimaryDiagnosticSerializer, self).create(validated_data)
+        return super(PrimaryDiagnosticCreatingSerializer, self).create(validated_data)
 
     class Meta:
         model = Appointment
-        exclude = ("start_time", "end_time", "type")
+        exclude = ("type", "start_time", "end_time", "diagnosis", "comment")
+
+
+class PrimaryDiagnosticUpdatingSerializer(AppointmentValidationMixin, serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        exclude = ("type",)
 
 
 class DateGroupedAppointmentSerializer(serializers.ModelSerializer):

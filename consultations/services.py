@@ -90,9 +90,7 @@ class SlotsService:
         self, time_bound: datetime = datetime.now(pytz.utc)
     ) -> tuple[QuerySet[Appointment], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
         """Getting needed info to remove non-available slots"""
-        consultations = Appointment.objects.filter(
-            Q(specialist=self.specialist) & Q(start_time__gte=time_bound) & Q(type=AppointmentType.consultation)
-        )
+        consultations = Appointment.objects.filter(Q(specialist=self.specialist) & Q(start_time__gte=time_bound))
         holidays = Holiday.objects.filter(date__gte=time_bound)
         lessons = Lesson.objects.filter(Q(specialist=self.specialist) & Q(start_date__lte=time_bound))
         events = Event.objects.filter(Q(specialist=self.specialist) & Q(started_at__gte=time_bound))
@@ -192,9 +190,9 @@ class SlotsService:
         self._get_possible_slots(
             start_datetime=next_friday if next_friday.date() != current_date else next_friday + timedelta(days=7),
             days_ahead=days_ahead,
-            days_interval=7,
             start_hour=DIAGNOSTICS_WORK_START_HOUR,
             end_hour=DIAGNOSTICS_WORK_END_HOUR,
+            days_interval=7,
         )
         self.remove_unavailable_slots(consultations=consultations, holidays=holidays, lessons=lessons, events=events)
 

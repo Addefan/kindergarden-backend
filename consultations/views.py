@@ -5,18 +5,21 @@ from django.contrib.postgres.aggregates import ArrayAgg
 from django.db.models import Prefetch, F, Q
 from django.db.models.functions import JSONObject
 from rest_framework import viewsets, mixins
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 
 from consultations.enums import AppointmentType
 from consultations.filters import AppointmentsSpecialistFilter
 from consultations.models import Appointment
 from consultations.serializers import (
-    ConsultationSerializer,
     SpecialistsConsultationAvailableTimesSerializer,
-    PrimaryDiagnosticSerializer,
+    PrimaryDiagnosticCreatingSerializer,
     DateGroupedAppointmentsSerializer,
     SpecialistPrimaryDiagnosticAvailableTimesSerializer,
+    PrimaryDiagnosticUpdatingSerializer,
+    ConsultationUpdatingSerializer,
+    ConsultationCreatingSerializer,
+    AppointmentSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
 from core.defaults.permissions import IsSpecialist
@@ -42,11 +45,18 @@ class DateGroupedAppointmentsView(ListAPIView):
 
 class ConsultationViewSet(viewsets.ModelViewSet):
     permission_classes = [AllowAny]
-    serializer_class = ConsultationSerializer
-    http_method_names = ["get", "post"]
+    serializer_class = AppointmentSerializer
+    http_method_names = ["get", "post", "put"]
 
     def get_queryset(self):
         return Appointment.objects.filter(type=AppointmentType.consultation)
+
+    def get_serializer_class(self):
+        if self.action == "update":
+            return ConsultationUpdatingSerializer
+        elif self.action == "create":
+            return ConsultationCreatingSerializer
+        return AppointmentSerializer
 
     def create(self, request, *args, **kwargs):
         response = super(ConsultationViewSet, self).create(request, *args, **kwargs)
@@ -56,11 +66,18 @@ class ConsultationViewSet(viewsets.ModelViewSet):
 
 class PrimaryDiagnosticViewSet(viewsets.ModelViewSet):
     permission_classes = [AllowAny]
-    serializer_class = PrimaryDiagnosticSerializer
-    http_method_names = ["get", "post"]
+    serializer_class = AppointmentSerializer
+    http_method_names = ["get", "post", "put"]
 
     def get_queryset(self):
         return Appointment.objects.filter(type=AppointmentType.diagnostic)
+
+    def get_serializer_class(self):
+        if self.action == "update":
+            return PrimaryDiagnosticUpdatingSerializer
+        elif self.action == "create":
+            return PrimaryDiagnosticCreatingSerializer
+        return AppointmentSerializer
 
 
 class AvailableTimesContextMixin:
