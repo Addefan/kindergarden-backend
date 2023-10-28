@@ -93,26 +93,27 @@ class TestListSerializer(TestSerializer):
 
 
 class SessionListAggregatedByChildSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
+    id = serializers.IntegerField(source="child_id")
     full_name = serializers.CharField()
     results = SessionListField()
 
 
 class ChildVariantSerializer(serializers.Serializer):
     child = serializers.CharField()
-    score = serializers.FloatField(source="session__score_count")
+    score = serializers.FloatField(source="score_count")
 
 
 class SessionConclusionSerializer(ChildVariantSerializer):
+    child = serializers.CharField(source="full_name")
     level = serializers.SerializerMethodField(method_name="get_level")
 
     def get_level(self, obj):
-        return set_interpretation_range_level(obj["session__score_count"], self.context["interpretation_levels"])
+        return set_interpretation_range_level(obj["score_count"], self.context["interpretation_levels"])
 
 
 class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
     results = ChildVariantListField(child=ChildVariantSerializer(many=True))
-    question = serializers.CharField(source="session__answer__answervariant__variant__question__name")
+    question = serializers.CharField(source="answer__answervariant__variant__question__name")
 
 
 class RadarChartSessionSerializer(serializers.ModelSerializer):

@@ -107,7 +107,7 @@ class SessionFilterSet(django_filters.FilterSet):
         lookup_generator = LookupGenerator(lookup_expr)
         credentials_lookup = lookup_generator.generate_lookup("credentials")
 
-        return queryset.add_credentials().filter(Q(**{credentials_lookup: cleaned_value}))
+        return queryset.annotate_full_name().filter(Q(**{credentials_lookup: cleaned_value}))
 
     def filter_queryset(self, queryset: QuerySet) -> QuerySet:
         return super(SessionFilterSet, self).filter_queryset(queryset.select_related("child"))
@@ -132,8 +132,8 @@ class AuthTokenCheckFilter(BaseFilterBackend):
 
 
 class SessionAggregatedByChildFilter(django_filters.FilterSet):
-    group = NumberFilter(field_name="group_id")
-    child = NumberFilter(field_name="id")
+    group = NumberFilter(field_name="child__group_id")
+    child = NumberFilter(field_name="child_id")
 
     class Meta:
         fields = ["group", "child"]
@@ -157,9 +157,7 @@ class SessionFilterBackend(DjangoFilterBackend):
     def filter_queryset(self, request, queryset, view):
         if view.action == "retrieve":
             subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
-            filter_conditions: Q = Q(session__started_at__in=subquery) & Q(
-                session__test_id=int(view.kwargs[view.lookup_field])
-            )
+            filter_conditions: Q = Q(started_at__in=subquery) & Q(test_id=int(view.kwargs[view.lookup_field]))
             queryset = queryset.filter(filter_conditions)
 
         return super(SessionFilterBackend, self).filter_queryset(request, queryset, view)

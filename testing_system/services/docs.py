@@ -1,6 +1,7 @@
 import io
 import itertools
 import json
+import operator
 from tempfile import NamedTemporaryFile
 
 from django.db.models import Prefetch
@@ -11,6 +12,7 @@ from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 
+from testing_system.enums import Headers
 from testing_system.models import Test, Question, Variant, Session, Answer
 
 
@@ -137,18 +139,7 @@ def download_xlsx(test: Test):
     workbook = Workbook()
     sheet = workbook.active
 
-    headers = [
-        "ФИО ребенка",
-        "Дата прохождения",
-        "Название тестирования",
-        "Количество полученных баллов",
-        "Текст заключения",
-        "Текст адаптивной образовательной программы",
-        "Вопрос",
-        "Ответ",
-    ]
-
-    for col_num, header in enumerate(headers, 1):
+    for col_num, header in enumerate(map(operator.attrgetter("value"), Headers), 1):
         col_letter = get_column_letter(col_num)
         cell = sheet.cell(row=1, column=col_num, value=header)
         cell.alignment = Alignment(horizontal="center")  # выравнивание header'а по центру
@@ -186,7 +177,7 @@ def download_xlsx(test: Test):
 
         row_num += 1  # пустая строка между сессиями
 
-    for col_num in range(1, len(headers) + 1):
+    for col_num in range(1, len(Headers) + 1):
         col_letter = get_column_letter(col_num)
         column = sheet.column_dimensions[col_letter]
         column.alignment = Alignment(horizontal="left")  # выравнивание контента по левому краю

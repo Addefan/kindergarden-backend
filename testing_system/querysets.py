@@ -1,17 +1,70 @@
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, Sum, Max, F, Window
-from django.db.models.functions import Concat, RowNumber
+from django.db.models import QuerySet, Sum, Max, F, Window, Subquery, Q, Case, When
+from django.db.models.expressions import RawSQL
+from django.db.models.functions import Concat, RowNumber, JSONObject
+
+from core.utils.db_utils import ConcatWS
 
 
 class SessionQuerySet(QuerySet):
-    def add_credentials(self) -> QuerySet:
+    def annotate_full_name(self) -> QuerySet:
         """
         adds new field `credentials` = child.last_name + child.first_name + child.patronymic
         """
-        return self.annotate(credentials=Concat("child__last_name", "child__first_name", "child__patronymic"))
+        return self.annotate(full_name=ConcatWS("child__last_name", "child__first_name", "child__patronymic"))
 
     def fetch_sessions_aggregated_by_time(self) -> QuerySet:
         return self.values("child_id", "test_id").annotate(started_at=Max("started_at")).values("started_at")
+
+    def fetch_sessions_aggregated_by_children(self) -> QuerySet:
+        subquery: Subquery = Subquery(self.fetch_sessions_aggregated_by_time())
+
+        return (
+            self.annotate_full_name()
+            .values("full_name")
+            .filter(Q(started_at__isnull=True) | Q(started_at__in=subquery))
+            .annotate(
+                results=ArrayAgg(
+                    Case(
+                        When(
+                            test__name__isnull=False,
+                            then=JSONObject(
+                                score=F("score_count"),
+                                title=F("test__name"),
+                                date=F("started_at"),
+                            ),
+                        ),
+                        default=JSONObject(),
+                    )
+                )
+            )
+            .values("child_id", "full_name", "results")
+        )
+
+    def fetch_session_details_aggregated_by_children(self) -> QuerySet:
+        queryset: QuerySet = (
+            self.values("answer__answervariant__variant__question__id")
+            .annotate(
+                results=ArrayAgg(
+                    JSONObject(
+                        score=F("answer__answervariant__variant__score"),
+                        child=ConcatWS("child__last_name", "child__first_name", "child__patronymic"),
+                    ),
+                    ordering=RawSQL(
+                        "JSONB_BUILD_OBJECT('score',  testing_system_variant.score,  'child', "
+                        " Concat_ws(' ',  children_child.last_name,  children_child.first_name,"
+                        " children_child.patronymic)) ->> %s",
+                        params=("child",),
+                    ),
+                )
+            )
+            .values("answer__answervariant__variant__question__name", "results")
+        )
+
+        for table in queryset.query.alias_map:
+            queryset.query.alias_map[table].join_type = "INNER JOIN"
+
+        return queryset
 
 
 class QuestionQuerySet(QuerySet):

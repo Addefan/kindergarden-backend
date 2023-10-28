@@ -1,4 +1,3 @@
-import itertools
 import json
 import operator
 from functools import cache
@@ -445,15 +444,15 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
     def get_queryset(self):
         if self.action == "retrieve":
-            return Child.objects.prefetch_related(
-                Prefetch("session_set"),
-                Prefetch("session_set__answer_set"),
-                Prefetch("session_set__answer_set__answervariant_set"),
-                Prefetch("session_set__answer_set__variant_set"),
-                Prefetch("session_set__answer_set__variant_set__question_set"),
+            return Session.objects.prefetch_related(
+                Prefetch("child"),
+                Prefetch("answer_set"),
+                Prefetch("answer_set__answervariant_set"),
+                Prefetch("answer_set__variant_set"),
+                Prefetch("answer_set__variant_set__question_set"),
             )
 
-        return Child.objects.prefetch_related(Prefetch("session_set"), Prefetch("session_set__test"))
+        return Session.objects.prefetch_related(Prefetch("child"), Prefetch("test"))
 
     def get_serializer_context(self):
         return super(AggregatedByChildSessionViewSet, self).get_serializer_context() | {
@@ -467,7 +466,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
         instance = (
             self.get_object()
             .fetch_session_details_aggregated_by_children()
-            .order_by("session__answer__answervariant__variant__question__order")
+            .order_by("answer__answervariant__variant__question__order")
         )
         serializer = self.get_serializer(instance, many=True)
         return Response(serializer.data)
@@ -494,10 +493,10 @@ class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
         subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
 
         return (
-            Child.objects.filter(session__started_at__in=subquery, session__test_id=self.kwargs[self.lookup_field])
-            .prefetch_related("session_set")
-            .annotate(child=ConcatWS("last_name", "first_name", "patronymic"))
-            .values("child", "session__score_count")
+            Session.objects.filter(started_at__in=subquery, test_id=self.kwargs[self.lookup_field])
+            .select_related("child")
+            .annotate_full_name()
+            .values("full_name", "score_count")
             .order_by(
                 RawSQL(
                     " Concat_ws(' ',  children_child.last_name,  children_child.first_name,"

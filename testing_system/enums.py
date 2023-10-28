@@ -29,3 +29,14 @@ class AgeRanges(Enum):
     FROM_4_TO_5_YEARS_OLD = "4-5 лет"
     FROM_5_TO_6_YEARS_OLD = "5-6 лет"
     FROM_6_TO_7_YEARS_OLD = "6-7 лет"
+
+
+class Headers(Enum):
+    FULL_NAME = "ФИО ребенка"
+    STARTED_AT = "Дата прохождения"
+    TEST_NAME = "Название тестирования"
+    SCORE_COUNT = "Количество полученных баллов"
+    INTERPRETATION_TEXT = "Текст заключения"
+    IND_EDU_PROGRAM_TEXT = "Текст адаптивной образовательной программы"
+    QUESTION = "Вопрос"
+    ANSWER = "Ответ"

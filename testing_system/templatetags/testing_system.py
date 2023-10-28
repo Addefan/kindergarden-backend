@@ -1,3 +1,4 @@
+from typing import Optional
 from urllib.parse import urlencode
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def get_attr(obj, attr_name):
 
 
 @register.filter(name="get")
-def get(obj: dict, attr_name: str):
+def get(obj: Optional[dict], attr_name: str):
     """
     Try to get a value from a dictionary.
 
