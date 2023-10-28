@@ -3,6 +3,7 @@ from rest_framework import serializers
 from testing_system.fields import SessionListField
 from testing_system.fields.serializers import ChildVariantListField
 from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
+from testing_system.services import set_interpretation_range_level
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -106,13 +107,7 @@ class SessionConclusionSerializer(ChildVariantSerializer):
     level = serializers.SerializerMethodField(method_name="get_level")
 
     def get_level(self, obj):
-        level = 1
-        for interpretation_level in self.context["interpretation_levels"]:
-            if interpretation_level["score_from"] <= obj["session__score_count"] <= interpretation_level["score_to"]:
-                level = interpretation_level["level"]
-                break
-
-        return level
+        return set_interpretation_range_level(obj["session__score_count"], self.context["interpretation_levels"])
 
 
 class SessionDetailAggregatedByChildSerializer(serializers.Serializer):

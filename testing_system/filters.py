@@ -13,9 +13,7 @@ from kindergarten.models import Group
 from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
 from testing_system.querysets import SessionQuerySet
-from testing_system.services.db import select_related
-from testing_system.services.lookups import LookupGenerator
-from testing_system.services.regex import clean_value
+from testing_system.services import clean_value, LookupGenerator
 
 
 class TestFilterSet(django_filters.FilterSet):
@@ -49,9 +47,8 @@ class TestFilterSet(django_filters.FilterSet):
 
         return queryset.filter(Q(**{name_lookup: value}) | Q(**{description_lookup: value}))
 
-    @select_related("author")
     def filter_queryset(self, queryset: QuerySet) -> QuerySet:
-        return super(TestFilterSet, self).filter_queryset(queryset)
+        return super(TestFilterSet, self).filter_queryset(queryset.select_related("author"))
 
     class Meta:
         model = Test
@@ -112,9 +109,8 @@ class SessionFilterSet(django_filters.FilterSet):
 
         return queryset.add_credentials().filter(Q(**{credentials_lookup: cleaned_value}))
 
-    @select_related("child")
     def filter_queryset(self, queryset: QuerySet) -> QuerySet:
-        return super(SessionFilterSet, self).filter_queryset(queryset)
+        return super(SessionFilterSet, self).filter_queryset(queryset.select_related("child"))
 
     class Meta:
         model = Session

@@ -3,6 +3,8 @@ from collections import OrderedDict
 from drf_yasg import openapi
 from rest_framework import serializers
 
+from testing_system.services import set_interpretation_range_level
+
 
 class SessionListField(serializers.JSONField):
     """
@@ -21,17 +23,9 @@ class SessionListField(serializers.JSONField):
                 continue
 
             representation[test_result.pop("title")] = test_result
-            representation[title]["level"] = 1
-
-            for interpretation_level in self.context["interpretation_levels"]:
-                if (
-                    title == interpretation_level["test__name"]
-                    and interpretation_level["score_from"]
-                    <= representation[title]["score"]
-                    <= interpretation_level["score_to"]
-                ):
-                    representation[title]["level"] = interpretation_level["level"]
-                    break
+            representation[title]["level"] = set_interpretation_range_level(
+                representation[title]["score"], self.context["interpretation_levels"], title
+            )
 
         return representation
 
