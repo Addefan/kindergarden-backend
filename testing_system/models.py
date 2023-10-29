@@ -1,8 +1,11 @@
 import uuid
 
+from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import models
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Prefetch, QuerySet, F, Subquery
+from django.db.models.functions import JSONObject
 
+from core.utils.db_utils import ConcatWS
 from .enums import QuestionType
 from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet, InterpretationRangesQuerySet
 
@@ -26,6 +29,23 @@ class TestQuerySet(QuerySet):
     def get_test_with_sessions(self, child_id):
         return self.prefetch_related(
             Prefetch("sessions", queryset=Session.objects.filter(child_id=child_id).order_by("-ended_at"))
+        )
+
+    def fetch_sessions_conclusions(self):
+        subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+        return (
+            self.filter(is_main=True, sessions__started_at__in=subquery)
+            .annotate(
+                full_name=ConcatWS(
+                    "sessions__child__last_name", "sessions__child__first_name", "sessions__child__patronymic"
+                )
+            )
+            .annotate(
+                results=ArrayAgg(
+                    JSONObject(score_count=F("sessions__score_count"), full_name=F("full_name")),
+                )
+            )
+            .values("id", "name", "results")
         )
 
 

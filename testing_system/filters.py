@@ -105,7 +105,7 @@ class SessionFilterSet(django_filters.FilterSet):
 
         lookup_expr = "icontains"
         lookup_generator = LookupGenerator(lookup_expr)
-        credentials_lookup = lookup_generator.generate_lookup("credentials")
+        credentials_lookup = lookup_generator.generate_lookup("full_name")
 
         return queryset.annotate_full_name().filter(Q(**{credentials_lookup: cleaned_value}))
 

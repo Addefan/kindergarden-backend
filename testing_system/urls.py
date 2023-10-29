@@ -42,7 +42,7 @@ from testing_system.views import (
     external,
     external_child,
     ChildSessionsRadarChartView,
-    SessionConclusionRetrieveAPIView,
+    SessionConclusionViewSet,
     download_interpretation_docx,
     download_ind_edu_program_text_docx,
     SelectGroupView,
@@ -58,6 +58,7 @@ range_router.register(r"ranges", InterpretationRangesViewSet, basename="range")
 test_router = SimpleRouter()
 test_router.register(r"tests", TestViewSet, basename="test")
 test_router.register(r"sessions", AggregatedByChildSessionViewSet, basename="sessions")
+test_router.register(r"conclusions", SessionConclusionViewSet, basename="conclusions")
 
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
@@ -80,9 +81,6 @@ urlpatterns = [
     path("results/", TestResultsView.as_view(), name="tests_results"),
     path("api/radarChart/", ChildSessionsRadarChartView.as_view(), name="child_radar_chart"),
     path("api/diagnostics/", DiagnosticsListAPIView.as_view(), name="diagnostics_list"),
-    path(
-        "api/conclusions/<int:test>/", SessionConclusionRetrieveAPIView.as_view({"get": "retrieve"}), name="conclusions"
-    ),
     path("api/", include(test_router.urls)),
     path("external/", external, name="external"),
     path("external_child/", external_child, name="external_child"),

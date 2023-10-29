@@ -108,7 +108,20 @@ class SessionConclusionSerializer(ChildVariantSerializer):
     level = serializers.SerializerMethodField(method_name="get_level")
 
     def get_level(self, obj):
-        return set_interpretation_range_level(obj["score_count"], self.context["interpretation_levels"])
+        return set_interpretation_range_level(
+            obj["score_count"], self.context["interpretation_levels"], self.context.get("title")
+        )
+
+
+class SessionListConclusionSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    results = serializers.SerializerMethodField(method_name="get_results")
+
+    def get_results(self, obj):
+        context = self.context | {"title": obj["name"]}
+        serializer = SessionConclusionSerializer(obj["results"], many=True, context=context)
+        return serializer.data
 
 
 class SessionDetailAggregatedByChildSerializer(serializers.Serializer):

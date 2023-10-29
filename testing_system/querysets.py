@@ -66,6 +66,19 @@ class SessionQuerySet(QuerySet):
 
         return queryset
 
+    def fetch_session_conclusions(self) -> QuerySet:
+        return (
+            self.annotate_full_name()
+            .values("full_name", "score_count")
+            .order_by(
+                RawSQL(
+                    " Concat_ws(' ',  children_child.last_name,  children_child.first_name,"
+                    " children_child.patronymic)",
+                    params=[],
+                )
+            )
+        )
+
 
 class QuestionQuerySet(QuerySet):
     def prefetch_variants(self, test_id: int) -> QuerySet:

@@ -75,6 +75,7 @@ from testing_system.serializers import (
     TestSerializer,
     GroupedByTestRadarChartSessionSerializer,
     SessionConclusionSerializer,
+    SessionListConclusionSerializer,
 )
 from testing_system.services import (
     create_questions_dict,
@@ -435,6 +436,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "session__test"
+    model = Session
 
     def get_serializer_class(self):
         if self.action == "retrieve":
@@ -444,7 +446,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
     def get_queryset(self):
         if self.action == "retrieve":
-            return Session.objects.prefetch_related(
+            return self.model.objects.prefetch_related(
                 Prefetch("child"),
                 Prefetch("answer_set"),
                 Prefetch("answer_set__answervariant_set"),
@@ -452,7 +454,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
                 Prefetch("answer_set__variant_set__question_set"),
             )
 
-        return Session.objects.prefetch_related(Prefetch("child"), Prefetch("test"))
+        return self.model.objects.prefetch_related(Prefetch("child"), Prefetch("test"))
 
     def get_serializer_context(self):
         return super(AggregatedByChildSessionViewSet, self).get_serializer_context() | {
@@ -479,7 +481,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
         return Response(serializer.data)
 
 
-class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
+class SessionConclusionViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
     """
     Returns a list of diagnostics conclusions
     """
@@ -487,31 +489,42 @@ class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "test"
-    serializer_class = SessionConclusionSerializer
+
+    def get_serializer_class(self):
+        if self.action == "retrieve":
+            return SessionConclusionSerializer
+
+        return SessionListConclusionSerializer
 
     def get_queryset(self):
-        subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+        if self.action == "retrieve":
+            subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
 
-        return (
-            Session.objects.filter(started_at__in=subquery, test_id=self.kwargs[self.lookup_field])
-            .select_related("child")
-            .annotate_full_name()
-            .values("full_name", "score_count")
-            .order_by(
-                RawSQL(
-                    " Concat_ws(' ',  children_child.last_name,  children_child.first_name,"
-                    " children_child.patronymic)",
-                    params=[],
-                )
+            return (
+                Session.objects.filter(started_at__in=subquery, test_id=self.kwargs[self.lookup_field])
+                .select_related("child")
+                .fetch_session_conclusions()
             )
-        )
+
+        return Test.objects.prefetch_related(
+            Prefetch("sessions"), Prefetch("sessions__child")
+        ).fetch_sessions_conclusions()
 
     def get_serializer_context(self):
-        return super(SessionConclusionRetrieveAPIView, self).get_serializer_context() | {
-            "interpretation_levels": InterpretationRanges.objects.filter(
-                test__is_main=True, test=self.kwargs[self.lookup_field]
-            ).fetch_interpretation_ranges_levels(),
-        }
+        filter_conditions = Q(test__is_main=True)
+        context = super(SessionConclusionViewSet, self).get_serializer_context()
+
+        if self.action == "retrieve":
+            filter_conditions &= Q(test=self.kwargs[self.lookup_field])
+        context.update(
+            {
+                "interpretation_levels": InterpretationRanges.objects.filter(
+                    filter_conditions
+                ).fetch_interpretation_ranges_levels(),
+            }
+        )
+
+        return context
 
     def get_object(self):
         return self.filter_queryset(self.get_queryset())
