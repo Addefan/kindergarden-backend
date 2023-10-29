@@ -1,7 +1,7 @@
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import QuerySet, Sum, Max, F, Window, Subquery, Q, Case, When
+from django.db.models import QuerySet, Sum, Max, F, Window, Subquery, Q
 from django.db.models.expressions import RawSQL
-from django.db.models.functions import Concat, RowNumber, JSONObject
+from django.db.models.functions import RowNumber, JSONObject
 
 from core.utils.db_utils import ConcatWS
 
@@ -25,18 +25,18 @@ class SessionQuerySet(QuerySet):
             .filter(Q(started_at__isnull=True) | Q(started_at__in=subquery))
             .annotate(
                 results=ArrayAgg(
-                    Case(
-                        When(
-                            test__name__isnull=False,
-                            then=JSONObject(
-                                score=F("score_count"),
-                                title=F("test__name"),
-                                date=F("started_at"),
-                            ),
-                        ),
-                        default=JSONObject(),
-                    )
-                )
+                    JSONObject(
+                        score=F("score_count"),
+                        title=F("test__name"),
+                        date=F("started_at"),
+                    ),
+                    ordering=RawSQL(
+                        "JSONB_BUILD_OBJECT('score', testing_system_session.score_count, 'title',"
+                        " testing_system_test.name, 'date', testing_system_session.started_at)"
+                        " ->> %s",
+                        params=("title",),
+                    ),
+                ),
             )
             .values("child_id", "full_name", "results")
         )

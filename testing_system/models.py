@@ -1,12 +1,8 @@
 import uuid
 
-from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import models
-from django.db.models import Prefetch, QuerySet, F, Subquery
-from django.db.models.expressions import RawSQL
-from django.db.models.functions import JSONObject
+from django.db.models import Prefetch, QuerySet
 
-from core.utils.db_utils import ConcatWS
 from .enums import QuestionType
 from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet, InterpretationRangesQuerySet
 
