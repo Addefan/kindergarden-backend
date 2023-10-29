@@ -31,9 +31,7 @@ function App() {
         setShowModalConfirmConsultation(false)
         setShowModalSpecialist(true)
     }
-    const aheadModalForm = (e) => {
-        console.log(e)
-        e.preventDefault()
+    const aheadModalForm = () => {
         setShowModalForm(false)
         setShowModalSpecialist(true)
     }

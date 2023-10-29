@@ -1,7 +1,6 @@
 import React, {useState} from "react";
 import SelectDay from "./SelectDay";
 import SelectTime from "./SelectTime";
-import {weekDays} from "../utils/mappers.js";
 
 const SpecialistInfo = ({specialist}) => {
     const defaultDate = new Date().getDate() + 1
@@ -13,7 +12,6 @@ const SpecialistInfo = ({specialist}) => {
                 ? defaultDate + 1
                 : defaultDate
     );
-    console.log(activeDate, new Date().getDay())
     const changeActiveDate = (activeDate) => {
         setActiveDate(activeDate)
     }
