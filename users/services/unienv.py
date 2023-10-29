@@ -1,5 +1,4 @@
 import requests
-from typing import Union
 
 from django.conf import settings
 from django.urls import reverse
@@ -38,7 +37,7 @@ def get_profile_from_unienv(token: str) -> dict:
     return response.json()
 
 
-def get_user_from_unienv(unienv_user_profile: dict) -> Union[BaseUser, None]:
+def get_user_from_unienv(unienv_user_profile: dict) -> BaseUser | None:
     role = unienv_user_profile.get("role")
     first_name = unienv_user_profile.get("first_name")
     last_name = unienv_user_profile.get("last_name")

@@ -1,5 +1,4 @@
 import os
-from typing import Union, List
 from datetime import datetime, timedelta, time, date as datetime_date
 from itertools import groupby
 
@@ -28,9 +27,9 @@ def get_date_with_offset(date: datetime.date, hours: int, minutes: int = 0) -> d
 
 
 class SlotsService:
-    def init(self, specialist: Union[Specialist, None], slots: Union[List[DateTimeRange], None] = None):
-        self._slots: List[DateTimeRange] = slots or []
-        self.specialist: Union[Specialist, None] = specialist
+    def __init__(self, specialist: Specialist | None, slots: list[DateTimeRange] | None = None):
+        self._slots: list[DateTimeRange] = slots or []
+        self.specialist: Specialist = specialist
 
     @property
     def slots(self):
@@ -112,10 +111,10 @@ class SlotsService:
 
     def remove_unavailable_slots(
             self,
-            consultations: Union[QuerySet[Appointment], list[Appointment]],
-            holidays: Union[QuerySet[Holiday], list[Holiday]],
-            lessons: Union[QuerySet[Lesson], list[Lesson]],
-            events: Union[QuerySet[Event], list[Event]],
+            consultations: QuerySet[Appointment] | list[Appointment],
+            holidays: QuerySet[Holiday] | list[Holiday],
+            lessons: QuerySet[Lesson] | list[Lesson],
+            events: QuerySet[Event] | list[Event],
     ) -> None:
         """Delete non-available slots in given timeslots"""
         for consultation in consultations:
