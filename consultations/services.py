@@ -1,4 +1,5 @@
 import os
+from typing import Union, List
 from datetime import datetime, timedelta, time, date as datetime_date
 from itertools import groupby
 
@@ -27,9 +28,9 @@ def get_date_with_offset(date: datetime.date, hours: int, minutes: int = 0) -> d
 
 
 class SlotsService:
-    def __init__(self, specialist: Specialist | None, slots: list[DateTimeRange] | None = None):
-        self._slots: list[DateTimeRange] = slots or []
-        self.specialist: Specialist = specialist
+    def init(self, specialist: Union[Specialist, None], slots: Union[List[DateTimeRange], None] = None):
+        self._slots: List[DateTimeRange] = slots or []
+        self.specialist: Union[Specialist, None] = specialist
 
     @property
     def slots(self):
@@ -71,18 +72,18 @@ class SlotsService:
 
     def _is_slot_intersecting_lunch(self, slot: DateTimeRange) -> bool:
         return (
-            LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
-            or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
+                LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
+                or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
         )
 
     def _is_slot_intersecting_time_bounds(self, slot: DateTimeRange, left_bound: time, right_bound: time) -> bool:
         return (
-            left_bound <= slot.start_datetime.time() < right_bound
-            or left_bound < slot.end_datetime.time() <= right_bound
+                left_bound <= slot.start_datetime.time() < right_bound
+                or left_bound < slot.end_datetime.time() <= right_bound
         )
 
     def _get_slots_related_info(
-        self, time_bound: datetime = datetime.now(pytz.utc)
+            self, time_bound: datetime = datetime.now(pytz.utc)
     ) -> tuple[QuerySet[Appointment], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
         """Getting needed info to remove non-available slots"""
         consultations = Appointment.objects.filter(
@@ -110,11 +111,11 @@ class SlotsService:
         return slots_grouped_by_day
 
     def remove_unavailable_slots(
-        self,
-        consultations: QuerySet[Appointment] | list[Appointment],
-        holidays: QuerySet[Holiday] | list[Holiday],
-        lessons: QuerySet[Lesson] | list[Lesson],
-        events: QuerySet[Event] | list[Event],
+            self,
+            consultations: Union[QuerySet[Appointment], list[Appointment]],
+            holidays: Union[QuerySet[Holiday], list[Holiday]],
+            lessons: Union[QuerySet[Lesson], list[Lesson]],
+            events: Union[QuerySet[Event], list[Event]],
     ) -> None:
         """Delete non-available slots in given timeslots"""
         for consultation in consultations:
@@ -155,12 +156,12 @@ class SlotsService:
         return len(self._slots) > 0
 
     def get_specialist_available_slots(
-        self,
-        consultations: QuerySet[Appointment],
-        holidays: QuerySet[Holiday],
-        lessons: QuerySet[Lesson],
-        events: QuerySet[Event],
-        days_ahead: int = 30,
+            self,
+            consultations: QuerySet[Appointment],
+            holidays: QuerySet[Holiday],
+            lessons: QuerySet[Lesson],
+            events: QuerySet[Event],
+            days_ahead: int = 30,
     ) -> list[dict[datetime, list[DateTimeRange]]]:
         """Getting consultation timeslots for one specialist"""
         self._get_possible_slots(days_ahead=days_ahead)
