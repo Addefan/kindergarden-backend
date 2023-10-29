@@ -1,3 +1,4 @@
+from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 
 from testing_system.fields import SessionListField
@@ -107,6 +108,7 @@ class SessionConclusionSerializer(ChildVariantSerializer):
     child = serializers.CharField(source="full_name")
     level = serializers.SerializerMethodField(method_name="get_level")
 
+    @swagger_serializer_method(serializer_or_field=serializers.IntegerField)
     def get_level(self, obj):
         return set_interpretation_range_level(
             obj["score_count"], self.context["interpretation_levels"], self.context.get("title")
@@ -114,12 +116,13 @@ class SessionConclusionSerializer(ChildVariantSerializer):
 
 
 class SessionListConclusionSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    name = serializers.CharField()
+    id = serializers.IntegerField(source="test_id")
+    name = serializers.CharField(source="test__name")
     results = serializers.SerializerMethodField(method_name="get_results")
 
+    @swagger_serializer_method(serializer_or_field=SessionConclusionSerializer(many=True))
     def get_results(self, obj):
-        context = self.context | {"title": obj["name"]}
+        context = self.context | {"title": obj["test__name"]}
         serializer = SessionConclusionSerializer(obj["results"], many=True, context=context)
         return serializer.data
 

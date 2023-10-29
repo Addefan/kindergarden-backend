@@ -17,6 +17,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
+from drf_yasg.utils import swagger_auto_schema
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
@@ -489,6 +490,7 @@ class SessionConclusionViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSe
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "test"
+    model = Session
 
     def get_serializer_class(self):
         if self.action == "retrieve":
@@ -501,21 +503,21 @@ class SessionConclusionViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSe
             subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
 
             return (
-                Session.objects.filter(started_at__in=subquery, test_id=self.kwargs[self.lookup_field])
+                self.model.objects.filter(started_at__in=subquery, test_id=self.kwargs[self.lookup_field])
                 .select_related("child")
                 .fetch_session_conclusions()
             )
 
-        return Test.objects.prefetch_related(
-            Prefetch("sessions"), Prefetch("sessions__child")
-        ).fetch_sessions_conclusions()
+        return (
+            self.model.objects.select_related("child").prefetch_related(Prefetch("test")).fetch_sessions_conclusions()
+        )
 
     def get_serializer_context(self):
         filter_conditions = Q(test__is_main=True)
         context = super(SessionConclusionViewSet, self).get_serializer_context()
 
         if self.action == "retrieve":
-            filter_conditions &= Q(test=self.kwargs[self.lookup_field])
+            filter_conditions &= Q(test=self.kwargs.get(self.lookup_field))
         context.update(
             {
                 "interpretation_levels": InterpretationRanges.objects.filter(

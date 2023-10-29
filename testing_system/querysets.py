@@ -79,6 +79,27 @@ class SessionQuerySet(QuerySet):
             )
         )
 
+    def fetch_sessions_conclusions(self):
+        subquery: Subquery = Subquery(self.fetch_sessions_aggregated_by_time())
+
+        return (
+            self.filter(test__is_main=True, started_at__in=subquery)
+            .annotate_full_name()
+            .values("test_id")
+            .annotate(
+                results=ArrayAgg(
+                    JSONObject(score_count=F("score_count"), full_name=F("full_name")),
+                    ordering=RawSQL(
+                        " Concat_ws(' ',  children_child.last_name,  children_child.first_name,"
+                        " children_child.patronymic)",
+                        params=[],
+                    ),
+                )
+            )
+            .values("test_id", "test__name", "results")
+            .order_by("test__name")
+        )
+
 
 class QuestionQuerySet(QuerySet):
     def prefetch_variants(self, test_id: int) -> QuerySet:
