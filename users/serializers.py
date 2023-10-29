@@ -197,12 +197,10 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
         return obj.start_date.strftime("%d.%m.%Y")
 
     def get_group_or_child(self, obj):
-        if len(obj.child.all()) > len(obj.group.all()):
-            child = obj.child.all()[0]
-            return child.last_name or "" + " " + child.first_name or "" + " " + child.patronymic or ""
-        groups = obj.group.all()
-        if groups:
-            return obj.group.all()[0].name
+        if obj.group:
+            return obj.group.name
+        elif obj.child:
+            return obj.child.last_name or "" + " " + obj.child.first_name or "" + " " + obj.child.patronymic or ""
         return ""
 
     def get_educational_activities(self, obj):
