@@ -75,19 +75,19 @@ class SlotsService:
     def _is_slot_intersecting_lunch(self, slot: DateTimeRange) -> bool:
         """Checking if timeslot is intersecting lunchtime"""
         return (
-            LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
-            or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
+                LUNCH_START_HOUR <= slot.start_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
+                or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
         )
 
     def _is_slot_intersecting_time_bounds(self, slot: DateTimeRange, left_bound: time, right_bound: time) -> bool:
         """Checking if timeslots is inside given time bounds"""
         return (
-            left_bound <= slot.start_datetime.time() < right_bound
-            or left_bound < slot.end_datetime.time() <= right_bound
+                left_bound <= slot.start_datetime.time() < right_bound
+                or left_bound < slot.end_datetime.time() <= right_bound
         )
 
     def _get_slots_related_info(
-        self, time_bound: datetime = datetime.now(pytz.utc)
+            self, time_bound: datetime = datetime.now(pytz.utc)
     ) -> tuple[QuerySet[Appointment], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
         """Getting needed info to remove non-available slots"""
         consultations = Appointment.objects.filter(Q(specialist=self.specialist) & Q(start_time__gte=time_bound))
@@ -113,11 +113,11 @@ class SlotsService:
         return slots_grouped_by_day
 
     def remove_unavailable_slots(
-        self,
-        consultations: QuerySet[Appointment] | list[Appointment],
-        holidays: QuerySet[Holiday] | list[Holiday],
-        lessons: QuerySet[Lesson] | list[Lesson],
-        events: QuerySet[Event] | list[Event],
+            self,
+            consultations: QuerySet[Appointment] | list[Appointment],
+            holidays: QuerySet[Holiday] | list[Holiday],
+            lessons: QuerySet[Lesson] | list[Lesson],
+            events: QuerySet[Event] | list[Event],
     ) -> None:
         """Delete non-available slots in given timeslots"""
         for consultation in consultations:

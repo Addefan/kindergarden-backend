@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import models
 
 from staff.models import Specialist, GovernmentAchievements, Results, Feedback
 
@@ -21,6 +22,11 @@ class SpecialistAdmin(admin.ModelAdmin):
         verbose_name_plural = "Результативность работы"
         model = Results
         extra = 0
+
+        formfield_overrides = {
+            models.TextField: {'widget': admin.widgets.AdminTextareaWidget(
+                attrs={'rows': 3, 'cols': 40, 'style': 'width:400px; height:100px'})},
+        }
 
     fieldsets = (
         (
