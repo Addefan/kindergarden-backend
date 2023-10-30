@@ -270,9 +270,10 @@ class ProfileSpecialistAPIView(APIView):
 class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsSpecialist,)
+    serializer_class = SpecialistTimetableSerializer
 
     @swagger_auto_schema(
-        operation_description="Current user specialist timetable",
+        operation_description="List of specialist lessons for the timetable",
         responses={
             200: openapi.Response("Successful response", SpecialistTimetableSerializer),
             400: openapi.Response("Bad request response", ExceptionSerializer),
@@ -280,59 +281,39 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
     )
     def list(self, request: Request, *args, **kwargs):
         try:
-            specialist = Specialist.objects.get(user=request.user)
             start_date = request.query_params.get("start_date")
             end_date = request.query_params.get("end_date")
 
+            specialist = Specialist.objects.get(user=request.user)
             queryset = (
                 Lesson.objects.filter(specialist=specialist)
                 .select_related("child", "group", "educational_area")
                 .prefetch_related("organized_educational_activities")
                 .order_by("start_date")
             )
-
             queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
             queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset
-            serializer = SpecialistTimetableSerializer(queryset, many=True)
+
+            serializer = self.serializer_class(queryset, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()
 
 
-class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (IsSpecialist,)
+class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, SpecialistTimetableAPIView):
     renderer_classes = (XLSXRenderer,)
-    filename = "export.xlsx"
     serializer_class = SpecialistTimetableExportExcelSerializer
 
+    filename = "export.xlsx"
     column_header = COLUMN_HEADER_SPECIALIST_TIMETABLE
-
     body = BODY_SPECIALIST_TIMETABLE
 
     @swagger_auto_schema(
-        operation_description="Current user specialist timetable",
+        operation_description="Export xlsx timetable of specialist",
         responses={
             200: openapi.Response("Successful response", SpecialistTimetableExportExcelSerializer),
             400: openapi.Response("Bad request response", ExceptionSerializer),
         },
     )
-    def list(self, request: Request, *args, **kwargs):
-        try:
-            specialist = Specialist.objects.get(user=request.user)
-            queryset = (
-                Lesson.objects.filter(specialist=specialist)
-                .select_related("child", "group", "educational_area")
-                .prefetch_related("organized_educational_activities")
-                .order_by("start_date")
-            )
-
-            start_date = request.query_params.get("start_date")
-            end_date = request.query_params.get("end_date")
-            queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
-            queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset
-
-            serializer = SpecialistTimetableExportExcelSerializer(queryset, many=True)
-            return Response(data=serializer.data)
-        except ObjectDoesNotExist:
-            raise Http404()
+    def list(self, request, *args, **kwargs):
+        return super().list(request)

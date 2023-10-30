@@ -144,9 +144,15 @@ class EducationalAreaSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class ChildFullNameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Child
+        fields = ("id", "first_name", "last_name", "patronymic")
+
+
 class SpecialistTimetableSerializer(serializers.ModelSerializer):
-    child = ChildWithGroupSerializer(many=True, required=False)
-    group = NotNestedGroupSerializer(many=True, required=False)
+    child = ChildFullNameSerializer(many=False, required=False)
+    group = NotNestedGroupSerializer(many=False, required=False)
     educational_area = EducationalAreaSerializer(many=False, required=False)
     organized_educational_activities = OrganizedEducationalActivitySerializer(many=True, required=False)
 
@@ -177,18 +183,34 @@ class EducationalAreaExportExcelSerializer(serializers.ModelSerializer):
         fields = ["title"]
 
 
-class OrganizedEducationalActivityExportExcelSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = OrganizedEducationalActivity
-        fields = ["title", "theme", "purpose", "literature"]
-
-
 class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     group_or_child = serializers.SerializerMethodField("get_group_or_child")
     time = serializers.SerializerMethodField("get_time")
     date = serializers.SerializerMethodField("get_date")
     educational_area = EducationalAreaExportExcelSerializer(many=False)
-    educational_activities = serializers.SerializerMethodField("get_educational_activities")
+    title_ood = serializers.SerializerMethodField("get_title_ood")
+    theme_ood = serializers.SerializerMethodField("get_theme_ood")
+    purpose_ood = serializers.SerializerMethodField("get_purpose_ood")
+    literature_ood = serializers.SerializerMethodField("get_literature_ood")
+
+    @staticmethod
+    def get_ood_field(obj, field_name):
+        ood = obj.organized_educational_activities.all()
+        if ood:
+            return getattr(ood[0], field_name, "")
+        return ""
+
+    def get_title_ood(self, obj):
+        return self.get_ood_field(obj, "title")
+
+    def get_theme_ood(self, obj):
+        return self.get_ood_field(obj, "theme")
+
+    def get_purpose_ood(self, obj):
+        return self.get_ood_field(obj, "purpose")
+
+    def get_literature_ood(self, obj):
+        return self.get_ood_field(obj, "literature")
 
     def get_time(self, obj):
         return "c " + obj.start_time.strftime("%H:%M") + " по " + obj.finish_time.strftime("%H:%M")
@@ -199,15 +221,19 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     def get_group_or_child(self, obj):
         if obj.group:
             return obj.group.name
-        elif obj.child:
-            return obj.child.last_name or "" + " " + obj.child.first_name or "" + " " + obj.child.patronymic or ""
-        return ""
-
-    def get_educational_activities(self, obj):
-        educational_activities = OrganizedEducationalActivity.objects.filter(lesson=obj).all()
-        serializer = OrganizedEducationalActivityExportExcelSerializer(educational_activities, many=True)
-        return serializer.data
+        child_info = " ".join(filter(None, [obj.child.last_name, obj.child.first_name, obj.child.patronymic]))
+        return child_info or ""
 
     class Meta:
         model = Lesson
-        fields = ["date", "time", "title", "group_or_child", "educational_area", "educational_activities"]
+        fields = [
+            "date",
+            "time",
+            "title",
+            "group_or_child",
+            "educational_area",
+            "title_ood",
+            "theme_ood",
+            "purpose_ood",
+            "literature_ood",
+        ]
