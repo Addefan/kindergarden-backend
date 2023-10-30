@@ -1,4 +1,5 @@
 import datetime
+import re
 
 from django.contrib.auth import login
 from rest_framework.authtoken.models import Token
@@ -29,3 +30,10 @@ def login_user(request):
         login(request, token_object.user, backend="django.contrib.auth.backends.ModelBackend")
         return True
     return False
+
+
+def clean_value(value: str) -> str:
+    cleaned_value: list[str] = re.split(r"\s+", value.strip())
+    value: str = " ".join(cleaned_value)
+
+    return value

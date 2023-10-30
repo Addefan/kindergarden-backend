@@ -1,25 +1,11 @@
-from typing import Callable
+from typing import Union, Optional
 
-from django.db.models import Q, QuerySet
+from django.db.models import QuerySet
 from django.forms import BaseFormSet
 
 from testing_system.models import Session, Answer, InterpretationRanges
+from testing_system.querysets import InterpretationRangesQuerySet
 from testing_system.services.utils import get_current_datetime, put_period
-
-
-def select_related(attribute: str) -> Callable:
-    """
-    Optimizes SQL queries using `select_related` QuerySet's method
-    """
-
-    def decorator(func: Callable) -> Callable:
-        def wrapper(self, queryset: QuerySet) -> QuerySet:
-            optimized_queryset: QuerySet = queryset.select_related(attribute)
-            return func(self, optimized_queryset)
-
-        return wrapper
-
-    return decorator
 
 
 def create_questions_dict(qs: QuerySet) -> list:
@@ -79,3 +65,19 @@ def prepare_session_attributes(session: Session, formset: BaseFormSet) -> dict:
         "score_count": score_count,
         "interpretation_text": interpretation_text,
     }
+
+
+def set_interpretation_range_level(
+    score: Union[int, float], queryset: InterpretationRangesQuerySet, title: Optional[str] = None
+) -> int:
+    level = 1
+    for interpretation_level in queryset:
+        condition = interpretation_level["score_from"] <= score <= interpretation_level["score_to"]
+        if title:
+            condition = condition and (title == interpretation_level["test__name"])
+
+        if condition:
+            level = interpretation_level["level"]
+            break
+
+    return level
