@@ -32,7 +32,8 @@ const SelectTime = ({available_times, activeDate, specialistId}) => {
                                               className={`${consultationFullInfo.start_time === time.start && 
                                                             consultationFullInfo.specialist === specialistId ? 
                                                             'mybtn-time-active': ''} mybtn-time`}>
-                                              {(new Date(time.start)).getHours()}:{(new Date(time.start)).getMinutes().toString().padStart(2, '0')}
+                                              {(new Date(time.start)).toLocaleString('default',
+                                                  {hour: 'numeric', minute: 'numeric' })}
                                     </MyButton>
                                 ))}
                             </> :
