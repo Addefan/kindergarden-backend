@@ -1,4 +1,6 @@
+from abc import abstractmethod
 from datetime import timedelta
+from typing import Callable
 
 import pytz
 from datetimerange import DateTimeRange
@@ -7,17 +9,24 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from consultations.enums import AppointmentType
+from consultations.fields import AppointmentJSONField
 from consultations.models import Appointment
 from consultations.services import SlotsService, CONSULTATION_DURATION_MINUTES
 from staff.models import Specialist
 
 
-class ConsultationSerializer(serializers.ModelSerializer):
+class AppointmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        fields = "__all__"
+
+
+class AppointmentValidationMixin:
     def validate(self, attrs):
         if attrs.get("start_time") >= attrs.get("end_time"):
-            raise ValidationError(detail="Время конца консультации должно быть больше времени начала")
+            raise ValidationError(detail="Время конца записи должно быть больше времени начала")
         elif attrs.get("end_time") - attrs.get("start_time") != timedelta(minutes=CONSULTATION_DURATION_MINUTES):
-            raise ValidationError(detail=f"Длительность консультации должна быть {CONSULTATION_DURATION_MINUTES} минут")
+            raise ValidationError(detail=f"Длительность записи должна быть {CONSULTATION_DURATION_MINUTES} минут")
 
         slots: list[DateTimeRange] = [
             DateTimeRange(
@@ -32,57 +41,87 @@ class ConsultationSerializer(serializers.ModelSerializer):
 
         return attrs
 
+
+class ConsultationCreatingSerializer(AppointmentValidationMixin, serializers.ModelSerializer):
     def create(self, validated_data: dict):
         validated_data.setdefault("type", AppointmentType.consultation)
-        return super(ConsultationSerializer, self).create(validated_data)
+        return super(ConsultationCreatingSerializer, self).create(validated_data)
 
     class Meta:
         model = Appointment
-        exclude = ("type",)
+        exclude = ("type", "diagnosis", "comment")
         extra_kwargs = {"start_time": {"required": True}, "end_time": {"required": True}}
 
 
-class PrimaryDiagnosticSerializer(serializers.ModelSerializer):
+class ConsultationUpdatingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        exclude = ("type", "start_time", "end_time")
+
+
+class PrimaryDiagnosticCreatingSerializer(serializers.ModelSerializer):
     def create(self, validated_data: dict):
         validated_data.setdefault("type", AppointmentType.diagnostic)
-        return super(PrimaryDiagnosticSerializer, self).create(validated_data)
+        return super(PrimaryDiagnosticCreatingSerializer, self).create(validated_data)
 
     class Meta:
         model = Appointment
-        exclude = (
-            "type",
-            "start_time",
-            "end_time",
-        )
+        exclude = ("type", "start_time", "end_time", "diagnosis", "comment")
+
+
+class PrimaryDiagnosticUpdatingSerializer(AppointmentValidationMixin, serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        exclude = ("type",)
+
+
+class DateGroupedAppointmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        fields = ["id", "type", "start_time"]
+
+
+class DateGroupedAppointmentsSerializer(serializers.Serializer):
+    date = serializers.DateField(read_only=True)
+    appointments = serializers.ListField(child=AppointmentJSONField(), read_only=True)
 
 
 class DateTimeRangeSerializer(serializers.Serializer):
-    start = serializers.DateTimeField()
-    end = serializers.DateTimeField()
+    start = serializers.DateTimeField(read_only=True)
+    end = serializers.DateTimeField(read_only=True)
 
 
 class SlotsGroupedByDaySerializer(serializers.Serializer):
-    date = serializers.DateField()
-    timeslots = serializers.ListField(child=DateTimeRangeSerializer())
+    date = serializers.DateField(read_only=True)
+    timeslots = serializers.ListField(child=DateTimeRangeSerializer(), read_only=True)
 
 
-class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(source="user.first_name", read_only=True)
-    last_name = serializers.CharField(source="user.last_name", read_only=True)
-    patronymic = serializers.CharField(source="user.patronymic")
-    available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
+class AvailableTimesGettingMixin:
+    @abstractmethod
+    def get_slots_getting_method(self) -> Callable:
+        pass
 
     @swagger_serializer_method(serializer_or_field=SlotsGroupedByDaySerializer)
     def get_available_times(self, obj):
-        slots_service = SlotsService(specialist=None)
-        available_slots = slots_service.get_specialist_available_slots(
+        available_slots = self.get_slots_getting_method()(
             consultations=obj.consultations.all(),
-            events=obj.events.all(),
-            lessons=obj.lessons.all(),
             holidays=self.context.get("holidays"),
+            lessons=obj.lessons.all(),
+            events=obj.events.all(),
         )
 
         return SlotsGroupedByDaySerializer(data=available_slots, many=True).initial_data
+
+
+class SpecialistsConsultationAvailableTimesSerializer(AvailableTimesGettingMixin, serializers.ModelSerializer):
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+    patronymic = serializers.CharField(source="user.patronymic", read_only=True)
+    available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
+
+    def get_slots_getting_method(self) -> Callable:
+        slots_service = SlotsService()
+        return slots_service.get_specialists_consultation_available_slots
 
     class Meta:
         model = Specialist
@@ -95,3 +134,16 @@ class SpecialistsAvailableTimeSerializer(serializers.ModelSerializer):
             "overall_exp_years_count",
             "available_times",
         ]
+        extra_kwargs = {"position": {"required": False}}
+
+
+class SpecialistPrimaryDiagnosticAvailableTimesSerializer(AvailableTimesGettingMixin, serializers.ModelSerializer):
+    available_times = serializers.SerializerMethodField(source="get_available_times", read_only=True)
+
+    def get_slots_getting_method(self) -> Callable:
+        slots_service = SlotsService()
+        return slots_service.get_specialists_diagnostic_available_slots
+
+    class Meta:
+        model = Specialist
+        fields = ["id", "available_times"]

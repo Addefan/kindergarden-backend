@@ -1,34 +1,62 @@
 from datetime import datetime
 
 import pytz
-from django.db.models import Prefetch
-from rest_framework import viewsets
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.db.models import Prefetch, F, Q
+from django.db.models.functions import JSONObject
+from rest_framework import viewsets, mixins
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 
 from consultations.enums import AppointmentType
+from consultations.filters import AppointmentsSpecialistFilter
 from consultations.models import Appointment
 from consultations.serializers import (
-    ConsultationSerializer,
-    SpecialistsAvailableTimeSerializer,
-    PrimaryDiagnosticSerializer,
+    SpecialistsConsultationAvailableTimesSerializer,
+    PrimaryDiagnosticCreatingSerializer,
+    DateGroupedAppointmentsSerializer,
+    SpecialistPrimaryDiagnosticAvailableTimesSerializer,
+    PrimaryDiagnosticUpdatingSerializer,
+    ConsultationUpdatingSerializer,
+    ConsultationCreatingSerializer,
+    AppointmentSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
+from core.defaults.permissions import IsSpecialist
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Specialist, Event
 
 
-class BaseAppointmentViewSet(viewsets.ModelViewSet):
-    http_method_names = ["get", "post"]
+class DateGroupedAppointmentsView(ListAPIView):
     permission_classes = [AllowAny]
-
-
-class ConsultationViewSet(BaseAppointmentViewSet):
-    serializer_class = ConsultationSerializer
+    serializer_class = DateGroupedAppointmentsSerializer
+    filter_backends = [AppointmentsSpecialistFilter]
 
     def get_queryset(self):
-        return Appointment.objects.filter(type=AppointmentType.consultation).all()
+        return (
+            Appointment.objects.filter(start_time__isnull=False)
+            .annotate(date=F("start_time__date"))
+            .annotate(json_data=JSONObject(id="id", specialist="specialist", type="type", start_time="start_time"))
+            .values("date")
+            .annotate(appointments=ArrayAgg("json_data"))
+        )
+
+
+class ConsultationViewSet(viewsets.ModelViewSet):
+    permission_classes = [AllowAny]
+    serializer_class = AppointmentSerializer
+    http_method_names = ["get", "post", "put"]
+
+    def get_queryset(self):
+        return Appointment.objects.filter(type=AppointmentType.consultation)
+
+    def get_serializer_class(self):
+        if self.action == "update":
+            return ConsultationUpdatingSerializer
+        elif self.action == "create":
+            return ConsultationCreatingSerializer
+        return AppointmentSerializer
 
     def create(self, request, *args, **kwargs):
         response = super(ConsultationViewSet, self).create(request, *args, **kwargs)
@@ -36,35 +64,60 @@ class ConsultationViewSet(BaseAppointmentViewSet):
         return response
 
 
-class PrimaryDiagnosticViewSet(BaseAppointmentViewSet):
-    serializer_class = PrimaryDiagnosticSerializer
+class PrimaryDiagnosticViewSet(viewsets.ModelViewSet):
+    permission_classes = [AllowAny]
+    serializer_class = AppointmentSerializer
+    http_method_names = ["get", "post", "put"]
 
     def get_queryset(self):
-        return Appointment.objects.filter(type=AppointmentType.diagnostic)
+        filter_params = Q(type=AppointmentType.diagnostic)
+        if self.action == "list":
+            filter_params &= Q(start_time__isnull=True)
+        return Appointment.objects.filter(filter_params)
+
+    def get_serializer_class(self):
+        if self.action == "update":
+            return PrimaryDiagnosticUpdatingSerializer
+        elif self.action == "create":
+            return PrimaryDiagnosticCreatingSerializer
+        return AppointmentSerializer
 
 
-class SpecialistsAvailableTimeView(ListAPIView):
-    serializer_class = SpecialistsAvailableTimeSerializer
-    permission_classes = [AllowAny]
-
+class AvailableTimesContextMixin:
     def get_serializer_context(self):
-        holidays = Holiday.objects.filter(date__gte=datetime.now(pytz.utc)).all()
+        holidays = Holiday.objects.filter(date__gte=datetime.now(pytz.utc))
         return super().get_serializer_context() | {"holidays": holidays}
 
+
+class SpecialistsConsultationAvailableTimesView(AvailableTimesContextMixin, ListAPIView):
+    serializer_class = SpecialistsConsultationAvailableTimesSerializer
+    permission_classes = [AllowAny]
+
     def get_queryset(self):
-        queryset = (
+        return (
             Specialist.objects.filter(is_in_fam_sup_center=True)
             .select_related("user")
             .prefetch_related(
-                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc)))
+                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc))),
+                Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))),
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc))),
             )
-            .prefetch_related(
-                Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc)).all())
-            )
-            .prefetch_related(
-                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)).all())
-            )
-            .all()
         )
 
-        return queryset
+
+class SpecialistsPrimaryDiagnosticAvailableTimesView(
+    AvailableTimesContextMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    serializer_class = SpecialistPrimaryDiagnosticAvailableTimesSerializer
+    permission_classes = [IsSpecialist]
+
+    def get_queryset(self):
+        return (
+            Specialist.objects.filter(Q(is_in_fam_sup_center=True) & Q(id=self.kwargs.get("pk")))
+            .select_related("user")
+            .prefetch_related(
+                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc))),
+                Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))),
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc))),
+            )
+        )

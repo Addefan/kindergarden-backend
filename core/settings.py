@@ -102,8 +102,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-if DEBUG:
-    MIDDLEWARE.append("core.debug.SqlPrintingMiddleware")
+# if DEBUG:
 
 ROOT_URLCONF = "core.urls"
 
