@@ -22,8 +22,7 @@ const SelectTime = ({available_times, activeDate, specialistId}) => {
             {available_times.map((day) => {
                 const fullDate = new Date(day?.date)
                 return(
-                    <>
-                        {fullDate.getDate() === activeDate ?
+                    fullDate.getDate() === activeDate ?
                             <>
                                 {day.timeslots.map((time, index) => (
                                     <MyButton value={JSON.stringify(time)}
@@ -37,8 +36,7 @@ const SelectTime = ({available_times, activeDate, specialistId}) => {
                                     </MyButton>
                                 ))}
                             </> :
-                            ''}
-                    </>
+                            ''
                 )
                 })}
         </div>

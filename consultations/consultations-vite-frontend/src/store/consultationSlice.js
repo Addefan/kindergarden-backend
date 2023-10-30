@@ -1,15 +1,15 @@
 import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
 import axios from "axios";
+import {apiUrl} from "../utils/api.js";
 
 
 export const fetchAvailableTimes = createAsyncThunk(
     'consultationInfo/fetchAvailableTimes',
     async function(_, {rejectWithValue}){
-        const urlAvailableTimes = 'https://ds.ya.uenv.ru/api/v1/consultations/availableTimes'
+        const urlAvailableTimes = `${apiUrl}/consultations/availableTimes`
         const headers = {
             'Content-Type': 'application/json',
             'accept': 'application/json',
-            'Authorization': 'Token 10686067dce929fa077791ca410fc0f8783d9892'
         }
         try {
             const response = await axios(
@@ -30,7 +30,7 @@ export const fetchAvailableTimes = createAsyncThunk(
 export const selectAvailableTimes = createAsyncThunk(
     'consultationInfo/selectAvailableTimes',
     async function(fullInfo, {rejectWithValue}){
-        const urlAvailableTimes = 'https://ds.ya.uenv.ru/api/v1/consultations/'
+        const urlAvailableTimes = `${apiUrl}/consultations/availableTimes`
         const headers = {
             'Content-Type': 'application/json',
             'accept': 'application/json',
@@ -57,7 +57,7 @@ const consultationSlice = createSlice({
     name: 'consultationInfo',
     initialState: {
         consultationInfo: {
-            full_name: "Диянов Амир Радикович",
+            full_name: "",
             phone_number: "",
             email: "",
             child_age: null,
@@ -94,7 +94,6 @@ const consultationSlice = createSlice({
         },
         [fetchAvailableTimes.fulfilled]: (state, action) => {
             state.availableTimes = action.payload
-            console.log(action.payload)
             action.payload.forEach((specialist) =>
             {
                 state.specialists[specialist.id] = {first_name: specialist.first_name, last_name: specialist.last_name}

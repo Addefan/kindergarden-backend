@@ -50,7 +50,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
     return (
         <div>
             <Container>
-                <Form onSubmit={(e) => sendData(e)}>
+                <Form onSubmit={sendData}>
                     <Row>
                         <Col>
                             <Form.Group className="mb-3">
@@ -86,8 +86,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                     </Row>
                     <Row>
                         <Col>
-                            <Form.Group
-                                className="mb-3">
+                            <Form.Group>
                                 <Form.Label>Электронная почта</Form.Label>
                                 <Form.Control
                                     type="email"
@@ -99,8 +98,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                             </Form.Group>
                         </Col>
                         <Col>
-                            <Form.Group
-                                className="mb-3">
+                            <Form.Group>
                                 <Form.Label>Возраст ребенка</Form.Label>
                                 <Form.Control
                                     type="number"
@@ -111,7 +109,7 @@ const FormCreateConsultation = ({aheadModalForm}) => {
                                     onChange={(e) => dispatch(addConsultationInfo({key: 'child_age', value: e.target.value}))}
                                 />
                                 {!validationError['isChild'] && <Form.Control.Feedback type='invalid'>
-                                    {getErrors("number")}
+                                    {getErrors("age")}
                                 </Form.Control.Feedback>}
                             </Form.Group>
                         </Col>

@@ -11,7 +11,7 @@ const MyModal = ({children, ...props}) => {
                 <Modal.Title>{props.title}</Modal.Title>
             </Modal.Header>
             <Modal.Body className="my-modal">
-                {children?.child1 ? children.child1 : children}
+                {children.child1 ?? children}
             </Modal.Body>
             {children?.child2 &&
                 <Modal.Footer className={`d-flex ${children?.child3 ? "justify-content-between" : "justify-content-start"}`}>
