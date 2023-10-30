@@ -97,11 +97,9 @@ class SpecialistsConsultationAvailableTimesView(AvailableTimesContextMixin, List
             Specialist.objects.filter(is_in_fam_sup_center=True)
             .select_related("user")
             .prefetch_related(
-                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc)))
-            )
-            .prefetch_related(Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))))
-            .prefetch_related(
-                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)))
+                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc))),
+                Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))),
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc))),
             )
         )
 
@@ -117,10 +115,8 @@ class SpecialistsPrimaryDiagnosticAvailableTimesView(
             Specialist.objects.filter(Q(is_in_fam_sup_center=True) & Q(id=self.kwargs.get("pk")))
             .select_related("user")
             .prefetch_related(
-                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc)))
-            )
-            .prefetch_related(Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))))
-            .prefetch_related(
-                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc)))
+                Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc))),
+                Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))),
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc))),
             )
         )

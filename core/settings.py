@@ -103,7 +103,6 @@ MIDDLEWARE = [
 ]
 
 # if DEBUG:
-#     MIDDLEWARE.append("core.debug.SqlPrintingMiddleware")
 
 ROOT_URLCONF = "core.urls"
 
