@@ -1,17 +1,12 @@
 import React, {useState} from "react";
 import SelectDay from "./SelectDay";
 import SelectTime from "./SelectTime";
+import {getNextWorkingDay} from "../utils/getNextWorkingDay.js";
 
 const SpecialistInfo = ({specialist}) => {
     const defaultDate = new Date().getDate() + 1
     const [leftRange, setLeftRange] = useState(0)
-    const [activeDate, setActiveDate] = useState(
-        new Date().getDay() === 5
-            ? defaultDate + 2
-            : new Date().getDay() === 6
-                ? defaultDate + 1
-                : defaultDate
-    );
+    const [activeDate, setActiveDate] = useState(() => getNextWorkingDay(defaultDate));
     const changeActiveDate = (activeDate) => {
         setActiveDate(activeDate)
     }
