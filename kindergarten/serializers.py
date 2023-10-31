@@ -337,8 +337,10 @@ class LessonChangeSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     "Вы должны выбрать группу или отметить, что это занятие индивидуальное"
                 )
-            elif check_is_lesson_intersecting_group_lessons(start_time, finish_time, attrs.get("group")):
-                raise serializers.ValidationError("Время урока пересекается с временем другого урока этой группы")
+        if check_is_lesson_intersecting_group_lessons(
+            start_time, finish_time, group=attrs.get("group"), child=attrs.get("child")
+        ):
+            raise serializers.ValidationError("Время начало и конца пересекается с другими уроками")
         return attrs
 
 

@@ -272,10 +272,13 @@ def check_is_lesson_not_in_working_time(start_time: Time, finish_time: Time) -> 
     )
 
 
-def check_is_lesson_intersecting_group_lessons(start_time: Time, finish_time: Time, group: Group) -> bool:
-    group_children = Child.objects.filter(group=group).values_list("id", flat=True)
-    group_lessons = Lesson.objects.filter(Q(group=group) | Q(child_id__in=group_children))
-    for lesson in group_lessons:
+def check_is_lesson_intersecting_group_lessons(
+    start_time: Time, finish_time: Time, group: Group = None, child: Child = None
+) -> bool:
+    group_children = Child.objects.filter(group=group if group else child.group).values_list("id", flat=True)
+    lessons = Lesson.objects.filter(Q(group=group) | Q(child_id__in=group_children))
+
+    for lesson in lessons:
         if any(
             (
                 lesson.start_time <= start_time < lesson.finish_time,
