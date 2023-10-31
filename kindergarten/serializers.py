@@ -26,7 +26,12 @@ from kindergarten.models import (
     Menu,
     Dish,
 )
-from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent, check_is_lesson_not_in_working_time
+from kindergarten.services import (
+    vbmapp_interpreter,
+    vbmapp_interpretation_percent,
+    check_is_lesson_not_in_working_time,
+    check_is_lesson_intersecting_group_lessons,
+)
 from management.serializers import HolidaySerializer
 from staff.serializers import (
     NotNestedSpecialistSerializer,
@@ -316,26 +321,24 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
 
 class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
-        if attrs["start_time"] > attrs["finish_time"]:
+        start_time, finish_time = attrs.get("start_time"), attrs.get("finish_time")
+        if start_time > finish_time:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
-        elif check_is_lesson_not_in_working_time(attrs.get("start_time"), attrs.get("finish_time")):
+        elif check_is_lesson_not_in_working_time(start_time, finish_time):
             raise serializers.ValidationError("Время проведения урока вне времени работы детского сада")
 
-        is_individual = attrs.get("is_individual", None)
-        if is_individual is None:
-            return attrs
-        if is_individual:
+        if attrs.get("is_individual"):
             if not attrs.get("child"):
                 raise serializers.ValidationError(
                     "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное"
                 )
-            attrs["group"] = None
         else:
             if not attrs.get("group"):
                 raise serializers.ValidationError(
                     "Вы должны выбрать группу или отметить, что это занятие индивидуальное"
                 )
-            attrs["child"] = None
+            elif check_is_lesson_intersecting_group_lessons(start_time, finish_time, attrs.get("group")):
+                raise serializers.ValidationError("Время урока пересекается с временем другого урока этой группы")
         return attrs
 
 
@@ -347,6 +350,7 @@ class LessonCreateSerializer(LessonChangeSerializer):
     class Meta:
         model = Lesson
         exclude = ("specialist",)
+        extra_kwargs = {"is_individual": {"required": True}}
 
 
 class LessonUpdateSerializer(LessonChangeSerializer):

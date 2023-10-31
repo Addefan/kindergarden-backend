@@ -1,5 +1,10 @@
 from datetime import datetime, time as Time
 
+from django.db.models import Q
+
+from children.models import Child
+from kindergarten.models import Group, Lesson
+
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
     "2": [[0, 11], [11, 38], [38, 48]],
@@ -265,3 +270,18 @@ def check_is_lesson_not_in_working_time(start_time: Time, finish_time: Time) -> 
             finish_time > WORK_END_TIME,
         )
     )
+
+
+def check_is_lesson_intersecting_group_lessons(start_time: Time, finish_time: Time, group: Group) -> bool:
+    group_children = Child.objects.filter(group=group).values_list("id", flat=True)
+    group_lessons = Lesson.objects.filter(Q(group=group) | Q(child_id__in=group_children))
+    for lesson in group_lessons:
+        if any(
+            (
+                lesson.start_time <= start_time < lesson.finish_time,
+                lesson.start_time < finish_time <= lesson.finish_time,
+                start_time <= lesson.start_time <= lesson.finish_time <= finish_time,
+            )
+        ):
+            return True
+    return False
