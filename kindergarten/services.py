@@ -1,5 +1,4 @@
-from datetime import datetime
-
+from datetime import datetime, time as Time
 
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
@@ -251,3 +250,18 @@ def is_date(date: str, format: str) -> bool:
     except ValueError:
         res = False
     return res
+
+
+WORK_START_TIME = Time(hour=9)
+WORK_END_TIME = Time(hour=18)
+
+
+def check_is_lesson_not_in_working_time(start_time: Time, finish_time: Time) -> bool:
+    return any(
+        (
+            WORK_END_TIME < start_time,
+            start_time < WORK_START_TIME,
+            WORK_START_TIME > finish_time,
+            finish_time > WORK_END_TIME,
+        )
+    )

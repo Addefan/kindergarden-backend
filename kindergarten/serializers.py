@@ -26,7 +26,7 @@ from kindergarten.models import (
     Menu,
     Dish,
 )
-from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
+from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent, check_is_lesson_not_in_working_time
 from management.serializers import HolidaySerializer
 from staff.serializers import (
     NotNestedSpecialistSerializer,
@@ -318,6 +318,8 @@ class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs["start_time"] > attrs["finish_time"]:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
+        elif check_is_lesson_not_in_working_time(attrs.get("start_time"), attrs.get("finish_time")):
+            raise serializers.ValidationError("Время проведения урока вне времени работы детского сада")
 
         is_individual = attrs.get("is_individual", None)
         if is_individual is None:
