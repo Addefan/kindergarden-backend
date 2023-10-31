@@ -1,5 +1,5 @@
-import itertools
 import json
+import operator
 from functools import cache
 from urllib.parse import urlencode
 
@@ -7,9 +7,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet, Case, When, Q, Prefetch, Subquery, F, Window
-from django.db.models.expressions import RawSQL
-from django.db.models.functions import RowNumber
+from django.db.models import QuerySet, Case, When, Q, Prefetch, Subquery
 from django.forms import inlineformset_factory
 from django.http import QueryDict, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -17,14 +15,10 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
-from openpyxl.styles import Alignment
-from openpyxl.utils import get_column_letter
-from openpyxl.workbook import Workbook
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
-from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
@@ -34,6 +28,7 @@ from core.defaults.permissions import IsParent
 from core.utils.db_utils import ConcatWS
 from kindergarten.models import Group
 from staff.models import Specialist
+from testing_system.enums import AgeRanges
 from testing_system.filters import (
     TestFilterSet,
     SessionFilterSet,
@@ -74,6 +69,7 @@ from testing_system.serializers import (
     TestSerializer,
     GroupedByTestRadarChartSessionSerializer,
     SessionConclusionSerializer,
+    SessionListConclusionSerializer,
 )
 from testing_system.services import (
     create_questions_dict,
@@ -83,7 +79,7 @@ from testing_system.services import (
     import_json,
     download_docx,
 )
-from testing_system.services.docs import download_text_docx
+from testing_system.services.docs import download_text_docx, download_xlsx
 from testing_system.services.utils import login_user
 
 
@@ -348,83 +344,12 @@ class TestExportDocxView(LoginRequiredMixin, IsNotParentTestMixin, View):
 @login_required
 def download_test_answers(request, test_id):
     test = Test.objects.get(id=test_id)
-    sessions = (
-        test.sessions.order_by("started_at")
-        .select_related("child")
-        .prefetch_related(Prefetch("answer_set", queryset=Answer.objects.filter(test=test)))
-        .prefetch_related(
-            "test",
-            "test__questions",
-            "test__questions__variants",
-            "answer_set__answervariant_set",
-            "answer_set__answervariant_set__variant__question",
-        )
-        .all()
-    )
-
-    file_name = test.slug if test.slug else test_id
+    file_name = test.slug if test.slug else test.id
 
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="{file_name}_answers.xlsx"'
 
-    workbook = Workbook()
-    sheet = workbook.active
-
-    headers = [
-        "ФИО ребенка",
-        "Дата прохождения",
-        "Название тестирования",
-        "Количество полученных баллов",
-        "Текст заключения",
-        "Текст адаптивной образовательной программы",
-        "Вопрос",
-        "Ответ",
-    ]
-
-    for col_num, header in enumerate(headers, 1):
-        col_letter = get_column_letter(col_num)
-        cell = sheet.cell(row=1, column=col_num, value=header)
-        cell.alignment = Alignment(horizontal="center")  # выравнивание header'а по центру
-        sheet.column_dimensions[col_letter].width = len(header) + 2
-
-    row_num = 2
-
-    for session in sessions:
-        child = session.child
-        full_name = " ".join([child.last_name or "", child.first_name or "", child.patronymic or ""])
-
-        sheet.cell(row=row_num, column=1, value=full_name)
-        sheet.cell(row=row_num, column=2, value=session.started_at.strftime("%d %B %Y"))
-        sheet.cell(row=row_num, column=3, value=session.test.name)
-        sheet.cell(row=row_num, column=4, value=session.score_count)
-        sheet.cell(row=row_num, column=5, value=session.interpretation_text)
-        sheet.cell(row=row_num, column=6, value=session.ind_edu_program_text)
-
-        questions = session.test.questions.all()
-        answers = session.answer_set.all()
-
-        answers_list = list(itertools.chain(*[answer.answervariant_set.all() for answer in answers]))
-
-        for question in questions:
-            answer_texts = [
-                answer_variant.variant_text
-                for answer_variant in answers_list
-                if answer_variant.variant.question == question
-            ]
-            answer_text = ";".join(answer_texts)
-
-            sheet.cell(row=row_num, column=7, value=question.name).alignment = Alignment(horizontal="left")
-            sheet.cell(row=row_num, column=8, value=answer_text).alignment = Alignment(horizontal="left")
-
-            row_num += 1
-
-        row_num += 1  # пустая строка между сессиями
-
-    for col_num in range(1, len(headers) + 1):
-        col_letter = get_column_letter(col_num)
-        column = sheet.column_dimensions[col_letter]
-        column.alignment = Alignment(horizontal="left")  # выравнивание контента по левому краю
-
+    workbook = download_xlsx(test)
     workbook.save(response)
 
     return response
@@ -505,6 +430,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "session__test"
+    model = Session
 
     def get_serializer_class(self):
         if self.action == "retrieve":
@@ -514,60 +440,42 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
 
     def get_queryset(self):
         if self.action == "retrieve":
-            return Child.objects.prefetch_related(
-                Prefetch("session_set"),
-                Prefetch("session_set__answer_set"),
-                Prefetch("session_set__answer_set__answervariant_set"),
-                Prefetch("session_set__answer_set__variant_set"),
-                Prefetch("session_set__answer_set__variant_set__question_set"),
+            return self.model.objects.prefetch_related(
+                Prefetch("child"),
+                Prefetch("answer_set"),
+                Prefetch("answer_set__answervariant_set"),
+                Prefetch("answer_set__variant_set"),
+                Prefetch("answer_set__variant_set__question_set"),
             )
 
-        return Child.objects.prefetch_related(Prefetch("session_set"), Prefetch("session_set__test"))
+        return self.model.objects.prefetch_related(Prefetch("child"), Prefetch("test"))
 
-    def handle_action(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
+    def get_serializer_context(self):
+        return super(AggregatedByChildSessionViewSet, self).get_serializer_context() | {
+            "interpretation_levels": InterpretationRanges.objects.fetch_interpretation_ranges_levels(),
+        }
 
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
+    def get_object(self):
+        return self.filter_queryset(self.get_queryset())
 
-        if self.action == "retrieve":
-            queryset = queryset.fetch_session_details_aggregated_by_children().order_by(
-                "session__answer__answervariant__variant__question__order"
-            )
-        elif self.action == "list":
-            queryset = queryset.fetch_sessions_aggregated_by_children().order_by("full_name")
-            interpretation_levels: QuerySet = (
-                InterpretationRanges.objects.select_related("test")
-                .filter(test__is_main=True)
-                .annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")], order_by=[F("score_to")]))
-                .values("level", "score_from", "score_to", "test__name")
-            )
+    def retrieve(self, request, *args, **kwargs):
+        instance = (
+            self.get_object()
+            .fetch_session_details_aggregated_by_children()
+            .order_by("answer__answervariant__variant__question__order")
+        )
+        serializer = self.get_serializer(instance, many=True)
+        return Response(serializer.data)
 
-            for instance in queryset:
-                for results in instance["results"]:
-                    if not results:
-                        continue
-                    results["level"] = 1
-
-                    for interpretation_level in interpretation_levels:
-                        if (
-                            results["title"] == interpretation_level["test__name"]
-                            and interpretation_level["score_from"]
-                            <= results["score"]
-                            <= interpretation_level["score_to"]
-                        ):
-                            results["level"] = interpretation_level["level"]
-                            break
-
+    def list(self, request, *args, **kwargs):
+        queryset = (
+            self.filter_queryset(self.get_queryset()).fetch_sessions_aggregated_by_children().order_by("full_name")
+        )
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
-    retrieve = list = handle_action
 
-
-class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
+class SessionConclusionViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
     """
     Returns a list of diagnostics conclusions
     """
@@ -575,54 +483,50 @@ class SessionConclusionRetrieveAPIView(RetrieveModelMixin, GenericViewSet):
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "test"
-    serializer_class = SessionConclusionSerializer
+    model = Session
+
+    def get_serializer_class(self):
+        if self.action == "retrieve":
+            return SessionConclusionSerializer
+
+        return SessionListConclusionSerializer
 
     def get_queryset(self):
-        subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+        if self.action == "retrieve":
+            subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
+
+            return (
+                self.model.objects.filter(started_at__in=subquery, test_id=self.kwargs[self.lookup_field])
+                .select_related("child")
+                .fetch_session_conclusions()
+            )
 
         return (
-            Child.objects.filter(session__started_at__in=subquery, session__test_id=self.kwargs[self.lookup_field])
-            .prefetch_related("session_set")
-            .annotate(child=ConcatWS("last_name", "first_name", "patronymic"))
-            .values("child", "session__score_count")
-            .order_by(
-                RawSQL(
-                    " Concat_ws(' ',  children_child.last_name,  children_child.first_name,"
-                    " children_child.patronymic)",
-                    params=[],
-                )
-            )
+            self.model.objects.select_related("child").prefetch_related(Prefetch("test")).fetch_sessions_conclusions()
         )
+
+    def get_serializer_context(self):
+        filter_conditions = Q(test__is_main=True)
+        context = super(SessionConclusionViewSet, self).get_serializer_context()
+
+        if self.action == "retrieve":
+            filter_conditions &= Q(test=self.kwargs.get(self.lookup_field))
+        context.update(
+            {
+                "interpretation_levels": InterpretationRanges.objects.filter(
+                    filter_conditions
+                ).fetch_interpretation_ranges_levels(),
+            }
+        )
+
+        return context
+
+    def get_object(self):
+        return self.filter_queryset(self.get_queryset())
 
     def retrieve(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
-
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        interpretation_levels: QuerySet = (
-            InterpretationRanges.objects.select_related("test")
-            .filter(test__is_main=True, test=self.kwargs[self.lookup_field])
-            .annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")], order_by=[F("score_to")]))
-            .values("level", "score_from", "score_to")
-        )
-
-        for instance in queryset:
-            if interpretation_levels:
-                for interpretation_level in interpretation_levels:
-                    if (
-                        interpretation_level["score_from"]
-                        <= instance["session__score_count"]
-                        <= interpretation_level["score_to"]
-                    ):
-                        instance["level"] = interpretation_level["level"]
-                        break
-            else:
-                instance["level"] = 1
-
-        serializer = self.get_serializer(queryset, many=True)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, many=True)
         return Response(serializer.data)
 
 
@@ -655,8 +559,7 @@ class SubjectAreasView(View):
 
 
 def external(request):
-    age_ranges = ["1-3 года", "3-4 года", "4-5 лет", "5-6 лет", "6-7 лет"]
-    return render(request, "testing_system/external.html", {"age_ranges": age_ranges})
+    return render(request, "testing_system/external.html", {"age_ranges": map(operator.attrgetter("value"), AgeRanges)})
 
 
 def external_child(request):
@@ -698,7 +601,9 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         splitted_sessions = {}
         for session in queryset:
             name = session.test.name
-            month = months_generalization[session.started_at.month]  # getting month generalization (one of three)
+            for month_generalization in months_generalization:
+                if session.started_at.month in months_generalization[month_generalization]:
+                    month = month_generalization  # getting month generalization (one of three)
 
             splitted_sessions.setdefault(name, {})
             splitted_sessions[name].setdefault(month, [])

@@ -1,8 +1,10 @@
+from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 
 from testing_system.fields import SessionListField
 from testing_system.fields.serializers import ChildVariantListField
 from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
+from testing_system.services import set_interpretation_range_level
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -92,23 +94,42 @@ class TestListSerializer(TestSerializer):
 
 
 class SessionListAggregatedByChildSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
+    id = serializers.IntegerField(source="child_id")
     full_name = serializers.CharField()
     results = SessionListField()
 
 
 class ChildVariantSerializer(serializers.Serializer):
     child = serializers.CharField()
-    score = serializers.FloatField(source="session__score_count")
+    score = serializers.FloatField(source="score_count")
 
 
 class SessionConclusionSerializer(ChildVariantSerializer):
-    level = serializers.IntegerField()
+    child = serializers.CharField(source="full_name")
+    level = serializers.SerializerMethodField(method_name="get_level")
+
+    @swagger_serializer_method(serializer_or_field=serializers.IntegerField)
+    def get_level(self, obj):
+        return set_interpretation_range_level(
+            obj["score_count"], self.context["interpretation_levels"], self.context.get("title")
+        )
+
+
+class SessionListConclusionSerializer(serializers.Serializer):
+    id = serializers.IntegerField(source="test_id")
+    name = serializers.CharField(source="test__name")
+    results = serializers.SerializerMethodField(method_name="get_results")
+
+    @swagger_serializer_method(serializer_or_field=SessionConclusionSerializer(many=True))
+    def get_results(self, obj):
+        context = self.context | {"title": obj["test__name"]}
+        serializer = SessionConclusionSerializer(obj["results"], many=True, context=context)
+        return serializer.data
 
 
 class SessionDetailAggregatedByChildSerializer(serializers.Serializer):
     results = ChildVariantListField(child=ChildVariantSerializer(many=True))
-    question = serializers.CharField(source="session__answer__answervariant__variant__question__name")
+    question = serializers.CharField(source="answer__answervariant__variant__question__name")
 
 
 class RadarChartSessionSerializer(serializers.ModelSerializer):
