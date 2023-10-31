@@ -51,8 +51,8 @@ COPY . .
 COPY --from=node_bootstrap /app/testing_system/static/app/dist /app/testing_system/static/app/dist
 COPY --from=node_testing_system /app/static/testing_system/testing-system-frontend/assets/js-bundle.js /app/static/testing_system/testing-system-frontend/assets/js-bundle.js
 COPY --from=node_testing_system /app/static/testing_system/testing-system-frontend/assets/ts-css.css /app/static/testing_system/testing-system-frontend/assets/ts-css.css
-COPY --from=node_consultations_frontend /app/static/consultations/consultations-frontend/assets/js-bundle.js /app/static/consultations/consultations-frontend/assets/js-bundle.js
-COPY --from=node_consultations_frontend /app/static/consultations/consultations-frontend/assets/ts-css.css /app/static/consultations/consultations-frontend/assets/ts-css.css
+COPY --from=node_consultations_frontend /app/static/consultations-frontend/assets/js-bundle.js /app/static/consultations-frontend/assets/js-bundle.js
+COPY --from=node_consultations_frontend /app/static/consultations-frontend/assets/ts-css.css /app/static/consultations-frontend/assets/ts-css.css
 
 RUN python manage.py collectstatic --no-input
 
