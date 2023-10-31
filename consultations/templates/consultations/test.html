@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+{% load static %}
+
 <head>
     <meta charset="UTF-8">
     <title>Тестирование подприложения</title>
+      <link rel="stylesheet" href="{% static 'consultation-frontend/assets/ts-css.css' %}">
+
 </head>
 <body>
-    <div>
+    <div id="root">
         {# Рендеринг React будет происходить тут #}
     </div>
+    <script src="{% static 'consultation-frontend/assets/js-bundle.js' %}"></script>
+
 </body>
 </html>

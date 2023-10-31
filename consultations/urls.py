@@ -20,4 +20,5 @@ urlpatterns = [
         views.SpecialistsPrimaryDiagnosticAvailableTimesView.as_view({"get": "retrieve"}),
         name="diagnostic_available_times",
     ),
+    path("selectAvailableTime", views.index_view, name="select_available_time")
 ]

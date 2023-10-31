@@ -326,8 +326,12 @@ fabric.properties
 staticfiles
 static
 !testing_system/static
+!consultations/static
+
 
 # npm
 testing_system/static/app/dist
 testing_system/static/app/node_modules
+consultations/static/consultation-frontend
+
 testing_system/static/testing_system/testing-system-frontend

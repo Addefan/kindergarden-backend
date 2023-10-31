@@ -1,4 +1,5 @@
 from datetime import datetime
+from django.shortcuts import render
 
 import pytz
 from django.contrib.postgres.aggregates import ArrayAgg
@@ -121,3 +122,9 @@ class SpecialistsPrimaryDiagnosticAvailableTimesView(
                 Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc))),
             )
         )
+
+
+
+def index_view(request):
+    if request.method == "GET":
+        return render(request, "consultations/test.html")
