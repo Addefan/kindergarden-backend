@@ -1,7 +1,6 @@
 import React from 'react';
-import MyButton from "./UI/button/MyButton";
 import Loader from "./UI/loader/MyLoader";
-import {useDispatch, useSelector} from "react-redux";
+import {useSelector} from "react-redux";
 import SpecialistInfo from "./SpecialistInfo";
 
 const FormSelectSpecialist = () => {
