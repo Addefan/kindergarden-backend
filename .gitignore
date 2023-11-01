@@ -332,6 +332,6 @@ static
 # npm
 testing_system/static/app/dist
 testing_system/static/app/node_modules
-consultations/static/consultation-frontend
+consultations/static/consultations-frontend
 
 testing_system/static/testing_system/testing-system-frontend
