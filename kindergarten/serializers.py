@@ -30,7 +30,7 @@ from kindergarten.services import (
     vbmapp_interpreter,
     vbmapp_interpretation_percent,
     check_is_lesson_not_in_working_time,
-    check_is_lesson_intersecting_group_lessons,
+    check_is_lesson_intersecting_existing_lessons,
 )
 from management.serializers import HolidaySerializer
 from staff.serializers import (
@@ -337,8 +337,12 @@ class LessonChangeSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     "Вы должны выбрать группу или отметить, что это занятие индивидуальное"
                 )
-        if check_is_lesson_intersecting_group_lessons(
-            start_time, finish_time, group=attrs.get("group"), child=attrs.get("child")
+        if check_is_lesson_intersecting_existing_lessons(
+            start_time,
+            finish_time,
+            group=attrs.get("group"),
+            child=attrs.get("child"),
+            specialist=self.context.get("request").user.specialist,
         ):
             raise serializers.ValidationError("Время начало и конца пересекается с другими уроками")
         return attrs

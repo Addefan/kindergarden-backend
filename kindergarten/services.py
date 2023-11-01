@@ -4,6 +4,7 @@ from django.db.models import Q
 
 from children.models import Child
 from kindergarten.models import Group, Lesson
+from staff.models import Specialist
 
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
@@ -272,11 +273,14 @@ def check_is_lesson_not_in_working_time(start_time: Time, finish_time: Time) -> 
     )
 
 
-def check_is_lesson_intersecting_group_lessons(
-    start_time: Time, finish_time: Time, group: Group = None, child: Child = None
+def check_is_lesson_intersecting_existing_lessons(
+    start_time: Time, finish_time: Time, group: Group = None, child: Child = None, specialist: Specialist = None
 ) -> bool:
     group_children = Child.objects.filter(group=group if group else child.group).values_list("id", flat=True)
-    lessons = Lesson.objects.filter(Q(group=group) | Q(child_id__in=group_children))
+    lessons_filters = Q(group=group) | Q(child_id__in=group_children)
+    if specialist:
+        lessons_filters |= Q(specialist=specialist)
+    lessons = Lesson.objects.filter(lessons_filters)
 
     for lesson in lessons:
         if any(
