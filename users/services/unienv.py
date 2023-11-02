@@ -1,3 +1,4 @@
+from typing import Optional
 import requests
 
 from django.conf import settings
@@ -37,7 +38,7 @@ def get_profile_from_unienv(token: str) -> dict:
     return response.json()
 
 
-def get_user_from_unienv(unienv_user_profile: dict) -> BaseUser | None:
+def get_user_from_unienv(unienv_user_profile: dict) -> Optional[BaseUser]:
     role = unienv_user_profile.get("role")
     first_name = unienv_user_profile.get("first_name")
     last_name = unienv_user_profile.get("last_name")
