@@ -193,11 +193,11 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     purpose_educational_activity = serializers.SerializerMethodField("get_purpose_educational_activity")
     literature_educational_activity = serializers.SerializerMethodField("get_literature_educational_activity")
 
-    def get_time(self, obj):
-        return "c " + obj.start_time.strftime("%H:%M") + " по " + obj.finish_time.strftime("%H:%M")
-
     def get_date(self, obj):
         return obj.start_date.strftime("%d.%m.%Y")
+
+    def get_time(self, obj):
+        return "c " + obj.start_time.strftime("%H:%M") + " по " + obj.finish_time.strftime("%H:%M")
 
     def get_group_or_child(self, obj):
         if obj.group:
