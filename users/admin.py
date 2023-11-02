@@ -7,6 +7,7 @@ from django.contrib.admin.models import LogEntry, CHANGE
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
+from django.db.models import Case, Count, When, Value, BooleanField
 from rest_framework.authtoken.models import TokenProxy
 from django.utils.html import format_html
 
@@ -16,7 +17,6 @@ from import_export import resources
 from children.models import Child
 from parents.models import Parent
 from users.models import RegistrationCode, BaseUser
-from users.services import user_token_exists
 from users.tasks import send_mail_password_changed
 from django.contrib.auth.hashers import make_password
 
@@ -106,11 +106,21 @@ class UserAdmin(UserAdmin, ImportExportModelAdmin):
         ),
     )
 
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return (
+            queryset.select_related("auth_token")
+            .annotate(token_count=Count("auth_token"))
+            .annotate(
+                is_token_exists=Case(
+                    When(token_count__gt=0, then=Value(True)), default=Value(False), output_field=BooleanField()
+                )
+            )
+        )
+
     @admin.display(description="Входил ли пользователь в систему", boolean=True)
-    def authorized_at_least_ones(self, obj: BaseUser):
-        if obj.last_login is not None or user_token_exists(obj):
-            return True
-        return False
+    def authorized_at_least_ones(self, obj):
+        return obj.last_login is not None or obj.is_token_exists
 
     @admin.display(description="Пользователь")
     def display_user(self, obj: BaseUser):

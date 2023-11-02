@@ -144,9 +144,15 @@ class EducationalAreaSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class ChildFullNameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Child
+        fields = ("id", "first_name", "last_name", "patronymic")
+
+
 class SpecialistTimetableSerializer(serializers.ModelSerializer):
-    child = ChildWithGroupSerializer(many=True, required=False)
-    group = NotNestedGroupSerializer(many=True, required=False)
+    child = ChildFullNameSerializer(many=False, required=False)
+    group = NotNestedGroupSerializer(many=False, required=False)
     educational_area = EducationalAreaSerializer(many=False, required=False)
     organized_educational_activities = OrganizedEducationalActivitySerializer(many=True, required=False)
 
@@ -177,39 +183,57 @@ class EducationalAreaExportExcelSerializer(serializers.ModelSerializer):
         fields = ["title"]
 
 
-class OrganizedEducationalActivityExportExcelSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = OrganizedEducationalActivity
-        fields = ["title", "theme", "purpose", "literature"]
-
-
 class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
-    group_or_child = serializers.SerializerMethodField("get_group_or_child")
-    time = serializers.SerializerMethodField("get_time")
     date = serializers.SerializerMethodField("get_date")
+    time = serializers.SerializerMethodField("get_time")
+    group_or_child = serializers.SerializerMethodField("get_group_or_child")
     educational_area = EducationalAreaExportExcelSerializer(many=False)
-    educational_activities = serializers.SerializerMethodField("get_educational_activities")
-
-    def get_time(self, obj):
-        return "c " + obj.start_time.strftime("%H:%M") + " по " + obj.finish_time.strftime("%H:%M")
+    title_educational_activity = serializers.SerializerMethodField("get_title_educational_activity")
+    theme_educational_activity = serializers.SerializerMethodField("get_theme_educational_activity")
+    purpose_educational_activity = serializers.SerializerMethodField("get_purpose_educational_activity")
+    literature_educational_activity = serializers.SerializerMethodField("get_literature_educational_activity")
 
     def get_date(self, obj):
         return obj.start_date.strftime("%d.%m.%Y")
 
+    def get_time(self, obj):
+        return "c " + obj.start_time.strftime("%H:%M") + " по " + obj.finish_time.strftime("%H:%M")
+
     def get_group_or_child(self, obj):
-        if len(obj.child.all()) > len(obj.group.all()):
-            child = obj.child.all()[0]
-            return child.last_name or "" + " " + child.first_name or "" + " " + child.patronymic or ""
-        groups = obj.group.all()
-        if groups:
-            return obj.group.all()[0].name
+        if obj.group:
+            return obj.group.name
+        child_info = " ".join(filter(None, [obj.child.last_name, obj.child.first_name, obj.child.patronymic]))
+        return child_info or ""
+
+    @staticmethod
+    def get_educational_activity_field(obj, field_name):
+        educational_activity = obj.organized_educational_activities.all()
+        if educational_activity:
+            return getattr(educational_activity[0], field_name, "")
         return ""
 
-    def get_educational_activities(self, obj):
-        educational_activities = OrganizedEducationalActivity.objects.filter(lesson=obj).all()
-        serializer = OrganizedEducationalActivityExportExcelSerializer(educational_activities, many=True)
-        return serializer.data
+    def get_title_educational_activity(self, obj):
+        return self.get_educational_activity_field(obj, "title")
+
+    def get_theme_educational_activity(self, obj):
+        return self.get_educational_activity_field(obj, "theme")
+
+    def get_purpose_educational_activity(self, obj):
+        return self.get_educational_activity_field(obj, "purpose")
+
+    def get_literature_educational_activity(self, obj):
+        return self.get_educational_activity_field(obj, "literature")
 
     class Meta:
         model = Lesson
-        fields = ["date", "time", "title", "group_or_child", "educational_area", "educational_activities"]
+        fields = [
+            "date",
+            "time",
+            "title",
+            "group_or_child",
+            "educational_area",
+            "title_educational_activity",
+            "theme_educational_activity",
+            "purpose_educational_activity",
+            "literature_educational_activity",
+        ]

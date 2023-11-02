@@ -83,7 +83,6 @@ INSTALLED_APPS = [
     "children",
     "kindergarten",
     "staff",
-    "yandexforms",
     "management",
     "import_export",
     "corsheaders",

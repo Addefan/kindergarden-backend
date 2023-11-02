@@ -403,8 +403,7 @@ class HomeWorkMarkSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         lesson: Lesson = data["course_event"].course
-        child = data["child"]
-        if child not in lesson.children.all():
+        if data["child"] != lesson.child:
             raise serializers.ValidationError({"child": "Ребенок не является участником данного урока"})
         return data
 
