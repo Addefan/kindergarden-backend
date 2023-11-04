@@ -5,7 +5,7 @@ from datetime import datetime
 import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Subquery, Prefetch, Max
 from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
@@ -20,15 +20,18 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from children.models import Child
 from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
 from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
+from core.utils.db_utils import ConcatWS
 from kindergarten import filters
 from kindergarten.filters import (
     VbmappThirdLevelFilterSet,
@@ -121,11 +124,13 @@ from kindergarten.serializers import (
     MenuCreatingSerializer,
     DishSerializer,
     ReportSerializer,
+    VBMAPPListSerializer,
 )
 from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
+from testing_system.filters import SessionAggregatedByChildFilter
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
@@ -233,6 +238,60 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
         "id",
         "vbmapp",
     )
+
+
+class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
+    model = VBMAPP
+    filterset_class = SessionAggregatedByChildFilter
+    filter_backends = (DjangoFilterBackend,)
+
+    def get_serializer_class(self):
+        return VBMAPPListSerializer
+
+    def get_queryset(self):
+        sub: Subquery = Subquery(
+            self.model.objects.values("child_id").annotate(test_date=Max("test_date")).values("test_date").distinct()
+        )
+        return (
+            self.model.objects.select_related("vbmappthirdlevel", "vbmappsecondlevel", "vbmappfirstlevel")
+            .prefetch_related(
+                Prefetch(
+                    "child",
+                    queryset=Child.objects.annotate(full_name=ConcatWS("last_name", "first_name", "patronymic")),
+                )
+            )
+            .filter(test_date__in=sub)
+            .distinct("child_id")
+        )
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+
+        data = []
+
+        for instance in queryset:
+            serialized_instance = {
+                "full_name": instance.child.full_name,
+                "date": instance.test_date,
+                "id": instance.child_id,
+            }
+            first_level_points = getattr(getattr(instance, "vbmappfirstlevel", None), "points", 0)
+            second_level_points = getattr(getattr(instance, "vbmappsecondlevel", None), "points", 0)
+            third_level_points = getattr(getattr(instance, "vbmappthirdlevel", None), "points", 0)
+            if third_level_points >= 0.7 * 65:
+                serialized_instance["level"] = 3
+                serialized_instance["points"] = third_level_points
+            elif second_level_points >= 0.7 * 55:
+                serialized_instance["level"] = 2
+                serialized_instance["points"] = second_level_points
+            elif first_level_points is not None:
+                serialized_instance["level"] = 1
+                serialized_instance["points"] = first_level_points
+
+            data.append(serialized_instance)
+
+        result = self.get_serializer_class()(data, many=True)
+        return Response(result.data)
 
 
 class GroupViewSet(viewsets.ModelViewSet):

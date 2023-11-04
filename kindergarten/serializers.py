@@ -107,6 +107,14 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class VBMAPPListSerializer(serializers.Serializer):
+    full_name = serializers.CharField()
+    id = serializers.IntegerField()
+    date = serializers.DateField()
+    level = serializers.IntegerField()
+    points = serializers.FloatField()
+
+
 class GroupVisitSerializer(serializers.ModelSerializer):
     class Meta:
         model = GroupVisit
