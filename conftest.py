@@ -13,7 +13,7 @@ def enable_db_access_for_tests(db):
 
 
 @pytest.fixture
-def client():
+def api_client():
     return APIClient()
 
 
