@@ -68,6 +68,7 @@ deploy_cloud:
       --environment DB_PASSWORD=$DB_PASSWORD
       --environment AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
       --environment AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
+      --environment AWS_DEFAULT_REGION="ru-central1"
       --environment EMAIL_PORT=$EMAIL_PORT
       --environment DEFAULT_PAGE_SIZE=$DEFAULT_PAGE_SIZE
       --environment SURVEYS_HOST=$SURVEYS_HOST
