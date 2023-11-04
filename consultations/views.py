@@ -124,7 +124,6 @@ class SpecialistsPrimaryDiagnosticAvailableTimesView(
         )
 
 
-
 def index_view(request):
     if request.method == "GET":
         return render(request, "consultations/test.html")
