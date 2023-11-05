@@ -50,10 +50,16 @@ function App() {
 
     return (
         <div className="App">
-            <div className="d-flex justify-content-center align-items-center vh-100">
-                <MyButton className="center-block mybtn-active" onClick={() => setShowModalForm(true)}>
+            <div className="d-flex justify-content-center align-items-center vh-100 btn-gap">
+                <MyButton className="mybtn-active btn-size"
+                          onClick={() => setShowModalForm(true)}>
                     Запись на консультацию!
                 </MyButton>
+                <MyButton className="mybtn-active btn-size" style={{'height': '40px', 'width': '300px'}}
+                          onClick={() => setShowModalForm(true)}>
+                    Запись на первичную диагностику!
+                </MyButton>
+
                 <MyModal title={"Заявление на консультацию"}
                          handleClose={() => closeModalForm(setShowModalForm)}
                          size="lg"
@@ -87,7 +93,8 @@ function App() {
                          handleClose={() => closeModalForm(setShowFinishModal)}
                          show={showFinishModal}>
                     {{
-                        child1: <CompletingAppointment result={error ? 'не записаны' : 'записаны'} closeFunction={() => closeModalForm(setShowFinishModal)}/>,
+                        child1: <CompletingAppointment result={error ? 'не записаны' : 'записаны'}
+                                                       closeFunction={() => closeModalForm(setShowFinishModal)}/>,
                     }}
                 </MyModal>
             </div>
