@@ -4,6 +4,7 @@ from rest_framework.authtoken.models import Token
 from children.models import Child
 from kindergarten.models import Group
 from staff.models import Specialist, Feedback
+from testing_system.tests.factories import UserForSpecialistFactory
 from users.models import BaseUser
 
 
@@ -52,19 +53,7 @@ def child(parent, group):
 
 @pytest.fixture
 def user_for_specialist_creation():
-    user = BaseUser.objects.create_user(
-        email="specialist@example.com",
-        password="mypassword",
-        first_name="andrey",
-        last_name="jackson",
-        patronymic="Smith",
-        is_email_confirmed=True,
-        role="specialist",
-    )
-    user.is_email_confirmed = True
-    user.save()
-
-    return user
+    return UserForSpecialistFactory()
 
 
 @pytest.fixture

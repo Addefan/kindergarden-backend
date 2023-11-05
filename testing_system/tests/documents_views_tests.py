@@ -6,7 +6,7 @@ from testing_system.tests.utils import auth_client, CONTENT_TYPE_JSON, CONTENT_T
 
 
 @pytest.mark.django_db
-def test_export_test_json(client, api_client, test, user_for_specialist_creation):
+def test_export_test_json(client, test, user_for_specialist_creation):
     auth_client(client, user_for_specialist_creation)
     url = reverse("export_json", kwargs={"id": test.id})
     response = client.get(url)

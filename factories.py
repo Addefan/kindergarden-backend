@@ -1,0 +1,44 @@
+import factory
+
+from children.models import Child
+from kindergarten.models import Group
+from users.models import BaseUser
+
+
+class UserForSpecialistFactory(factory.django.DjangoModelFactory):
+    email = factory.Faker("email")
+    first_name = factory.Faker("first_name")
+    last_name = factory.Faker("last_name")
+    is_email_confirmed = True
+    role = "specialist"
+
+    class Meta:
+        model = BaseUser
+
+
+class GroupFactory(factory.django.DjangoModelFactory):
+    name = factory.Faker("sentence")
+
+    class Meta:
+        model = Group
+
+
+class ParentFactory(factory.django.DjangoModelFactory):
+    email = factory.Faker("email")
+    first_name = factory.Faker("first_name")
+    last_name = factory.Faker("last_name")
+    is_email_confirmed = True
+    role = "parent"
+
+    class Meta:
+        model = BaseUser
+
+
+class ChildFactory(factory.django.DjangoModelFactory):
+    group = factory.SubFactory(GroupFactory)
+    user = factory.SubFactory(ParentFactory)
+    first_name = factory.Faker("first_name")
+    last_name = factory.Faker("last_name")
+
+    class Meta:
+        model = Child
