@@ -174,7 +174,7 @@ class SessionVBMAPPFilterSet(SessionAggregatedByChildFilter):
 
 class SessionVBMAPPFilterBackend(DjangoFilterBackend):
     def filter_queryset(self, request, queryset, view):
-        cte: With = With(
+        cte = With(
             VBMAPP.objects.values("child_id")
             .annotate(test_date=Max("test_date"))
             .values("child_id", "test_date")
