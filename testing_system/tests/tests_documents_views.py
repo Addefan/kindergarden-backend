@@ -2,7 +2,7 @@ import pytest
 
 from django.urls import reverse
 
-from testing_system.test.utils import auth_client, CONTENT_TYPE_JSON, CONTENT_TYPE_DOCX, CONTENT_TYPE_XLSX
+from testing_system.tests.utils import auth_client, CONTENT_TYPE_JSON, CONTENT_TYPE_DOCX, CONTENT_TYPE_XLSX
 
 
 @pytest.mark.django_db
