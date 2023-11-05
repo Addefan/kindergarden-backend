@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import MyButton from "./components/UI/button/MyButton";
 import MyModal from "./components/UI/modal/MyModal";
-import FormCreateConsultation from "./components/FormCreateConsultation";
+import FormUserInfo from "./components/FormUserInfo/FormUserInfo.jsx";
 import FormSelectSpecialist from "./components/FormSelectSpecialist";
 import ConfirmConsultation from "./components/ConfirmConsultation";
 import {useDispatch, useSelector} from "react-redux";
@@ -55,7 +55,7 @@ function App() {
                          size="lg"
                          show={showModalFormConsultation}>
                     {{
-                        child1: <FormCreateConsultation
+                        child1: <FormUserInfo
                             userInfo={consultationFullInfo}
                             addHandler={addConsultationInfo}
                             aheadModalForm={() => modalCloseOpen(setShowModalFormConsultation, setShowModalSpecialist)}
@@ -68,7 +68,7 @@ function App() {
                          size="lg"
                          show={showModalFormPrimaryDiagnostic}>
                     {{
-                        child1: <FormCreateConsultation
+                        child1: <FormUserInfo
                             userInfo={primaryDiagnosticFullInfo}
                             addHandler={addPrimaryDiagnosticInfo}
                         />

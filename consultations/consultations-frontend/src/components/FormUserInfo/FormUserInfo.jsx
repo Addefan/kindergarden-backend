@@ -1,55 +1,18 @@
 import React, {useState} from "react";
 import {Col, Container, Form, Row, Spinner} from "react-bootstrap";
-import MyButton from "./UI/button/MyButton";
+import MyButton from "../UI/button/MyButton.jsx";
 import {useDispatch, useSelector} from "react-redux";
-import {addConsultationInfo} from "../store/consultationSlice";
+import {getErrors, sendData} from "./utils/errorsHandler.jsx";
 
-const FormCreateConsultation = ({userInfo, addHandler, aheadModalForm}) => {
+const FormUserInfo = ({userInfo, addHandler, aheadModalForm}) => {
     const isLoading = useSelector(state => state.consultationInfo.loading)
     const dispatch = useDispatch()
     const [validationError, setValidationError] = useState({isChild:true, isNumber: true});
-    function getErrors(error) {
-        if (error === "age") {
-            return <p>Возраст от 0 до 8</p>;
-        } else if (error === "number") {
-            return <p>Введите корректный номер</p>;
-        } else {
-            return null;
-        }
-    }
-    function sendData(e) {
-        e.preventDefault()
-        let errors = validationError
-        let hasError = false
-        if (Number(userInfo.child_age) > 8) {
-            errors = ({...errors, isChild: false})
-            hasError = true
-        }
-        else {
-            errors = ({...errors, isChild: true})
-        }
-        if (userInfo.phone_number.includes('+') &&
-            userInfo.phone_number.length === 12) {
-            errors = ({...errors, isNumber: true})
-        }
-        else {
-            errors = ({...errors, isNumber: false})
-            hasError = true
-        }
-
-        if (!hasError) {
-            setValidationError({})
-            aheadModalForm()
-        }
-        else {
-            setValidationError(errors)
-        }
-    }
 
     return (
         <div>
             <Container>
-                <Form onSubmit={sendData}>
+                <Form onSubmit={(e) => sendData(e, userInfo, validationError, setValidationError)}>
                     <Row>
                         <Col>
                             <Form.Group className="mb-3">
@@ -156,4 +119,4 @@ const FormCreateConsultation = ({userInfo, addHandler, aheadModalForm}) => {
         </div>
     )
 }
-export default FormCreateConsultation
+export default FormUserInfo

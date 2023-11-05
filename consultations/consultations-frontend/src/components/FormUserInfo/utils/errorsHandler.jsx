@@ -1,0 +1,39 @@
+import React from "react";
+
+export function getErrors(error) {
+    if (error === "age") {
+        return <p>Возраст от 0 до 8</p>;
+    } else if (error === "number") {
+        return <p>Введите корректный номер</p>;
+    } else {
+        return null;
+    }
+}
+export function sendData(e, userInfo, validationError, setValidationError) {
+    e.preventDefault()
+    let errors = validationError
+    let hasError = false
+    if (Number(userInfo.child_age) > 8) {
+        errors = ({...errors, isChild: false})
+        hasError = true
+    }
+    else {
+        errors = ({...errors, isChild: true})
+    }
+    if (userInfo.phone_number.includes('+') &&
+        userInfo.phone_number.length === 12) {
+        errors = ({...errors, isNumber: true})
+    }
+    else {
+        errors = ({...errors, isNumber: false})
+        hasError = true
+    }
+
+    if (!hasError) {
+        setValidationError({})
+        aheadModalForm()
+    }
+    else {
+        setValidationError(errors)
+    }
+}
