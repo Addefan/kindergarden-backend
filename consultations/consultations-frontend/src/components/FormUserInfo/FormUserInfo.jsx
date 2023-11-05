@@ -4,15 +4,14 @@ import MyButton from "../UI/button/MyButton.jsx";
 import {useDispatch, useSelector} from "react-redux";
 import {getErrors, sendData} from "./utils/errorsHandler.jsx";
 
-const FormUserInfo = ({userInfo, addHandler, aheadModalForm}) => {
-    const isLoading = useSelector(state => state.consultationInfo.loading)
+const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=false}) => {
     const dispatch = useDispatch()
     const [validationError, setValidationError] = useState({isChild:true, isNumber: true});
 
     return (
         <div>
             <Container>
-                <Form onSubmit={(e) => sendData(e, userInfo, validationError, setValidationError)}>
+                <Form onSubmit={(e) => sendData(e, userInfo, validationError, setValidationError, submitModalForm)}>
                     <Row>
                         <Col>
                             <Form.Group className="mb-3">

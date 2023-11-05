@@ -9,7 +9,7 @@ export function getErrors(error) {
         return null;
     }
 }
-export function sendData(e, userInfo, validationError, setValidationError) {
+export function sendData(e, userInfo, validationError, setValidationError, submitModalForm) {
     e.preventDefault()
     let errors = validationError
     let hasError = false
@@ -31,7 +31,7 @@ export function sendData(e, userInfo, validationError, setValidationError) {
 
     if (!hasError) {
         setValidationError({})
-        aheadModalForm()
+        submitModalForm()
     }
     else {
         setValidationError(errors)

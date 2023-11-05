@@ -6,6 +6,7 @@ import FormSelectSpecialist from "./components/FormSelectSpecialist";
 import ConfirmConsultation from "./components/ConfirmConsultation";
 import {useDispatch, useSelector} from "react-redux";
 import {fetchAvailableTimes, selectAvailableTimes} from "./store/consultationSlice";
+import {primaryDiagnosticSignUp} from "./store/primaryDiagnosticSlice.js";
 import CompletingAppointment from "./components/CompletingAppointment";
 import {modalCloseOpen} from "./utils/modalCloseOpen.js";
 import {addConsultationInfo} from "./store/consultationSlice.js"
@@ -19,6 +20,7 @@ function App() {
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
     const [showFinishModal, setShowFinishModal] = useState(false)
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
+    const consultationIsLoading = useSelector(state => state.consultationInfo.loading)
     const primaryDiagnosticFullInfo = useSelector(state => state.primaryDiagnosticInfo.primaryDiagnosticInfo)
     const error = useSelector(state => state.consultationInfo.error)
     const dispatch = useDispatch()
@@ -31,10 +33,9 @@ function App() {
         setCloseFunction(false)
     }
 
-    const handleConfirmConsultation = () => {
-        dispatch(selectAvailableTimes(consultationFullInfo))
-        setShowModalConfirmConsultation(false)
-        setShowFinishModal(true)
+    const handleFinish = (apiEndpoint, userInfo, needClose, needOpen) => {
+        dispatch(apiEndpoint(userInfo))
+        modalCloseOpen(needClose, needOpen)
     }
 
 
@@ -58,7 +59,8 @@ function App() {
                         child1: <FormUserInfo
                             userInfo={consultationFullInfo}
                             addHandler={addConsultationInfo}
-                            aheadModalForm={() => modalCloseOpen(setShowModalFormConsultation, setShowModalSpecialist)}
+                            isLoading={consultationIsLoading}
+                            submitModalForm={() => modalCloseOpen(setShowModalFormConsultation, setShowModalSpecialist)}
                         />
 
                     }}
@@ -71,6 +73,7 @@ function App() {
                         child1: <FormUserInfo
                             userInfo={primaryDiagnosticFullInfo}
                             addHandler={addPrimaryDiagnosticInfo}
+                            submitModalForm={() => handleFinish(primaryDiagnosticSignUp, primaryDiagnosticFullInfo, setShowModalFormPrimaryDiagnostic, setShowFinishModal)}
                         />
 
                     }}
@@ -97,7 +100,7 @@ function App() {
                         child2: <MyButton
                             onClick={() => modalCloseOpen(setShowModalConfirmConsultation, setShowModalSpecialist)}
                             className="mybtn-active w-25">Назад</MyButton>,
-                        child3: <MyButton onClick={handleConfirmConsultation}
+                        child3: <MyButton onClick={() => handleFinish(selectAvailableTimes,consultationFullInfo, setShowModalConfirmConsultation, setShowFinishModal)}
                                           className="mybtn-active w-25">Подтвердить</MyButton>
                     }}
                 </MyModal>
