@@ -8,6 +8,9 @@ import {useDispatch, useSelector} from "react-redux";
 import {fetchAvailableTimes, selectAvailableTimes} from "./store/consultationSlice";
 import CompletingAppointment from "./components/CompletingAppointment";
 import {modalCloseOpen} from "./utils/modalCloseOpen.js";
+import {addConsultationInfo} from "./store/consultationSlice.js"
+import {addPrimaryDiagnosticInfo} from "./store/primaryDiagnosticSlice.js";
+
 
 function App() {
     const [showModalFormConsultation, setShowModalFormConsultation] = useState(false);
@@ -43,7 +46,7 @@ function App() {
                     Запись на консультацию!
                 </MyButton>
                 <MyButton className="mybtn-active btn-size" style={{'height': '40px', 'width': '300px'}}
-                          onClick={() => setShowModalFormConsultation(true)}>
+                          onClick={() => setShowModalFormPrimaryDiagnostic(true)}>
                     Запись на первичную диагностику!
                 </MyButton>
 
@@ -54,7 +57,9 @@ function App() {
                     {{
                         child1: <FormCreateConsultation
                             userInfo={consultationFullInfo}
-                            aheadModalForm={() => modalCloseOpen(setShowModalFormConsultation, setShowModalSpecialist)}/>
+                            addHandler={addConsultationInfo}
+                            aheadModalForm={() => modalCloseOpen(setShowModalFormConsultation, setShowModalSpecialist)}
+                        />
 
                     }}
                 </MyModal>
@@ -64,7 +69,9 @@ function App() {
                          show={showModalFormPrimaryDiagnostic}>
                     {{
                         child1: <FormCreateConsultation
-                            userInfo={primaryDiagnosticFullInfo}/>
+                            userInfo={primaryDiagnosticFullInfo}
+                            addHandler={addPrimaryDiagnosticInfo}
+                        />
 
                     }}
                 </MyModal>

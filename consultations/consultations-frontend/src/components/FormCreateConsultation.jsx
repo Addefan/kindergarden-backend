@@ -4,8 +4,7 @@ import MyButton from "./UI/button/MyButton";
 import {useDispatch, useSelector} from "react-redux";
 import {addConsultationInfo} from "../store/consultationSlice";
 
-const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
-    const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
+const FormCreateConsultation = ({userInfo, addHandler, aheadModalForm}) => {
     const isLoading = useSelector(state => state.consultationInfo.loading)
     const dispatch = useDispatch()
     const [validationError, setValidationError] = useState({isChild:true, isNumber: true});
@@ -22,15 +21,15 @@ const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
         e.preventDefault()
         let errors = validationError
         let hasError = false
-        if (Number(consultationFullInfo.child_age) > 8) {
+        if (Number(userInfo.child_age) > 8) {
             errors = ({...errors, isChild: false})
             hasError = true
         }
         else {
             errors = ({...errors, isChild: true})
         }
-        if (consultationFullInfo.phone_number.includes('+') &&
-            consultationFullInfo.phone_number.length === 12) {
+        if (userInfo.phone_number.includes('+') &&
+            userInfo.phone_number.length === 12) {
             errors = ({...errors, isNumber: true})
         }
         else {
@@ -60,8 +59,8 @@ const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
                                     placeholder="Введите ФИО"
                                     autoFocus
                                     required
-                                    value={consultationFullInfo.full_name}
-                                    onChange={(e) => dispatch(addConsultationInfo({key: 'full_name', value: e.target.value}))}
+                                    value={userInfo.full_name}
+                                    onChange={(e) => dispatch(addHandler({key: 'full_name', value: e.target.value}))}
                                 />
                             </Form.Group>
                         </Col>
@@ -74,9 +73,9 @@ const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
                                     type="text"
                                     placeholder="Введине номер"
                                     required
-                                    value={consultationFullInfo.phone_number}
+                                    value={userInfo.phone_number}
                                     isInvalid={!validationError?.isNumber}
-                                    onChange={(e) => dispatch(addConsultationInfo({key: 'phone_number', value: e.target.value}))}
+                                    onChange={(e) => dispatch(addHandler({key: 'phone_number', value: e.target.value}))}
                                 />
                                 {!validationError['isNumber'] && <Form.Control.Feedback type='invalid'>
                                     {getErrors("number")}
@@ -91,9 +90,9 @@ const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
                                 <Form.Control
                                     type="email"
                                     placeholder="Введите почту"
-                                    value={consultationFullInfo.email}
+                                    value={userInfo.email}
                                     required
-                                    onChange={(e) => dispatch(addConsultationInfo({key: 'email', value: e.target.value}))}
+                                    onChange={(e) => dispatch(addHandler({key: 'email', value: e.target.value}))}
                                 />
                             </Form.Group>
                         </Col>
@@ -103,10 +102,10 @@ const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
                                 <Form.Control
                                     type="number"
                                     placeholder="Введите возраст ребенка"
-                                    value={consultationFullInfo.child_age}
+                                    value={userInfo.child_age}
                                     required
                                     isInvalid={!validationError?.isChild}
-                                    onChange={(e) => dispatch(addConsultationInfo({key: 'child_age', value: e.target.value}))}
+                                    onChange={(e) => dispatch(addHandler({key: 'child_age', value: e.target.value}))}
                                 />
                                 {!validationError['isChild'] && <Form.Control.Feedback type='invalid'>
                                     {getErrors("age")}
@@ -123,8 +122,8 @@ const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
                                 <Form.Control as="textarea"
                                               placeholder="Введите причину обращения"
                                               rows={5}
-                                              value={consultationFullInfo.reason}
-                                              onChange={(e) => dispatch(addConsultationInfo({key: 'reason', value: e.target.value}))}
+                                              value={userInfo.reason}
+                                              onChange={(e) => dispatch(addHandler({key: 'reason', value: e.target.value}))}
                                 />
                             </Form.Group>
                         </Col>

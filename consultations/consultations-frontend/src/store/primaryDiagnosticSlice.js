@@ -46,7 +46,7 @@ const primaryDiagnosticSlice = createSlice({
     reducers: {
         addPrimaryDiagnosticInfo(state, action) {
             const {key, value} = action.payload
-            state.consultationInfo[key] = value
+            state.primaryDiagnosticInfo[key] = value
         },
     },
     extraReducers: {
