@@ -30,7 +30,7 @@ export const fetchAvailableTimes = createAsyncThunk(
 export const selectAvailableTimes = createAsyncThunk(
     'consultationInfo/selectAvailableTimes',
     async function(fullInfo, {rejectWithValue}){
-        const urlAvailableTimes = `${apiUrl}/consultations/availableTimes`
+        const urlAvailableTimes = `${apiUrl}/consultations/`
         const headers = {
             'Content-Type': 'application/json',
             'accept': 'application/json',
