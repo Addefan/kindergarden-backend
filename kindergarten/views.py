@@ -128,8 +128,8 @@ from kindergarten.serializers import (
     MenuCreatingSerializer,
     DishSerializer,
     ReportSerializer,
-    VBMAPPListSerializer,
-    VBMAPPDetailSerializer,
+    SessionVBMAPPListSerializer,
+    SessionVBMAPPDetailSerializer,
 )
 from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
@@ -249,9 +249,7 @@ class SessionVBMAPPListAPIView(ListAPIView):
     model = VBMAPP
     filterset_class = SessionVBMAPPFilterSet
     filter_backends = (SessionVBMAPPFilterBackend,)
-
-    def get_serializer_class(self):
-        return VBMAPPListSerializer
+    serializer_class = SessionVBMAPPListSerializer
 
     def get_queryset(self):
         return (
@@ -265,43 +263,17 @@ class SessionVBMAPPListAPIView(ListAPIView):
             .order_by("child__id")
         )
 
-    def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        data = []
-        # TODO move to services
-        for instance in queryset:
-            serialized_instance = {
-                "full_name": instance.child.full_name,
-                "date": instance.test_date,
-                "id": instance.child_id,
-            }
-            first_level_points = instance.vbmappfirstlevel.points
-            second_level_points = instance.vbmappsecondlevel.points
-            third_level_points = instance.vbmappthirdlevel.points
-
-            if third_level_points >= 0.7 * 65:
-                serialized_instance["level"] = 3
-                serialized_instance["points"] = third_level_points
-            elif second_level_points >= 0.7 * 55:
-                serialized_instance["level"] = 2
-                serialized_instance["points"] = second_level_points
-            elif first_level_points is not None:
-                serialized_instance["level"] = 1
-                serialized_instance["points"] = first_level_points
-
-            data.append(serialized_instance)
-
-        result = self.get_serializer_class()(data, many=True)
-        return Response(result.data)
-
 
 class SessionVBMAPPDetailAPIView(ListAPIView):
-    serializer_class = VBMAPPDetailSerializer
+    serializer_class = SessionVBMAPPDetailSerializer
     filterset_class = SessionVBMAPPFilterSet
     filter_backends = (SessionVBMAPPFilterBackend,)
+    model = VBMAPP
 
     def get_queryset(self):
-        return VBMAPP.objects.prefetch_related(
+        return self.model.objects.select_related(
+            "vbmappthirdlevel", "vbmappsecondlevel", "vbmappfirstlevel"
+        ).prefetch_related(
             Prefetch(
                 "child",
                 queryset=Child.objects.annotate(full_name=ConcatWS("last_name", "first_name", "patronymic")),

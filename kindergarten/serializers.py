@@ -30,6 +30,7 @@ from kindergarten.models import (
     Dish,
 )
 from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
+from kindergarten.utils import calculate_vbmapp_metric, calculate_vbmapp_columns_points
 from management.serializers import HolidaySerializer
 from staff.serializers import (
     NotNestedSpecialistSerializer,
@@ -110,38 +111,37 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class VBMAPPListSerializer(serializers.Serializer):
-    full_name = serializers.CharField()
-    id = serializers.IntegerField()
-    date = serializers.DateField()
-    level = serializers.IntegerField()
-    score = serializers.FloatField(source="points")
-
-
-class VBMAPPDetailSerializer(serializers.Serializer):
+class SessionVBMAPPBaseSerializer(serializers.Serializer):
     full_name = serializers.CharField(source="child.full_name")
     id = serializers.IntegerField(source="child_id")
     date = serializers.DateField(source="test_date")
+
+
+class SessionVBMAPPListSerializer(SessionVBMAPPBaseSerializer):
+    level = serializers.SerializerMethodField()
+    score = serializers.SerializerMethodField()
+
+    def get_level(self, instance):
+        return calculate_vbmapp_metric(instance, 1, 2, 3)
+
+    def get_score(self, instance):
+        return calculate_vbmapp_metric(
+            instance,
+            instance.vbmappfirstlevel.points,
+            instance.vbmappsecondlevel.points,
+            instance.vbmappthirdlevel.points,
+        )
+
+
+class SessionVBMAPPDetailSerializer(SessionVBMAPPBaseSerializer):
     results = serializers.SerializerMethodField()
 
     def get_results(self, obj):
         results = OrderedDict()
 
-        black_list = ["id", "vbmapp_id"]
-        for field in (i.attname for i in obj.vbmappfirstlevel._meta.fields):
-            if field in black_list:
-                continue
-
-            results[field] = results.get(field, 0) + bin(getattr(obj.vbmappfirstlevel, field, 0)).count("1") / 2
-        for field in (i.attname for i in obj.vbmappsecondlevel._meta.fields):
-            if field in black_list:
-                continue
-            results[field] = results.get(field, 0) + bin(getattr(obj.vbmappsecondlevel, field, 0)).count("1") / 2
-
-        for field in (i.attname for i in obj.vbmappthirdlevel._meta.fields):
-            if field in black_list:
-                continue
-            results[field] = results.get(field, 0) + bin(getattr(obj.vbmappthirdlevel, field, 0)).count("1") / 2
+        calculate_vbmapp_columns_points(results, obj.vbmappfirstlevel)
+        calculate_vbmapp_columns_points(results, obj.vbmappsecondlevel)
+        calculate_vbmapp_columns_points(results, obj.vbmappthirdlevel)
 
         return results
 
