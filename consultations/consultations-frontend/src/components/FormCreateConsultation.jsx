@@ -4,7 +4,7 @@ import MyButton from "./UI/button/MyButton";
 import {useDispatch, useSelector} from "react-redux";
 import {addConsultationInfo} from "../store/consultationSlice";
 
-const FormCreateConsultation = ({aheadModalForm}) => {
+const FormCreateConsultation = ({userInfo, aheadModalForm}) => {
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
     const isLoading = useSelector(state => state.consultationInfo.loading)
     const dispatch = useDispatch()

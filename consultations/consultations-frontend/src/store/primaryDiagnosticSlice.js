@@ -4,8 +4,8 @@ import {apiUrl} from "../utils/api.js";
 
 
 
-export const primaryDiagnosticsSignUp = createAsyncThunk(
-    'primaryDiagnosticsInfo/signUp',
+export const primaryDiagnosticSignUp = createAsyncThunk(
+    'primaryDiagnosticInfo/signUp',
     async function(fullInfo, {rejectWithValue}){
         const urlAvailableTimes = `${apiUrl}/primaryDiagnostics/`
         const headers = {
@@ -30,10 +30,10 @@ export const primaryDiagnosticsSignUp = createAsyncThunk(
 )
 
 
-const primaryDiagnosticsSlice = createSlice({
-    name: 'primaryDiagnosticsInfo',
+const primaryDiagnosticSlice = createSlice({
+    name: 'primaryDiagnosticInfo',
     initialState: {
-        primaryDiagnosticsInfo: {
+        primaryDiagnosticInfo: {
             full_name: "",
             phone_number: "",
             email: "",
@@ -44,23 +44,23 @@ const primaryDiagnosticsSlice = createSlice({
         error: false
     },
     reducers: {
-        addPrimaryDiagnosticsInfo(state, action) {
+        addPrimaryDiagnosticInfo(state, action) {
             const {key, value} = action.payload
             state.consultationInfo[key] = value
         },
     },
     extraReducers: {
-        [primaryDiagnosticsSignUp.pending]: (state, action) => {
+        [primaryDiagnosticSignUp.pending]: (state, action) => {
             state.loading = true
         },
-        [primaryDiagnosticsSignUp.fulfilled]: (state, action) => {
+        [primaryDiagnosticSignUp.fulfilled]: (state, action) => {
             state.loading = false
         },
-        [primaryDiagnosticsSignUp.rejected]: (state, action) => {
+        [primaryDiagnosticSignUp.rejected]: (state, action) => {
             state.error = action.payload
         },
     }
 })
 
-export const {addPrimaryDiagnosticsInfo} = primaryDiagnosticsSlice.actions
-export default primaryDiagnosticsSlice.reducer
+export const {addPrimaryDiagnosticInfo} = primaryDiagnosticSlice.actions
+export default primaryDiagnosticSlice.reducer

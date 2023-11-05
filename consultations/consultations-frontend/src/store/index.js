@@ -1,10 +1,10 @@
 import {configureStore} from "@reduxjs/toolkit";
 import consultationReducer from './consultationSlice'
-import primaryDiagnosticsReducer from './primaryDiagnosticsSlice.js'
+import primaryDiagnosticReducer from './primaryDiagnosticSlice.js'
 
 export default configureStore({
     reducer: {
         consultationInfo: consultationReducer,
-        primaryDiagnosticsInfo: primaryDiagnosticsReducer,
+        primaryDiagnosticInfo: primaryDiagnosticReducer,
     }
 })

@@ -10,11 +10,13 @@ import CompletingAppointment from "./components/CompletingAppointment";
 import {modalCloseOpen} from "./utils/modalCloseOpen.js";
 
 function App() {
-    const [showModalForm, setShowModalForm] = useState(false);
+    const [showModalFormConsultation, setShowModalFormConsultation] = useState(false);
+    const [showModalFormPrimaryDiagnostic, setShowModalFormPrimaryDiagnostic] = useState(false);
     const [showModalSpecialist, setShowModalSpecialist] = useState(false);
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
     const [showFinishModal, setShowFinishModal] = useState(false)
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
+    const primaryDiagnosticFullInfo = useSelector(state => state.primaryDiagnosticInfo.primaryDiagnosticInfo)
     const error = useSelector(state => state.consultationInfo.error)
     const dispatch = useDispatch()
 
@@ -37,19 +39,34 @@ function App() {
         <div className="App">
             <div className="d-flex justify-content-center align-items-center vh-100 btn-gap">
                 <MyButton className="mybtn-active btn-size"
-                          onClick={() => setShowModalForm(true)}>
+                          onClick={() => setShowModalFormConsultation(true)}>
                     Запись на консультацию!
                 </MyButton>
                 <MyButton className="mybtn-active btn-size" style={{'height': '40px', 'width': '300px'}}
-                          onClick={() => setShowModalForm(true)}>
+                          onClick={() => setShowModalFormConsultation(true)}>
                     Запись на первичную диагностику!
                 </MyButton>
 
                 <MyModal title={"Заявление на консультацию"}
-                         handleClose={() => closeModalForm(setShowModalForm)}
+                         handleClose={() => closeModalForm(setShowModalFormConsultation)}
                          size="lg"
-                         show={showModalForm}>
-                    <FormCreateConsultation aheadModalForm={() => modalCloseOpen(setShowModalForm, setShowModalSpecialist)}/>
+                         show={showModalFormConsultation}>
+                    {{
+                        child1: <FormCreateConsultation
+                            userInfo={consultationFullInfo}
+                            aheadModalForm={() => modalCloseOpen(setShowModalFormConsultation, setShowModalSpecialist)}/>
+
+                    }}
+                </MyModal>
+                <MyModal title={"Заявление на первичную диагностику"}
+                         handleClose={() => closeModalForm(setShowModalFormPrimaryDiagnostic)}
+                         size="lg"
+                         show={showModalFormPrimaryDiagnostic}>
+                    {{
+                        child1: <FormCreateConsultation
+                            userInfo={primaryDiagnosticFullInfo}/>
+
+                    }}
                 </MyModal>
                 <MyModal title={"Выбор времени записи на консультацию"}
                          handleClose={() => closeModalForm(setShowModalSpecialist)}
@@ -57,9 +74,11 @@ function App() {
                          show={showModalSpecialist}>
                     {{
                         child1: <FormSelectSpecialist/>,
-                        child2: <MyButton onClick={() => modalCloseOpen(setShowModalSpecialist, setShowModalForm)} className="mybtn-active w-25">Назад</MyButton>,
+                        child2: <MyButton
+                            onClick={() => modalCloseOpen(setShowModalSpecialist, setShowModalFormConsultation)}
+                            className="mybtn-active w-25">Назад</MyButton>,
                         child3: <MyButton disabled={!(consultationFullInfo.start_time && consultationFullInfo.end_time)}
-                                          onClick={() => modalCloseOpen(setShowModalForm, setShowModalConfirmConsultation)}
+                                          onClick={() => modalCloseOpen(setShowModalSpecialist, setShowModalConfirmConsultation)}
                                           className={`${!(consultationFullInfo.start_time && consultationFullInfo.end_time) ? 'mybtn w-25' : 'mybtn-active w-25'}`}>Далее</MyButton>
                     }}
                 </MyModal>
@@ -68,8 +87,9 @@ function App() {
                          show={showModalConfirmConsultation}>
                     {{
                         child1: <ConfirmConsultation info={consultationFullInfo}/>,
-                        child2: <MyButton onClick={() => modalCloseOpen(setShowModalConfirmConsultation, setShowModalSpecialist)}
-                                          className="mybtn-active w-25">Назад</MyButton>,
+                        child2: <MyButton
+                            onClick={() => modalCloseOpen(setShowModalConfirmConsultation, setShowModalSpecialist)}
+                            className="mybtn-active w-25">Назад</MyButton>,
                         child3: <MyButton onClick={handleConfirmConsultation}
                                           className="mybtn-active w-25">Подтвердить</MyButton>
                     }}
