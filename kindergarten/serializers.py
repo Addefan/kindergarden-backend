@@ -112,7 +112,11 @@ class VBMAPPListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     date = serializers.DateField()
     level = serializers.IntegerField()
-    points = serializers.FloatField()
+    score = serializers.FloatField(source="points")
+
+
+class VBMAPPDetailSerializer(serializers.Serializer):
+    pass
 
 
 class GroupVisitSerializer(serializers.ModelSerializer):

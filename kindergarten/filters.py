@@ -1,4 +1,7 @@
+from django.db.models import Max, Subquery
+from django_cte import With
 from django_filters import rest_framework as filters
+from django_filters.rest_framework import DjangoFilterBackend
 
 from kindergarten.models import (
     IndividualVisit,
@@ -15,6 +18,7 @@ from kindergarten.models import (
     LessonComment,
     GroupAbsence,
 )
+from testing_system.filters import SessionAggregatedByChildFilter
 
 
 class VBMAPPFilterSet(filters.FilterSet):
@@ -162,3 +166,24 @@ class GroupAbsenceFilterSet(filters.FilterSet):
             "date": ["exact", "year__exact", "month__exact", "year__gt", "year__lt", "month__gte", "month__lte"],
             "reasons": ["exact"],
         }
+
+
+class SessionVBMAPPFilterSet(SessionAggregatedByChildFilter):
+    pass
+
+
+class SessionVBMAPPFilterBackend(DjangoFilterBackend):
+    def filter_queryset(self, request, queryset, view):
+        cte: With = With(
+            VBMAPP.objects.values("child_id")
+            .annotate(test_date=Max("test_date"))
+            .values("child_id", "test_date")
+            .distinct()
+        )
+        cte = (
+            cte.join(queryset, child_id=cte.col.child_id, test_date=cte.col.test_date)
+            .with_cte(cte)
+            .distinct("child_id")
+        )
+
+        return super(SessionVBMAPPFilterBackend, self).filter_queryset(request, cte, view)

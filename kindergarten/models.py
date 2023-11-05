@@ -4,6 +4,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
 from django.db.models import Q
+from django_cte import CTEManager
 
 
 class Group(models.Model):
@@ -120,21 +121,24 @@ class VbmappFirstLevel(models.Model):
 
     @property
     def points(self):
-        return sum(
-            [
-                bin(i).count("1")
-                for i in [
-                    self.mand,
-                    self.tact,
-                    self.behavior,
-                    self.visual_perception,
-                    self.game,
-                    self.social_skills,
-                    self.imitation,
-                    self.echo,
-                    self.spontaneous_vocal_behavior,
+        return (
+            sum(
+                [
+                    bin(i).count("1")
+                    for i in [
+                        self.mand,
+                        self.tact,
+                        self.behavior,
+                        self.visual_perception,
+                        self.game,
+                        self.social_skills,
+                        self.imitation,
+                        self.echo,
+                        self.spontaneous_vocal_behavior,
+                    ]
                 ]
-            ]
+            )
+            / 2
         )
 
     class Meta:
@@ -172,23 +176,26 @@ class VbmappSecondLevel(models.Model):
 
     @property
     def points(self):
-        return sum(
-            [
-                bin(i).count("1")
-                for i in [
-                    self.mand,
-                    self.tact,
-                    self.behavior,
-                    self.visual_perception,
-                    self.game,
-                    self.social_skills,
-                    self.imitation,
-                    self.fhk_difference,
-                    self.intra_verbal_skills,
-                    self.in_group_behavior,
-                    self.linguistic,
+        return (
+            sum(
+                [
+                    bin(i).count("1")
+                    for i in [
+                        self.mand,
+                        self.tact,
+                        self.behavior,
+                        self.visual_perception,
+                        self.game,
+                        self.social_skills,
+                        self.imitation,
+                        self.fhk_difference,
+                        self.intra_verbal_skills,
+                        self.in_group_behavior,
+                        self.linguistic,
+                    ]
                 ]
-            ]
+            )
+            / 2
         )
 
     def __str__(self):
@@ -220,25 +227,28 @@ class VbmappThirdLevel(models.Model):
 
     @property
     def points(self):
-        return sum(
-            [
-                bin(i).count("1")
-                for i in [
-                    self.mand,
-                    self.tact,
-                    self.behavior,
-                    self.visual_perception,
-                    self.game,
-                    self.social_skills,
-                    self.reading,
-                    self.writing,
-                    self.fhk_difference,
-                    self.intra_verbal_skills,
-                    self.in_group_behavior,
-                    self.linguistic,
-                    self.math,
+        return (
+            sum(
+                [
+                    bin(i).count("1")
+                    for i in [
+                        self.mand,
+                        self.tact,
+                        self.behavior,
+                        self.visual_perception,
+                        self.game,
+                        self.social_skills,
+                        self.reading,
+                        self.writing,
+                        self.fhk_difference,
+                        self.intra_verbal_skills,
+                        self.in_group_behavior,
+                        self.linguistic,
+                        self.math,
+                    ]
                 ]
-            ]
+            )
+            / 2
         )
 
     class Meta:
@@ -250,6 +260,7 @@ class VbmappThirdLevel(models.Model):
 
 
 class VBMAPP(models.Model):
+    objects = CTEManager()
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     child_age = models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании", null=True)
     test_date = models.DateField(verbose_name="Дата проведения")
@@ -266,7 +277,7 @@ class VBMAPP(models.Model):
         except ObjectDoesNotExist:
             pass
         finally:
-            return points / 2
+            return points
 
     class Meta:
         verbose_name = "VB-MAPP"

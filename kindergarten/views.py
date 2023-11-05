@@ -20,6 +20,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.generics import ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -44,6 +45,8 @@ from kindergarten.filters import (
     CourseTaskFilterSet,
     CourseTaskMarkFilterSet,
     LessonCommentFilterSet,
+    SessionVBMAPPFilterBackend,
+    SessionVBMAPPFilterSet,
 )
 from kindergarten.group_and_course_serializers import (
     GroupSerializer,
@@ -242,16 +245,13 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
 
 class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
     model = VBMAPP
-    filterset_class = SessionAggregatedByChildFilter
-    filter_backends = (DjangoFilterBackend,)
+    filterset_class = SessionVBMAPPFilterSet
+    filter_backends = (SessionVBMAPPFilterBackend,)
 
     def get_serializer_class(self):
         return VBMAPPListSerializer
 
     def get_queryset(self):
-        sub: Subquery = Subquery(
-            self.model.objects.values("child_id").annotate(test_date=Max("test_date")).values("test_date").distinct()
-        )
         return (
             self.model.objects.select_related("vbmappthirdlevel", "vbmappsecondlevel", "vbmappfirstlevel")
             .prefetch_related(
@@ -260,15 +260,13 @@ class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
                     queryset=Child.objects.annotate(full_name=ConcatWS("last_name", "first_name", "patronymic")),
                 )
             )
-            .filter(test_date__in=sub)
-            .distinct("child_id")
+            .order_by("child__id")
         )
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
-
         data = []
-
+        # TODO move to services
         for instance in queryset:
             serialized_instance = {
                 "full_name": instance.child.full_name,
@@ -278,6 +276,7 @@ class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
             first_level_points = getattr(getattr(instance, "vbmappfirstlevel", None), "points", 0)
             second_level_points = getattr(getattr(instance, "vbmappsecondlevel", None), "points", 0)
             third_level_points = getattr(getattr(instance, "vbmappthirdlevel", None), "points", 0)
+
             if third_level_points >= 0.7 * 65:
                 serialized_instance["level"] = 3
                 serialized_instance["points"] = third_level_points
@@ -292,6 +291,11 @@ class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
 
         result = self.get_serializer_class()(data, many=True)
         return Response(result.data)
+
+
+class SessionVBMAPPDetailAPIView(ListAPIView):
+    def get_queryset(self):
+        return
 
 
 class GroupViewSet(viewsets.ModelViewSet):

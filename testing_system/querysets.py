@@ -83,7 +83,7 @@ class SessionQuerySet(QuerySet):
         subquery: Subquery = Subquery(self.fetch_sessions_aggregated_by_time())
 
         return (
-            self.filter(test__is_main=True, started_at__in=subquery)
+            self.filter(started_at__in=subquery)
             .annotate_full_name()
             .values("test_id")
             .annotate(
