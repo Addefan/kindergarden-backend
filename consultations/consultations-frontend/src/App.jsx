@@ -7,6 +7,7 @@ import ConfirmConsultation from "./components/ConfirmConsultation";
 import {useDispatch, useSelector} from "react-redux";
 import {fetchAvailableTimes, selectAvailableTimes} from "./store/consultationSlice";
 import CompletingAppointment from "./components/CompletingAppointment";
+import {modalCloseOpen} from "./utils/modalCloseOpen.js";
 
 function App() {
     const [showModalForm, setShowModalForm] = useState(false);
@@ -23,22 +24,6 @@ function App() {
 
     const closeModalForm = (setCloseFunction) => {
         setCloseFunction(false)
-    }
-    const backModalSpecialist = () => {
-        setShowModalSpecialist(false)
-        setShowModalForm(true)
-    }
-    const backModalConfirmConsultation = () => {
-        setShowModalConfirmConsultation(false)
-        setShowModalSpecialist(true)
-    }
-    const aheadModalForm = () => {
-        setShowModalForm(false)
-        setShowModalSpecialist(true)
-    }
-    const aheadModalSpecialist = () => {
-        setShowModalSpecialist(false)
-        setShowModalConfirmConsultation(true)
     }
 
     const handleConfirmConsultation = () => {
@@ -64,7 +49,7 @@ function App() {
                          handleClose={() => closeModalForm(setShowModalForm)}
                          size="lg"
                          show={showModalForm}>
-                    <FormCreateConsultation aheadModalForm={aheadModalForm}/>
+                    <FormCreateConsultation aheadModalForm={() => modalCloseOpen(setShowModalForm, setShowModalSpecialist)}/>
                 </MyModal>
                 <MyModal title={"Выбор времени записи на консультацию"}
                          handleClose={() => closeModalForm(setShowModalSpecialist)}
@@ -72,9 +57,9 @@ function App() {
                          show={showModalSpecialist}>
                     {{
                         child1: <FormSelectSpecialist/>,
-                        child2: <MyButton onClick={backModalSpecialist} className="mybtn-active w-25">Назад</MyButton>,
+                        child2: <MyButton onClick={() => modalCloseOpen(setShowModalSpecialist, setShowModalForm)} className="mybtn-active w-25">Назад</MyButton>,
                         child3: <MyButton disabled={!(consultationFullInfo.start_time && consultationFullInfo.end_time)}
-                                          onClick={aheadModalSpecialist}
+                                          onClick={() => modalCloseOpen(setShowModalForm, setShowModalConfirmConsultation)}
                                           className={`${!(consultationFullInfo.start_time && consultationFullInfo.end_time) ? 'mybtn w-25' : 'mybtn-active w-25'}`}>Далее</MyButton>
                     }}
                 </MyModal>
@@ -83,7 +68,7 @@ function App() {
                          show={showModalConfirmConsultation}>
                     {{
                         child1: <ConfirmConsultation info={consultationFullInfo}/>,
-                        child2: <MyButton onClick={backModalConfirmConsultation}
+                        child2: <MyButton onClick={() => modalCloseOpen(setShowModalConfirmConsultation, setShowModalSpecialist)}
                                           className="mybtn-active w-25">Назад</MyButton>,
                         child3: <MyButton onClick={handleConfirmConsultation}
                                           className="mybtn-active w-25">Подтвердить</MyButton>
