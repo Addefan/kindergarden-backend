@@ -9,7 +9,6 @@ router.register("vbmapps", views.VBMappViewSet, basename="vbmapps")
 router.register("vbmapps/levels/1", views.VBMappFirstLevelViewSet, basename="vbmapps-levels-1")
 router.register("vbmapps/levels/2", views.VBMappSecondLevelViewSet, basename="vbmapps-levels-2")
 router.register("vbmapps/levels/3", views.VBMappThirdLevelViewSet, basename="vbmapps-levels-3")
-router.register("sessions/vbmapps", views.SessionVBMAPPViewSet, basename="sessions_vbmapps")
 router.register("courses", views.CousreViewSet, basename="courses")
 router.register("groups", views.GroupViewSet, basename="groups")
 router.register("groupVisits", views.GroupVisitViewSet, basename="group-visits")
@@ -43,4 +42,6 @@ urlpatterns = [
     ),
     path("report/", views.ReportView.as_view(), name="report_by_days"),
     path("report/download/", views.ReportDownloadXLSXView.as_view(), name="download_report"),
+    path("vbmapps/sessions", views.SessionVBMAPPListAPIView.as_view(), name="sessions_vbmapps"),
+    path("detail_vbmapps/sessions", views.SessionVBMAPPDetailAPIView.as_view(), name="sessions_detail_vbmapps"),
 ]

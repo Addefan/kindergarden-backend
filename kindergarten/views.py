@@ -5,9 +5,10 @@ from datetime import datetime
 import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count, Q, Subquery, Prefetch, Max
+from django.db.models import Count, Q, Subquery, Prefetch, Max, F
 from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
+from django_cte import With
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.openapi import Parameter
@@ -128,6 +129,7 @@ from kindergarten.serializers import (
     DishSerializer,
     ReportSerializer,
     VBMAPPListSerializer,
+    VBMAPPDetailSerializer,
 )
 from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
@@ -243,7 +245,7 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
     )
 
 
-class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
+class SessionVBMAPPListAPIView(ListAPIView):
     model = VBMAPP
     filterset_class = SessionVBMAPPFilterSet
     filter_backends = (SessionVBMAPPFilterBackend,)
@@ -273,9 +275,9 @@ class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
                 "date": instance.test_date,
                 "id": instance.child_id,
             }
-            first_level_points = getattr(getattr(instance, "vbmappfirstlevel", None), "points", 0)
-            second_level_points = getattr(getattr(instance, "vbmappsecondlevel", None), "points", 0)
-            third_level_points = getattr(getattr(instance, "vbmappthirdlevel", None), "points", 0)
+            first_level_points = instance.vbmappfirstlevel.points
+            second_level_points = instance.vbmappsecondlevel.points
+            third_level_points = instance.vbmappthirdlevel.points
 
             if third_level_points >= 0.7 * 65:
                 serialized_instance["level"] = 3
@@ -294,8 +296,17 @@ class SessionVBMAPPViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSet):
 
 
 class SessionVBMAPPDetailAPIView(ListAPIView):
+    serializer_class = VBMAPPDetailSerializer
+    filterset_class = SessionVBMAPPFilterSet
+    filter_backends = (SessionVBMAPPFilterBackend,)
+
     def get_queryset(self):
-        return
+        return VBMAPP.objects.prefetch_related(
+            Prefetch(
+                "child",
+                queryset=Child.objects.annotate(full_name=ConcatWS("last_name", "first_name", "patronymic")),
+            )
+        )
 
 
 class GroupViewSet(viewsets.ModelViewSet):

@@ -1,3 +1,6 @@
+import itertools
+from collections import OrderedDict
+
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
@@ -116,7 +119,31 @@ class VBMAPPListSerializer(serializers.Serializer):
 
 
 class VBMAPPDetailSerializer(serializers.Serializer):
-    pass
+    full_name = serializers.CharField(source="child.full_name")
+    id = serializers.IntegerField(source="child_id")
+    date = serializers.DateField(source="test_date")
+    results = serializers.SerializerMethodField()
+
+    def get_results(self, obj):
+        results = OrderedDict()
+
+        black_list = ["id", "vbmapp_id"]
+        for field in (i.attname for i in obj.vbmappfirstlevel._meta.fields):
+            if field in black_list:
+                continue
+
+            results[field] = results.get(field, 0) + bin(getattr(obj.vbmappfirstlevel, field, 0)).count("1") / 2
+        for field in (i.attname for i in obj.vbmappsecondlevel._meta.fields):
+            if field in black_list:
+                continue
+            results[field] = results.get(field, 0) + bin(getattr(obj.vbmappsecondlevel, field, 0)).count("1") / 2
+
+        for field in (i.attname for i in obj.vbmappthirdlevel._meta.fields):
+            if field in black_list:
+                continue
+            results[field] = results.get(field, 0) + bin(getattr(obj.vbmappthirdlevel, field, 0)).count("1") / 2
+
+        return results
 
 
 class GroupVisitSerializer(serializers.ModelSerializer):
