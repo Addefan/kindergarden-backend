@@ -1,4 +1,4 @@
-from django.db.models import Max, Subquery
+from django.db.models import Max
 from django_cte import With
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend

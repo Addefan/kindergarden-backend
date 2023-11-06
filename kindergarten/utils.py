@@ -5,7 +5,6 @@ from icalendar import Calendar, Event
 from icalevents import icalparser
 from icalevents.icalparser import Event as iEvent
 
-
 days_map = {
     0: "MO",
     1: "TU",

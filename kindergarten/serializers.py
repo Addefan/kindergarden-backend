@@ -1,6 +1,3 @@
-import itertools
-from collections import OrderedDict
-
 from django.core.exceptions import ObjectDoesNotExist
 from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers

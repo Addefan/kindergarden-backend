@@ -5,7 +5,7 @@ from datetime import datetime
 import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count, Q, Prefetch
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
@@ -30,7 +30,6 @@ from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
 from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
-from core.utils.db_utils import ConcatWS
 from kindergarten import filters
 from kindergarten.filters import (
     VbmappThirdLevelFilterSet,
@@ -43,8 +42,6 @@ from kindergarten.filters import (
     CourseTaskFilterSet,
     CourseTaskMarkFilterSet,
     LessonCommentFilterSet,
-    SessionVBMAPPFilterBackend,
-    SessionVBMAPPFilterSet,
 )
 from kindergarten.group_and_course_serializers import (
     GroupSerializer,
@@ -93,6 +90,7 @@ from kindergarten.permissions import (
     LessonCommentPermissions,
     AbsencePermissions,
 )
+from kindergarten.querysets import get_queryset_for_report
 from kindergarten.serializers import (
     VBMAPPSerializer,
     VBMAPPFirstLevelSerializer,
@@ -128,7 +126,6 @@ from kindergarten.serializers import (
     SessionVBMAPPListSerializer,
     SessionVBMAPPDetailSerializer,
 )
-from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
