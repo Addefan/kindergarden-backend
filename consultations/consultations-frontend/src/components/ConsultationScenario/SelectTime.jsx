@@ -1,7 +1,7 @@
-import MyButton from "./UI/button/MyButton";
+import MyButton from "../UI/button/MyButton.jsx";
 import React from "react";
 import {useDispatch, useSelector} from "react-redux";
-import {addConsultationInfo, addConsultationTime} from "../store/consultationSlice";
+import {addConsultationInfo, addConsultationTime} from "../../store/consultationSlice.js";
 
 const SelectTime = ({available_times, activeDate, specialistId}) => {
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)

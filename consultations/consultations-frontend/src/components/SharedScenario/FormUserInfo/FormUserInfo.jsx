@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import {Col, Container, Form, Row, Spinner} from "react-bootstrap";
-import MyButton from "../UI/button/MyButton.jsx";
+import MyButton from "../../UI/button/MyButton.jsx";
 import {useDispatch, useSelector} from "react-redux";
 import {getErrors, sendData} from "./utils/errorsHandler.jsx";
 
