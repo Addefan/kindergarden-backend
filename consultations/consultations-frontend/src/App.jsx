@@ -18,11 +18,14 @@ function App() {
     const [showModalFormPrimaryDiagnostic, setShowModalFormPrimaryDiagnostic] = useState(false);
     const [showModalSpecialist, setShowModalSpecialist] = useState(false);
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
-    const [showFinishModal, setShowFinishModal] = useState(false)
+    const [showFinishModalConsultation, setShowFinishModalConsultation] = useState(false)
+    const [showFinishModalPrimaryDiagnostic, setShowFinishModalPrimaryDiagnostic] = useState(false)
+
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
     const consultationIsLoading = useSelector(state => state.consultationInfo.loading)
     const primaryDiagnosticFullInfo = useSelector(state => state.primaryDiagnosticInfo.primaryDiagnosticInfo)
-    const error = useSelector(state => state.consultationInfo.error)
+    const consultationError = useSelector(state => state.consultationInfo.error)
+    const primaryDiagnosticError = useSelector(state => state.primaryDiagnosticInfo.error)
     const dispatch = useDispatch()
 
     useEffect(() => {
@@ -73,7 +76,7 @@ function App() {
                         child1: <FormUserInfo
                             userInfo={primaryDiagnosticFullInfo}
                             addHandler={addPrimaryDiagnosticInfo}
-                            submitModalForm={() => handleFinish(primaryDiagnosticSignUp, primaryDiagnosticFullInfo, setShowModalFormPrimaryDiagnostic, setShowFinishModal)}
+                            submitModalForm={() => handleFinish(primaryDiagnosticSignUp, primaryDiagnosticFullInfo, setShowModalFormPrimaryDiagnostic, setShowFinishModalPrimaryDiagnostic)}
                         />
 
                     }}
@@ -100,16 +103,24 @@ function App() {
                         child2: <MyButton
                             onClick={() => modalCloseOpen(setShowModalConfirmConsultation, setShowModalSpecialist)}
                             className="mybtn-active w-25">Назад</MyButton>,
-                        child3: <MyButton onClick={() => handleFinish(selectAvailableTimes,consultationFullInfo, setShowModalConfirmConsultation, setShowFinishModal)}
+                        child3: <MyButton onClick={() => handleFinish(selectAvailableTimes,consultationFullInfo, setShowModalConfirmConsultation, setShowFinishModalConsultation)}
                                           className="mybtn-active w-25">Подтвердить</MyButton>
                     }}
                 </MyModal>
                 <MyModal title={"Подтверждение"}
-                         handleClose={() => closeModalForm(setShowFinishModal)}
-                         show={showFinishModal}>
+                         handleClose={() => closeModalForm(setShowFinishModalConsultation)}
+                         show={showFinishModalConsultation}>
                     {{
-                        child1: <CompletingAppointment result={error ? 'не записаны' : 'записаны'}
-                                                       closeFunction={() => closeModalForm(setShowFinishModal)}/>,
+                        child1: <CompletingAppointment error={consultationError} forType='на консультацию'
+                                                       closeFunction={() => closeModalForm(setShowFinishModalConsultation)}/>,
+                    }}
+                </MyModal>
+                <MyModal title={"Подтверждение"}
+                         handleClose={() => closeModalForm(setShowFinishModalPrimaryDiagnostic)}
+                         show={showFinishModalPrimaryDiagnostic}>
+                    {{
+                        child1: <CompletingAppointment error={primaryDiagnosticError} forType='на первичную диагностику'
+                                                       closeFunction={() => closeModalForm(setShowFinishModalPrimaryDiagnostic)}/>,
                     }}
                 </MyModal>
             </div>
