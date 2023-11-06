@@ -8,6 +8,7 @@ import FormSelectSpecialist from "./FormSelectSpecialist.jsx";
 import ConfirmConsultation from "./ConfirmConsultation.jsx";
 import CompletingAppointment from "../SharedScenario/CompletingAppointment.jsx";
 import {useSelector} from "react-redux";
+import Loader from "../UI/loader/MyLoader.jsx";
 
 const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
     const [showModalFormConsultation, setShowModalFormConsultation] = useState(false);
@@ -17,6 +18,7 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
     const consultationIsLoading = useSelector(state => state.consultationInfo.loading)
     const consultationError = useSelector(state => state.consultationInfo.error)
+    const isLoading = useSelector(state => state.consultationInfo.loading)
 
     return (
         <div>
@@ -68,7 +70,8 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
                      handleClose={() => closeModalForm(setShowFinishModalConsultation)}
                      show={showFinishModalConsultation}>
                 {{
-                    child1: <CompletingAppointment error={consultationError} forType='на консультацию'
+                    child1: isLoading ? <Loader/> :
+                        <CompletingAppointment error={consultationError} forType='на консультацию'
                                                    closeFunction={() => closeModalForm(setShowFinishModalConsultation)}/>,
                 }}
             </MyModal>

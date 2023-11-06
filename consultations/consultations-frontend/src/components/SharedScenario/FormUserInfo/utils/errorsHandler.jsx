@@ -4,7 +4,7 @@ export function getErrors(error) {
     if (error === "age") {
         return <p>Возраст от 0 до 8</p>;
     } else if (error === "number") {
-        return <p>Введите корректный номер</p>;
+        return <p>Введите корректный номер с +7</p>;
     } else {
         return null;
     }
@@ -20,7 +20,7 @@ export function sendData(e, userInfo, validationError, setValidationError, submi
     else {
         errors = ({...errors, isChild: true})
     }
-    if (userInfo.phone_number.includes('+') &&
+    if (userInfo.phone_number.includes('+7') &&
         userInfo.phone_number.length === 12) {
         errors = ({...errors, isNumber: true})
     }
