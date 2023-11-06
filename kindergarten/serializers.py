@@ -113,11 +113,14 @@ class SessionVBMAPPListResultSerializer(serializers.Serializer):
     score = serializers.FloatField()
 
 
-class SessionVBMAPPBaseSerializer(serializers.Serializer):
+class SessionVBMAPPBaseSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(source="child.full_name")
     id = serializers.IntegerField(source="child_id")
-    date = serializers.DateField(source="test_date")
     results = serializers.SerializerMethodField()
+
+    class Meta:
+        model = VBMAPP
+        fields = ["color", "test_date", "full_name", "id", "results"]
 
 
 class SessionVBMAPPListSerializer(SessionVBMAPPBaseSerializer):
