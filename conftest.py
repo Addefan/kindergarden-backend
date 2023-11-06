@@ -1,10 +1,11 @@
 import pytest
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
+
 from children.models import Child
+from factories import UserForSpecialistFactory
 from kindergarten.models import Group
 from staff.models import Specialist, Feedback
-from testing_system.tests.factories import UserForSpecialistFactory
 from users.models import BaseUser
 
 

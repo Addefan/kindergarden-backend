@@ -19,6 +19,16 @@ class UserForSpecialistFactory(factory.django.DjangoModelFactory):
 class GroupFactory(factory.django.DjangoModelFactory):
     name = factory.Faker("sentence")
 
+    @factory.post_generation
+    def child_set(self, create, extracted, **kwargs):
+        if not create:
+            return
+
+        if extracted:
+            for child in extracted:
+                child.group = self
+                child.save()
+
     class Meta:
         model = Group
 

@@ -4,7 +4,7 @@ import factory
 from django.utils import timezone
 
 from factories import UserForSpecialistFactory, ChildFactory
-from testing_system.models import Test, Session
+from testing_system.models import Test, Session, Question, Variant, Answer
 
 
 class TestFactory(factory.django.DjangoModelFactory):
@@ -14,6 +14,29 @@ class TestFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = Test
+
+
+class QuestionFactory(factory.django.DjangoModelFactory):
+    test = factory.SubFactory(TestFactory)
+    order = factory.Sequence(lambda n: n)
+    name = factory.Faker("sentence")
+    type = "select"
+    is_required = factory.Faker("boolean")
+
+    class Meta:
+        model = Question
+
+
+class VariantFactory(factory.django.DjangoModelFactory):
+    question = factory.SubFactory(QuestionFactory)
+    text = factory.Faker("text")
+    score = factory.Iterator([0, 0.5, 1])
+    ind_edu_program_text = factory.Faker("text")
+    interpretation_text = factory.Faker("text")
+    order = factory.Sequence(lambda n: n)
+
+    class Meta:
+        model = Variant
 
 
 class SessionFactory(factory.django.DjangoModelFactory):
@@ -27,3 +50,21 @@ class SessionFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = Session
+
+
+class AnswerFactory(factory.django.DjangoModelFactory):
+    session = factory.SubFactory(SessionFactory)
+    test = factory.SubFactory(TestFactory)
+    ind_edu_program_text = factory.Faker("text")
+
+    class Meta:
+        model = Answer
+
+    @factory.post_generation
+    def variants(self, create, extracted, **kwargs):
+        if not create:
+            return
+
+        if extracted:
+            for variant in extracted:
+                self.variants.add(variant)
