@@ -116,6 +116,8 @@ const consultationSlice = createSlice({
         },
         [fetchAvailableTimes.rejected]: (state, action) => {
             state.error = action.payload
+            state.loading = false
+
         },
         [selectAvailableTimes.pending]: (state, action) => {
             state.loading = true
@@ -125,6 +127,8 @@ const consultationSlice = createSlice({
         },
         [selectAvailableTimes.rejected]: (state, action) => {
             state.error = action.payload
+            state.loading = false
+
         },
     }
 })

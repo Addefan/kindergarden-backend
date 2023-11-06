@@ -66,6 +66,8 @@ const primaryDiagnosticSlice = createSlice({
         },
         [primaryDiagnosticSignUp.rejected]: (state, action) => {
             state.error = action.payload
+            state.loading = false
+
         },
     }
 })
