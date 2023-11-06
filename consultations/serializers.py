@@ -50,7 +50,11 @@ class ConsultationCreatingSerializer(AppointmentValidationMixin, serializers.Mod
     class Meta:
         model = Appointment
         exclude = ("type", "diagnosis", "comment")
-        extra_kwargs = {"start_time": {"required": True}, "end_time": {"required": True}}
+        extra_kwargs = {
+            "start_time": {"required": True},
+            "end_time": {"required": True},
+            "specialist": {"required": True},
+        }
 
 
 class ConsultationUpdatingSerializer(serializers.ModelSerializer):

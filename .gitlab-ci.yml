@@ -74,6 +74,7 @@ deploy_cloud:
       --environment SURVEYS_HOST=$SURVEYS_HOST
       --environment SECRET_KEY=$SECRET_KEY
       --environment EMAIL_HOST=$EMAIL_HOST
+      --environment EMAIL_USE_SSL=true
       --environment DEBUG=True
       --environment BROKER_URL=$YC_CELERY_BROKER_URL
       --environment BACKEND_HOST=https://d5dun3qc2t02jg4uhfo2.apigw.yandexcloud.net
