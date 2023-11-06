@@ -7,7 +7,6 @@ import PrimaryDiagnosticModalsScenario from "./components/PrimaryDiagnosticScena
 
 
 function App() {
-
     const dispatch = useDispatch()
 
     useEffect(() => {

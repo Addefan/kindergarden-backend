@@ -2,7 +2,7 @@ import MyButton from "../UI/button/MyButton.jsx";
 import React, {useState} from "react";
 import MyModal from "../UI/modal/MyModal.jsx";
 import FormUserInfo from "../SharedScenario/FormUserInfo/FormUserInfo.jsx";
-import {addConsultationInfo, selectAvailableTimes} from "../../store/consultationSlice.js";
+import {addConsultationInfo, selectAvailableTimes, clearConsultationInfo} from "../../store/consultationSlice.js";
 import {modalCloseOpen} from "../../utils/modalCloseOpen.js";
 import FormSelectSpecialist from "./FormSelectSpecialist.jsx";
 import ConfirmConsultation from "./ConfirmConsultation.jsx";
@@ -60,7 +60,7 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
                     child2: <MyButton
                         onClick={() => modalCloseOpen(setShowModalConfirmConsultation, setShowModalSpecialist)}
                         className="mybtn-active w-25">Назад</MyButton>,
-                    child3: <MyButton onClick={() => handleFinish(selectAvailableTimes,consultationFullInfo, setShowModalConfirmConsultation, setShowFinishModalConsultation)}
+                    child3: <MyButton onClick={() => handleFinish(selectAvailableTimes,consultationFullInfo, setShowModalConfirmConsultation, setShowFinishModalConsultation, clearConsultationInfo)}
                                       className="mybtn-active w-25">Подтвердить</MyButton>
                 }}
             </MyModal>

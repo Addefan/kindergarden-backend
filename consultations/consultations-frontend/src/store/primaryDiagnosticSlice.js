@@ -6,7 +6,7 @@ import {apiUrl} from "../utils/api.js";
 
 export const primaryDiagnosticSignUp = createAsyncThunk(
     'primaryDiagnosticInfo/signUp',
-    async function(fullInfo, {rejectWithValue}){
+    async function(fullInfo, {rejectWithValue, dispatch}){
         const urlAvailableTimes = `${apiUrl}/primaryDiagnostics/`
         const headers = {
             'Content-Type': 'application/json',
@@ -21,6 +21,7 @@ export const primaryDiagnosticSignUp = createAsyncThunk(
                     data: fullInfo,
                 }
             )
+            dispatch(clearPrimaryDiagnosticInfo());
             return response.data
         }
         catch (e) {
@@ -48,6 +49,13 @@ const primaryDiagnosticSlice = createSlice({
             const {key, value} = action.payload
             state.primaryDiagnosticInfo[key] = value
         },
+        clearPrimaryDiagnosticInfo(state, action) {
+            for (const key in state.primaryDiagnosticInfo) {
+                state.primaryDiagnosticInfo[key] = key!=='child_age' ? "" : null
+                console.log('я тут1')
+            }
+            console.log('я тут2')
+        }
     },
     extraReducers: {
         [primaryDiagnosticSignUp.pending]: (state, action) => {
@@ -62,5 +70,5 @@ const primaryDiagnosticSlice = createSlice({
     }
 })
 
-export const {addPrimaryDiagnosticInfo} = primaryDiagnosticSlice.actions
+export const {addPrimaryDiagnosticInfo, clearPrimaryDiagnosticInfo} = primaryDiagnosticSlice.actions
 export default primaryDiagnosticSlice.reducer

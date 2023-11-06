@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {Col, Container, Form, Row, Spinner} from "react-bootstrap";
 import MyButton from "../../UI/button/MyButton.jsx";
-import {useDispatch, useSelector} from "react-redux";
+import {useDispatch} from "react-redux";
 import {getErrors, sendData} from "./utils/errorsHandler.jsx";
 
 const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=false}) => {
@@ -32,7 +32,7 @@ const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=fa
                             >
                                 <Form.Label>Контактный телефон</Form.Label>
                                 <Form.Control
-                                    type="text"
+                                    type="tel"
                                     placeholder="Введине номер"
                                     required
                                     value={userInfo.phone_number}

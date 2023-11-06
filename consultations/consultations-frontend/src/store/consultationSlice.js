@@ -29,7 +29,7 @@ export const fetchAvailableTimes = createAsyncThunk(
 
 export const selectAvailableTimes = createAsyncThunk(
     'consultationInfo/selectAvailableTimes',
-    async function(fullInfo, {rejectWithValue}){
+    async function(fullInfo, {rejectWithValue, dispatch}){
         const urlAvailableTimes = `${apiUrl}/consultations/`
         const headers = {
             'Content-Type': 'application/json',
@@ -44,6 +44,7 @@ export const selectAvailableTimes = createAsyncThunk(
                     data: fullInfo,
                 }
             )
+            dispatch(clearConsultationInfo());
             return response.data
         }
         catch (e) {
@@ -86,6 +87,18 @@ const consultationSlice = createSlice({
                     state.consultationInfo[key] = value
                 }
             })
+        },
+        clearConsultationInfo(state, action) {
+            console.log('я тут0')
+            for (const key in state.consultationInfo) {
+                if (key !== 'child_age' && key !== 'specialist') {
+                    state.consultationInfo[key] = "";
+                } else {
+                    state.consultationInfo[key] = null;
+                }
+                console.log('я тут1')
+            }
+            console.log('я тут2')
         }
     },
     extraReducers: {
@@ -115,5 +128,5 @@ const consultationSlice = createSlice({
     }
 })
 
-export const {addConsultationInfo, addConsultationTime} = consultationSlice.actions
+export const {addConsultationInfo, addConsultationTime, clearConsultationInfo} = consultationSlice.actions
 export default consultationSlice.reducer

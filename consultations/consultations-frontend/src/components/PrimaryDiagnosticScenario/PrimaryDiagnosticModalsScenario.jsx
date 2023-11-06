@@ -1,7 +1,7 @@
 import MyButton from "../UI/button/MyButton.jsx";
 import MyModal from "../UI/modal/MyModal.jsx";
 import FormUserInfo from "../SharedScenario/FormUserInfo/FormUserInfo.jsx";
-import {addPrimaryDiagnosticInfo, primaryDiagnosticSignUp} from "../../store/primaryDiagnosticSlice.js";
+import {addPrimaryDiagnosticInfo, primaryDiagnosticSignUp, clearPrimaryDiagnosticInfo} from "../../store/primaryDiagnosticSlice.js";
 import React, {useState} from "react";
 import CompletingAppointment from "../SharedScenario/CompletingAppointment.jsx";
 import {useSelector} from "react-redux";
@@ -26,7 +26,7 @@ const PrimaryDiagnosticModalsScenario = ({closeModalForm, handleFinish}) => {
                     child1: <FormUserInfo
                         userInfo={primaryDiagnosticFullInfo}
                         addHandler={addPrimaryDiagnosticInfo}
-                        submitModalForm={() => handleFinish(primaryDiagnosticSignUp, primaryDiagnosticFullInfo, setShowModalFormPrimaryDiagnostic, setShowFinishModalPrimaryDiagnostic)}
+                        submitModalForm={() => handleFinish(primaryDiagnosticSignUp, primaryDiagnosticFullInfo, setShowModalFormPrimaryDiagnostic, setShowFinishModalPrimaryDiagnostic, clearPrimaryDiagnosticInfo)}
                     />
 
                 }}
