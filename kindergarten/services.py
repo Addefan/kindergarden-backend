@@ -1,11 +1,20 @@
+from collections import OrderedDict
 from datetime import datetime
+from typing import MutableMapping, Union
 
+from kindergarten.models import VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, VBMAPP
 
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
     "2": [[0, 11], [11, 38], [38, 48]],
     "3": [[0, 11], [11, 34], [34, 44]],
 }
+
+EXCLUDED = ["id", "vbmapp_id"]
+
+VBMAPP_THIRD_LEVEL_HIGHEST_SCORE = 65
+VBMAPP_SECOND_LEVEL_HIGHEST_SCORE = 55
+VBMAPP_FIRST_LEVEL_HIGHEST_SCORE = 45
 
 
 def vbmapp_interpreter(points: float = 0.0, level: int = 1):
@@ -243,6 +252,42 @@ def vbmapp_interpretation_percent(points: float = 0.0, level: int = 1, digits_am
     max_points = LEVEL_POINTS[str(level)][-1][-1]
     percent = round((points * 100) / max_points, digits_amount)
     return percent
+
+
+class VBMAPPService:
+    def __init__(self, instance: VBMAPP):
+        self.instance = instance
+
+    def calculate_vbmapp_metric(self, first_val, second_val, third_val):
+        second_level_points = self.instance.vbmappsecondlevel.points
+        third_level_points = self.instance.vbmappthirdlevel.points
+
+        if third_level_points >= 0.7 * VBMAPP_THIRD_LEVEL_HIGHEST_SCORE:
+            return third_val
+
+        if second_level_points >= 0.7 * VBMAPP_SECOND_LEVEL_HIGHEST_SCORE:
+            return second_val
+
+        return first_val
+
+    @staticmethod
+    def _calculate_vbmapp_level_columns_points(
+        results: MutableMapping, vbmapp_level: Union[VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel]
+    ):
+        for field in (i.attname for i in vbmapp_level._meta.fields):
+            if field in EXCLUDED:
+                continue
+
+            results[field] = results.get(field, 0) + bin(getattr(vbmapp_level, field, 0)).count("1") / 2
+
+    def calculate_vbmapp_columns_points(self):
+        results = OrderedDict()
+
+        self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappfirstlevel)
+        self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappsecondlevel)
+        self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappthirdlevel)
+
+        return results
 
 
 def is_date(date: str, format: str) -> bool:

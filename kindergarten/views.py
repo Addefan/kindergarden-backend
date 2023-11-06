@@ -5,10 +5,9 @@ from datetime import datetime
 import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count, Q, Subquery, Prefetch, Max, F
+from django.db.models import Count, Q, Prefetch
 from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
-from django_cte import With
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
 from drf_yasg.openapi import Parameter
@@ -22,11 +21,9 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.generics import ListAPIView
-from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.viewsets import GenericViewSet
 
 from children.models import Child
 from core.defaults.exceptions import DateParseException
@@ -55,6 +52,7 @@ from kindergarten.group_and_course_serializers import (
     DashboardGroupSerializer,
     CourseSerializer,
 )
+from kindergarten.mixins import MenuPermissionsMixin, SessionVBMAPPMixin
 from kindergarten.models import (
     VBMAPP,
     VbmappFirstLevel,
@@ -94,7 +92,6 @@ from kindergarten.permissions import (
     HomeWorkPermissions,
     LessonCommentPermissions,
     AbsencePermissions,
-    MenuPermissions,
 )
 from kindergarten.serializers import (
     VBMAPPSerializer,
@@ -135,7 +132,6 @@ from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
-from testing_system.filters import SessionAggregatedByChildFilter
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
@@ -245,40 +241,12 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
     )
 
 
-class SessionVBMAPPListAPIView(ListAPIView):
-    model = VBMAPP
-    filterset_class = SessionVBMAPPFilterSet
-    filter_backends = (SessionVBMAPPFilterBackend,)
+class SessionVBMAPPListAPIView(SessionVBMAPPMixin, ListAPIView):
     serializer_class = SessionVBMAPPListSerializer
 
-    def get_queryset(self):
-        return (
-            self.model.objects.select_related("vbmappthirdlevel", "vbmappsecondlevel", "vbmappfirstlevel")
-            .prefetch_related(
-                Prefetch(
-                    "child",
-                    queryset=Child.objects.annotate(full_name=ConcatWS("last_name", "first_name", "patronymic")),
-                )
-            )
-            .order_by("child__id")
-        )
 
-
-class SessionVBMAPPDetailAPIView(ListAPIView):
+class SessionVBMAPPDetailAPIView(SessionVBMAPPMixin, ListAPIView):
     serializer_class = SessionVBMAPPDetailSerializer
-    filterset_class = SessionVBMAPPFilterSet
-    filter_backends = (SessionVBMAPPFilterBackend,)
-    model = VBMAPP
-
-    def get_queryset(self):
-        return self.model.objects.select_related(
-            "vbmappthirdlevel", "vbmappsecondlevel", "vbmappfirstlevel"
-        ).prefetch_related(
-            Prefetch(
-                "child",
-                queryset=Child.objects.annotate(full_name=ConcatWS("last_name", "first_name", "patronymic")),
-            )
-        )
 
 
 class GroupViewSet(viewsets.ModelViewSet):
@@ -1049,10 +1017,6 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
 class EducationalAreaViewSet(viewsets.ModelViewSet):
     serializer_class = EducationalAreaSerializer
     queryset = EducationalArea.objects.all()
-
-
-class MenuPermissionsMixin:
-    permission_classes = [IsAuthenticated, MenuPermissions]
 
 
 class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
