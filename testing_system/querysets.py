@@ -22,7 +22,7 @@ class SessionQuerySet(QuerySet):
         return (
             self.annotate_full_name()
             .values("full_name")
-            .filter(Q(started_at__isnull=True) | Q(started_at__in=subquery))
+            .filter(Q(test__is_main=True) & (Q(started_at__isnull=True) | Q(started_at__in=subquery)))
             .annotate(
                 results=ArrayAgg(
                     JSONObject(
@@ -83,7 +83,7 @@ class SessionQuerySet(QuerySet):
         subquery: Subquery = Subquery(self.fetch_sessions_aggregated_by_time())
 
         return (
-            self.filter(started_at__in=subquery)
+            self.filter(test__is_main=True, started_at__in=subquery)
             .annotate_full_name()
             .values("test_id")
             .annotate(

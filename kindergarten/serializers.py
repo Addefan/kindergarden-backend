@@ -2,6 +2,7 @@ import itertools
 from collections import OrderedDict
 
 from django.core.exceptions import ObjectDoesNotExist
+from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 
 from children.models import Child
@@ -110,6 +111,11 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class SessionVBMAPPListResultSerializer(serializers.Serializer):
+    level = serializers.IntegerField()
+    score = serializers.FloatField()
+
+
 class SessionVBMAPPBaseSerializer(serializers.Serializer):
     full_name = serializers.CharField(source="child.full_name")
     id = serializers.IntegerField(source="child_id")
@@ -118,19 +124,25 @@ class SessionVBMAPPBaseSerializer(serializers.Serializer):
 
 
 class SessionVBMAPPListSerializer(SessionVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=SessionVBMAPPListResultSerializer)
     def get_results(self, instance):
         vbmapp_service = VBMAPPService(instance)
-        results = OrderedDict()
-
-        results["level"] = vbmapp_service.calculate_vbmapp_metric(1, 2, 3)
-        results["score"] = vbmapp_service.calculate_vbmapp_metric(
-            instance.vbmappfirstlevel.points, instance.vbmappsecondlevel.points, instance.vbmappthirdlevel.points
+        serializer = SessionVBMAPPListResultSerializer(
+            {
+                "level": vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+                "score": vbmapp_service.calculate_vbmapp_metric(
+                    instance.vbmappfirstlevel.points,
+                    instance.vbmappsecondlevel.points,
+                    instance.vbmappthirdlevel.points,
+                ),
+            }
         )
 
-        return results
+        return serializer.data
 
 
 class SessionVBMAPPDetailSerializer(SessionVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=serializers.JSONField)
     def get_results(self, instance):
         vbmapp_service = VBMAPPService(instance)
 
