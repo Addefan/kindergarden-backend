@@ -45,6 +45,7 @@ export const selectAvailableTimes = createAsyncThunk(
                 }
             )
             dispatch(clearConsultationInfo());
+            dispatch(fetchAvailableTimes());
             return response.data
         }
         catch (e) {
