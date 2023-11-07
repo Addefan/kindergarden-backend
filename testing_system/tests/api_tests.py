@@ -2,10 +2,19 @@ from datetime import datetime
 
 import pytest
 from django.urls import reverse
+from rest_framework.authtoken.models import Token
 
 from consultations.services import MOSCOW_TZ
 from factories import GroupFactory
 from testing_system.tests.factories import SessionFactory
+
+
+def test_redirect_to_testing_system_from_frontend(api_client, user_for_specialist_creation):
+    token = Token.objects.create(user=user_for_specialist_creation)
+    response = api_client.get(f"{reverse('login_check')}?token={token.key}")
+
+    assert response.status_code == 302
+    assert response.url == reverse("test_list")
 
 
 class TestQuestionViewSet:
