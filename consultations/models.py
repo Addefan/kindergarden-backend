@@ -17,7 +17,12 @@ class Appointment(models.Model):
     )
     reason = models.TextField(verbose_name="Причина обращения", blank=True, null=True)
     specialist = models.ForeignKey(
-        Specialist, verbose_name="Специалист", on_delete=models.CASCADE, related_name="consultations"
+        Specialist,
+        verbose_name="Специалист",
+        on_delete=models.CASCADE,
+        related_name="consultations",
+        null=True,
+        blank=True,
     )
     type = models.CharField(
         verbose_name="Тип записи", choices=AppointmentType.choices, max_length=31, default=AppointmentType.consultation

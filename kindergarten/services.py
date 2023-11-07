@@ -1,8 +1,13 @@
 from collections import OrderedDict
-from datetime import datetime
+from datetime import datetime, time as Time
 from typing import MutableMapping, Union
 
-from kindergarten.models import VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, VBMAPP
+from django.db.models import Q
+
+from children.models import Child
+from kindergarten.models import Group, Lesson, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, VBMAPP
+from staff.models import Specialist
+
 
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
@@ -296,3 +301,39 @@ def is_date(date: str, format: str) -> bool:
     except ValueError:
         res = False
     return res
+
+
+WORK_START_TIME = Time(hour=9)
+WORK_END_TIME = Time(hour=18)
+
+
+def check_is_lesson_not_in_working_time(start_time: Time, finish_time: Time) -> bool:
+    return any(
+        (
+            WORK_END_TIME < start_time,
+            start_time < WORK_START_TIME,
+            WORK_START_TIME > finish_time,
+            finish_time > WORK_END_TIME,
+        )
+    )
+
+
+def check_is_lesson_intersecting_existing_lessons(
+    start_time: Time, finish_time: Time, group: Group = None, child: Child = None, specialist: Specialist = None
+) -> bool:
+    group_children = Child.objects.filter(group=group if group else child.group).values_list("id", flat=True)
+    lessons_filters = Q(group=group) | Q(child_id__in=group_children)
+    if specialist:
+        lessons_filters |= Q(specialist=specialist)
+    lessons = Lesson.objects.filter(lessons_filters)
+
+    for lesson in lessons:
+        if any(
+            (
+                lesson.start_time <= start_time < lesson.finish_time,
+                lesson.start_time < finish_time <= lesson.finish_time,
+                start_time <= lesson.start_time <= lesson.finish_time <= finish_time,
+            )
+        ):
+            return True
+    return False
