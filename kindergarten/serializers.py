@@ -1,3 +1,5 @@
+from collections import OrderedDict
+
 from django.core.exceptions import ObjectDoesNotExist
 from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
@@ -108,12 +110,32 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class SessionVBMAPPListResultSerializer(serializers.Serializer):
+class AggregatedByChildVBMAPPResultSerializer(serializers.Serializer):
     level = serializers.IntegerField()
     score = serializers.FloatField()
 
 
-class SessionVBMAPPBaseSerializer(serializers.ModelSerializer):
+class VBMAPPDetailSerializer(serializers.Serializer):
+    mand = serializers.FloatField()
+    visual_perception = serializers.FloatField()
+    imitation = serializers.FloatField()
+    spontaneous_vocal_behavior = serializers.FloatField()
+    game = serializers.FloatField()
+    linguistic = serializers.FloatField()
+    social_skills = serializers.FloatField()
+    behavior = serializers.FloatField()
+    math = serializers.FloatField()
+    in_group_behavior = serializers.FloatField()
+    tact = serializers.FloatField()
+    intra_verbal_skills = serializers.FloatField()
+    fhk_difference = serializers.FloatField()
+    echo = serializers.FloatField()
+    reading = serializers.FloatField()
+    writing = serializers.FloatField()
+    summary = AggregatedByChildVBMAPPResultSerializer()
+
+
+class AggregatedByChildVBMAPPBaseSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(source="child.full_name")
     id = serializers.IntegerField(source="child_id")
     results = serializers.SerializerMethodField()
@@ -123,30 +145,33 @@ class SessionVBMAPPBaseSerializer(serializers.ModelSerializer):
         fields = ["color", "test_date", "full_name", "id", "results"]
 
 
-class SessionVBMAPPListSerializer(SessionVBMAPPBaseSerializer):
-    @swagger_serializer_method(serializer_or_field=SessionVBMAPPListResultSerializer)
+class AggregatedByChildVBMAPPListSerializer(AggregatedByChildVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=AggregatedByChildVBMAPPResultSerializer)
     def get_results(self, instance):
         vbmapp_service = VBMAPPService(instance)
-        serializer = SessionVBMAPPListResultSerializer(
-            {
-                "level": vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
-                "score": vbmapp_service.calculate_vbmapp_metric(
-                    instance.vbmappfirstlevel.points,
-                    instance.vbmappsecondlevel.points,
-                    instance.vbmappthirdlevel.points,
-                ),
-            }
+        data = OrderedDict(
+            level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+            score=vbmapp_service.calculate_vbmapp_metric(
+                instance.vbmappfirstlevel.points,
+                instance.vbmappsecondlevel.points,
+                instance.vbmappthirdlevel.points,
+            ),
         )
+        serializer = AggregatedByChildVBMAPPResultSerializer(data)
 
         return serializer.data
 
 
-class SessionVBMAPPDetailSerializer(SessionVBMAPPBaseSerializer):
-    @swagger_serializer_method(serializer_or_field=serializers.JSONField)
+class AggregatedByChildVBMAPPDetailSerializer(AggregatedByChildVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=VBMAPPDetailSerializer)
     def get_results(self, instance):
         vbmapp_service = VBMAPPService(instance)
+        data: OrderedDict = vbmapp_service.calculate_vbmapp_columns_points()
+        data["summary"] = OrderedDict()
+        data["summary"].update(level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3), score=instance.points)
 
-        return vbmapp_service.calculate_vbmapp_columns_points()
+        serializer = VBMAPPDetailSerializer(data)
+        return serializer.data
 
 
 class GroupVisitSerializer(serializers.ModelSerializer):

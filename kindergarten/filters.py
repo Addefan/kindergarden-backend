@@ -168,11 +168,11 @@ class GroupAbsenceFilterSet(filters.FilterSet):
         }
 
 
-class SessionVBMAPPFilterSet(SessionAggregatedByChildFilter):
+class AggregatedByChildVBMAPPFilterSet(SessionAggregatedByChildFilter):
     pass
 
 
-class SessionVBMAPPFilterBackend(DjangoFilterBackend):
+class AggregatedByChildVBMAPPFilterBackend(DjangoFilterBackend):
     def filter_queryset(self, request, queryset, view):
         cte = With(
             VBMAPP.objects.values("child_id")
@@ -186,4 +186,4 @@ class SessionVBMAPPFilterBackend(DjangoFilterBackend):
             .distinct("child_id")
         )
 
-        return super(SessionVBMAPPFilterBackend, self).filter_queryset(request, cte, view)
+        return super(AggregatedByChildVBMAPPFilterBackend, self).filter_queryset(request, cte, view)

@@ -49,7 +49,7 @@ from kindergarten.group_and_course_serializers import (
     DashboardGroupSerializer,
     CourseSerializer,
 )
-from kindergarten.mixins import MenuPermissionsMixin, SessionVBMAPPMixin
+from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin
 from kindergarten.models import (
     VBMAPP,
     VbmappFirstLevel,
@@ -123,8 +123,8 @@ from kindergarten.serializers import (
     MenuCreatingSerializer,
     DishSerializer,
     ReportSerializer,
-    SessionVBMAPPListSerializer,
-    SessionVBMAPPDetailSerializer,
+    AggregatedByChildVBMAPPListSerializer,
+    AggregatedByChildVBMAPPDetailSerializer,
 )
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -238,12 +238,12 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
     )
 
 
-class SessionVBMAPPListAPIView(SessionVBMAPPMixin, ListAPIView):
-    serializer_class = SessionVBMAPPListSerializer
+class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+    serializer_class = AggregatedByChildVBMAPPListSerializer
 
 
-class SessionVBMAPPDetailAPIView(SessionVBMAPPMixin, ListAPIView):
-    serializer_class = SessionVBMAPPDetailSerializer
+class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+    serializer_class = AggregatedByChildVBMAPPDetailSerializer
 
 
 class GroupViewSet(viewsets.ModelViewSet):

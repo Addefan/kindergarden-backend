@@ -42,6 +42,6 @@ urlpatterns = [
     ),
     path("report/", views.ReportView.as_view(), name="report_by_days"),
     path("report/download/", views.ReportDownloadXLSXView.as_view(), name="download_report"),
-    path("vbmapps/sessions", views.SessionVBMAPPListAPIView.as_view(), name="vbmapps_sessions"),
-    path("vbmapps/details", views.SessionVBMAPPDetailAPIView.as_view(), name="vbmapps_details"),
+    path("vbmapps/sessions", views.AggregatedByChildVBMAPPListAPIView.as_view(), name="vbmapps_sessions"),
+    path("vbmapps/details", views.AggregatedByChildVBMAPPDetailAPIView.as_view(), name="vbmapps_details"),
 ]
