@@ -4,13 +4,14 @@ import factory
 from django.utils import timezone
 
 from factories import UserForSpecialistFactory, ChildFactory
-from testing_system.models import Test, Session, Question, Variant, Answer
+from testing_system.models import Test, Session, Question, Variant, Answer, InterpretationRanges
 
 
 class TestFactory(factory.django.DjangoModelFactory):
     name = factory.Faker("sentence")
     description = factory.Faker("text")
     author = factory.SubFactory(UserForSpecialistFactory)
+    is_main = True
 
     class Meta:
         model = Test
@@ -68,3 +69,13 @@ class AnswerFactory(factory.django.DjangoModelFactory):
         if extracted:
             for variant in extracted:
                 self.variants.add(variant)
+
+
+class InterpretationRangesFactory(factory.django.DjangoModelFactory):
+    test = factory.SubFactory(TestFactory)
+    interpretation_text = factory.Faker("text")
+    score_from = factory.Faker("random_int", min=0, max=30)
+    score_to = factory.LazyAttribute(lambda _self: _self.score_from + 5)
+
+    class Meta:
+        model = InterpretationRanges
