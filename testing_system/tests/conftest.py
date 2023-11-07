@@ -12,7 +12,7 @@ from testing_system.tests.factories import (
 
 @pytest.fixture
 def test(user_for_specialist_creation):
-    return TestFactory()
+    return TestFactory(author=user_for_specialist_creation)
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def test_with_questions(test):
 
 @pytest.fixture
 def session(test, child):
-    return SessionFactory()
+    return SessionFactory(test=test, child=child)
 
 
 @pytest.fixture
@@ -38,10 +38,10 @@ def session_with_answer(test_with_questions):
 
 
 @pytest.fixture
-def question():
-    return QuestionFactory()
+def question(test):
+    return QuestionFactory(test=test)
 
 
 @pytest.fixture
-def interpretation_range():
-    return InterpretationRangesFactory()
+def interpretation_range(test):
+    return InterpretationRangesFactory(test=test)
