@@ -43,5 +43,5 @@ def question():
 
 
 @pytest.fixture
-def interpretation_ranges():
+def interpretation_range():
     return InterpretationRangesFactory()
