@@ -1,7 +1,7 @@
 import React, {useEffect} from "react";
 import {useDispatch} from "react-redux";
 import {fetchAvailableTimes} from "./store/consultationSlice";
-import {modalCloseOpen} from "./utils/modalCloseOpen.js";
+import {switchOpenedModal} from "./utils/switchOpenedModal.js";
 import ConsultationModalsScenario from "./components/ConsultationScenario/ConsultationModalsScenario.jsx";
 import PrimaryDiagnosticModalsScenario from "./components/PrimaryDiagnosticScenario/PrimaryDiagnosticModalsScenario.jsx";
 
@@ -19,7 +19,7 @@ function App() {
 
     const handleFinish = (apiEndpoint, userInfo, needClose, needOpen) => {
         dispatch(apiEndpoint(userInfo))
-        modalCloseOpen(needClose, needOpen)
+        switchOpenedModal(needClose, needOpen)
     }
 
     return (

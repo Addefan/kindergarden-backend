@@ -90,16 +90,13 @@ const consultationSlice = createSlice({
             })
         },
         clearConsultationInfo(state, action) {
-            console.log('я тут0')
             for (const key in state.consultationInfo) {
                 if (key !== 'child_age' && key !== 'specialist') {
                     state.consultationInfo[key] = "";
                 } else {
                     state.consultationInfo[key] = null;
                 }
-                console.log('я тут1')
             }
-            console.log('я тут2')
         }
     },
     extraReducers: {
@@ -113,6 +110,7 @@ const consultationSlice = createSlice({
                 state.specialists[specialist.id] = {first_name: specialist.first_name, last_name: specialist.last_name}
             })
             state.loading = false
+            state.error = false
         },
         [fetchAvailableTimes.rejected]: (state, action) => {
             state.error = action.payload
@@ -124,6 +122,7 @@ const consultationSlice = createSlice({
         },
         [selectAvailableTimes.fulfilled]: (state, action) => {
             state.loading = false
+            state.error = false
         },
         [selectAvailableTimes.rejected]: (state, action) => {
             state.error = action.payload

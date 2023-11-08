@@ -2,16 +2,27 @@ import React, {useState} from "react";
 import {Col, Container, Form, Row, Spinner} from "react-bootstrap";
 import MyButton from "../../UI/button/MyButton.jsx";
 import {useDispatch} from "react-redux";
-import {getErrors, sendData} from "./utils/errorsHandler.jsx";
+import {getErrors, validationData} from "./utils/errorsHandler.jsx";
 
 const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=false}) => {
     const dispatch = useDispatch()
     const [validationError, setValidationError] = useState({isChild:true, isNumber: true});
 
+    function sendForm (e, userInfo, validationError, setValidationError, submitModalForm) {
+        let validationResult = validationData(e, userInfo, validationError)
+        if (!validationResult.hasError) {
+            setValidationError({})
+            submitModalForm()
+        }
+        else {
+            setValidationError(validationResult.errors)
+        }
+    }
+
     return (
         <div>
             <Container>
-                <Form onSubmit={(e) => sendData(e, userInfo, validationError, setValidationError, submitModalForm)}>
+                <Form onSubmit={(e) => sendForm(e, userInfo, validationError, setValidationError, submitModalForm)}>
                     <Row>
                         <Col>
                             <Form.Group className="mb-3">
@@ -33,7 +44,7 @@ const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=fa
                                 <Form.Label>Контактный телефон</Form.Label>
                                 <Form.Control
                                     type="tel"
-                                    placeholder="Введине номер"
+                                    placeholder="Введите номер"
                                     required
                                     value={userInfo.phone_number}
                                     isInvalid={!validationError?.isNumber}

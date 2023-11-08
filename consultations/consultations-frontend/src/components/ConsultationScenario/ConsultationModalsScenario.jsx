@@ -3,7 +3,7 @@ import React, {useState} from "react";
 import MyModal from "../UI/modal/MyModal.jsx";
 import FormUserInfo from "../SharedScenario/FormUserInfo/FormUserInfo.jsx";
 import {addConsultationInfo, selectAvailableTimes, clearConsultationInfo} from "../../store/consultationSlice.js";
-import {modalCloseOpen} from "../../utils/modalCloseOpen.js";
+import {switchOpenedModal} from "../../utils/switchOpenedModal.js";
 import FormSelectSpecialist from "./FormSelectSpecialist.jsx";
 import ConfirmConsultation from "./ConfirmConsultation.jsx";
 import CompletingAppointment from "../SharedScenario/CompletingAppointment.jsx";
@@ -16,7 +16,6 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
     const [showModalConfirmConsultation, setShowModalConfirmConsultation] = useState(false)
     const [showFinishModalConsultation, setShowFinishModalConsultation] = useState(false)
     const consultationFullInfo = useSelector(state => state.consultationInfo.consultationInfo)
-    const consultationIsLoading = useSelector(state => state.consultationInfo.loading)
     const consultationError = useSelector(state => state.consultationInfo.error)
     const isLoading = useSelector(state => state.consultationInfo.loading)
 
@@ -34,8 +33,8 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
                     child1: <FormUserInfo
                         userInfo={consultationFullInfo}
                         addHandler={addConsultationInfo}
-                        isLoading={consultationIsLoading}
-                        submitModalForm={() => modalCloseOpen(setShowModalFormConsultation, setShowModalSpecialist)}
+                        isLoading={isLoading}
+                        submitModalForm={() => switchOpenedModal(setShowModalFormConsultation, setShowModalSpecialist)}
                     />
 
                 }}
@@ -47,10 +46,10 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
                 {{
                     child1: <FormSelectSpecialist/>,
                     child2: <MyButton
-                        onClick={() => modalCloseOpen(setShowModalSpecialist, setShowModalFormConsultation)}
+                        onClick={() => switchOpenedModal(setShowModalSpecialist, setShowModalFormConsultation)}
                         className="mybtn-active w-25">Назад</MyButton>,
                     child3: <MyButton disabled={!(consultationFullInfo.start_time && consultationFullInfo.end_time)}
-                                      onClick={() => modalCloseOpen(setShowModalSpecialist, setShowModalConfirmConsultation)}
+                                      onClick={() => switchOpenedModal(setShowModalSpecialist, setShowModalConfirmConsultation)}
                                       className={`${!(consultationFullInfo.start_time && consultationFullInfo.end_time) ? 'mybtn w-25' : 'mybtn-active w-25'}`}>Далее</MyButton>
                 }}
             </MyModal>
@@ -60,9 +59,9 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
                 {{
                     child1: <ConfirmConsultation info={consultationFullInfo}/>,
                     child2: <MyButton
-                        onClick={() => modalCloseOpen(setShowModalConfirmConsultation, setShowModalSpecialist)}
+                        onClick={() => switchOpenedModal(setShowModalConfirmConsultation, setShowModalSpecialist)}
                         className="mybtn-active w-25">Назад</MyButton>,
-                    child3: <MyButton onClick={() => handleFinish(selectAvailableTimes,consultationFullInfo, setShowModalConfirmConsultation, setShowFinishModalConsultation, clearConsultationInfo)}
+                    child3: <MyButton onClick={() => handleFinish(selectAvailableTimes, consultationFullInfo, setShowModalConfirmConsultation, setShowFinishModalConsultation, clearConsultationInfo)}
                                       className="mybtn-active w-25">Подтвердить</MyButton>
                 }}
             </MyModal>
@@ -71,7 +70,7 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
                      show={showFinishModalConsultation}>
                 {{
                     child1: isLoading ? <Loader/> :
-                        <CompletingAppointment error={consultationError} forType='на консультацию'
+                        <CompletingAppointment error={consultationError} appointmentType='на консультацию'
                                                    closeFunction={() => closeModalForm(setShowFinishModalConsultation)}/>,
                 }}
             </MyModal>

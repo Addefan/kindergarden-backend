@@ -42,7 +42,7 @@ const PrimaryDiagnosticModalsScenario = ({closeModalForm, handleFinish}) => {
                      show={showFinishModalPrimaryDiagnostic}>
                 {{
                     child1: isLoading ? <Loader/> :
-                        <CompletingAppointment error={primaryDiagnosticError} forType='на первичную диагностику'
+                        <CompletingAppointment error={primaryDiagnosticError} appointmentType='на первичную диагностику'
                                                closeFunction={() => closeModalForm(setShowFinishModalPrimaryDiagnostic)}/>,
                 }}
             </MyModal>

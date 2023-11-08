@@ -51,10 +51,8 @@ const primaryDiagnosticSlice = createSlice({
         },
         clearPrimaryDiagnosticInfo(state, action) {
             for (const key in state.primaryDiagnosticInfo) {
-                state.primaryDiagnosticInfo[key] = key!=='child_age' ? "" : null
-                console.log('я тут1')
+                state.primaryDiagnosticInfo[key] = key !== 'child_age' ? "" : null
             }
-            console.log('я тут2')
         }
     },
     extraReducers: {
@@ -63,6 +61,7 @@ const primaryDiagnosticSlice = createSlice({
         },
         [primaryDiagnosticSignUp.fulfilled]: (state, action) => {
             state.loading = false
+            state.error = false
         },
         [primaryDiagnosticSignUp.rejected]: (state, action) => {
             state.error = action.payload

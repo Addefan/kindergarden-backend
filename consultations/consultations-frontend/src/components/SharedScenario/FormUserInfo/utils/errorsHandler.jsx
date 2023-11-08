@@ -9,7 +9,8 @@ export function getErrors(error) {
         return null;
     }
 }
-export function sendData(e, userInfo, validationError, setValidationError, submitModalForm) {
+
+export function validationData(e, userInfo, validationError) {
     e.preventDefault()
     let errors = validationError
     let hasError = false
@@ -28,12 +29,13 @@ export function sendData(e, userInfo, validationError, setValidationError, submi
         errors = ({...errors, isNumber: false})
         hasError = true
     }
+    return {errors, hasError}
 
-    if (!hasError) {
-        setValidationError({})
-        submitModalForm()
-    }
-    else {
-        setValidationError(errors)
-    }
+    // if (!hasError) {
+    //     setValidationError({})
+    //     return
+    // }
+    // else {
+    //     setValidationError(errors)
+    // }
 }
