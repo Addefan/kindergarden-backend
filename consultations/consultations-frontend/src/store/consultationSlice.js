@@ -29,8 +29,8 @@ export const fetchAvailableTimes = createAsyncThunk(
 
 export const selectAvailableTimes = createAsyncThunk(
     'consultationInfo/selectAvailableTimes',
-    async function(fullInfo, {rejectWithValue}){
-        const urlAvailableTimes = `${apiUrl}/consultations/availableTimes`
+    async function(fullInfo, {rejectWithValue, dispatch}){
+        const urlAvailableTimes = `${apiUrl}/consultations/`
         const headers = {
             'Content-Type': 'application/json',
             'accept': 'application/json',
@@ -44,6 +44,8 @@ export const selectAvailableTimes = createAsyncThunk(
                     data: fullInfo,
                 }
             )
+            dispatch(clearConsultationInfo());
+            dispatch(fetchAvailableTimes());
             return response.data
         }
         catch (e) {
@@ -86,6 +88,15 @@ const consultationSlice = createSlice({
                     state.consultationInfo[key] = value
                 }
             })
+        },
+        clearConsultationInfo(state, action) {
+            for (const key in state.consultationInfo) {
+                if (key !== 'child_age' && key !== 'specialist') {
+                    state.consultationInfo[key] = "";
+                } else {
+                    state.consultationInfo[key] = null;
+                }
+            }
         }
     },
     extraReducers: {
@@ -99,21 +110,27 @@ const consultationSlice = createSlice({
                 state.specialists[specialist.id] = {first_name: specialist.first_name, last_name: specialist.last_name}
             })
             state.loading = false
+            state.error = false
         },
         [fetchAvailableTimes.rejected]: (state, action) => {
             state.error = action.payload
+            state.loading = false
+
         },
         [selectAvailableTimes.pending]: (state, action) => {
             state.loading = true
         },
         [selectAvailableTimes.fulfilled]: (state, action) => {
             state.loading = false
+            state.error = false
         },
         [selectAvailableTimes.rejected]: (state, action) => {
             state.error = action.payload
+            state.loading = false
+
         },
     }
 })
 
-export const {addConsultationInfo, addConsultationTime} = consultationSlice.actions
+export const {addConsultationInfo, addConsultationTime, clearConsultationInfo} = consultationSlice.actions
 export default consultationSlice.reducer

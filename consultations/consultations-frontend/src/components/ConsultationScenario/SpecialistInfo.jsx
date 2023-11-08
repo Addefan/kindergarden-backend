@@ -1,7 +1,7 @@
 import React, {useState} from "react";
-import SelectDay from "./SelectDay";
-import SelectTime from "./SelectTime";
-import {getNextWorkingDay} from "../utils/getNextWorkingDay.js";
+import SelectDay from "./SelectDay.jsx";
+import SelectTime from "./SelectTime.jsx";
+import {getNextWorkingDay} from "../../utils/getNextWorkingDay.js";
 
 const SpecialistInfo = ({specialist}) => {
     const defaultDate = new Date().getDate() + 1

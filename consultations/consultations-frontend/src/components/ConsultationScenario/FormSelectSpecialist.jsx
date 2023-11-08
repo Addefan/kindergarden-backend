@@ -1,7 +1,7 @@
 import React from 'react';
-import Loader from "./UI/loader/MyLoader";
+import Loader from "../UI/loader/MyLoader.jsx";
 import {useSelector} from "react-redux";
-import SpecialistInfo from "./SpecialistInfo";
+import SpecialistInfo from "./SpecialistInfo.jsx";
 
 const FormSelectSpecialist = () => {
     const info = useSelector(state => state.consultationInfo.availableTimes)
