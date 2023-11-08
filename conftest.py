@@ -1,10 +1,9 @@
 import pytest
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
-from children.models import Child
-from kindergarten.models import Group
+
+from factories import UserForSpecialistFactory, ChildFactory, GroupFactory, ParentFactory
 from staff.models import Specialist, Feedback
-from users.models import BaseUser
 
 
 @pytest.fixture(autouse=True)
@@ -13,64 +12,33 @@ def enable_db_access_for_tests(db):
 
 
 @pytest.fixture
-def client():
+def api_client():
     return APIClient()
 
 
 @pytest.fixture
 def parent():
-    user = BaseUser.objects.create_user(
-        email="parent@example.com",
-        password="mypassword",
-        first_name="carlos",
-        last_name="Doe",
-        patronymic="Smith",
-        is_email_confirmed=True,
-        role="parent",
-    )
-    user.is_email_confirmed = True
-    user.save()
-
-    return user
+    return ParentFactory()
 
 
 @pytest.fixture
 def group():
-    group = Group.objects.create(name="Python Group")
-
-    return group
+    return GroupFactory()
 
 
 @pytest.fixture
 def child(parent, group):
-    parent = parent
-    group = group
-    child = Child.objects.create(user=parent, group=group, first_name="Mike", last_name="bogomolov")
-
-    return child
+    return ChildFactory(user=parent, group=group)
 
 
 @pytest.fixture
 def user_for_specialist_creation():
-    user = BaseUser.objects.create_user(
-        email="specialist@example.com",
-        password="mypassword",
-        first_name="andrey",
-        last_name="jackson",
-        patronymic="Smith",
-        is_email_confirmed=True,
-        role="specialist",
-    )
-    user.is_email_confirmed = True
-    user.save()
-
-    return user
+    return UserForSpecialistFactory()
 
 
 @pytest.fixture
 def specialist(user_for_specialist_creation):
-    user = user_for_specialist_creation
-    specialist = Specialist.objects.create(user=user, position="teacher")
+    specialist = Specialist.objects.create(user=user_for_specialist_creation, position="teacher")
 
     return specialist
 
