@@ -10,7 +10,7 @@ const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=fa
 
     function sendForm (e, userInfo, validationError, setValidationError, submitModalForm) {
         e.preventDefault()
-        let validationResult = validationData(e, userInfo, validationError)
+        let validationResult = validationData(userInfo, validationError)
         if (!validationResult.hasError) {
             setValidationError({})
             submitModalForm()

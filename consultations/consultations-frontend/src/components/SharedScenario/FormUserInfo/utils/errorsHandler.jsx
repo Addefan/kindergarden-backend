@@ -29,12 +29,4 @@ export function validationData(userInfo, validationError) {
         hasError = true
     }
     return {errors, hasError}
-
-    // if (!hasError) {
-    //     setValidationError({})
-    //     return
-    // }
-    // else {
-    //     setValidationError(errors)
-    // }
 }
