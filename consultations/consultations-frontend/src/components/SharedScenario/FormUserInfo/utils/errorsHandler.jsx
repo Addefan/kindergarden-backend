@@ -10,8 +10,7 @@ export function getErrors(error) {
     }
 }
 
-export function validationData(e, userInfo, validationError) {
-    e.preventDefault()
+export function validationData(userInfo, validationError) {
     let errors = validationError
     let hasError = false
     if (Number(userInfo.child_age) > 8) {

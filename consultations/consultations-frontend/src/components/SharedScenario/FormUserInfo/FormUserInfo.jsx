@@ -9,6 +9,7 @@ const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=fa
     const [validationError, setValidationError] = useState({isChild:true, isNumber: true});
 
     function sendForm (e, userInfo, validationError, setValidationError, submitModalForm) {
+        e.preventDefault()
         let validationResult = validationData(e, userInfo, validationError)
         if (!validationResult.hasError) {
             setValidationError({})
