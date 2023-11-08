@@ -28,25 +28,26 @@ class QuestionFactory(factory.django.DjangoModelFactory):
         model = Question
 
 
-class VariantFactory(factory.django.DjangoModelFactory):
+class CommonFactory(factory.django.DjangoModelFactory):
+    ind_edu_program_text = factory.Faker("text")
+    interpretation_text = factory.Faker("text")
+
+
+class VariantFactory(CommonFactory):
     question = factory.SubFactory(QuestionFactory)
     text = factory.Faker("text")
     score = factory.Iterator([0, 0.5, 1])
-    ind_edu_program_text = factory.Faker("text")
-    interpretation_text = factory.Faker("text")
     order = factory.Sequence(lambda n: n)
 
     class Meta:
         model = Variant
 
 
-class SessionFactory(factory.django.DjangoModelFactory):
+class SessionFactory(CommonFactory):
     test = factory.SubFactory(TestFactory)
     child = factory.SubFactory(ChildFactory)
     started_at = factory.Faker("date_time_this_month", tzinfo=timezone.get_current_timezone())
     ended_at = factory.LazyAttribute(lambda _self: _self.started_at + timedelta(hours=1))
-    interpretation_text = factory.Faker("text")
-    ind_edu_program_text = factory.Faker("text")
     score_count = factory.Faker("random_digit")
 
     class Meta:
