@@ -3,15 +3,29 @@ import factory
 from children.models import Child
 from kindergarten.models import Group
 from staff.models import Specialist
+from users.enums import BaseUserRole
 from users.models import BaseUser
 
 
-class UserForSpecialistFactory(factory.django.DjangoModelFactory):
+class AbstractUserFactory(factory.django.DjangoModelFactory):
     email = factory.Faker("email")
     first_name = factory.Faker("first_name")
     last_name = factory.Faker("last_name")
     is_email_confirmed = True
-    role = "specialist"
+
+    class Meta:
+        abstract = True
+
+
+class UserForSpecialistFactory(AbstractUserFactory):
+    role = BaseUserRole.SPECIALIST
+
+    class Meta:
+        model = BaseUser
+
+
+class SuperUserFactory(AbstractUserFactory):
+    role = BaseUserRole.SUPERUSER
 
     class Meta:
         model = BaseUser

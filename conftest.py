@@ -2,7 +2,7 @@ import pytest
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
 
-from factories import UserForSpecialistFactory, ChildFactory, GroupFactory, ParentFactory
+from factories import UserForSpecialistFactory, ChildFactory, GroupFactory, ParentFactory, SuperUserFactory
 from staff.models import Specialist, Feedback
 
 
@@ -19,6 +19,11 @@ def api_client():
 @pytest.fixture
 def parent():
     return ParentFactory()
+
+
+@pytest.fixture
+def superuser():
+    return SuperUserFactory()
 
 
 @pytest.fixture
@@ -56,3 +61,11 @@ def auth_kwargs(specialist):
     token = Token.objects.create(user=specialist.user)
 
     return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+
+
+@pytest.fixture
+def superuser_api_client(api_client, superuser):
+    token = Token.objects.create(user=superuser)
+
+    api_client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+    return api_client
