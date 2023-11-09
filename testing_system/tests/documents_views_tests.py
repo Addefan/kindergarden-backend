@@ -7,9 +7,8 @@ CONTENT_TYPE_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessin
 CONTENT_TYPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
-def test_export_test_json(client, test):
-    client.force_login(test.author)
-    url = reverse("export_json", args=(test.id,))
+def test_export_test_json(client, test_with_auth_user):
+    url = reverse("export_json", args=(test_with_auth_user.id,))
     response = client.get(url)
 
     assert response.status_code == status.HTTP_200_OK
@@ -17,9 +16,8 @@ def test_export_test_json(client, test):
     assert "attachment" in response.get("Content-Disposition")
 
 
-def test_export_test_docx(client, test):
-    client.force_login(test.author)
-    url = reverse("export_docx", args=(test.id,))
+def test_export_test_docx(client, test_with_auth_user):
+    url = reverse("export_docx", args=(test_with_auth_user.id,))
     response = client.get(url)
 
     assert response.status_code == status.HTTP_200_OK
@@ -27,12 +25,11 @@ def test_export_test_docx(client, test):
     assert "attachment" in response.get("Content-Disposition")
 
 
-def test_download_test_answers(client, test):
-    client.force_login(test.author)
-    url = reverse("download_answers", args=(test.id,))
+def test_download_test_answers(client, test_with_auth_user):
+    url = reverse("download_answers", args=(test_with_auth_user.id,))
     response = client.get(url)
 
-    file_name = test.slug if test.slug else test.id
+    file_name = test_with_auth_user.slug if test_with_auth_user.slug else test_with_auth_user.id
 
     assert response.status_code == status.HTTP_200_OK
     assert response.get("Content-Type") == CONTENT_TYPE_XLSX
