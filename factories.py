@@ -2,6 +2,7 @@ import factory
 
 from children.models import Child
 from kindergarten.models import Group
+from staff.models import Specialist
 from users.models import BaseUser
 
 
@@ -52,3 +53,11 @@ class ChildFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = Child
+
+
+class SpecialistFactory(factory.django.DjangoModelFactory):
+    user = factory.SubFactory(UserForSpecialistFactory)
+    position = factory.Faker("job")
+
+    class Meta:
+        model = Specialist
