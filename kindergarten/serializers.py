@@ -34,7 +34,7 @@ from kindergarten.services import (
     vbmapp_interpretation_percent,
     check_is_lesson_not_in_working_time,
     check_is_lesson_intersecting_existing_lessons,
-    VBMAPPService
+    VBMAPPService,
 )
 from management.serializers import HolidaySerializer
 from staff.serializers import (
@@ -43,6 +43,7 @@ from staff.serializers import (
     NotNestedSpecialistShortSerializer,
     EventWithoutUserSerializer,
 )
+from users.enums import BaseUserRole
 from users.serializers import NotNestedUserSerializer, EducationalAreaSerializer
 
 
@@ -389,11 +390,13 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
 
 class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
-        start_time, finish_time = attrs.get("start_time"), attrs.get("finish_time")
+        start_time, finish_time, start_date = attrs.get("start_time"), attrs.get("finish_time"), attrs.get("start_date")
         if start_time > finish_time:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
         elif check_is_lesson_not_in_working_time(start_time, finish_time):
             raise serializers.ValidationError("Время проведения урока вне времени работы детского сада")
+        elif self.context.get("request").user.role != BaseUserRole.SPECIALIST:
+            raise serializers.ValidationError("Авторизованный пользователь не является специалистом")
 
         if attrs.get("is_individual"):
             if not attrs.get("child"):
@@ -408,6 +411,7 @@ class LessonChangeSerializer(serializers.ModelSerializer):
         if check_is_lesson_intersecting_existing_lessons(
             start_time,
             finish_time,
+            start_date,
             group=attrs.get("group"),
             child=attrs.get("child"),
             specialist=self.context.get("request").user.specialist,

@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from datetime import datetime, time as Time
+from datetime import datetime, time as Time, date as Date
 from typing import MutableMapping, Union
 
 from django.db.models import Q
@@ -319,13 +319,20 @@ def check_is_lesson_not_in_working_time(start_time: Time, finish_time: Time) -> 
 
 
 def check_is_lesson_intersecting_existing_lessons(
-    start_time: Time, finish_time: Time, group: Group = None, child: Child = None, specialist: Specialist = None
+    start_time: Time,
+    finish_time: Time,
+    start_date: Date,
+    group: Group = None,
+    child: Child = None,
+    specialist: Specialist = None,
 ) -> bool:
-    group_children = Child.objects.filter(group=group if group else child.group).values_list("id", flat=True)
-    lessons_filters = Q(group=group) | Q(child_id__in=group_children)
-    if specialist:
-        lessons_filters |= Q(specialist=specialist)
-    lessons = Lesson.objects.filter(lessons_filters)
+    lessons_filters: Q = Q(specialist=specialist) | Q(group=group if group else child.group)
+    if group:
+        group_children = Child.objects.filter(group=group if group else child.group).values_list("id", flat=True)
+        lessons_filters |= Q(child_id__in=group_children)
+    elif child:
+        lessons_filters |= Q(child=child)
+    lessons = Lesson.objects.filter(lessons_filters).filter(Q(start_date=start_date))
 
     for lesson in lessons:
         if any(
