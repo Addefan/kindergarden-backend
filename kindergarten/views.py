@@ -20,6 +20,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -48,6 +49,7 @@ from kindergarten.group_and_course_serializers import (
     DashboardGroupSerializer,
     CourseSerializer,
 )
+from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin
 from kindergarten.models import (
     VBMAPP,
     VbmappFirstLevel,
@@ -87,8 +89,8 @@ from kindergarten.permissions import (
     HomeWorkPermissions,
     LessonCommentPermissions,
     AbsencePermissions,
-    MenuPermissions,
 )
+from kindergarten.querysets import get_queryset_for_report
 from kindergarten.serializers import (
     VBMAPPSerializer,
     VBMAPPFirstLevelSerializer,
@@ -121,8 +123,9 @@ from kindergarten.serializers import (
     MenuCreatingSerializer,
     DishSerializer,
     ReportSerializer,
+    AggregatedByChildVBMAPPListSerializer,
+    AggregatedByChildVBMAPPDetailSerializer,
 )
-from kindergarten.querysets import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -233,6 +236,14 @@ class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
         "id",
         "vbmapp",
     )
+
+
+class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+    serializer_class = AggregatedByChildVBMAPPListSerializer
+
+
+class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+    serializer_class = AggregatedByChildVBMAPPDetailSerializer
 
 
 class GroupViewSet(viewsets.ModelViewSet):
@@ -1003,10 +1014,6 @@ class GroupAbsenceViewSet(viewsets.ModelViewSet):
 class EducationalAreaViewSet(viewsets.ModelViewSet):
     serializer_class = EducationalAreaSerializer
     queryset = EducationalArea.objects.all()
-
-
-class MenuPermissionsMixin:
-    permission_classes = [IsAuthenticated, MenuPermissions]
 
 
 class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):

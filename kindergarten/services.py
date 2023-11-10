@@ -1,4 +1,12 @@
-from datetime import datetime
+from collections import OrderedDict
+from datetime import datetime, time as Time
+from typing import MutableMapping, Union
+
+from django.db.models import Q
+
+from children.models import Child
+from kindergarten.models import Group, Lesson, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, VBMAPP
+from staff.models import Specialist
 
 
 LEVEL_POINTS = {
@@ -6,6 +14,12 @@ LEVEL_POINTS = {
     "2": [[0, 11], [11, 38], [38, 48]],
     "3": [[0, 11], [11, 34], [34, 44]],
 }
+
+EXCLUDED = ["id", "vbmapp_id"]
+
+VBMAPP_THIRD_LEVEL_HIGHEST_SCORE = 65
+VBMAPP_SECOND_LEVEL_HIGHEST_SCORE = 55
+VBMAPP_FIRST_LEVEL_HIGHEST_SCORE = 45
 
 
 def vbmapp_interpreter(points: float = 0.0, level: int = 1):
@@ -245,9 +259,81 @@ def vbmapp_interpretation_percent(points: float = 0.0, level: int = 1, digits_am
     return percent
 
 
+class VBMAPPService:
+    def __init__(self, instance: VBMAPP):
+        self.instance = instance
+
+    def calculate_vbmapp_metric(self, first_val, second_val, third_val):
+        second_level_points = self.instance.vbmappsecondlevel.points
+        third_level_points = self.instance.vbmappthirdlevel.points
+
+        if third_level_points >= 0.7 * VBMAPP_THIRD_LEVEL_HIGHEST_SCORE:
+            return third_val
+
+        if second_level_points >= 0.7 * VBMAPP_SECOND_LEVEL_HIGHEST_SCORE:
+            return second_val
+
+        return first_val
+
+    @staticmethod
+    def _calculate_vbmapp_level_columns_points(
+        results: MutableMapping, vbmapp_level: Union[VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel]
+    ):
+        for field in (i.attname for i in vbmapp_level._meta.fields):
+            if field in EXCLUDED:
+                continue
+
+            results[field] = results.get(field, 0) + bin(getattr(vbmapp_level, field, 0)).count("1") / 2
+
+    def calculate_vbmapp_columns_points(self):
+        results = OrderedDict()
+
+        self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappfirstlevel)
+        self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappsecondlevel)
+        self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappthirdlevel)
+
+        return results
+
+
 def is_date(date: str, format: str) -> bool:
     try:
         res = bool(datetime.strptime(date, format))
     except ValueError:
         res = False
     return res
+
+
+WORK_START_TIME = Time(hour=9)
+WORK_END_TIME = Time(hour=18)
+
+
+def check_is_lesson_not_in_working_time(start_time: Time, finish_time: Time) -> bool:
+    return any(
+        (
+            WORK_END_TIME < start_time,
+            start_time < WORK_START_TIME,
+            WORK_START_TIME > finish_time,
+            finish_time > WORK_END_TIME,
+        )
+    )
+
+
+def check_is_lesson_intersecting_existing_lessons(
+    start_time: Time, finish_time: Time, group: Group = None, child: Child = None, specialist: Specialist = None
+) -> bool:
+    group_children = Child.objects.filter(group=group if group else child.group).values_list("id", flat=True)
+    lessons_filters = Q(group=group) | Q(child_id__in=group_children)
+    if specialist:
+        lessons_filters |= Q(specialist=specialist)
+    lessons = Lesson.objects.filter(lessons_filters)
+
+    for lesson in lessons:
+        if any(
+            (
+                lesson.start_time <= start_time < lesson.finish_time,
+                lesson.start_time < finish_time <= lesson.finish_time,
+                start_time <= lesson.start_time <= lesson.finish_time <= finish_time,
+            )
+        ):
+            return True
+    return False

@@ -1,4 +1,7 @@
+from collections import OrderedDict
+
 from django.core.exceptions import ObjectDoesNotExist
+from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 
 from children.models import Child
@@ -26,7 +29,13 @@ from kindergarten.models import (
     Menu,
     Dish,
 )
-from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
+from kindergarten.services import (
+    vbmapp_interpreter,
+    vbmapp_interpretation_percent,
+    check_is_lesson_not_in_working_time,
+    check_is_lesson_intersecting_existing_lessons,
+    VBMAPPService
+)
 from management.serializers import HolidaySerializer
 from staff.serializers import (
     NotNestedSpecialistSerializer,
@@ -105,6 +114,70 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
     class Meta:
         model = VbmappThirdLevel
         fields = "__all__"
+
+
+class AggregatedByChildVBMAPPResultSerializer(serializers.Serializer):
+    level = serializers.IntegerField()
+    score = serializers.FloatField()
+
+
+class VBMAPPDetailSerializer(serializers.Serializer):
+    mand = serializers.FloatField()
+    visual_perception = serializers.FloatField()
+    imitation = serializers.FloatField()
+    spontaneous_vocal_behavior = serializers.FloatField()
+    game = serializers.FloatField()
+    linguistic = serializers.FloatField()
+    social_skills = serializers.FloatField()
+    behavior = serializers.FloatField()
+    math = serializers.FloatField()
+    in_group_behavior = serializers.FloatField()
+    tact = serializers.FloatField()
+    intra_verbal_skills = serializers.FloatField()
+    fhk_difference = serializers.FloatField()
+    echo = serializers.FloatField()
+    reading = serializers.FloatField()
+    writing = serializers.FloatField()
+    summary = AggregatedByChildVBMAPPResultSerializer()
+
+
+class AggregatedByChildVBMAPPBaseSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source="child.full_name")
+    id = serializers.IntegerField(source="child_id")
+    results = serializers.SerializerMethodField()
+
+    class Meta:
+        model = VBMAPP
+        fields = ["color", "test_date", "full_name", "id", "results"]
+
+
+class AggregatedByChildVBMAPPListSerializer(AggregatedByChildVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=AggregatedByChildVBMAPPResultSerializer)
+    def get_results(self, instance):
+        vbmapp_service = VBMAPPService(instance)
+        data = OrderedDict(
+            level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+            score=vbmapp_service.calculate_vbmapp_metric(
+                instance.vbmappfirstlevel.points,
+                instance.vbmappsecondlevel.points,
+                instance.vbmappthirdlevel.points,
+            ),
+        )
+        serializer = AggregatedByChildVBMAPPResultSerializer(data)
+
+        return serializer.data
+
+
+class AggregatedByChildVBMAPPDetailSerializer(AggregatedByChildVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=VBMAPPDetailSerializer)
+    def get_results(self, instance):
+        vbmapp_service = VBMAPPService(instance)
+        data: OrderedDict = vbmapp_service.calculate_vbmapp_columns_points()
+        data["summary"] = OrderedDict()
+        data["summary"].update(level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3), score=instance.points)
+
+        serializer = VBMAPPDetailSerializer(data)
+        return serializer.data
 
 
 class GroupVisitSerializer(serializers.ModelSerializer):
@@ -316,24 +389,30 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
 
 class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
-        if attrs["start_time"] > attrs["finish_time"]:
+        start_time, finish_time = attrs.get("start_time"), attrs.get("finish_time")
+        if start_time > finish_time:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
+        elif check_is_lesson_not_in_working_time(start_time, finish_time):
+            raise serializers.ValidationError("Время проведения урока вне времени работы детского сада")
 
-        is_individual = attrs.get("is_individual", None)
-        if is_individual is None:
-            return attrs
-        if is_individual:
+        if attrs.get("is_individual"):
             if not attrs.get("child"):
                 raise serializers.ValidationError(
                     "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное"
                 )
-            attrs["group"] = None
         else:
             if not attrs.get("group"):
                 raise serializers.ValidationError(
                     "Вы должны выбрать группу или отметить, что это занятие индивидуальное"
                 )
-            attrs["child"] = None
+        if check_is_lesson_intersecting_existing_lessons(
+            start_time,
+            finish_time,
+            group=attrs.get("group"),
+            child=attrs.get("child"),
+            specialist=self.context.get("request").user.specialist,
+        ):
+            raise serializers.ValidationError("Время начало и конца пересекается с другими уроками")
         return attrs
 
 
@@ -345,6 +424,7 @@ class LessonCreateSerializer(LessonChangeSerializer):
     class Meta:
         model = Lesson
         exclude = ("specialist",)
+        extra_kwargs = {"is_individual": {"required": True}}
 
 
 class LessonUpdateSerializer(LessonChangeSerializer):

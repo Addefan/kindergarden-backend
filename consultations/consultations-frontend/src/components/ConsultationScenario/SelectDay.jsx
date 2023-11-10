@@ -1,8 +1,8 @@
-import MyButton from "./UI/button/MyButton";
+import MyButton from "../UI/button/MyButton.jsx";
 import React from "react";
-import {weekDays} from "../utils/mappers";
-import LeftArrow from "./UI/svg/LeftArrow.jsx";
-import RightArrow from "./UI/svg/RightArrow.jsx";
+import {weekDays} from "../../utils/mappers.js";
+import LeftArrow from "../UI/svg/LeftArrow.jsx";
+import RightArrow from "../UI/svg/RightArrow.jsx";
 
 const SelectDay = ({available_times, activeDate, changeActiveDate, leftRange, changeRange}) => {
     return (

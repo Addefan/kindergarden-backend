@@ -97,6 +97,7 @@ def download_docx(test):
         document.save(file_path)
 
     response = FileResponse(open(file_path, "rb"), as_attachment=True)
+    response["Content-Type"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
     return response
 
