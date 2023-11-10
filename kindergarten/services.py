@@ -325,13 +325,13 @@ def check_is_lesson_intersecting_existing_lessons(
     group: Group = None,
     child: Child = None,
     specialist: Specialist = None,
-) -> bool:
-    lessons_filters: Q = Q(specialist=specialist) | Q(group=group if group else child.group)
+) -> dict[str, bool | str]:
+    lessons_filters: Q = Q(specialist=specialist)
     if group:
         group_children = Child.objects.filter(group=group if group else child.group).values_list("id", flat=True)
-        lessons_filters |= Q(child_id__in=group_children)
+        lessons_filters |= Q(group=group) | Q(child_id__in=group_children)
     elif child:
-        lessons_filters |= Q(child=child)
+        lessons_filters |= Q(group=child.group) | Q(child=child)
     lessons = Lesson.objects.filter(lessons_filters).filter(Q(start_date=start_date))
 
     for lesson in lessons:
@@ -342,5 +342,12 @@ def check_is_lesson_intersecting_existing_lessons(
                 start_time <= lesson.start_time <= lesson.finish_time <= finish_time,
             )
         ):
-            return True
-    return False
+            return {
+                "is_intersecting": True,
+                "message": f"Информация о пересекающемся уроке: специалист - {lesson.specialist}, "
+                f"дата - {lesson.start_date}, время начала - {lesson.start_time}, "
+                f"время конца - {lesson.finish_time}, "
+                f"индивидуальный - {'да' if lesson.is_individual else 'нет'} "
+                f"({lesson.child if lesson.is_individual else lesson.group})",
+            }
+    return {"is_intersecting": False}
