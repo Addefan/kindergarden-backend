@@ -65,7 +65,7 @@ AUTHENTICATION_BACKENDS = (
 # Application definition
 
 INSTALLED_APPS = [
-    "object_tools",
+    # "object_tools",
     "core.apps.OverrideAdminConfig",  # overrides templates titles and site name in admin panel
     "consultations",
     "django.contrib.auth",
@@ -169,8 +169,6 @@ LANGUAGE_CODE = "ru-RU"
 TIME_ZONE = "Europe/Moscow"
 
 USE_I18N = True
-
-USE_L10N = True
 
 USE_TZ = True
 
