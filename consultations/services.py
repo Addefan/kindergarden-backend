@@ -79,11 +79,20 @@ class SlotsService:
             or LUNCH_START_HOUR < slot.end_datetime.astimezone(MOSCOW_TZ).hour < LUNCH_END_HOUR
         )
 
-    def _is_slot_intersecting_time_bounds(self, slot: DateTimeRange, left_bound: time, right_bound: time) -> bool:
-        """Checking if timeslots is inside given time bounds"""
-        return (
-            left_bound <= slot.start_datetime.time() < right_bound
-            or left_bound < slot.end_datetime.time() <= right_bound
+    def _is_slot_intersecting_lesson(self, slot: DateTimeRange, lesson: Lesson) -> bool:
+        """Checking if timeslot is intersecting lesson"""
+        if slot.start_datetime.date() != lesson.start_date:
+            return False
+        start_time, end_time = (
+            slot.start_datetime.astimezone(MOSCOW_TZ).time(),
+            slot.start_datetime.astimezone(MOSCOW_TZ).time(),
+        )
+        return any(
+            (
+                lesson.start_time <= start_time < lesson.finish_time,
+                lesson.start_time < end_time <= lesson.finish_time,
+                start_time <= lesson.start_time <= lesson.finish_time <= end_time,
+            )
         )
 
     def _get_slots_related_info(
@@ -92,7 +101,7 @@ class SlotsService:
         """Getting needed info to remove non-available slots"""
         consultations = Appointment.objects.filter(Q(specialist=self.specialist) & Q(start_time__gte=time_bound))
         holidays = Holiday.objects.filter(date__gte=time_bound)
-        lessons = Lesson.objects.filter(Q(specialist=self.specialist) & Q(start_date__lte=time_bound))
+        lessons = Lesson.objects.filter(Q(specialist=self.specialist) & Q(start_date__gte=time_bound))
         events = Event.objects.filter(Q(specialist=self.specialist) & Q(started_at__gte=time_bound))
 
         return consultations, holidays, lessons, events
@@ -139,11 +148,7 @@ class SlotsService:
             self._remove_intersecting_slots(intersecting_slots)
 
         for lsn in lessons:
-            intersecting_slots = [
-                slot
-                for slot in self._slots
-                if self._is_slot_intersecting_time_bounds(slot, lsn.start_time, lsn.finish_time)
-            ]
+            intersecting_slots = [slot for slot in self._slots if self._is_slot_intersecting_lesson(slot, lsn)]
             self._remove_intersecting_slots(intersecting_slots)
 
         intersecting_slots = [slot for slot in self._slots if self._is_slot_intersecting_lunch(slot)]
