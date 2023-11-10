@@ -56,7 +56,7 @@ def feedback(specialist, child):
 
 
 @pytest.fixture
-def auth_kwargs(specialist):
+def specialist_auth_kwargs(specialist):
     specialist = specialist
     token = Token.objects.create(user=specialist.user)
 
@@ -64,8 +64,7 @@ def auth_kwargs(specialist):
 
 
 @pytest.fixture
-def superuser_api_client(api_client, superuser):
+def superuser_auth_kwargs(superuser):
     token = Token.objects.create(user=superuser)
 
-    api_client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
-    return api_client
+    return {"HTTP_AUTHORIZATION": f"Token {token.key}"}

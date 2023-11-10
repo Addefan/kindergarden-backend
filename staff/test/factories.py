@@ -20,7 +20,7 @@ class EventFactory(factory.django.DjangoModelFactory):
 class PedagogicalCertificationFactory(factory.django.DjangoModelFactory):
     specialist = factory.SubFactory(SpecialistFactory)
     year = factory.Faker("pyint")
-    category = factory.Faker("enum", enum_cls=CategoryChoices)
+    category = factory.Faker("random_element", elements=[category for category in CategoryChoices.values])
 
     class Meta:
         model = PedagogicalCertification

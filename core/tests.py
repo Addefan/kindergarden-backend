@@ -18,7 +18,7 @@ class BaseTestListView:
 
 
 class BaseTestCreateView:
-    def base_test_post(self, api_client, auth_kwargs, url, data):
+    def base_test_create(self, api_client, auth_kwargs, url, data):
         response = api_client.post(url, data=data, **auth_kwargs)
 
         assert response.status_code == status.HTTP_201_CREATED, response.content
