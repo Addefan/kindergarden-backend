@@ -1166,3 +1166,13 @@ class ReportDownloadXLSXView(views.APIView):
         workbook.save(response)
 
         return response
+
+
+class SpecialistLessonsListAPIView(ListAPIView):
+    serializer_class = LessonSerializer
+    permission_classes = (IsAuthenticated,)
+    authentication_classes = (TokenAuthentication,)
+
+    def get_queryset(self):
+        specialist_id = self.kwargs.get('specialist_id')
+        return Lesson.objects.filter(specialist_id=specialist_id)
