@@ -47,6 +47,13 @@ class BaseTestDestroyView:
         assert response.status_code == status.HTTP_204_NO_CONTENT
 
 
+class BaseTestPermissionsMixin:
+    def base_test_permission_denied(self, api_client, auth_kwargs, url):
+        response = api_client.get(url, **auth_kwargs)
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
 class BaseTestViewSet(
     BaseTestRetrieveView, BaseTestListView, BaseTestCreateView, BaseTestUpdateView, BaseTestDestroyView
 ):

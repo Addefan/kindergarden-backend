@@ -10,6 +10,7 @@ from parents.tests.factories import PassportFactory
 
 
 class TestPassportViewSet(BaseTestViewSet):
+    # TODO create_batch to generate multiple test instances
     def test_list_passports(self, api_client, parent_auth_kwargs, passport):
         return self.base_test_list(api_client, parent_auth_kwargs, reverse("passports-list"))
 

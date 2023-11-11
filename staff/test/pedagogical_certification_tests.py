@@ -1,13 +1,15 @@
-import pytest
-from django.forms import model_to_dict
 from django.urls import reverse
+from faker import Faker
 
-from core.tests import BaseTestViewSet
+from core.tests import BaseTestViewSet, BaseTestPermissionsMixin
 from staff.serializers import PedagogicalCertificationSerializer
 from staff.test.factories import PedagogicalCertificationFactory
 
 
-class TestPedagogicalCertificationViewSet(BaseTestViewSet):
+class TestPedagogicalCertificationViewSet(BaseTestViewSet, BaseTestPermissionsMixin):
+    def test_permission_denied_for_parents(self, api_client, parent_auth_kwargs):
+        self.base_test_permission_denied(api_client, parent_auth_kwargs, reverse("pedagogical_certifications-list"))
+
     def test_list_pedagogical_certifications(self, api_client, specialist_auth_kwargs, pedagogical_certification):
         self.base_test_list(api_client, specialist_auth_kwargs, reverse("pedagogical_certifications-list"))
 
@@ -27,7 +29,7 @@ class TestPedagogicalCertificationViewSet(BaseTestViewSet):
 
     def test_update_pedagogical_certification(self, api_client, specialist_auth_kwargs, pedagogical_certification):
         data = PedagogicalCertificationSerializer(pedagogical_certification).data
-        data["year"] = 2003
+        data["year"] = Faker().year()
 
         self.base_test_update(
             api_client,
@@ -41,7 +43,7 @@ class TestPedagogicalCertificationViewSet(BaseTestViewSet):
     def test_partial_update_pedagogical_certification(
         self, api_client, specialist_auth_kwargs, pedagogical_certification
     ):
-        data = {"year": 2003}
+        data = {"year": Faker().year()}
         self.base_test_partial_update(
             api_client,
             specialist_auth_kwargs,
