@@ -1,8 +1,7 @@
 from urllib.parse import urlencode
 
-import pytest
-from django.urls import reverse
 import factory.fuzzy
+from django.urls import reverse
 from faker import Faker
 
 from core.tests import BaseTestViewSet, BaseTestFilterMixin

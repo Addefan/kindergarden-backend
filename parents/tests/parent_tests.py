@@ -2,7 +2,6 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from faker import Faker
-from rest_framework import status
 
 from core.tests import BaseTestListView, BaseTestUpdateView, BaseTestFilterMixin
 from factories import ParentFactory

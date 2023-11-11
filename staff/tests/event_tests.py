@@ -1,10 +1,9 @@
-import pytest
 from django.urls import reverse
 from faker import Faker
 
 from core.tests import BaseTestViewSet, BaseTestPermissionsMixin
 from staff.serializers import EventSerializer
-from staff.test.factories import EventFactory
+from staff.tests.factories import EventFactory
 
 
 class TestEventViewSet(BaseTestViewSet, BaseTestPermissionsMixin):

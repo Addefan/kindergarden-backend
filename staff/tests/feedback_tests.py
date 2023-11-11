@@ -1,6 +1,3 @@
-import pytest
-
-
 def test_get_feedbacks(api_client, auth_kwargs, specialist):
     response_get = api_client.get("/api/v1/feedback/", **auth_kwargs(specialist.user))
     assert response_get.status_code == 200

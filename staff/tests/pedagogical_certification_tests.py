@@ -3,7 +3,7 @@ from faker import Faker
 
 from core.tests import BaseTestViewSet, BaseTestPermissionsMixin
 from staff.serializers import PedagogicalCertificationSerializer
-from staff.test.factories import PedagogicalCertificationFactory
+from staff.tests.factories import PedagogicalCertificationFactory
 
 
 class TestPedagogicalCertificationViewSet(BaseTestViewSet, BaseTestPermissionsMixin):

@@ -1,5 +1,4 @@
 import factory.fuzzy
-from django.utils import timezone
 
 from factories import ParentFactory
 from parents.models import Passport

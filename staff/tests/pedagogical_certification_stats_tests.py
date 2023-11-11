@@ -1,8 +1,7 @@
-import pytest
 from django.urls import reverse
 
 from core.tests import BaseTestListView, BaseTestPermissionsMixin
-from staff.test.factories import PedagogicalCertificationFactory
+from staff.tests.factories import PedagogicalCertificationFactory
 
 
 class TestPedagogicalCertificationStatsView(BaseTestListView, BaseTestPermissionsMixin):

@@ -1,6 +1,5 @@
-from faker import Faker
-import pytest
 from django.urls import reverse
+from faker import Faker
 
 from core.tests import BaseTestListView, BaseTestRetrieveView, BaseTestUpdateView, BaseTestPermissionsMixin
 from factories import SpecialistFactory

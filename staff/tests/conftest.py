@@ -1,6 +1,6 @@
 import pytest
 
-from staff.test.factories import EventFactory, PedagogicalCertificationFactory
+from staff.tests.factories import EventFactory, PedagogicalCertificationFactory
 
 
 @pytest.fixture
