@@ -5,6 +5,9 @@ from http import HTTPStatus
 import pytest
 from django.urls import reverse
 
+from consultations.services import MOSCOW_TZ
+from testing_system.models import Session
+
 
 def test_create_test(client, user_for_specialist_creation):
     client.force_login(user_for_specialist_creation)
@@ -101,3 +104,23 @@ def test_get_session(client, session_with_auth_user):
     )
 
     assert session_with_auth_user.test.name in response.content.decode()
+
+
+def test_create_session(client, test_with_questions, child):
+    client.force_login(user=test_with_questions.author)
+    questions = test_with_questions.questions.all()
+    variants = questions[0].variants.all()
+    data = {
+        "form-0-variants": variants[0].id,
+        "child": child.id,
+        "test": test_with_questions.id,
+        "started_at": datetime.datetime.now().astimezone(MOSCOW_TZ),
+        "form-TOTAL_FORMS": len(questions),
+        "form-INITIAL_FORMS": 0,
+    }
+
+    url = f'{reverse("session_create", args=(test_with_questions.hash, ))}?child_id={child.id}'
+    response = client.post(url, data=data)
+
+    assert response.status_code == HTTPStatus.FOUND
+    assert Session.objects.count() == 1

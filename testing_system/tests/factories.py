@@ -8,6 +8,7 @@ from testing_system.models import Test, Session, Question, Variant, Answer, Inte
 
 
 class TestFactory(factory.django.DjangoModelFactory):
+    hash = factory.Faker("uuid4")
     name = factory.Faker("sentence")
     description = factory.Faker("text")
     author = factory.SubFactory(UserForSpecialistFactory)
