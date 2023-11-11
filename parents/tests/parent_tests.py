@@ -2,29 +2,46 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from faker import Faker
+from rest_framework import status
 
-from core.tests import BaseTestListView, BaseTestUpdateView
+from core.tests import BaseTestListView, BaseTestUpdateView, BaseTestFilterMixin
+from factories import ParentFactory
+from parents.models import Parent
 from parents.serializers import ParentSerializer
 
 
-class TestParentViewSet(BaseTestListView, BaseTestUpdateView):
-    def test_list_parents_as_superuser(self, api_client, superuser_auth_kwargs, parent):
-        self.base_test_list(api_client, superuser_auth_kwargs, reverse("parents-list"))
+class TestParentViewSet(BaseTestListView, BaseTestUpdateView, BaseTestFilterMixin):
+    model = Parent
 
-    def test_list_parents_as_parent(self, api_client, parent_auth_kwargs, parent):
-        self.base_test_list(api_client, parent_auth_kwargs, reverse("parents-list"))
+    def test_list_parents_as_superuser(self, api_client, auth_kwargs, superuser):
+        ParentFactory.create_batch(3)
+        self.base_test_list(api_client, auth_kwargs(superuser), reverse("parents-list"))
 
-    def test_list_parents_with_filters(self, api_client, superuser_auth_kwargs, parent):
-        self.base_test_list(
+    def test_list_parents_as_parent(self, api_client, auth_kwargs, superuser, user_parent):
+        ParentFactory.create_batch(3, user=user_parent)
+        self.base_test_list(api_client, auth_kwargs(user_parent), reverse("parents-list"))
+
+    def test_list_parents_with_filters(self, api_client, auth_kwargs, superuser):
+        parents = ParentFactory.create_batch(3)
+        parent = Faker().random_element(elements=parents)
+        filter_kwargs = {"first_name": parent.first_name}
+        self.base_test_filters(
             api_client,
-            superuser_auth_kwargs,
-            reverse("parents-list") + "?" + urlencode({"first_name": parent.first_name}),
+            auth_kwargs(superuser),
+            reverse("parents-list") + "?" + urlencode(filter_kwargs),
+            parent,
+            filter_kwargs,
         )
 
-    def test_update_parent(self, api_client, parent_auth_kwargs, parent):
+    def test_update_parent(self, api_client, auth_kwargs, parent):
         data = ParentSerializer(parent).data
         data["first_name"] = Faker().first_name()
 
         self.base_test_update(
-            api_client, parent_auth_kwargs, reverse("parents-list") + f"{parent.role}/", parent, data, "first_name"
+            api_client,
+            auth_kwargs(parent.user),
+            reverse("parents-list") + f"{parent.role}/",
+            parent,
+            data,
+            "first_name",
         )

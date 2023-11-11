@@ -1,3 +1,5 @@
+from typing import Type
+
 import pytest
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
@@ -11,6 +13,7 @@ from factories import (
     ParentFactory,
 )
 from staff.models import Specialist, Feedback
+from users.models import BaseUser
 
 
 @pytest.fixture(autouse=True)
@@ -67,23 +70,11 @@ def feedback(specialist, child):
     return feedback.id
 
 
-@pytest.fixture
-def specialist_auth_kwargs(specialist):
-    specialist = specialist
-    token = Token.objects.create(user=specialist.user)
-
+def generate_auth_token(user: Type[BaseUser]):
+    token = Token.objects.create(user=user)
     return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
 
 
 @pytest.fixture
-def superuser_auth_kwargs(superuser):
-    token = Token.objects.create(user=superuser)
-
-    return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
-
-
-@pytest.fixture
-def parent_auth_kwargs(user_parent):
-    token = Token.objects.create(user=user_parent)
-
-    return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+def auth_kwargs():
+    return generate_auth_token

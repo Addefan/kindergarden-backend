@@ -3,39 +3,55 @@ from urllib.parse import urlencode
 import pytest
 from django.urls import reverse
 import factory.fuzzy
+from faker import Faker
 
-from core.tests import BaseTestViewSet
+from core.tests import BaseTestViewSet, BaseTestFilterMixin
+from parents.models import Passport
 from parents.serializers import PassportSerializer
 from parents.tests.factories import PassportFactory
 
 
-class TestPassportViewSet(BaseTestViewSet):
-    # TODO create_batch to generate multiple test instances
-    def test_list_passports(self, api_client, parent_auth_kwargs, passport):
-        return self.base_test_list(api_client, parent_auth_kwargs, reverse("passports-list"))
+class TestPassportViewSet(BaseTestViewSet, BaseTestFilterMixin):
+    model = Passport
 
-    def test_list_passports_with_filters(self, api_client, parent_auth_kwargs, passport):
-        return self.base_test_list(
-            api_client, parent_auth_kwargs, reverse("passports-list") + "?" + urlencode({"parent": passport.parent_id})
+    def test_list_passports(self, api_client, auth_kwargs, parent):
+        PassportFactory.create_batch(3)
+        return self.base_test_list(api_client, auth_kwargs(parent.user), reverse("passports-list"))
+
+    def test_list_passports_with_filters(self, api_client, auth_kwargs, parent, passport):
+        passports = PassportFactory.create_batch(5)
+        passport = Faker().random_element(elements=passports)
+        filter_kwargs = {"parent": passport.parent_id}
+
+        return self.base_test_filters(
+            api_client,
+            auth_kwargs(passport.parent.user),
+            reverse("passports-list") + "?" + urlencode(filter_kwargs),
+            passport,
+            filter_kwargs,
         )
 
-    def test_retrieve_passport(self, api_client, parent_auth_kwargs, passport):
+    def test_retrieve_passport(self, api_client, auth_kwargs, passport):
         return self.base_test_retrieve(
-            api_client, parent_auth_kwargs, reverse("passports-detail", kwargs={"pk": passport.id}), passport, "id"
+            api_client,
+            auth_kwargs(passport.parent.user),
+            reverse("passports-detail", kwargs={"pk": passport.id}),
+            passport,
+            "id",
         )
 
-    def test_create_passport(self, api_client, parent_auth_kwargs, parent):
+    def test_create_passport(self, api_client, auth_kwargs, parent):
         data = PassportSerializer(PassportFactory.build(parent=parent)).data
 
-        return self.base_test_create(api_client, parent_auth_kwargs, reverse("passports-list"), data)
+        return self.base_test_create(api_client, auth_kwargs(parent.user), reverse("passports-list"), data)
 
-    def test_update_passport(self, api_client, parent_auth_kwargs, passport):
+    def test_update_passport(self, api_client, auth_kwargs, passport):
         data = PassportSerializer(passport).data
         data["series"] = factory.fuzzy.FuzzyText(length=4).fuzz()
 
         return self.base_test_update(
             api_client,
-            parent_auth_kwargs,
+            auth_kwargs(passport.parent.user),
             reverse("passports-detail", kwargs={"pk": passport.id}),
             passport,
             data,
