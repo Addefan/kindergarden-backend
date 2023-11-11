@@ -44,6 +44,11 @@ def specialist(user_for_specialist_creation):
 
 
 @pytest.fixture
+def group_with_specialist(specialist):
+    return GroupFactory(specialists=specialist)
+
+
+@pytest.fixture
 def feedback(specialist, child):
     feedback = Feedback.objects.create(child=child, text="all is correct", author=specialist, is_internal=True)
 

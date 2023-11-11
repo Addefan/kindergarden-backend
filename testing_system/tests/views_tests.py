@@ -5,8 +5,11 @@ from http import HTTPStatus
 import pytest
 from django.urls import reverse
 
+from children.models import Child
 from consultations.services import MOSCOW_TZ
+from factories import GroupFactory
 from testing_system.models import Session
+from testing_system.tests.factories import TestFactory
 
 
 def test_create_test(client, user_for_specialist_creation):
@@ -124,3 +127,62 @@ def test_create_session(client, test_with_questions, child):
 
     assert response.status_code == HTTPStatus.FOUND
     assert Session.objects.count() == 1
+
+
+def test_get_main_tests(client, test, child):
+    test_not_main = TestFactory(
+        is_main=False,
+    )
+
+    response = client.get(reverse("subject_areas"), data={"child_id": child.id})
+
+    assert response.status_code == HTTPStatus.OK
+    assert test.name in response.content.decode()
+    assert test_not_main is not response.content.decode()
+
+
+def test_get_list_age_range(client):
+    response = client.get(reverse("external"))
+
+    assert response.status_code == HTTPStatus.OK
+
+
+def test_create_external_child(client):
+    data_post = {"first_name": "First_name", "last_name": "Last_name", "birthday": datetime.date(2021, 1, 1)}
+    response = client.post(reverse("external_child"), data=data_post)
+
+    assert response.status_code == HTTPStatus.FOUND
+    assert Child.objects.count() == 1
+
+
+def test_get_specialist_groups(client, group_with_specialist):
+    client.force_login(group_with_specialist.specialists.all()[0].user)
+    response = client.get(reverse("select_group"))
+
+    assert response.status_code == HTTPStatus.OK
+    assert group_with_specialist.name in response.content.decode()
+
+
+def test_select_specialist_group(client, group_with_specialist):
+    response = client.post(reverse("select_group"), data={"group": group_with_specialist.id})
+
+    assert response.status_code == HTTPStatus.FOUND
+
+
+def test_get_group_children(client, child, test_with_auth_user):
+    group = GroupFactory(child_set=[child])
+
+    response = client.get(reverse("select_child"), data={"group": group.id, "test": test_with_auth_user.hash})
+
+    assert response.status_code == HTTPStatus.OK
+    assert child.first_name in response.content.decode()
+
+
+def test_select_child(client, child, test_with_auth_user):
+    group = GroupFactory(child_set=[child])
+
+    response = client.post(
+        reverse("select_child"), data={"group": group.id, "test": test_with_auth_user.hash, "child": child.id}
+    )
+
+    assert response.status_code == HTTPStatus.FOUND
