@@ -58,15 +58,15 @@ class TestPassportViewSet(BaseTestViewSet, BaseTestFilterMixin):
         )
 
     # TODO fix 'partial_update' action
-    # def test_partial_update_passport(self, api_client, parent_auth_kwargs, passport):
+    # def test_partial_update_passport(self, api_client, auth_kwargs, passport):
     #     data = {"series": factory.fuzzy.FuzzyText(length=4).fuzz()}
     #
-    #     return self.base_test_partial_update(api_client, parent_auth_kwargs, reverse("passports-detail", kwargs={
+    #     return self.base_test_partial_update(api_client, auth_kwargs(passport.parent.user), reverse("passports-detail", kwargs={
     #         "pk": passport.id
     #     }), passport, data, "series")
 
     # TODO fix 'destroy' action
-    # def test_destroy_passport(self, api_client, parent_auth_kwargs, passport):
-    #     return self.base_test_destroy(api_client, parent_auth_kwargs, reverse("passports-detail", kwargs={
+    # def test_destroy_passport(self, api_client, auth_kwargs, passport):
+    #     return self.base_test_destroy(api_client, auth_kwargs(passport.parent.user), reverse("passports-detail", kwargs={
     #         "pk": passport.id
     #     }))
