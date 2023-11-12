@@ -164,6 +164,7 @@ def test_get_specialist_groups(client, group_with_specialist):
 
 
 def test_select_specialist_group(client, group_with_specialist):
+    client.force_login(group_with_specialist.specialists.all()[0].user)
     response = client.post(reverse("select_group"), data={"group": group_with_specialist.id})
 
     assert response.status_code == HTTPStatus.FOUND
