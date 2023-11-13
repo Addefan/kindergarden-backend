@@ -129,11 +129,11 @@ def test_create_session(client, test_with_questions, child):
     assert Session.objects.count() == 1
 
 
-def test_get_tests_results(client, parent, test):
-    child = ChildFactory(user=parent)
+def test_get_tests_results(client, user_parent, test):
+    child = ChildFactory(user=user_parent)
     session = SessionFactory(test=test, child=child)
 
-    client.force_login(parent)
+    client.force_login(user_parent)
     url = f"{reverse('tests_results')}?child_id={child.id}"
     response = client.get(url)
 

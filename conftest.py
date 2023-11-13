@@ -42,6 +42,11 @@ def group():
 
 
 @pytest.fixture
+def group_with_specialist(specialist):
+    return GroupFactory(specialists=specialist)
+
+
+@pytest.fixture
 def child(user_parent, group):
     return ChildFactory(user=user_parent, group=group)
 
