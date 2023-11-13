@@ -101,7 +101,7 @@ class SpecialistsConsultationAvailableTimesView(AvailableTimesContextMixin, List
             .prefetch_related(
                 Prefetch("consultations", queryset=Appointment.objects.filter(start_time__gte=datetime.now(pytz.utc))),
                 Prefetch("events", queryset=Event.objects.filter(started_at__gte=datetime.now(pytz.utc))),
-                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__lte=datetime.now(pytz.utc))),
+                Prefetch("lessons", queryset=Lesson.objects.filter(start_date__gte=datetime.now(pytz.utc))),
             )
         )
 

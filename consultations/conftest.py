@@ -57,7 +57,7 @@ def lesson(specialist) -> Lesson:
         title="Lesson title",
         description="Lesson description",
         specialist=specialist,
-        start_date=current_datetime.date() - timedelta(days=1),
+        start_date=current_datetime.date(),
         start_time=current_datetime.time(),
         finish_time=(current_datetime + timedelta(minutes=30)).time(),
     )
