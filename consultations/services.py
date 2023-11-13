@@ -85,7 +85,7 @@ class SlotsService:
             return False
         start_time, end_time = (
             slot.start_datetime.astimezone(MOSCOW_TZ).time(),
-            slot.start_datetime.astimezone(MOSCOW_TZ).time(),
+            slot.end_datetime.astimezone(MOSCOW_TZ).time(),
         )
         return any(
             (
@@ -158,6 +158,7 @@ class SlotsService:
         """Checking if any of self._slots free"""
         consultations, holidays, lessons, events = self._get_slots_related_info()
         self.remove_unavailable_slots(consultations=consultations, holidays=holidays, lessons=lessons, events=events)
+        print(self._slots)
 
         return len(self._slots) > 0
 
