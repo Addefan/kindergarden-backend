@@ -45,3 +45,15 @@ def question(test):
 @pytest.fixture
 def interpretation_range(test):
     return InterpretationRangesFactory(test=test)
+
+
+@pytest.fixture
+def test_with_auth_user(client, test):
+    client.force_login(test.author)
+    return test
+
+
+@pytest.fixture
+def session_with_auth_user(client, session):
+    client.force_login(session.test.author)
+    return session

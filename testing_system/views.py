@@ -156,7 +156,7 @@ class TestListView(
         }
 
 
-class TestDeleteView(TestMixin, DeleteView):
+class TestDeleteView(LoginRequiredMixin, IsNotParentTestMixin, TestMixin, DeleteView):
     def get_success_url(self):
         return reverse("test_list")
 

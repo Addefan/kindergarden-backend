@@ -54,6 +54,14 @@ class GroupFactory(factory.django.DjangoModelFactory):
                 child.group = self
                 child.save()
 
+    @factory.post_generation
+    def specialists(self, create, extracted, **kwargs):
+        if not create:
+            return
+
+        if extracted:
+            self.specialists.add(extracted)
+
     class Meta:
         model = Group
 
