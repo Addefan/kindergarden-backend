@@ -1,6 +1,7 @@
 from urllib.parse import urlencode
 
 import factory.fuzzy
+import pytest
 from django.urls import reverse
 from faker import Faker
 
@@ -58,15 +59,22 @@ class TestPassportViewSet(BaseTestViewSet, BaseTestFilterMixin):
         )
 
     # TODO fix 'partial_update' action
-    # def test_partial_update_passport(self, api_client, auth_kwargs, passport):
-    #     data = {"series": factory.fuzzy.FuzzyText(length=4).fuzz()}
-    #
-    #     return self.base_test_partial_update(api_client, auth_kwargs(passport.parent.user), reverse("passports-detail", kwargs={
-    #         "pk": passport.id
-    #     }), passport, data, "series")
+    @pytest.mark.xfail(raises=KeyError)
+    def test_partial_update_passport(self, api_client, auth_kwargs, passport):
+        data = {"series": factory.fuzzy.FuzzyText(length=4).fuzz()}
+
+        return self.base_test_partial_update(
+            api_client,
+            auth_kwargs(passport.parent.user),
+            reverse("passports-detail", kwargs={"pk": passport.id}),
+            passport,
+            data,
+            "series",
+        )
 
     # TODO fix 'destroy' action
-    # def test_destroy_passport(self, api_client, auth_kwargs, passport):
-    #     return self.base_test_destroy(api_client, auth_kwargs(passport.parent.user), reverse("passports-detail", kwargs={
-    #         "pk": passport.id
-    #     }))
+    @pytest.mark.xfail(raises=AssertionError)
+    def test_destroy_passport(self, api_client, auth_kwargs, passport):
+        return self.base_test_destroy(
+            api_client, auth_kwargs(passport.parent.user), reverse("passports-detail", kwargs={"pk": passport.id})
+        )
