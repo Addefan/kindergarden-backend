@@ -7,9 +7,9 @@ from django.urls import reverse
 
 from children.models import Child
 from consultations.services import MOSCOW_TZ
-from factories import GroupFactory
+from factories import GroupFactory, ChildFactory
 from testing_system.models import Session
-from testing_system.tests.factories import TestFactory
+from testing_system.tests.factories import TestFactory, SessionFactory
 
 
 def test_create_test(client, user_for_specialist_creation):
@@ -127,6 +127,19 @@ def test_create_session(client, test_with_questions, child):
 
     assert response.status_code == HTTPStatus.FOUND
     assert Session.objects.count() == 1
+
+
+def test_get_tests_results(client, parent, test):
+    child = ChildFactory(user=parent)
+    session = SessionFactory(test=test, child=child)
+
+    client.force_login(parent)
+    url = f"{reverse('tests_results')}?child_id={child.id}"
+    response = client.get(url)
+
+    assert response.status_code == HTTPStatus.OK
+    assert test.name in response.content.decode()
+    assert session.interpretation_text in response.content.decode()
 
 
 def test_get_main_tests(client, test, child):
