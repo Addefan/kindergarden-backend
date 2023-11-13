@@ -135,100 +135,102 @@ def test_destroy_interpretation_range(api_client, auth_kwargs, interpretation_ra
     assert response.status_code == status.HTTP_204_NO_CONTENT
 
 
-def test_get_tests_list(api_client, auth_kwargs, test, child):
+def test_get_tests_list(api_client, auth_kwargs, specialist, test, child):
     url = f"{reverse('test-list')}?child_id={child.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) > 0
 
 
-def test_get_aggregated_by_child_session_for_group_list(api_client, auth_kwargs):
+def test_get_aggregated_by_child_session_for_group_list(api_client, auth_kwargs, specialist):
     sessions = SessionFactory.create_batch(2)
     group = GroupFactory(child_set=[session.child for session in sessions])
 
     url = f"{reverse('sessions-list')}?group={group.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == len(sessions)
 
 
-def test_get_aggregated_by_child_session_for_certain_child_list(api_client, auth_kwargs, session):
+def test_get_aggregated_by_child_session_for_certain_child_list(api_client, auth_kwargs, specialist, session):
     url = f"{reverse('sessions-list')}?child={session.child.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()[0]["id"] == session.child.id
 
 
-def test_get_aggregated_by_child_session_for_group_retrieve(api_client, auth_kwargs, session_with_answer):
+def test_get_aggregated_by_child_session_for_group_retrieve(api_client, auth_kwargs, specialist, session_with_answer):
     url = (
         f"{reverse('sessions-detail', args=(session_with_answer.test.id,))}?group={session_with_answer.child.group.id}"
     )
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == session_with_answer.test.questions.count()
 
 
-def test_get_aggregated_by_child_session_for_certain_child_retrieve(api_client, auth_kwargs, session_with_answer):
+def test_get_aggregated_by_child_session_for_certain_child_retrieve(
+    api_client, auth_kwargs, specialist, session_with_answer
+):
     url = f"{reverse('sessions-detail', args=(session_with_answer.test.id,))}?child={session_with_answer.child.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == session_with_answer.test.questions.count()
     assert len(response.json()[0]["results"]) == 1
 
 
-def test_get_session_conclusion_for_group_list(api_client, auth_kwargs):
+def test_get_session_conclusion_for_group_list(api_client, auth_kwargs, specialist):
     sessions = SessionFactory.create_batch(2)
     group = GroupFactory(child_set=[session.child for session in sessions])
 
     url = f"{reverse('conclusions-list')}?group={group.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == len(sessions)
     assert len(response.json()[0]["results"]) == 1
 
 
-def test_get_session_conclusion_for_certain_child_list(api_client, auth_kwargs, session):
+def test_get_session_conclusion_for_certain_child_list(api_client, auth_kwargs, specialist, session):
     url = f"{reverse('conclusions-list')}?child={session.child.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()[0]["results"]) == 1
 
 
-def test_get_session_conclusion_for_group_retrieve(api_client, auth_kwargs, session):
+def test_get_session_conclusion_for_group_retrieve(api_client, auth_kwargs, specialist, session):
     url = f"{reverse('conclusions-detail', args=(session.test.id,))}?group={session.child.group.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == session.child.group.child_set.count()
 
 
-def test_get_session_conclusion_for_certain_child_retrieve(api_client, auth_kwargs, session):
+def test_get_session_conclusion_for_certain_child_retrieve(api_client, auth_kwargs, specialist, session):
     url = f"{reverse('conclusions-detail', args=(session.test.id,))}?child={session.child.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == 1
 
 
-def test_get_main_diagnostics(api_client, auth_kwargs, test):
-    response = api_client.get(reverse("diagnostics_list"), **auth_kwargs)
+def test_get_main_diagnostics(api_client, auth_kwargs, specialist, test):
+    response = api_client.get(reverse("diagnostics_list"), **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) > 0
 
 
-def test_get_main_diagnostics_sessions_group_by_month_for_year(api_client, auth_kwargs, test, child):
+def test_get_main_diagnostics_sessions_group_by_month_for_year(api_client, auth_kwargs, specialist, test, child):
     for month in range(1, 12, 4):
         SessionFactory.create(test=test, child=child, started_at=datetime(2000, month, 1).astimezone(MOSCOW_TZ))
     url = f"{reverse('child_radar_chart')}?child_id={child.id}"
-    response = api_client.get(url, **auth_kwargs)
+    response = api_client.get(url, **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()[0]["sessions_grouped_by_month"]) == 3

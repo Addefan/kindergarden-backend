@@ -1,9 +1,19 @@
+from typing import Type
+
 import pytest
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
 
-from factories import UserForSpecialistFactory, ChildFactory, GroupFactory, ParentFactory
+from factories import (
+    UserForSpecialistFactory,
+    ChildFactory,
+    GroupFactory,
+    UserParentFactory,
+    SuperUserFactory,
+    ParentFactory,
+)
 from staff.models import Specialist, Feedback
+from users.models import BaseUser
 
 
 @pytest.fixture(autouse=True)
@@ -17,8 +27,13 @@ def api_client():
 
 
 @pytest.fixture
-def parent():
-    return ParentFactory()
+def user_parent():
+    return UserParentFactory()
+
+
+@pytest.fixture
+def superuser():
+    return SuperUserFactory()
 
 
 @pytest.fixture
@@ -27,8 +42,8 @@ def group():
 
 
 @pytest.fixture
-def child(parent, group):
-    return ChildFactory(user=parent, group=group)
+def child(user_parent, group):
+    return ChildFactory(user=user_parent, group=group)
 
 
 @pytest.fixture
@@ -44,8 +59,8 @@ def specialist(user_for_specialist_creation):
 
 
 @pytest.fixture
-def group_with_specialist(specialist):
-    return GroupFactory(specialists=specialist)
+def parent(user_parent):
+    return ParentFactory(user=user_parent)
 
 
 @pytest.fixture
@@ -55,9 +70,11 @@ def feedback(specialist, child):
     return feedback.id
 
 
-@pytest.fixture
-def auth_kwargs(specialist):
-    specialist = specialist
-    token = Token.objects.create(user=specialist.user)
-
+def generate_auth_token(user: Type[BaseUser]):
+    token = Token.objects.create(user=user)
     return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+
+
+@pytest.fixture
+def auth_kwargs():
+    return generate_auth_token
