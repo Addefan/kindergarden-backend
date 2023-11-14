@@ -1,3 +1,12 @@
+:root {
+    --row-hovered-background-color: #faf7f7;
+}
+
+.list-container {
+    max-width: 100%;
+    margin: 0 auto;
+}
+
 h1 {
     text-align: center;
     margin-top: 30px;
@@ -30,4 +39,10 @@ h1 {
 .age {
     color: white;
     font-size: 24px;
+}
+
+@media screen and (max-width: 768px) {
+    .square {
+        max-width: 100%;
+    }
 }
