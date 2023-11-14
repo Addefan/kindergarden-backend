@@ -387,7 +387,7 @@ class CourseEvent(models.Model):
 
 
 class CourseEventTask(models.Model):
-    course_event = models.ForeignKey("CourseEvent", on_delete=models.CASCADE)
+    course_event = models.ForeignKey("CourseEvent", on_delete=models.CASCADE, verbose_name="Курс")
     title = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(verbose_name="Содержание задания")
     assigned_at = models.DateField(auto_now_add=True, verbose_name="Дата создания")
