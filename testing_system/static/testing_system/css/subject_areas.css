@@ -7,9 +7,11 @@
     margin: 0 auto;
 }
 
-.row {
+.container-fluid {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
     margin-top: 50px;
 }
 
@@ -46,16 +48,4 @@
 h1 {
     text-align: center;
     margin-top: 30px;
-}
-
-@media screen and (max-width: 992px) {
-    .container {
-        width: calc(50% - 10px);
-    }
-}
-
-@media screen and (max-width: 768px) {
-    .container {
-        width: calc(100% - 10px);
-    }
 }
