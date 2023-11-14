@@ -10,11 +10,11 @@
 {% endblock %}
 
 {% block body %}
+<h1 class="text-center">Выберите область тестирования</h1>
 <div class="list-container container-fluid px-2 mx-auto my-3">
-    <h1>Выберите область тестирования</h1>
-    {% for test in tests%}
-    {% if forloop.counter0|divisibleby:3 %}
-    <div class="row">
+    {% for test in tests %}
+        {% if forloop.counter0|divisibleby:3 %}
+            <div class="container-fluid">
         {% endif %}
         <div class="container">
             <a href="{{ test.url }}" class="test-link">
@@ -24,9 +24,8 @@
             </a>
         </div>
         {% if forloop.counter|divisibleby:3 or forloop.last %}
-        <!-- Закрыть div после 3-го блока или на последнем элементе -->
-    </div>
-    {% endif %}
+            </div>
+        {% endif %}
     {% endfor %}
 </div>
 {% endblock %}

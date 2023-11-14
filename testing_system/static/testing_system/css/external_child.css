@@ -2,6 +2,13 @@ button.btn.btn-primary {
     background-color: #285d9c;
 }
 
-.myspace {
-    margin-top: 200px;
+.container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.w-50 {
+    max-width: 600px;
 }
