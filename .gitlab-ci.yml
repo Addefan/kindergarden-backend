@@ -33,7 +33,6 @@ test_python:
 
 test_coverage:
   stage: test
-  image: python:3
   script:
     - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
     - pytest --cov --cov-report term --cov-report xml:coverage.xml
