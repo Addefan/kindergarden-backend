@@ -35,8 +35,10 @@ test_coverage:
   stage: test
   image: python:3
   script:
-    - pip install -r requirements.txt
+    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
     - pytest --cov --cov-report term --cov-report xml:coverage.xml
+  after_script:
+    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} down -v
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     reports:
