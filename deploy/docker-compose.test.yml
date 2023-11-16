@@ -9,6 +9,8 @@ services:
       - db
     environment:
       - DB_HOST=db
+    command: >
+      sh -c "deploy/wait-for-it.sh db:5432 --timeout=480 -- pytest --cov --cov-report term --cov-report xml:coverage.xml"
 
   db:
     image: postgres:14-alpine
