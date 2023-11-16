@@ -20,7 +20,8 @@ deploy_prod:
 test_python:
   stage: test
   script:
-    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
+    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python 
+      sh -c "deploy/wait-for-it.sh db:5432 --timeout=480 -- pytest"
   after_script:
     - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} down -v
   tags:
@@ -34,8 +35,8 @@ test_python:
 test_coverage:
   stage: test
   script:
-    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python
-    - pytest --cov --cov-report term --cov-report xml:coverage.xml
+    - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} run --rm python 
+      sh -c "deploy/wait-for-it.sh db:5432 --timeout=480 -- pytest --cov --cov-report term --cov-report xml:coverage.xml"
   after_script:
     - docker-compose -f deploy/docker-compose.test.yml -p kpfu_kindergarten_test_${CI_COMMIT_SHA} down -v
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
