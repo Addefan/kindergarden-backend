@@ -14,7 +14,7 @@ def test_redirect_to_testing_system_from_frontend(api_client, user_for_specialis
     token = Token.objects.create(user=user_for_specialist_creation)
     response = api_client.get(f"{reverse('login_check')}?token={token.key}")
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status.HTTP_302_FOUND
     assert response.url == reverse("test_list")
 
 
