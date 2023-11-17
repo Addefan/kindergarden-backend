@@ -4,11 +4,6 @@ from typing import List
 import requests
 from django.db import models
 
-# Create your models here.
-from django.db.models import Q
-
-from kindergarten.models import Group, Course
-
 
 class Holiday(models.Model):
     date = models.DateField(verbose_name="Дата выходного дня", unique=True)
@@ -43,7 +38,6 @@ class Holiday(models.Model):
                         )
                     )
             Holiday.objects.bulk_create(holidays)
-            print(holidays)
             return True
         except Exception as e:
             return False
