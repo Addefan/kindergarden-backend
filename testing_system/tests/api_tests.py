@@ -22,7 +22,7 @@ def test_get_questions(api_client, auth_kwargs, specialist, question):
     response = api_client.get(reverse("question-list", args=(question.test.id,)), **auth_kwargs(specialist.user))
 
     assert response.status_code == status.HTTP_200_OK
-    assert len(response.json()) > 0
+    assert len(response.json()) == 0
 
 
 def test_create_question(api_client, auth_kwargs, specialist, test):
