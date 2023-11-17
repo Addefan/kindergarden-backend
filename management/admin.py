@@ -4,10 +4,11 @@ from django.shortcuts import redirect
 
 from .models import Holiday
 
+
 class HolidayAdmin(admin.ModelAdmin):
     list_display = ("date", "description")
     ordering = ("-date",)
-    change_list_template = 'change_list.html'  # Путь к шаблону change_list.html внутри приложения
+    change_list_template = 'change_list.html'
 
     def get_urls(self):
         urls = super().get_urls()
@@ -20,5 +21,6 @@ class HolidayAdmin(admin.ModelAdmin):
         Holiday.auto_parse_holidays()
         self.message_user(request, "Выходные успешно созданы.")
         return redirect("admin:management_holiday_changelist")
+
 
 admin.site.register(Holiday, HolidayAdmin)

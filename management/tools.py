@@ -1,10 +1,8 @@
 import object_tools
-from django.contrib.admin import site
+
 from django.shortcuts import redirect
-from django.urls import reverse
 
 from core.utils.admin_utils import get_model_changelist
-from management.admin import HolidayAdmin
 from management.models import Holiday
 
 
