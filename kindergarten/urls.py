@@ -44,6 +44,10 @@ urlpatterns = [
     path("report/download/", views.ReportDownloadXLSXView.as_view(), name="download_report"),
     path("vbmapps/sessions", views.AggregatedByChildVBMAPPListAPIView.as_view(), name="vbmapps_sessions"),
     path("vbmapps/details", views.AggregatedByChildVBMAPPDetailAPIView.as_view(), name="vbmapps_details"),
-    path("specialist_lessons/<int:specialist_id>/", views.SpecialistLessonsListAPIView.as_view(),
-         name="specialist_lessons"),
+    path("vbmapps/radar_chart", views.VBMAPPRadarChartView.as_view(), name="vbmapps_radar_chart"),
+    path(
+        "specialist_lessons/<int:specialist_id>/",
+        views.SpecialistLessonsListAPIView.as_view(),
+        name="specialist_lessons",
+    ),
 ]

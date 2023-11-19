@@ -196,7 +196,22 @@ class AggregatedByChildVBMAPPDetailSerializer(AggregatedByChildVBMAPPBaseSeriali
 
 class VBMAPPRadarChartSerializer(serializers.Serializer):
     month = serializers.IntegerField(min_value=1, max_value=12)
-    session = AggregatedByChildVBMAPPResultListSerializer(many=True)
+    session = serializers.SerializerMethodField(method_name="get_session")
+
+    def get_session(self, instance: VBMAPP):
+        print(instance.vbmappfirstlevel.points, instance.vbmappsecondlevel.points, instance.vbmappthirdlevel.points)
+        vbmapp_service = VBMAPPService(instance)
+        data = OrderedDict(
+            level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+            score=vbmapp_service.calculate_vbmapp_metric(
+                instance.vbmappfirstlevel.points,
+                instance.vbmappsecondlevel.points,
+                instance.vbmappthirdlevel.points,
+            ),
+        )
+        serializer = AggregatedByChildVBMAPPResultListSerializer(data)
+
+        return serializer.data
 
 
 class GroupVisitSerializer(serializers.ModelSerializer):
