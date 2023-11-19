@@ -285,16 +285,6 @@ class VBMAPPService:
 
             results[field] = results.get(field, 0) + bin(getattr(vbmapp_level, field, 0)).count("1") / 2
 
-    @classmethod
-    def calculate_vbmapp_skill_points_as_model(cls, curr_obj, prev_obj):
-        for field in (i.attname for i in curr_obj._meta.fields):
-            if field in EXCLUDED:
-                continue
-
-            setattr(
-                curr_obj, field, cls.calculate_vbmapp_skill_points(getattr(curr_obj, field), getattr(prev_obj, field))
-            )
-
     def calculate_vbmapp_columns_points(self):
         results = OrderedDict()
 

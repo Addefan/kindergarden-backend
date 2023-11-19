@@ -271,9 +271,9 @@ class VBMAPP(models.Model):
     def points(self):
         points = 0
         try:
-            points += VbmappFirstLevel.objects.get(vbmapp=self).points
-            points += VbmappSecondLevel.objects.get(vbmapp=self).points
-            points += VbmappThirdLevel.objects.get(vbmapp=self).points
+            points += self.vbmappfirstlevel.points
+            points += self.vbmappsecondlevel.points
+            points += self.vbmappthirdlevel.points
         except ObjectDoesNotExist:
             pass
         finally:

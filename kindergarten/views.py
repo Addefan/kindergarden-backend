@@ -134,7 +134,7 @@ from users.serializers import OrganizedEducationalActivitySerializer, Educationa
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
-    queryset = VBMAPP.objects
+    model = VBMAPP
     serializer_class = VBMAPPSerializer
 
     permission_classes = (VbmappPermissions,)
@@ -161,6 +161,11 @@ class VBMappViewSet(viewsets.ModelViewSet):
     )
     filterset_class = VBMAPPFilterSet
     ordering = ("id",)
+
+    def get_queryset(self):
+        return self.model.objects.select_related(
+            "vbmappfirstlevel", "vbmappsecondlevel", "vbmappthirdlevel", "tester", "tester__user"
+        )
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()

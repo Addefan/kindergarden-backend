@@ -63,17 +63,17 @@ class VBMAPPSerializer(serializers.ModelSerializer):
 
     def get_interpretations(self, obj):
         try:
-            first_level_points = VbmappFirstLevel.objects.get(vbmapp=obj).points
+            first_level_points = obj.vbmappfirstlevel.points
         except ObjectDoesNotExist:
             first_level_points = None
 
         try:
-            second_level_points = VbmappSecondLevel.objects.get(vbmapp=obj).points
+            second_level_points = obj.vbmappsecondlevel.points
         except ObjectDoesNotExist:
             second_level_points = None
 
         try:
-            third_level_points = VbmappThirdLevel.objects.get(vbmapp=obj).points
+            third_level_points = obj.vbmappthirdlevel.points
         except ObjectDoesNotExist:
             third_level_points = None
 
@@ -117,9 +117,18 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class AggregatedByChildVBMAPPResultSerializer(serializers.Serializer):
+class AggregatedByChildVBMAPPResultBaseSerializer(serializers.Serializer):
     level = serializers.IntegerField()
+
+
+class AggregatedByChildVBMAPPResultListSerializer(AggregatedByChildVBMAPPResultBaseSerializer):
     score = serializers.FloatField()
+
+
+class AggregatedByChildVBMAPPResultDetailSerializer(AggregatedByChildVBMAPPResultBaseSerializer):
+    first_level_points = serializers.FloatField()
+    second_level_points = serializers.FloatField()
+    third_level_points = serializers.FloatField()
 
 
 class VBMAPPDetailSerializer(serializers.Serializer):
@@ -139,7 +148,7 @@ class VBMAPPDetailSerializer(serializers.Serializer):
     echo = serializers.FloatField()
     reading = serializers.FloatField()
     writing = serializers.FloatField()
-    summary = AggregatedByChildVBMAPPResultSerializer()
+    summary = AggregatedByChildVBMAPPResultDetailSerializer()
 
 
 class AggregatedByChildVBMAPPBaseSerializer(serializers.ModelSerializer):
@@ -153,7 +162,7 @@ class AggregatedByChildVBMAPPBaseSerializer(serializers.ModelSerializer):
 
 
 class AggregatedByChildVBMAPPListSerializer(AggregatedByChildVBMAPPBaseSerializer):
-    @swagger_serializer_method(serializer_or_field=AggregatedByChildVBMAPPResultSerializer)
+    @swagger_serializer_method(serializer_or_field=AggregatedByChildVBMAPPResultListSerializer)
     def get_results(self, instance):
         vbmapp_service = VBMAPPService(instance)
         data = OrderedDict(
@@ -164,7 +173,7 @@ class AggregatedByChildVBMAPPListSerializer(AggregatedByChildVBMAPPBaseSerialize
                 instance.vbmappthirdlevel.points,
             ),
         )
-        serializer = AggregatedByChildVBMAPPResultSerializer(data)
+        serializer = AggregatedByChildVBMAPPResultListSerializer(data)
 
         return serializer.data
 
@@ -174,8 +183,12 @@ class AggregatedByChildVBMAPPDetailSerializer(AggregatedByChildVBMAPPBaseSeriali
     def get_results(self, instance):
         vbmapp_service = VBMAPPService(instance)
         data: OrderedDict = vbmapp_service.calculate_vbmapp_columns_points()
-        data["summary"] = OrderedDict()
-        data["summary"].update(level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3), score=instance.points)
+        data["summary"] = OrderedDict(
+            level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+            first_level_points=instance.vbmappfirstlevel.points,
+            second_level_points=instance.vbmappsecondlevel.points,
+            third_level_points=instance.vbmappthirdlevel.points,
+        )
 
         serializer = VBMAPPDetailSerializer(data)
         return serializer.data
