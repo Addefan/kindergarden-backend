@@ -1,12 +1,21 @@
 from collections import OrderedDict
-from datetime import datetime, time as Time, date as Date
+from datetime import datetime, time as Time, date as Date, timedelta
 from typing import MutableMapping, Union, Mapping
 
 from django.db.models import Q
 
 from children.models import Child
-from kindergarten.models import Group, Lesson, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, VBMAPP
-from staff.models import Specialist
+from kindergarten.models import (
+    Group,
+    Lesson,
+    VbmappFirstLevel,
+    VbmappSecondLevel,
+    VbmappThirdLevel,
+    VBMAPP,
+    Menu,
+    GroupVisit,
+)
+from staff.models import Specialist, Event
 
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
@@ -377,3 +386,34 @@ def check_is_lesson_intersecting_existing_lessons(
                 f"({lesson.child if lesson.is_individual else lesson.group})",
             }
     return {"is_intersecting": False}
+
+
+def get_queryset_for_report(start_date: str, end_date: str) -> list:
+    if not is_date(start_date, "%Y-%m-%d") or not is_date(end_date, "%Y-%m-%d"):
+        return []
+    start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+    end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+
+    menu = Menu.objects.prefetch_related("dishes").filter(date__range=[start_date, end_date])
+    events = Event.objects.filter(started_at__range=[start_date, end_date + timedelta(days=1)])
+    visits_count = GroupVisit.objects.filter(status="П", date__range=[start_date, end_date])
+    missing_count = GroupVisit.objects.filter(status="Н", date__range=[start_date, end_date])
+
+    queryset = []
+    temp_date = start_date
+    while temp_date <= end_date:
+        visits_count_per_day = list(filter(lambda x: x.date == temp_date, visits_count))
+        missing_count_per_day = list(filter(lambda x: x.date == temp_date, missing_count))
+        menu_per_day = list(filter(lambda x: x.date == temp_date, menu))
+        events_per_day = list(filter(lambda x: x.started_at.date() == temp_date, events))
+        queryset.append(
+            {
+                "date": temp_date,
+                "visits_count": len(visits_count_per_day),
+                "missing_count": len(missing_count_per_day),
+                "menu": menu_per_day,
+                "events": events_per_day,
+            }
+        )
+        temp_date += timedelta(days=1)
+    return queryset

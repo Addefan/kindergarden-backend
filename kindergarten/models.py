@@ -4,7 +4,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
 from django.db.models import Q
-from django_cte import CTEManager
+from kindergarten.querysets import VBMAPPCTEQuerySet
 
 
 class Group(models.Model):
@@ -260,7 +260,7 @@ class VbmappThirdLevel(models.Model):
 
 
 class VBMAPP(models.Model):
-    objects = CTEManager()
+    objects = VBMAPPCTEQuerySet.as_manager()
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     child_age = models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании", null=True)
     test_date = models.DateField(verbose_name="Дата проведения")
