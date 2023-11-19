@@ -8,12 +8,12 @@ from .models import Holiday
 class HolidayAdmin(admin.ModelAdmin):
     list_display = ("date", "description")
     ordering = ("-date",)
-    change_list_template = 'change_list.html'
+    change_list_template = "change_list.html"
 
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [
-            path('create_holidays/', self.admin_site.admin_view(self.create_holidays_view), name='create_holidays'),
+            path("create_holidays/", self.admin_site.admin_view(self.create_holidays_view), name="create_holidays"),
         ]
         return custom_urls + urls
 
