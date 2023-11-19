@@ -1,4 +1,6 @@
-from django.contrib import admin
+from datetime import datetime
+
+from django.contrib import admin, messages
 from django.urls import path
 from django.shortcuts import redirect
 
@@ -18,8 +20,16 @@ class HolidayAdmin(admin.ModelAdmin):
         return custom_urls + urls
 
     def create_holidays_view(self, request):
-        Holiday.auto_parse_holidays()
-        self.message_user(request, "Выходные успешно созданы.")
+        current_year = datetime.now().year
+
+        existing_holidays = Holiday.objects.filter(date__year=current_year)
+
+        if existing_holidays.exists():
+            messages.warning(request, f"Выходные для {current_year} года уже существуют.")
+        else:
+            Holiday.auto_parse_holidays()
+            messages.success(request, f"Выходные для {current_year} года успешно созданы.")
+
         return redirect("admin:management_holiday_changelist")
 
 
