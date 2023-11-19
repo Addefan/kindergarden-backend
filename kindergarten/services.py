@@ -8,7 +8,6 @@ from children.models import Child
 from kindergarten.models import Group, Lesson, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, VBMAPP
 from staff.models import Specialist
 
-
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
     "2": [[0, 11], [11, 38], [38, 48]],

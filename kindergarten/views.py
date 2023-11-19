@@ -1,5 +1,5 @@
 from calendar import monthrange
-from collections import defaultdict, OrderedDict
+from collections import defaultdict
 from datetime import datetime
 
 import pytz
@@ -126,7 +126,6 @@ from kindergarten.serializers import (
     AggregatedByChildVBMAPPListSerializer,
     AggregatedByChildVBMAPPDetailSerializer,
 )
-from kindergarten.services import VBMAPPService
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
