@@ -449,6 +449,7 @@ class LessonChangeSerializer(serializers.ModelSerializer):
             group=attrs.get("group"),
             child=attrs.get("child"),
             specialist=self.context.get("request").user.specialist,
+            updating_lesson=self.instance,
         )
         if intersection_check_result.get("is_intersecting"):
             raise serializers.ValidationError(intersection_check_result.get("message"))

@@ -360,6 +360,7 @@ def check_is_lesson_intersecting_existing_lessons(
     group: Group = None,
     child: Child = None,
     specialist: Specialist = None,
+    updating_lesson: Lesson = None,
 ) -> dict[str, bool | str]:
     lessons_filters: Q = Q(specialist=specialist)
     if group:
@@ -367,15 +368,22 @@ def check_is_lesson_intersecting_existing_lessons(
         lessons_filters |= Q(group=group) | Q(child_id__in=group_children)
     elif child:
         lessons_filters |= Q(group=child.group) | Q(child=child)
-    lessons = Lesson.objects.filter(lessons_filters).filter(Q(start_date=start_date))
+    lessons = (
+        Lesson.objects.filter(lessons_filters)
+        .filter(Q(start_date=start_date))
+        .select_related("specialist", "child", "group")
+    )
 
     for lesson in lessons:
-        if any(
-            (
-                lesson.start_time <= start_time < lesson.finish_time,
-                lesson.start_time < finish_time <= lesson.finish_time,
-                start_time <= lesson.start_time <= lesson.finish_time <= finish_time,
+        if (
+            any(
+                (
+                    lesson.start_time <= start_time < lesson.finish_time,
+                    lesson.start_time < finish_time <= lesson.finish_time,
+                    start_time <= lesson.start_time <= lesson.finish_time <= finish_time,
+                )
             )
+            and lesson != updating_lesson
         ):
             return {
                 "is_intersecting": True,

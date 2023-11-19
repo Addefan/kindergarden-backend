@@ -453,6 +453,13 @@ class Lesson(models.Model):
 class EducationalArea(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название", null=False)
 
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = "образовательная область"
+        verbose_name_plural = "образовательные области"
+
 
 class OrganizedEducationalActivity(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название", null=False)
