@@ -285,6 +285,16 @@ class VBMAPPService:
 
             results[field] = results.get(field, 0) + bin(getattr(vbmapp_level, field, 0)).count("1") / 2
 
+    @classmethod
+    def calculate_vbmapp_skill_points_as_model(cls, curr_obj, prev_obj):
+        for field in (i.attname for i in curr_obj._meta.fields):
+            if field in EXCLUDED:
+                continue
+
+            setattr(
+                curr_obj, field, cls.calculate_vbmapp_skill_points(getattr(curr_obj, field), getattr(prev_obj, field))
+            )
+
     def calculate_vbmapp_columns_points(self):
         results = OrderedDict()
 
@@ -295,25 +305,29 @@ class VBMAPPService:
         return results
 
     @staticmethod
-    def calculate_vbmapp_skill_points(raw_data: Mapping, prev: Mapping):
+    def calculate_vbmapp_skill_points(curr: int, prev: int):
+        res = 0
+        for i in range(5):
+            curr_task_points = (curr >> (2 * i)) & 3
+            prev_task_points = (prev >> (2 * i)) & 3
+            curr_task_points = max(curr_task_points, prev_task_points)
+            if curr_task_points == 2:
+                curr_task_points = 1
+
+            if curr_task_points:
+                res = (curr_task_points << (2 * i)) + res
+
+        return res
+
+    @classmethod
+    def calculate_vbmapp_skills_points(cls, raw_data: Mapping, prev):
         data = OrderedDict()
 
         for field in raw_data:
             if field in ("id", "vbmapp"):
                 continue
 
-            res = 0
-            for i in range(5):
-                curr_task_points = (raw_data[field] >> (2 * i)) & 3
-                prev_task_points = (getattr(prev, field) >> (2 * i)) & 3
-                curr_task_points = max(curr_task_points, prev_task_points)
-                if curr_task_points == 2:
-                    curr_task_points = 1
-
-                if curr_task_points:
-                    res = (curr_task_points << (2 * i)) + res
-
-            data[field] = res
+            data[field] = cls.calculate_vbmapp_skill_points(raw_data[field], getattr(prev, field))
 
         return data
 

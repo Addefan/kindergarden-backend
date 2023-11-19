@@ -45,7 +45,7 @@ class VBMAPPPassingTestMixin:
             .order_by("-vbmapp__test_date", "-id")
             .first()
         )
-        data = OrderedDict(vbmapp=vbmapp_id, **VBMAPPService.calculate_vbmapp_skill_points(serializer.data, prev))
+        data = OrderedDict(vbmapp=vbmapp_id, **VBMAPPService.calculate_vbmapp_skills_points(serializer.data, prev))
 
         serializer = self.get_serializer(data=data)
         serializer.is_valid(raise_exception=True)
