@@ -1,11 +1,13 @@
 from calendar import monthrange
 from collections import defaultdict
 from datetime import datetime
+from functools import partial
+from operator import is_not
 
 import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Value
 from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
@@ -90,7 +92,6 @@ from kindergarten.permissions import (
     LessonCommentPermissions,
     AbsencePermissions,
 )
-from kindergarten.querysets import get_queryset_for_report
 from kindergarten.serializers import (
     VBMAPPSerializer,
     VBMAPPFirstLevelSerializer,
@@ -125,10 +126,14 @@ from kindergarten.serializers import (
     ReportSerializer,
     AggregatedByChildVBMAPPListSerializer,
     AggregatedByChildVBMAPPDetailSerializer,
+    VBMAPPRadarChartSerializer,
 )
+from kindergarten.services import get_queryset_for_report
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
+from testing_system.mappings import months_generalization
+from testing_system.views import ChildIdParamCheckingMixin
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
@@ -249,6 +254,29 @@ class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPMixin, ListAPIVi
 
 class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
     serializer_class = AggregatedByChildVBMAPPDetailSerializer
+
+
+class VBMAPPRadarChartView(ChildIdParamCheckingMixin, ListAPIView):
+    serializer_class = VBMAPPRadarChartSerializer
+    model = VBMAPP
+
+    def get_queryset(self):
+        child_id = self.check_child_id()
+
+        filter_params = Q(child_id=child_id)
+        queryset = self.model.objects.select_related("vbmappfirstlevel", "vbmappsecondlevel", "vbmappthirdlevel")
+
+        return list(
+            filter(
+                partial(is_not, None),
+                [
+                    queryset.fetch_latest_vbmapp_by_filter_criteria(
+                        filter_params & Q(test_date__month__in=months_generalization[month]), month=Value(month)
+                    )
+                    for month in months_generalization
+                ],
+            )
+        )
 
 
 class GroupViewSet(viewsets.ModelViewSet):
