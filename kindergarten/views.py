@@ -129,6 +129,7 @@ from kindergarten.serializers import (
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
+from testing_system.views import ChildIdParamCheckingMixin
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 
 
@@ -249,6 +250,10 @@ class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPMixin, ListAPIVi
 
 class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
     serializer_class = AggregatedByChildVBMAPPDetailSerializer
+
+
+class VBMAPPRadarChartView(ChildIdParamCheckingMixin, ListAPIView):
+    pass
 
 
 class GroupViewSet(viewsets.ModelViewSet):

@@ -194,6 +194,11 @@ class AggregatedByChildVBMAPPDetailSerializer(AggregatedByChildVBMAPPBaseSeriali
         return serializer.data
 
 
+class VBMAPPRadarChartSerializer(serializers.Serializer):
+    month = serializers.IntegerField(min_value=1, max_value=12)
+    session = AggregatedByChildVBMAPPResultListSerializer(many=True)
+
+
 class GroupVisitSerializer(serializers.ModelSerializer):
     class Meta:
         model = GroupVisit
