@@ -1,6 +1,6 @@
 from collections import OrderedDict
 from datetime import datetime, time as Time, date as Date
-from typing import MutableMapping, Union
+from typing import MutableMapping, Union, Mapping
 
 from django.db.models import Q
 
@@ -293,6 +293,29 @@ class VBMAPPService:
         self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappthirdlevel)
 
         return results
+
+    @staticmethod
+    def calculate_vbmapp_skill_points(raw_data: Mapping, prev: Mapping):
+        data = OrderedDict()
+
+        for field in raw_data:
+            if field in ("id", "vbmapp"):
+                continue
+
+            res = 0
+            for i in range(5):
+                curr_task_points = (raw_data[field] >> (2 * i)) & 3
+                prev_task_points = (getattr(prev, field) >> (2 * i)) & 3
+                curr_task_points = max(curr_task_points, prev_task_points)
+                if curr_task_points == 2:
+                    curr_task_points = 1
+
+                if curr_task_points:
+                    res = (curr_task_points << (2 * i)) + res
+
+            data[field] = res
+
+        return data
 
 
 def is_date(date: str, format: str) -> bool:

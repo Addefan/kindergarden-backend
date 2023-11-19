@@ -1,5 +1,5 @@
 from calendar import monthrange
-from collections import defaultdict
+from collections import defaultdict, OrderedDict
 from datetime import datetime
 
 import pytz
@@ -49,7 +49,7 @@ from kindergarten.group_and_course_serializers import (
     DashboardGroupSerializer,
     CourseSerializer,
 )
-from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin
+from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin, VBMAPPPassingTestMixin
 from kindergarten.models import (
     VBMAPP,
     VbmappFirstLevel,
@@ -126,6 +126,7 @@ from kindergarten.serializers import (
     AggregatedByChildVBMAPPListSerializer,
     AggregatedByChildVBMAPPDetailSerializer,
 )
+from kindergarten.services import VBMAPPService
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -184,8 +185,8 @@ class VBMappViewSet(viewsets.ModelViewSet):
         return Response(data=VBMAPP.objects.filter(child_id=child_id).values("test_date"))
 
 
-class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
-    queryset = VbmappFirstLevel.objects
+class VBMappFirstLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
+    model = VbmappFirstLevel
     serializer_class = VBMAPPFirstLevelSerializer
 
     permission_classes = (VbmappPermissions,)
@@ -202,8 +203,8 @@ class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     )
 
 
-class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
-    queryset = VbmappSecondLevel.objects
+class VBMappSecondLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
+    model = VbmappSecondLevel
     serializer_class = VBMAPPSecondLevelSerializer
 
     permission_classes = (VbmappPermissions,)
@@ -220,8 +221,8 @@ class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
     )
 
 
-class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
-    queryset = VbmappThirdLevel.objects
+class VBMappThirdLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
+    model = VbmappThirdLevel
     serializer_class = VBMAPPThirdLevelSerializer
 
     permission_classes = (VbmappPermissions,)
