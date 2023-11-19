@@ -1,13 +1,12 @@
 from collections import OrderedDict
 from datetime import datetime, time as Time, date as Date
-from typing import MutableMapping, Union
+from typing import MutableMapping, Union, Mapping
 
 from django.db.models import Q
 
 from children.models import Child
 from kindergarten.models import Group, Lesson, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, VBMAPP
 from staff.models import Specialist
-
 
 LEVEL_POINTS = {
     "1": [[0, 7], [7, 22], [22, 27]],
@@ -293,6 +292,33 @@ class VBMAPPService:
         self._calculate_vbmapp_level_columns_points(results, self.instance.vbmappthirdlevel)
 
         return results
+
+    @staticmethod
+    def calculate_vbmapp_skill_points(curr: int, prev: int):
+        res = 0
+        for i in range(5):
+            curr_task_points = (curr >> (2 * i)) & 3
+            prev_task_points = (prev >> (2 * i)) & 3
+            curr_task_points = max(curr_task_points, prev_task_points)
+            if curr_task_points == 2:
+                curr_task_points = 1
+
+            if curr_task_points:
+                res = (curr_task_points << (2 * i)) + res
+
+        return res
+
+    @classmethod
+    def calculate_vbmapp_skills_points(cls, raw_data: Mapping, prev):
+        data = OrderedDict()
+
+        for field in raw_data:
+            if field in ("id", "vbmapp"):
+                continue
+
+            data[field] = cls.calculate_vbmapp_skill_points(raw_data[field], getattr(prev, field))
+
+        return data
 
 
 def is_date(date: str, format: str) -> bool:

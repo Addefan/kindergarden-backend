@@ -49,7 +49,7 @@ from kindergarten.group_and_course_serializers import (
     DashboardGroupSerializer,
     CourseSerializer,
 )
-from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin
+from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin, VBMAPPPassingTestMixin
 from kindergarten.models import (
     VBMAPP,
     VbmappFirstLevel,
@@ -133,7 +133,7 @@ from users.serializers import OrganizedEducationalActivitySerializer, Educationa
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
-    queryset = VBMAPP.objects
+    model = VBMAPP
     serializer_class = VBMAPPSerializer
 
     permission_classes = (VbmappPermissions,)
@@ -161,6 +161,11 @@ class VBMappViewSet(viewsets.ModelViewSet):
     filterset_class = VBMAPPFilterSet
     ordering = ("id",)
 
+    def get_queryset(self):
+        return self.model.objects.select_related(
+            "vbmappfirstlevel", "vbmappsecondlevel", "vbmappthirdlevel", "tester", "tester__user"
+        )
+
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
@@ -184,8 +189,8 @@ class VBMappViewSet(viewsets.ModelViewSet):
         return Response(data=VBMAPP.objects.filter(child_id=child_id).values("test_date"))
 
 
-class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
-    queryset = VbmappFirstLevel.objects
+class VBMappFirstLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
+    model = VbmappFirstLevel
     serializer_class = VBMAPPFirstLevelSerializer
 
     permission_classes = (VbmappPermissions,)
@@ -202,8 +207,8 @@ class VBMappFirstLevelViewSet(viewsets.ModelViewSet):
     )
 
 
-class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
-    queryset = VbmappSecondLevel.objects
+class VBMappSecondLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
+    model = VbmappSecondLevel
     serializer_class = VBMAPPSecondLevelSerializer
 
     permission_classes = (VbmappPermissions,)
@@ -220,8 +225,8 @@ class VBMappSecondLevelViewSet(viewsets.ModelViewSet):
     )
 
 
-class VBMappThirdLevelViewSet(viewsets.ModelViewSet):
-    queryset = VbmappThirdLevel.objects
+class VBMappThirdLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
+    model = VbmappThirdLevel
     serializer_class = VBMAPPThirdLevelSerializer
 
     permission_classes = (VbmappPermissions,)
