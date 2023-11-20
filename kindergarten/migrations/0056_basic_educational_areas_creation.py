@@ -13,13 +13,8 @@ education_area_titles = (
 
 
 def create_educational_areas(apps, schema_editor):
-    existing_educational_area_titles = EducationalArea.objects.filter(title__in=education_area_titles).values_list(
-        "title", flat=True
-    )
-    educational_areas = [
-        EducationalArea(title=title) for title in education_area_titles if title not in existing_educational_area_titles
-    ]
-    EducationalArea.objects.bulk_create(educational_areas)
+    for edu_area_title in education_area_titles:
+        EducationalArea.objects.get_or_create(title=edu_area_title)
 
 
 class Migration(migrations.Migration):
