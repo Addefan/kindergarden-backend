@@ -45,7 +45,7 @@
     white-space: normal;
     word-wrap: break-word;
     color: white;
-    font-size: 24px;
+    font-size: 80%;
 }
 
 h1 {
@@ -55,6 +55,6 @@ h1 {
 
 @media (max-width: 767px) {
     .container {
-        width: calc(50% - 30px);
+        width: calc(50% - 20px);
     }
 }
