@@ -1201,9 +1201,8 @@ class ReportDownloadXLSXView(views.APIView):
         return response
 
 
-class SpecialistLessonsListAPIView(ListAPIView):
+class AllLessonsListAPIView(ListAPIView):
     serializer_class = LessonSerializer
 
     def get_queryset(self):
-        specialist_id = self.kwargs.get("specialist_id")
-        return Lesson.objects.filter(specialist_id=specialist_id)
+        return Lesson.objects.all()
