@@ -1,25 +1,35 @@
+import random
 from datetime import datetime, timedelta, date
 
 import pytest
 
 from consultations.enums import AppointmentType
 from consultations.models import Appointment
-from consultations.services import MOSCOW_TZ, CONSULTATION_DURATION_MINUTES, get_date_with_offset
+from consultations.services import MOSCOW_TZ, get_date_with_offset
 from consultations.tests.factories import AppointmentFactory
 from kindergarten.models import Lesson
+from kindergarten.tests.factories import LessonFactory
 from management.models import Holiday
 from management.tests.factories import HolidayFactory
 from staff.models import Event
+from staff.tests.factories import EventFactory
+
+
+def create_time_bounds() -> dict[str, datetime]:
+    start_datetime = get_date_with_offset(date.today(), hours=random.randint(8, 11))
+    end_datetime = start_datetime + timedelta(minutes=random.randint(10, 30))
+
+    return {"start": start_datetime.astimezone(MOSCOW_TZ), "end": end_datetime.astimezone(MOSCOW_TZ)}
 
 
 @pytest.fixture
 def consultation() -> Appointment:
-    target_datetime = get_date_with_offset(date.today(), hours=9)
+    time_bounds = create_time_bounds()
 
     return AppointmentFactory(
         type=AppointmentType.consultation,
-        start_time=target_datetime.astimezone(MOSCOW_TZ),
-        end_time=(target_datetime + timedelta(minutes=10)).astimezone(MOSCOW_TZ),
+        start_time=time_bounds.get("start"),
+        end_time=time_bounds.get("end"),
     )
 
 
@@ -29,29 +39,21 @@ def holiday() -> Holiday:
 
 
 @pytest.fixture
-def event(specialist) -> Event:
-    current_datetime = datetime.now()
-    event = Event(
-        title="Event name",
-        description="Event description",
-        started_at=current_datetime.astimezone(MOSCOW_TZ),
-        ended_at=(current_datetime + timedelta(hours=2)).astimezone(MOSCOW_TZ),
-        specialist=specialist,
-    )
+def event() -> Event:
+    time_bounds = create_time_bounds()
 
-    return event
+    return EventFactory(
+        started_at=time_bounds.get("start"),
+        ended_at=time_bounds.get("end"),
+    )
 
 
 @pytest.fixture
-def lesson(specialist) -> Lesson:
-    current_datetime = datetime.now()
-    lesson = Lesson(
-        title="Lesson title",
-        description="Lesson description",
-        specialist=specialist,
-        start_date=current_datetime.date(),
-        start_time=current_datetime.time(),
-        finish_time=(current_datetime + timedelta(minutes=30)).time(),
-    )
+def lesson() -> Lesson:
+    time_bounds = create_time_bounds()
 
-    return lesson
+    return LessonFactory(
+        start_date=time_bounds.get("start").date(),
+        start_time=time_bounds.get("start").time(),
+        finish_time=time_bounds.get("end").time(),
+    )
