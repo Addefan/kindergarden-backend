@@ -8,6 +8,7 @@ from consultations.services import MOSCOW_TZ, CONSULTATION_DURATION_MINUTES, get
 from consultations.tests.factories import AppointmentFactory
 from kindergarten.models import Lesson
 from management.models import Holiday
+from management.tests.factories import HolidayFactory
 from staff.models import Event
 
 
@@ -23,11 +24,8 @@ def consultation() -> Appointment:
 
 
 @pytest.fixture
-def holiday(specialist) -> Holiday:
-    tomorrow_date = date.today() + timedelta(days=2)
-    holiday = Holiday(date=tomorrow_date)
-
-    return holiday
+def holiday() -> Holiday:
+    return HolidayFactory(date=date.today() + timedelta(days=2))
 
 
 @pytest.fixture
