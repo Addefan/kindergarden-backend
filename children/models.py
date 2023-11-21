@@ -1,9 +1,6 @@
 from django.db import models
 
 
-# Create your models here.
-
-
 class Child(models.Model):
     user = models.ForeignKey(
         "users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Родитель"
