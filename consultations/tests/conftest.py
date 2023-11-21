@@ -34,6 +34,17 @@ def consultation() -> Appointment:
 
 
 @pytest.fixture
+def primary_diagnostic() -> Appointment:
+    time_bounds = create_time_bounds()
+
+    return AppointmentFactory(
+        type=AppointmentType.diagnostic,
+        start_time=time_bounds.get("start"),
+        end_time=time_bounds.get("end"),
+    )
+
+
+@pytest.fixture
 def holiday() -> Holiday:
     return HolidayFactory(date=date.today() + timedelta(days=2))
 
