@@ -4,28 +4,22 @@ import pytest
 
 from consultations.enums import AppointmentType
 from consultations.models import Appointment
-from consultations.services import MOSCOW_TZ, CONSULTATION_DURATION_MINUTES
+from consultations.services import MOSCOW_TZ, CONSULTATION_DURATION_MINUTES, get_date_with_offset
+from consultations.tests.factories import AppointmentFactory
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Event
 
 
 @pytest.fixture
-def consultation(specialist) -> Appointment:
-    """A fixture to return next days first possible consultation start and end times"""
-    current_datetime = datetime.now()
-    consultation = Appointment.objects.create(
-        full_name="Full Name",
-        phone_number="7(999)9999999",
-        email="example@example.com",
-        child_age=3,
-        specialist=specialist,
-        type=AppointmentType.consultation,
-        start_time=current_datetime.astimezone(MOSCOW_TZ),
-        end_time=(current_datetime + timedelta(minutes=CONSULTATION_DURATION_MINUTES)).astimezone(MOSCOW_TZ),
-    )
+def consultation() -> Appointment:
+    target_datetime = get_date_with_offset(date.today(), hours=9)
 
-    return consultation
+    return AppointmentFactory(
+        type=AppointmentType.consultation,
+        start_time=target_datetime.astimezone(MOSCOW_TZ),
+        end_time=(target_datetime + timedelta(minutes=10)).astimezone(MOSCOW_TZ),
+    )
 
 
 @pytest.fixture
