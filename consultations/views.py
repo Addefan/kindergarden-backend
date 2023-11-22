@@ -2,25 +2,23 @@ from datetime import datetime
 from django.shortcuts import render
 
 import pytz
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import Prefetch, F, Q
-from django.db.models.functions import JSONObject
+from django.db.models import Prefetch, Q
 from rest_framework import viewsets, mixins
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 
 from consultations.enums import AppointmentType
-from consultations.filters import AppointmentsSpecialistFilter
+from consultations.filters import AppointmentsSpecialistFilterSet, AppointmentsSpecialistFilterBackend
 from consultations.models import Appointment
 from consultations.serializers import (
     SpecialistsConsultationAvailableTimesSerializer,
     PrimaryDiagnosticCreatingSerializer,
-    DateGroupedAppointmentsSerializer,
     SpecialistPrimaryDiagnosticAvailableTimesSerializer,
     PrimaryDiagnosticUpdatingSerializer,
     ConsultationUpdatingSerializer,
     ConsultationCreatingSerializer,
     AppointmentSerializer,
+    AppointmentBaseInfoSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
 from core.defaults.permissions import IsSpecialist
@@ -29,19 +27,14 @@ from management.models import Holiday
 from staff.models import Specialist, Event
 
 
-class DateGroupedAppointmentsView(ListAPIView):
+class AppointmentsListView(ListAPIView):
     permission_classes = [AllowAny]
-    serializer_class = DateGroupedAppointmentsSerializer
-    filter_backends = [AppointmentsSpecialistFilter]
+    serializer_class = AppointmentBaseInfoSerializer
+    filter_backends = (AppointmentsSpecialistFilterBackend,)
+    filterset_class = AppointmentsSpecialistFilterSet
 
     def get_queryset(self):
-        return (
-            Appointment.objects.filter(start_time__isnull=False)
-            .annotate(date=F("start_time__date"))
-            .annotate(json_data=JSONObject(id="id", specialist="specialist", type="type", start_time="start_time"))
-            .values("date")
-            .annotate(appointments=ArrayAgg("json_data"))
-        )
+        return Appointment.objects.filter(Q(start_time__isnull=False) & Q(end_time__isnull=False))
 
 
 class ConsultationViewSet(viewsets.ModelViewSet):

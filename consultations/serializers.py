@@ -9,7 +9,6 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from consultations.enums import AppointmentType
-from consultations.fields import AppointmentJSONField
 from consultations.models import Appointment
 from consultations.services import SlotsService, CONSULTATION_DURATION_MINUTES
 from staff.models import Specialist
@@ -19,6 +18,12 @@ class AppointmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Appointment
         fields = "__all__"
+
+
+class AppointmentBaseInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        fields = ["id", "full_name", "specialist", "start_time", "end_time", "type"]
 
 
 class AppointmentValidationMixin:
@@ -77,17 +82,6 @@ class PrimaryDiagnosticUpdatingSerializer(AppointmentValidationMixin, serializer
     class Meta:
         model = Appointment
         exclude = ("type",)
-
-
-class DateGroupedAppointmentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Appointment
-        fields = ["id", "type", "start_time"]
-
-
-class DateGroupedAppointmentsSerializer(serializers.Serializer):
-    date = serializers.DateField(read_only=True)
-    appointments = serializers.ListField(child=AppointmentJSONField(), read_only=True)
 
 
 class DateTimeRangeSerializer(serializers.Serializer):
