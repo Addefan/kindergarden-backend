@@ -1,9 +1,6 @@
 from typing import Type
-from urllib.parse import urlencode
 
 from django.db.models import Model
-from factory.base import Factory
-from faker import Faker
 from rest_framework import status
 
 
