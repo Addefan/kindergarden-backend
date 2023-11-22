@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.urls import reverse
 from faker import Faker
@@ -6,6 +6,8 @@ from rest_framework import status
 
 from children.models import Anamnesis, BirthCertificate, MedicalData
 from core.tests import BaseTestViewSet
+from factories import ChildFactory
+from kindergarten.factories import GroupVisitFactory
 
 
 class TestChildViewSet(BaseTestViewSet):
@@ -181,3 +183,31 @@ def test_update_child_medical_data(api_client, auth_kwargs, medical_data):
         parameter=medical_data,
         field="health_group",
     )
+
+
+def test_search_child(api_client, auth_kwargs, child):
+    url = f"{reverse('children_search-list')}?id={child.id}"
+    response = api_client.get(url, **auth_kwargs(child.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["results"]["children"][0]["id"] == child.id
+
+
+def test_search_child_with_date_parameter(api_client, auth_kwargs, child):
+    for i in range(3):
+        GroupVisitFactory.create(child=child, date=datetime.today() - timedelta(days=i))
+
+    url = f"{reverse('children_search-list')}?date={datetime.today().strftime('%Y-%m-%d')}"
+    response = api_client.get(url, **auth_kwargs(child.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()["results"]["children"][0]["group_visits"]) > 0
+
+
+def test_count_children(api_client, auth_kwargs, user_for_specialist_creation):
+    children_count = 3
+    ChildFactory.create_batch(children_count)
+    response = api_client.get(reverse("count_children"), **auth_kwargs(user_for_specialist_creation))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["children_count"] == children_count
