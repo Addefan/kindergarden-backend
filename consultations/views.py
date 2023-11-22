@@ -2,15 +2,13 @@ from datetime import datetime
 from django.shortcuts import render
 
 import pytz
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import Prefetch, F, Q
-from django.db.models.functions import JSONObject
+from django.db.models import Prefetch, Q
 from rest_framework import viewsets, mixins
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 
 from consultations.enums import AppointmentType
-from consultations.filters import AppointmentsSpecialistFilter
+from consultations.filters import AppointmentsSpecialistFilterSet, AppointmentsSpecialistFilterBackend
 from consultations.models import Appointment
 from consultations.serializers import (
     SpecialistsConsultationAvailableTimesSerializer,
@@ -32,7 +30,8 @@ from staff.models import Specialist, Event
 class AppointmentsListView(ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = AppointmentBaseInfoSerializer
-    filter_backends = [AppointmentsSpecialistFilter]
+    filter_backends = (AppointmentsSpecialistFilterBackend,)
+    filterset_class = AppointmentsSpecialistFilterSet
 
     def get_queryset(self):
         return Appointment.objects.filter(Q(start_time__isnull=False) & Q(end_time__isnull=False))

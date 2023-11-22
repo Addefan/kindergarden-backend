@@ -23,7 +23,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
 class AppointmentBaseInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Appointment
-        fields = ["id", "full_name", "start_time", "end_time", "type"]
+        fields = ["id", "full_name", "specialist", "start_time", "end_time", "type"]
 
 
 class AppointmentValidationMixin:

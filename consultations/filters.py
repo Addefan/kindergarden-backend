@@ -1,8 +1,15 @@
 import coreapi
-from rest_framework import filters
+from django_filters import FilterSet, rest_framework, NumberFilter
 
 
-class AppointmentsSpecialistFilter(filters.BaseFilterBackend):
+class AppointmentsSpecialistFilterSet(FilterSet):
+    specialist = NumberFilter(field_name="specialist")
+
+    class Meta:
+        fields = ["specialist"]
+
+
+class AppointmentsSpecialistFilterBackend(rest_framework.DjangoFilterBackend):
     def filter_queryset(self, request, queryset, view):
         specialist = request.query_params.get("specialist", None)
         kwargs = {"specialist_id": specialist}
@@ -12,5 +19,4 @@ class AppointmentsSpecialistFilter(filters.BaseFilterBackend):
         return queryset
 
     def get_schema_fields(self, view):
-        fields = [coreapi.Field(name="specialist", description="Specialist ID", required=False, location="query")]
-        return fields
+        return [coreapi.Field(name="specialist", description="Specialist ID", required=False, location="query")]
