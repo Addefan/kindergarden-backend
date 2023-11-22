@@ -5,7 +5,7 @@ import coreschema
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet, Subquery
-from django_filters import NumberFilter
+from django_filters import NumberFilter, CharFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
 

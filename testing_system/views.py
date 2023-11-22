@@ -15,6 +15,8 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, FormView, DeleteView
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView
@@ -87,6 +89,9 @@ class LoginCheckView(GenericAPIView):
     filter_backends = (AuthTokenCheckFilter,)
     permission_classes = []
 
+    @swagger_auto_schema(
+        manual_parameters=[openapi.Parameter("token", openapi.IN_QUERY, description="", type=openapi.TYPE_STRING)]
+    )
     def get(self, request, *args, **kwargs):
         is_login = login_user(request)
         if is_login:
@@ -98,6 +103,9 @@ class AuthUserView(GenericAPIView):
     filter_backends = (AuthTokenCheckFilter,)
     permission_classes = []
 
+    @swagger_auto_schema(
+        manual_parameters=[openapi.Parameter("token", openapi.IN_QUERY, description="", type=openapi.TYPE_STRING)]
+    )
     def get(self, request, *args, **kwargs):
         next_url = request.GET.get("next", "/")
         is_login = login_user(request)
@@ -595,6 +603,9 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
 
         return queryset
 
+    @swagger_auto_schema(
+        manual_parameters=[openapi.Parameter("child_id", openapi.IN_QUERY, description="", type=openapi.TYPE_NUMBER)]
+    )
     def get(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
 
