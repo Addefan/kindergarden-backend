@@ -27,8 +27,8 @@ class BirthCertificateFactory(factory.django.DjangoModelFactory):
 
 class MedicalDataFactory(factory.django.DjangoModelFactory):
     child = factory.SubFactory(ChildFactory)
-    health_group = factory.Faker("sequence", max_length=32)
-    medical_group_for_physical_education = factory.Faker("sequence", max_length=32)
+    health_group = factory.Faker("name")
+    medical_group_for_physical_education = factory.Faker("name")
     dispansery = factory.Faker("text")
     allergy = factory.Faker("text")
     past_illnesses = factory.Faker("text")
