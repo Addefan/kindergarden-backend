@@ -38,16 +38,7 @@ class DateGroupedAppointmentsView(ListAPIView):
         return (
             Appointment.objects.filter(start_time__isnull=False)
             .annotate(date=F("start_time__date"))
-            .annotate(
-                json_data=JSONObject(
-                    id="id",
-                    specialist="specialist",
-                    type="type",
-                    start_time="start_time",
-                    end_time="end_time",
-                    full_name="full_name",
-                )
-            )
+            .annotate(json_data=JSONObject(id="id", specialist="specialist", type="type", start_time="start_time"))
             .values("date")
             .annotate(appointments=ArrayAgg("json_data"))
         )

@@ -19,7 +19,5 @@ class AppointmentJSONField(serializers.JSONField):
                     "type": openapi.TYPE_STRING,
                 },
                 "start_time": {"title": "Старт записи", "description": "", "type": openapi.TYPE_STRING},
-                "end_time": {"title": "Конец записи", "description": "", "type": openapi.TYPE_STRING},
-                "full_name": {"title": "Имя отправителя заявки", "description": "", "type": openapi.TYPE_STRING},
             },
         }
