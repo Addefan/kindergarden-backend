@@ -15,8 +15,8 @@ from staff.models import Event
 from staff.tests.factories import EventFactory
 
 
-def create_time_bounds() -> dict[str, datetime]:
-    start_datetime = get_date_with_offset(date.today(), hours=random.randint(8, 11))
+def create_time_bounds(hours: int) -> dict[str, datetime]:
+    start_datetime = get_date_with_offset(date.today(), hours=hours)
     end_datetime = start_datetime + timedelta(minutes=random.randint(10, 30))
 
     return {"start": start_datetime.astimezone(MOSCOW_TZ), "end": end_datetime.astimezone(MOSCOW_TZ)}
@@ -24,7 +24,7 @@ def create_time_bounds() -> dict[str, datetime]:
 
 @pytest.fixture
 def consultation() -> Appointment:
-    time_bounds = create_time_bounds()
+    time_bounds = create_time_bounds(8)
 
     return AppointmentFactory(
         type=AppointmentType.consultation,
@@ -35,7 +35,7 @@ def consultation() -> Appointment:
 
 @pytest.fixture
 def primary_diagnostic() -> Appointment:
-    time_bounds = create_time_bounds()
+    time_bounds = create_time_bounds(9)
 
     return AppointmentFactory(
         type=AppointmentType.diagnostic,
@@ -51,7 +51,7 @@ def holiday() -> Holiday:
 
 @pytest.fixture
 def event() -> Event:
-    time_bounds = create_time_bounds()
+    time_bounds = create_time_bounds(10)
 
     return EventFactory(
         started_at=time_bounds.get("start"),
@@ -61,7 +61,7 @@ def event() -> Event:
 
 @pytest.fixture
 def lesson() -> Lesson:
-    time_bounds = create_time_bounds()
+    time_bounds = create_time_bounds(11)
 
     return LessonFactory(
         start_date=time_bounds.get("start").date(),

@@ -109,14 +109,14 @@ def test_lesson_intersected_slots_removing(lesson) -> None:
     assert not slot_service.is_any_slot_free()
 
 
-# def test_available_slots_getting(consultation, holiday, lesson, event):
-#     available_slots = []
-#     # in fixtures event's end is the latest, so taking it as a consultation start time
-#     not_intersected_start = event.ended_at
-#     not_intersected_end = event.ended_at + timedelta(minutes=30)
-#     available_slots.append(
-#         DateTimeRange(not_intersected_start.astimezone(MOSCOW_TZ), not_intersected_end.astimezone(MOSCOW_TZ))
-#     )
-#     slot_service = SlotsService(specialist=consultation.specialist, slots=available_slots)
-#     slot_service.remove_unavailable_slots([consultation], [holiday], [lesson], [event])
-#     assert slot_service.is_any_slot_free()
+def test_available_slots_getting(consultation, holiday, lesson, event):
+    available_slots = []
+    # in fixtures event's end is the latest, so taking it as a consultation start time
+    not_intersected_start = get_date_with_offset(lesson.start_date, 14)
+    not_intersected_end = not_intersected_start + timedelta(minutes=30)
+    available_slots.append(
+        DateTimeRange(not_intersected_start.astimezone(MOSCOW_TZ), not_intersected_end.astimezone(MOSCOW_TZ))
+    )
+    slot_service = SlotsService(specialist=consultation.specialist, slots=available_slots)
+    slot_service.remove_unavailable_slots([consultation], [holiday], [lesson], [event])
+    assert slot_service.is_any_slot_free()
