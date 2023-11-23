@@ -16,13 +16,12 @@ class TestChildViewSet(BaseTestViewSet):
         self.base_test_list(api_client, auth_kwargs(child.user), reverse("children-list"))
 
     def test_get_child(self, api_client, auth_kwargs, child):
-        self.base_test_retrieve(
-            api_client,
-            auth_kwargs(child.user),
-            reverse("children-detail", kwargs={"pk": child.id}),
-            child,
-            "id",
-        )
+        GroupVisitFactory.create(child=child)
+        response = api_client.get(reverse("children-detail", kwargs={"pk": child.id}), **auth_kwargs(child.user))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["id"] == child.id
+        assert response.json()["group_truancies"] == 1
 
     def test_create_child(self, api_client, auth_kwargs, user_parent):
         data = {"user": user_parent.id, "first_name": "First name", "last_name": "Last name"}
@@ -200,7 +199,7 @@ def test_search_child_with_date_parameter(api_client, auth_kwargs, child):
         GroupVisitFactory.create(child=child, date=today - timedelta(days=i))
 
     query_params = {"date__year": today.strftime("%Y"), "date__month": today.strftime("%m")}
-    url = reverse('children_search-list') + "?" + urlencode(query_params)
+    url = reverse("children_search-list") + "?" + urlencode(query_params)
     response = api_client.get(url, **auth_kwargs(child.user))
 
     assert response.status_code == status.HTTP_200_OK

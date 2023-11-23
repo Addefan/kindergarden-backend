@@ -74,5 +74,5 @@ class TestApplicationViewSet(BaseTestViewSet, BaseTestFilterMixin):
             auth_kwargs(application.child.user),
             f"{reverse('application-list')}?child_id={application.child.id}",
             application,
-            filter_kwargs={"child": application.child.id}
+            filter_kwargs={"child": application.child.id},
         )
