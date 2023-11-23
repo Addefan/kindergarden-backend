@@ -4,7 +4,9 @@ import pytest
 from django.urls import reverse
 from rest_framework import status
 
+from children.enums import ApplicationStatus
 from children.models import Application
+from children.tests.factories import ApplicationFactory
 from core.tests import BaseTestViewSet, BaseTestFilterMixin
 from factories import UserParentFactory
 
@@ -13,10 +15,10 @@ class TestApplicationViewSet(BaseTestViewSet, BaseTestFilterMixin):
     model = Application
 
     data_to_create = {
-            "is_adapted_study": True,
-            "is_special_environ": True,
-            "start_study_at": datetime.today().strftime("%Y-%m-%d"),
-        }
+        "is_adapted_study": True,
+        "is_special_environ": True,
+        "start_study_at": datetime.today().strftime("%Y-%m-%d"),
+    }
 
     def test_list_applications(self, api_client, auth_kwargs, application):
         self.base_test_list(api_client, auth_kwargs(application.child.user), reverse("application-list"))
@@ -34,12 +36,23 @@ class TestApplicationViewSet(BaseTestViewSet, BaseTestFilterMixin):
         self.data_to_create["child"] = child.id
         self.base_test_create(api_client, auth_kwargs(child.user), reverse("application-list"), self.data_to_create)
 
+    @staticmethod
+    def base_create_application_error(api_client, auth_kwargs, data):
+        response = api_client.post(reverse("application-list"), **auth_kwargs, data=data)
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
     def test_create_application_failed_for_unfamiliar_child(self, api_client, auth_kwargs, child):
         self.data_to_create["child"] = child.id
         user_parent = UserParentFactory()
-        response = api_client.post(reverse("application-list"), **auth_kwargs(user_parent), data=self.data_to_create)
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        self.base_create_application_error(api_client, auth_kwargs(user_parent), self.data_to_create)
+
+    def test_create_only_one_application_for_child(self, api_client, auth_kwargs):
+        application = ApplicationFactory(status=ApplicationStatus.ON_APPROVAL)
+        self.data_to_create["child"] = application.child.id
+
+        self.base_create_application_error(api_client, auth_kwargs(application.child.user), self.data_to_create)
 
     @pytest.mark.xfail(reason="Error in serializer validation when application status is on_approval")
     def test_update_application(self, api_client, auth_kwargs, application):
