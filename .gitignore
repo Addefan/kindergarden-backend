@@ -327,6 +327,7 @@ staticfiles
 static
 !testing_system/static
 !consultations/static
+.vscode
 
 
 # npm
