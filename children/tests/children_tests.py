@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
 from django.urls import reverse
 from faker import Faker
@@ -194,10 +195,12 @@ def test_search_child(api_client, auth_kwargs, child):
 
 
 def test_search_child_with_date_parameter(api_client, auth_kwargs, child):
+    today = datetime.today()
     for i in range(3):
-        GroupVisitFactory.create(child=child, date=datetime.today() - timedelta(days=i))
+        GroupVisitFactory.create(child=child, date=today - timedelta(days=i))
 
-    url = f"{reverse('children_search-list')}?date={datetime.today().strftime('%Y-%m-%d')}"
+    query_params = {"date__year": today.strftime("%Y"), "date__month": today.strftime("%m")}
+    url = reverse('children_search-list') + "?" + urlencode(query_params)
     response = api_client.get(url, **auth_kwargs(child.user))
 
     assert response.status_code == status.HTTP_200_OK
