@@ -1,7 +1,6 @@
 from django.db import models
 
-
-# Create your models here.
+from children.enums import ApplicationStatus
 
 
 class Child(models.Model):
@@ -101,11 +100,6 @@ class MedicalData(models.Model):
 
 
 class Application(models.Model):
-    class Statuses(models.TextChoices):
-        APPROVED = "approved", "Принят"
-        DECLINED = "declined", "Отказ"
-        ON_APPROVAL = "on_approval", "На рассмотрении"
-
     child = models.ForeignKey("Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     is_adapted_study = models.BooleanField(
         verbose_name="Необходимо обучение по адаптированной образовательной программе"
@@ -115,7 +109,7 @@ class Application(models.Model):
     )
     start_study_at = models.DateField(verbose_name="Желаемая дата приема на обучение")
     status = models.CharField(
-        max_length=15, choices=Statuses.choices, default=Statuses.ON_APPROVAL, verbose_name="Статус"
+        max_length=15, choices=ApplicationStatus.choices, default=ApplicationStatus.ON_APPROVAL, verbose_name="Статус"
     )
 
     class Meta:

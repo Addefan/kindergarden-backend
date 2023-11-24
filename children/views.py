@@ -177,7 +177,7 @@ class ChildViewSet(viewsets.ModelViewSet):
 
     @swagger_auto_schema(
         method="PUT",
-        request_body=AnamnesisSerializer,
+        request_body=MedicalDataSerializer,
         tags=["children"],
         operation_description="Create or update medical data",
         operation_summary="Medical data create/update",
