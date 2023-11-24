@@ -32,7 +32,7 @@ def test_consultation_intersected_slots_removing(consultation) -> None:
 
     slot_service = SlotsService(specialist=consultation.specialist, slots=non_available_slots)
     slot_service.remove_unavailable_slots([consultation], [], [], [])
-    assert not slot_service.is_any_slot_free()
+    assert not len(slot_service.slots)
 
 
 def test_holiday_intersected_slots_removing(holiday) -> None:
