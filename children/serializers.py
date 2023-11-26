@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from children.enums import ApplicationStatus
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
 from kindergarten.models import Group, GroupVisit
 from management.serializers import HolidaySerializer
@@ -96,7 +97,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         if data["child"].user != user:
             raise serializers.ValidationError({"child": "Не ваш ребенок"})
-        if Application.objects.filter(child=data["child"], status=Application.Statuses.ON_APPROVAL).count() > 0:
+        if Application.objects.filter(child=data["child"], status=ApplicationStatus.ON_APPROVAL).count() > 0:
             raise serializers.ValidationError({"child": "Ребенок уже имеет заявление в обработке"})
         return data
 
