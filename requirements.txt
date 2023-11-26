@@ -1,4 +1,4 @@
-celery==5.2.1
+celery~=5.3.6
 defusedxml==0.7.1
 Django==4.2.7
 django-cors-headers==3.12.0
