@@ -47,13 +47,14 @@ def get_user_from_unienv(unienv_user_profile: dict) -> Optional[BaseUser]:
     kpfu_employee_page_url = unienv_user_profile.get("kpfu_employee_page_url")
 
     if role != "student":
-        user, is_created = BaseUser.objects.get_or_create(
+        user, is_created = BaseUser.objects.update_or_create(
             email=email,
             defaults={
                 "first_name": first_name,
                 "last_name": last_name,
                 "patronymic": middle_name,
                 "role": BaseUserRole.SPECIALIST,
+                "is_email_confirmed": True,
             },
         )
         Specialist.objects.update_or_create(user=user, defaults={"kpfu_employee_page_url": kpfu_employee_page_url})
