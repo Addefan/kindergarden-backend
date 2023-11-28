@@ -1,4 +1,5 @@
 from django.urls import reverse
+from django.test import override_settings
 from rest_framework import status
 
 
@@ -16,6 +17,7 @@ def test_consultation_available_times_get(api_client, specialist):
     assert len(response.json()) > 0
 
 
+@override_settings(CELERY_TASK_ALWAYS_EAGER=True, EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend")
 def test_consultation_create(api_client, specialist):
     response = api_client.get(reverse("consultation_available_times"))
     specialist_data = response.json()[0]
