@@ -1,12 +1,12 @@
 import os
-from datetime import datetime, timedelta, time, date as datetime_date
+from datetime import datetime, timedelta, date as datetime_date
 from itertools import groupby
+from typing import Optional
 
 import pytz
 from datetimerange import DateTimeRange
 from django.db.models import QuerySet, Q
 
-from consultations.enums import AppointmentType
 from consultations.models import Appointment
 from kindergarten.models import Lesson
 from management.models import Holiday
@@ -29,23 +29,22 @@ def get_date_with_offset(date: datetime.date, hours: int = 0, minutes: int = 0) 
 
 
 class SlotsService:
-    def __init__(self, specialist: Specialist | None = None, slots: list[DateTimeRange] | None = None):
-        self._slots: list[DateTimeRange] = slots or []
+    def __init__(self, specialist: Specialist = None, slots: list[DateTimeRange] = None):
         self.specialist: Specialist = specialist
+        self._slots: list[DateTimeRange] = slots or []
 
     @property
-    def slots(self):
+    def slots(self) -> list[DateTimeRange]:
         return self._slots
 
-    def _create_daily_slots(self, work_range: DateTimeRange) -> None:
+    def _create_daily_slots(self, day_range: DateTimeRange) -> None:
         """Creating timeslots inside of one day"""
         slots = []
-        consultation_time = timedelta(minutes=CONSULTATION_DURATION_MINUTES)
+        consultation_duration = timedelta(minutes=CONSULTATION_DURATION_MINUTES)
 
-        for half_hour_slot in work_range.range(consultation_time):
-            half_hour_utc_slot = half_hour_slot.astimezone(pytz.utc)
-            half_hour_range = DateTimeRange(half_hour_utc_slot, half_hour_utc_slot + consultation_time)
-            slots.append(half_hour_range)
+        for slot_start in day_range.range(consultation_duration):
+            utc_slot_start = slot_start.astimezone(pytz.utc)
+            slots.append(DateTimeRange(utc_slot_start, utc_slot_start + consultation_duration))
 
         self._slots.extend(slots)
 
@@ -95,32 +94,6 @@ class SlotsService:
             )
         )
 
-    def _get_slots_related_info(
-        self, time_bound: datetime = datetime.now(pytz.utc)
-    ) -> tuple[QuerySet[Appointment], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
-        """Getting needed info to remove non-available slots"""
-        consultations = Appointment.objects.filter(Q(specialist=self.specialist) & Q(start_time__gte=time_bound))
-        holidays = Holiday.objects.filter(date__gte=time_bound)
-        lessons = Lesson.objects.filter(Q(specialist=self.specialist) & Q(start_date__gte=time_bound))
-        events = Event.objects.filter(Q(specialist=self.specialist) & Q(started_at__gte=time_bound))
-
-        return consultations, holidays, lessons, events
-
-    def _group_slots_by_day(self) -> list[dict]:
-        """Creating JSON-like objects from list of slots (grouped by day)"""
-        slots_grouped_by_day = [
-            {
-                "date": date,
-                "timeslots": [
-                    {"start": rng.start_datetime.astimezone(MOSCOW_TZ), "end": rng.end_datetime.astimezone(MOSCOW_TZ)}
-                    for rng in items
-                ],
-            }
-            for date, items in groupby(self._slots, key=lambda x: x.start_datetime.date())
-        ]
-
-        return slots_grouped_by_day
-
     def remove_unavailable_slots(
         self,
         consultations: QuerySet[Appointment] | list[Appointment],
@@ -153,6 +126,32 @@ class SlotsService:
 
         intersecting_slots = [slot for slot in self._slots if self._is_slot_intersecting_lunch(slot)]
         self._remove_intersecting_slots(intersecting_slots)
+
+    def _get_slots_related_info(
+        self, time_bound: datetime = datetime.now(pytz.utc)
+    ) -> tuple[QuerySet[Appointment], QuerySet[Holiday], QuerySet[Lesson], QuerySet[Event]]:
+        """Getting needed info to remove non-available slots"""
+        consultations = Appointment.objects.filter(Q(specialist=self.specialist) & Q(start_time__gte=time_bound))
+        holidays = Holiday.objects.filter(date__gte=time_bound)
+        lessons = Lesson.objects.filter(Q(specialist=self.specialist) & Q(start_date__gte=time_bound))
+        events = Event.objects.filter(Q(specialist=self.specialist) & Q(started_at__gte=time_bound))
+
+        return consultations, holidays, lessons, events
+
+    def _group_slots_by_day(self) -> list[dict]:
+        """Creating JSON-like objects from list of slots (grouped by day)"""
+        slots_grouped_by_day = [
+            {
+                "date": date,
+                "timeslots": [
+                    {"start": rng.start_datetime.astimezone(MOSCOW_TZ), "end": rng.end_datetime.astimezone(MOSCOW_TZ)}
+                    for rng in items
+                ],
+            }
+            for date, items in groupby(self._slots, key=lambda x: x.start_datetime.date())
+        ]
+
+        return slots_grouped_by_day
 
     def is_any_slot_free(self) -> bool:
         """Checking if any of self._slots free"""
