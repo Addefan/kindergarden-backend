@@ -200,3 +200,11 @@ def test_select_child(client, child, test_with_auth_user):
     )
 
     assert response.status_code == HTTPStatus.FOUND
+
+
+def test_child_id(client, child):
+    response = client.get(
+        reverse("subject_areas"), data={"child": child.id}
+    )
+    assert response.status_code == HTTPStatus.FOUND
+    assert isinstance(child.id, int)
