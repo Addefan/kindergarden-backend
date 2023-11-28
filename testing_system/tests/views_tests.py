@@ -147,11 +147,15 @@ def test_get_main_tests(client, test, child):
         is_main=False,
     )
 
-    response = client.get(reverse("subject_areas"), data={"child_id": child.id})
+    child_id = 1
+
+    url = reverse("session_create", kwargs={"uuid": test.hash}) + f"?child_id={child_id}"
+
+    response = client.get(url, follow=True)
 
     assert response.status_code == HTTPStatus.OK
     assert test.name in response.content.decode()
-    assert test_not_main is not response.content.decode()
+    assert test_not_main.name not in response.content.decode()
 
 
 def test_get_list_age_range(client):
