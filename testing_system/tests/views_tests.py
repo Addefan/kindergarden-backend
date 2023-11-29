@@ -212,3 +212,13 @@ def test_child_id_none(client, child):
     )
     assert response.status_code == HTTPStatus.FOUND
     assert response.url == "/testing_system/external/"
+
+
+def test_child_id_exists(client):
+    data_post = {"first_name": "First_name", "last_name": "Last_name", "birthday": datetime.date(2021, 1, 1)}
+
+    response = client.post(reverse("external_child"), data=data_post)
+
+    assert response.status_code == HTTPStatus.FOUND
+    assert response.url == "/testing_system/subject_areas/"
+
