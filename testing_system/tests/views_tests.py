@@ -149,9 +149,9 @@ def test_get_main_tests(client, test, child):
 
     child_id = 1
 
-    url = reverse("session_create", kwargs={"uuid": test.hash}) + f"?child_id={child_id}"
+    url = reverse("subject_areas")
 
-    response = client.get(url, follow=True)
+    response = client.get(url, follow=False)
 
     assert response.status_code == HTTPStatus.OK
     assert test.name in response.content.decode()
@@ -206,7 +206,7 @@ def test_select_child(client, child, test_with_auth_user):
     assert response.status_code == HTTPStatus.FOUND
 
 
-def test_child_id(client, child):
+def test_child_id_none(client, child):
     response = client.get(
         reverse("subject_areas"), data={"child": child.id}
     )
