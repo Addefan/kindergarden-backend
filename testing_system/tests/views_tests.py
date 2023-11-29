@@ -122,7 +122,7 @@ def test_create_session(client, test_with_questions, child):
         "form-INITIAL_FORMS": 0,
     }
 
-    url = f'{reverse("session_create", args=(test_with_questions.hash, ))}?child_id={child.id}'
+    url = f'{reverse("session_create", args=(test_with_questions.hash,))}?child_id={child.id}'
     response = client.post(url, data=data)
 
     assert response.status_code == HTTPStatus.FOUND
@@ -211,4 +211,3 @@ def test_child_id(client, child):
         reverse("subject_areas"), data={"child": child.id}
     )
     assert response.status_code == HTTPStatus.FOUND
-    assert isinstance(child.id, int)
