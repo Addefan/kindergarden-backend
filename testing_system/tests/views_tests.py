@@ -211,3 +211,4 @@ def test_child_id(client, child):
         reverse("subject_areas"), data={"child": child.id}
     )
     assert response.status_code == HTTPStatus.FOUND
+    assert response.url == "/testing_system/external/"
