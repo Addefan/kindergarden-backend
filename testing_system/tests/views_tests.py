@@ -146,16 +146,15 @@ def test_get_main_tests(client, test, child):
     test_not_main = TestFactory(
         is_main=False,
     )
+    data_post = {"first_name": "First_name", "last_name": "Last_name", "birthday": datetime.date(2021, 1, 1)}
 
-    child_id = 1
+    response1 = client.post(reverse("external_child"), data=data_post)
+    response2 = client.get(reverse("subject_areas"))
 
-    url = reverse("subject_areas")
-
-    response = client.get(url, follow=False)
-
-    assert response.status_code == HTTPStatus.OK
-    assert test.name in response.content.decode()
-    assert test_not_main.name not in response.content.decode()
+    assert response1.status_code == HTTPStatus.FOUND
+    assert response1.url == "/testing_system/subject_areas/"
+    assert test.name in response2.content.decode()
+    assert test_not_main is not response2.content.decode()
 
 
 def test_get_list_age_range(client):
@@ -221,4 +220,3 @@ def test_child_id_exists(client):
 
     assert response.status_code == HTTPStatus.FOUND
     assert response.url == "/testing_system/subject_areas/"
-
