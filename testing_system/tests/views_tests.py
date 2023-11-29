@@ -205,7 +205,7 @@ def test_select_child(client, child, test_with_auth_user):
     assert response.status_code == HTTPStatus.FOUND
 
 
-def test_child_id_none(client, child):
+def test_get_subject_areas_without_child_id_failed(client, child):
     response = client.get(
         reverse("subject_areas"), data={"child": child.id}
     )
@@ -213,7 +213,7 @@ def test_child_id_none(client, child):
     assert response.url == "/testing_system/external/"
 
 
-def test_child_id_exists(client):
+def test_get_subject_areas_without_child_id_success(client):
     data_post = {"first_name": "First_name", "last_name": "Last_name", "birthday": datetime.date(2021, 1, 1)}
 
     response = client.post(reverse("external_child"), data=data_post)
