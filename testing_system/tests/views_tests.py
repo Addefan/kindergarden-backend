@@ -213,10 +213,11 @@ def test_get_subject_areas_without_child_id_failed(client, child):
     assert response.url == "/testing_system/external/"
 
 
-def test_get_subject_areas_without_child_id_success(client):
-    data_post = {"first_name": "First_name", "last_name": "Last_name", "birthday": datetime.date(2021, 1, 1)}
+def test_get_subject_areas_without_child_id_success(client, child):
+    session = client.session
+    session["child_id"] = child.id
+    session.save()
 
-    response = client.post(reverse("external_child"), data=data_post)
+    response = client.get(reverse("subject_areas"))
 
-    assert response.status_code == HTTPStatus.FOUND
-    assert response.url == "/testing_system/subject_areas/"
+    assert response.status_code == HTTPStatus.OK
