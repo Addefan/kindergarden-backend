@@ -48,8 +48,9 @@ def get_user_from_unienv(unienv_user_profile: dict) -> Optional[BaseUser]:
 
     if role != "student":
         user, is_created = BaseUser.objects.update_or_create(
-            email=email,
+            username=email.split("@")[0].lower(),
             defaults={
+                "email": email,
                 "first_name": first_name,
                 "last_name": last_name,
                 "patronymic": middle_name,
