@@ -146,15 +146,15 @@ def test_get_main_tests(client, test, child):
     test_not_main = TestFactory(
         is_main=False,
     )
-    data_post = {"first_name": "First_name", "last_name": "Last_name", "birthday": datetime.date(2021, 1, 1)}
+    session = client.session
+    session["child_id"] = child.id
+    session.save()
 
-    response1 = client.post(reverse("external_child"), data=data_post)
-    response2 = client.get(reverse("subject_areas"))
+    response = client.get(reverse("subject_areas"))
 
-    assert response1.status_code == HTTPStatus.FOUND
-    assert response1.url == "/testing_system/subject_areas/"
-    assert test.name in response2.content.decode()
-    assert test_not_main is not response2.content.decode()
+    assert response.status_code == HTTPStatus.OK
+    assert test.name in response.content.decode()
+    assert test_not_main is not response.content.decode()
 
 
 def test_get_list_age_range(client):
