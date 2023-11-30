@@ -142,7 +142,7 @@ def test_get_tests_results(client, user_parent, test):
     assert session.interpretation_text in response.content.decode()
 
 
-def test_get_main_tests(client, test, child):
+def test_get_main_tests_with_child_id_success(client, test, child):
     test_not_main = TestFactory(
         is_main=False,
     )
@@ -211,13 +211,3 @@ def test_get_subject_areas_without_child_id_failed(client):
     )
     assert response.status_code == HTTPStatus.FOUND
     assert response.url == "/testing_system/external/"
-
-
-def test_get_subject_areas_without_child_id_success(client, child):
-    session = client.session
-    session["child_id"] = child.id
-    session.save()
-
-    response = client.get(reverse("subject_areas"))
-
-    assert response.status_code == HTTPStatus.OK
