@@ -550,6 +550,8 @@ class DiagnosticsListAPIView(ListAPIView):
 class SubjectAreasView(View):
     def get(self, request):
         child_id = request.session.get("child_id")
+        if child_id is None:
+            return redirect("external")
 
         tests = Test.objects.filter(is_main=True)
 

@@ -122,7 +122,7 @@ def test_create_session(client, test_with_questions, child):
         "form-INITIAL_FORMS": 0,
     }
 
-    url = f'{reverse("session_create", args=(test_with_questions.hash, ))}?child_id={child.id}'
+    url = f'{reverse("session_create", args=(test_with_questions.hash,))}?child_id={child.id}'
     response = client.post(url, data=data)
 
     assert response.status_code == HTTPStatus.FOUND
@@ -142,12 +142,15 @@ def test_get_tests_results(client, user_parent, test):
     assert session.interpretation_text in response.content.decode()
 
 
-def test_get_main_tests(client, test, child):
+def test_get_main_tests_with_child_id_success(client, test, child):
     test_not_main = TestFactory(
         is_main=False,
     )
+    session = client.session
+    session["child_id"] = child.id
+    session.save()
 
-    response = client.get(reverse("subject_areas"), data={"child_id": child.id})
+    response = client.get(reverse("subject_areas"))
 
     assert response.status_code == HTTPStatus.OK
     assert test.name in response.content.decode()
@@ -200,3 +203,11 @@ def test_select_child(client, child, test_with_auth_user):
     )
 
     assert response.status_code == HTTPStatus.FOUND
+
+
+def test_get_subject_areas_without_child_id_failed(client):
+    response = client.get(
+        reverse("subject_areas")
+    )
+    assert response.status_code == HTTPStatus.FOUND
+    assert response.url == "/testing_system/external/"
