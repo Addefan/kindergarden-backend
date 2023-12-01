@@ -325,7 +325,7 @@ class VBMAPPService:
             if field in ("id", "vbmapp"):
                 continue
 
-            data[field] = cls.calculate_vbmapp_skill_points(raw_data[field], getattr(prev, field))
+            data[field] = cls.calculate_vbmapp_skill_points(raw_data.get(field, 0), getattr(prev, field, 0))
 
         return data
 
