@@ -38,8 +38,9 @@
    - `cd testing_system/testing-system-frontend` - перемещение в директорию
    - `npm install` - установка пакетов
    - `npm run build` - сборка файла со стилями 
-9. Запустить скрипт `manage.py` с параметром `collectstatic`
-10. Запустить скрипт `manage.py` с параметром `runserver`
+9. `python manage.py collectstatic` - собрать статику
+10. `python manage.py runserver` - запустить веб-сервер
+11. `pre-commit install` - установить pre-commit hooks
 
 Документация к API (пути):
 
@@ -50,3 +51,11 @@
 
 - `develop` - для разработки, автоматически деплоится на стейджинг
 - `master` - для промышленного использования, автоматически деплоится на продакшн
+
+**Процесс релиза**
+- `git checkout master` - перейти в ветку `master`
+- `git merge develop --no-ff` - слить изменения из ветки `develop`
+- `git tag YYYY-MM-DD` - поставить тег релиза
+- `git push origin master && git push --tags` - запушить изменения
+- дождаться окончания билда
+  

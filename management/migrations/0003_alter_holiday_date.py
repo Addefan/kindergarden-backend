@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('management', '0002_alter_holiday_course'),
+        ("management", "0002_alter_holiday_course"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='holiday',
-            name='date',
-            field=models.DateField(unique=True, verbose_name='Дата выходного дня'),
+            model_name="holiday",
+            name="date",
+            field=models.DateField(unique=True, verbose_name="Дата выходного дня"),
         ),
     ]

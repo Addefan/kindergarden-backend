@@ -1,33 +1,38 @@
 from django.db import models
 
-from children.querysets import ChildQuerySet
+from children.enums import ApplicationStatus
 
-
-# Create your models here.
 
 class Child(models.Model):
-    objects = ChildQuerySet.as_manager()
-
-    user = models.ForeignKey("users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True,
-                             verbose_name="Родитель")
-    group = models.ForeignKey("kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True,
-                              verbose_name="Группа")
+    user = models.ForeignKey(
+        "users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Родитель"
+    )
+    group = models.ForeignKey(
+        "kindergarten.Group", on_delete=models.CASCADE, null=True, blank=True, verbose_name="Группа"
+    )
     first_name = models.CharField(max_length=255, verbose_name="Имя")
     last_name = models.CharField(max_length=255, verbose_name="Фамилия")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
     birthdate = models.DateField(null=True, blank=True, verbose_name="Дата рождения")
-    birth_certificate_scan = models.FileField(upload_to='children/birth_certificate_scans', null=True, blank=True,
-                                              verbose_name="Скан свидетельства о рождении")
-    medcomission_scan = models.FileField(upload_to="children/medcomission_scans", null=True, blank=True,
-                                         verbose_name="Скан медкомиссии")
-    disability_scan = models.FileField(upload_to="children/disability_scans", null=True, blank=True,
-                                       verbose_name="Скан документа об инвалидности")
+    birth_certificate_scan = models.FileField(
+        upload_to="children/birth_certificate_scans",
+        null=True,
+        blank=True,
+        verbose_name="Скан свидетельства о рождении",
+    )
+    medcomission_scan = models.FileField(
+        upload_to="children/medcomission_scans", null=True, blank=True, verbose_name="Скан медкомиссии"
+    )
+    disability_scan = models.FileField(
+        upload_to="children/disability_scans", null=True, blank=True, verbose_name="Скан документа об инвалидности"
+    )
     address_official = models.TextField(verbose_name="Адрес места регистрации", null=True, blank=True)
     address_real = models.TextField(verbose_name="Адрес фактического места пребывания", null=True, blank=True)
-    registration_scan = models.FileField(upload_to='children/registration_scans', null=True, blank=True,
-                                         verbose_name="Скан регистрации")
+    registration_scan = models.FileField(
+        upload_to="children/registration_scans", null=True, blank=True, verbose_name="Скан регистрации"
+    )
     pmpk = models.FileField(
-        upload_to='children/pmpk', null=True, blank=True, verbose_name='Психолого-медико-педагогическая комиссия'
+        upload_to="children/pmpk", null=True, blank=True, verbose_name="Психолого-медико-педагогическая комиссия"
     )
 
     def save(self, **kwargs):
@@ -75,8 +80,9 @@ class BirthCertificate(models.Model):
 class MedicalData(models.Model):
     child = models.OneToOneField("Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     health_group = models.CharField(max_length=32, verbose_name="Группа здоровья")
-    medical_group_for_physical_education = models.CharField(max_length=32,
-                                                            verbose_name="Медицинская группа для занятий физической культурой")
+    medical_group_for_physical_education = models.CharField(
+        max_length=32, verbose_name="Медицинская группа для занятий физической культурой"
+    )
     dispansery = models.TextField(verbose_name="Сведения о диспансерном наблюдении")
     allergy = models.TextField(verbose_name="Аллергия")
     past_illnesses = models.TextField(verbose_name="Перенесенные заболевания")
@@ -94,19 +100,17 @@ class MedicalData(models.Model):
 
 
 class Application(models.Model):
-    class Statuses(models.TextChoices):
-        APPROVED = 'approved', "Принят"
-        DECLINED = 'declined', "Отказ"
-        ON_APPROVAL = 'on_approval', "На рассмотрении"
-
     child = models.ForeignKey("Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     is_adapted_study = models.BooleanField(
-        verbose_name="Необходимо обучение по адаптированной образовательной программе")
+        verbose_name="Необходимо обучение по адаптированной образовательной программе"
+    )
     is_special_environ = models.BooleanField(
-        verbose_name="Необходимы специальные условия для организации обучения и воспитания")
+        verbose_name="Необходимы специальные условия для организации обучения и воспитания"
+    )
     start_study_at = models.DateField(verbose_name="Желаемая дата приема на обучение")
-    status = models.CharField(max_length=15, choices=Statuses.choices, default=Statuses.ON_APPROVAL,
-                              verbose_name="Статус")
+    status = models.CharField(
+        max_length=15, choices=ApplicationStatus.choices, default=ApplicationStatus.ON_APPROVAL, verbose_name="Статус"
+    )
 
     class Meta:
         verbose_name = "Заявление"

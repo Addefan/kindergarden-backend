@@ -3,98 +3,41 @@
 }
 
 .list-container {
-    width: calc(100% - 2rem) !important;
+    max-width: 100%;
+    margin: 0 auto;
 }
 
-.methods-column {
+.container-fluid {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 0.1rem;
-}
-
-.methods-column > a {
-    width: 8rem;
-    text-decoration: none;
-}
-
-.methods-column > a:hover {
-    filter: brightness(70%);
-}
-
-.left-aligned-text {
-    text-align: left;
-}
-
-:not(.row-link) > .container-row:last-child .col {
-    border-bottom: none !important;
-}
-
-.row-link:hover .container-row {
-    background: var(--row-hovered-background-color);
-}
-
-.row-link:last-child .col {
-    border-bottom: none !important;
-}
-
-.row-link > .container-row > .col:last-child {
-    border-right: none !important;
-}
-
-.fa {
-    transform: translateY(-4%);
-}
-
-h1 {
-    text-align: center;
-    margin-top: 30px;
-}
-
-.row {
-    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    align-items: flex-start;
     flex-wrap: wrap;
     margin-top: 50px;
 }
 
 .container {
-    width: calc(33.33% - 10px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: row;
-    flex-wrap: wrap;
+    width: calc(33.33% - 20px);
+    margin: 10px;
+    box-sizing: border-box;
 }
 
 .square {
-    width: 450px;
+    width: 100%;
     height: 120px;
     background-color: #285d9c;
-    margin: 5px;
+    border-radius: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
     overflow: hidden;
-    border-radius: 10px;
-}
-
-.url-t {
-    text-decoration: none !important;
-}
-
-.age {
-    color: white;
-    font-size: 24px;
-    white-space: normal;
-    word-wrap: break-word;
-    text-align: center;
 }
 
 .test-link {
     text-decoration: none;
     color: white;
+    display: block;
+    max-width: 100%;
 }
 
 .test-name {
@@ -102,5 +45,16 @@ h1 {
     white-space: normal;
     word-wrap: break-word;
     color: white;
-    font-size: 24px;
+    font-size: 80%;
+}
+
+h1 {
+    text-align: center;
+    margin-top: 30px;
+}
+
+@media (max-width: 767px) {
+    .container {
+        width: calc(50% - 20px);
+    }
 }

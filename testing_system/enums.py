@@ -1,6 +1,42 @@
+from enum import Enum, IntEnum
+
 from django.db import models
 
 
 class QuestionType(models.TextChoices):
     SELECT = "select", "Select"
     MULTISELECT = "multiselect", "Multiselect"
+
+
+class Months(IntEnum):
+    JANUARY = 1
+    FEBRUARY = 2
+    MARCH = 3
+    APRIL = 4
+    MAY = 5
+    JUNE = 6
+    JULY = 7
+    AUGUST = 8
+    SEPTEMBER = 9
+    OCTOBER = 10
+    NOVEMBER = 11
+    DECEMBER = 12
+
+
+class AgeRanges(Enum):
+    FROM_1_TO_3_YEARS_OLD = "1-3 года"
+    FROM_3_TO_4_YEARS_OLD = "3-4 года"
+    FROM_4_TO_5_YEARS_OLD = "4-5 лет"
+    FROM_5_TO_6_YEARS_OLD = "5-6 лет"
+    FROM_6_TO_7_YEARS_OLD = "6-7 лет"
+
+
+class Headers(Enum):
+    FULL_NAME = "ФИО ребенка"
+    STARTED_AT = "Дата прохождения"
+    TEST_NAME = "Название тестирования"
+    SCORE_COUNT = "Количество полученных баллов"
+    INTERPRETATION_TEXT = "Текст заключения"
+    IND_EDU_PROGRAM_TEXT = "Текст адаптивной образовательной программы"
+    QUESTION = "Вопрос"
+    ANSWER = "Ответ"

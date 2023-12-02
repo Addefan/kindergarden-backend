@@ -14,12 +14,12 @@ class GovernmentAchievementsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = GovernmentAchievements
-        fields = '__all__'
+        fields = "__all__"
 
     def validate(self, attrs):
         data = super(GovernmentAchievementsSerializer, self).validate(attrs)
-        if self.context.get('specialist'):
-            data['specialist'] = self.context.get('specialist')
+        if self.context.get("specialist"):
+            data["specialist"] = self.context.get("specialist")
         return data
 
 
@@ -28,12 +28,12 @@ class ResultsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Results
-        fields = '__all__'
+        fields = "__all__"
 
     def validate(self, attrs):
         data = super(ResultsSerializer, self).validate(attrs)
-        if self.context.get('specialist'):
-            data['specialist'] = self.context.get('specialist')
+        if self.context.get("specialist"):
+            data["specialist"] = self.context.get("specialist")
         return data
 
 
@@ -57,17 +57,18 @@ class SpecialistSerializer(serializers.ModelSerializer):
     pedagogical_certifications = PedagogicalCertificationSerializer(many=True, read_only=True)
 
     def create(self, validated_data):
-        validated_data['user'] = self.context['request'].user
-        if not Specialist.objects.filter(user=validated_data['user']).count() == 0:
+        validated_data["user"] = self.context["request"].user
+        if not Specialist.objects.filter(user=validated_data["user"]).count() == 0:
             raise serializers.ValidationError("Пользователь уже имеет информацию о специалисте")
-        governmentachievements_set = validated_data.pop('governmentachievements_set')
-        results_set = validated_data.pop('results_set')
+        governmentachievements_set = validated_data.pop("governmentachievements_set")
+        results_set = validated_data.pop("results_set")
 
         instance = super(SpecialistSerializer, self).create(validated_data)
 
-        ga_serializer = GovernmentAchievementsSerializer(data=governmentachievements_set, many=True,
-                                                         context={'specialist': instance})
-        results_serializer = ResultsSerializer(data=results_set, many=True, context={'specialist': instance})
+        ga_serializer = GovernmentAchievementsSerializer(
+            data=governmentachievements_set, many=True, context={"specialist": instance}
+        )
+        results_serializer = ResultsSerializer(data=results_set, many=True, context={"specialist": instance})
 
         ga_serializer.is_valid(raise_exception=True)
         results_serializer.is_valid(raise_exception=True)
@@ -81,7 +82,7 @@ class SpecialistSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Specialist
-        fields = '__all__'
+        fields = "__all__"
 
 
 class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
@@ -104,9 +105,18 @@ class SpecialistBaseInfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Specialist
-        fields = ["id", "first_name", "last_name", "is_in_fam_sup_center", "working_groups", "university_degree",
-                  "overall_exp_years_count", "kpfu_employee_page_url", "pedagogical_certifications",
-                  "profile_completeness"]
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "is_in_fam_sup_center",
+            "working_groups",
+            "university_degree",
+            "overall_exp_years_count",
+            "kpfu_employee_page_url",
+            "pedagogical_certifications",
+            "profile_completeness",
+        ]
 
 
 class NotNestedSpecialistSerializer(serializers.ModelSerializer):
@@ -114,7 +124,7 @@ class NotNestedSpecialistSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Specialist
-        fields = '__all__'
+        fields = "__all__"
 
 
 class NotNestedSpecialistSmallSerializer(serializers.ModelSerializer):
@@ -122,7 +132,7 @@ class NotNestedSpecialistSmallSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Specialist
-        fields = ('id', 'user', 'position')
+        fields = ("id", "user", "position")
 
 
 class NotNestedSpecialistShortSerializer(serializers.ModelSerializer):
@@ -132,14 +142,13 @@ class NotNestedSpecialistShortSerializer(serializers.ModelSerializer):
 
 
 class FeedbackCreateSerializer(serializers.ModelSerializer):
-
     def create(self, validated_data):
-        validated_data['author'] = self.context['request'].user.specialist
+        validated_data["author"] = self.context["request"].user.specialist
         return super(FeedbackCreateSerializer, self).create(validated_data)
 
     class Meta:
         model = Feedback
-        exclude = ('author',)
+        exclude = ("author",)
 
 
 class FeedbackViewSerializer(serializers.ModelSerializer):
@@ -148,11 +157,11 @@ class FeedbackViewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Feedback
-        fields = '__all__'
+        fields = "__all__"
 
 
 class EventSerializer(serializers.ModelSerializer):
-    specialist = serializers.SlugRelatedField(read_only=True, slug_field='user_id')
+    specialist = serializers.SlugRelatedField(read_only=True, slug_field="user_id")
 
     class Meta:
         model = Event

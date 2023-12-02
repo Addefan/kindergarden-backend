@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('parents', '0010_auto_20220109_1224'),
+        ("parents", "0010_auto_20220109_1224"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='parent',
-            name='role',
-            field=models.CharField(choices=[('мать', 'Мать'), ('отец', 'Отец')], max_length=64, verbose_name='Роль'),
+            model_name="parent",
+            name="role",
+            field=models.CharField(choices=[("мать", "Мать"), ("отец", "Отец")], max_length=64, verbose_name="Роль"),
         ),
     ]

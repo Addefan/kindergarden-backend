@@ -7,13 +7,13 @@ from django.db import models
 
 class Survey(models.Model):
     class Placement(models.TextChoices):
-        PORTRAIT = 'portrait', 'Цифровой портрет ребенка'
-        COMMON = 'common', 'Общий'
+        PORTRAIT = "portrait", "Цифровой портрет ребенка"
+        COMMON = "common", "Общий"
 
-    title = models.CharField(max_length=255, verbose_name='Название')
-    place = models.CharField(max_length=31, choices=Placement.choices, verbose_name='Расположение')
-    url = models.URLField(verbose_name='Ссылка')
-    is_active = models.BooleanField(default=False, verbose_name='Активный')
+    title = models.CharField(max_length=255, verbose_name="Название")
+    place = models.CharField(max_length=31, choices=Placement.choices, verbose_name="Расположение")
+    url = models.URLField(verbose_name="Ссылка")
+    is_active = models.BooleanField(default=False, verbose_name="Активный")
 
     @property
     def hash(self):
@@ -23,8 +23,8 @@ class Survey(models.Model):
         return f'{self.title} ({("..." if len(self.url) > 48 else "") + self.url[-48:]}) [{self.id}]'
 
     class Meta:
-        verbose_name = 'Опрос'
-        verbose_name_plural = 'Опросы'
+        verbose_name = "Опрос"
+        verbose_name_plural = "Опросы"
 
 
 class SurveyResult(models.Model):
@@ -35,7 +35,7 @@ class SurveyResult(models.Model):
     interpretation_level = models.FloatField(null=True, default=0)
     created_at = models.DateTimeField()
     session_id = models.IntegerField(unique=True)
-    survey = models.ForeignKey("Survey", on_delete=models.CASCADE, verbose_name="Опрос", related_name='survey_results')
+    survey = models.ForeignKey("Survey", on_delete=models.CASCADE, verbose_name="Опрос", related_name="survey_results")
 
     def __str__(self):
         try:
@@ -44,8 +44,8 @@ class SurveyResult(models.Model):
             return f"{error} [{self.id}]"
 
     class Meta:
-        verbose_name = 'Результат опроса'
-        verbose_name_plural = 'Результаты опросов'
+        verbose_name = "Результат опроса"
+        verbose_name_plural = "Результаты опросов"
 
 
 class UserAnswer(models.Model):
@@ -56,12 +56,14 @@ class UserAnswer(models.Model):
     type = models.CharField(max_length=50, verbose_name="Тип вопроса")
     point_value = models.FloatField(default=0)
 
-    survey_result = models.ForeignKey("SurveyResult", on_delete=models.CASCADE, related_name='user_answers')
+    survey_result = models.ForeignKey("SurveyResult", on_delete=models.CASCADE, related_name="user_answers")
 
     def __str__(self) -> str:
-        return f'[{self.question_id.__str__()}] [{self.question}] [{self.user_answer}] [{self.type}]' \
-               f' [{self.is_correct}]'
+        return (
+            f"[{self.question_id.__str__()}] [{self.question}] [{self.user_answer}] [{self.type}]"
+            f" [{self.is_correct}]"
+        )
 
     class Meta:
-        verbose_name = 'Ответ'
-        verbose_name_plural = 'Ответы'
+        verbose_name = "Ответ"
+        verbose_name_plural = "Ответы"

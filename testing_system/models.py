@@ -4,27 +4,29 @@ from django.db import models
 from django.db.models import Prefetch, QuerySet
 
 from .enums import QuestionType
-from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet
+from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet, InterpretationRangesQuerySet
 
 
 class TestQuerySet(QuerySet):
-
     def get_test_with_full_info(self, variant_queryset, **kwargs):
-        return self.filter(**kwargs).prefetch_related(
-            Prefetch("questions", queryset=Question.objects.prefetch_related(variant_queryset).all())
-        ).first()
+        return (
+            self.filter(**kwargs)
+            .prefetch_related(Prefetch("questions", queryset=Question.objects.prefetch_related(variant_queryset).all()))
+            .first()
+        )
 
     def get_test_with_full_info_by_hash(self, test_hash: uuid.uuid4):
         return self.get_test_with_full_info(hash=test_hash, variant_queryset="variants")
 
     def get_test_with_full_info_by_id(self, test_id):
-        return self.get_test_with_full_info(id=test_id, variant_queryset=Prefetch("variants",
-                                                                                  queryset=Variant.objects.order_by(
-                                                                                      "id").all()))
+        return self.get_test_with_full_info(
+            id=test_id, variant_queryset=Prefetch("variants", queryset=Variant.objects.order_by("order").all())
+        )
 
     def get_test_with_sessions(self, child_id):
         return self.prefetch_related(
-            Prefetch("sessions", queryset=Session.objects.filter(child_id=child_id).order_by('-ended_at')))
+            Prefetch("sessions", queryset=Session.objects.filter(child_id=child_id).order_by("-ended_at"))
+        )
 
 
 class Test(models.Model):
@@ -50,21 +52,25 @@ class Question(models.Model):
 
     order = models.IntegerField(verbose_name="Номер")
     name = models.TextField(verbose_name="Формулировка")
-    type = models.CharField(choices=QuestionType.choices, max_length=15, default=QuestionType.SELECT,
-                            verbose_name="Тип")
+    type = models.CharField(
+        choices=QuestionType.choices, max_length=15, default=QuestionType.SELECT, verbose_name="Тип"
+    )
     is_required = models.BooleanField(verbose_name="Обязательный вопрос")
 
     class Meta:
         verbose_name = "Вопрос"
         verbose_name_plural = "Вопросы"
+        ordering = ["order"]
 
 
 class Variant(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, verbose_name="Вопрос", related_name="variants")
     text = models.TextField(verbose_name="Текст")
     score = models.FloatField(verbose_name="Балл")
-    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы", null=True,
-                                            blank=True)
+    ind_edu_program_text = models.TextField(
+        verbose_name="Текст для адаптированной образовательной программы", null=True, blank=True
+    )
+    interpretation_text = models.TextField(verbose_name="Текст заключения", null=True, blank=True)
     order = models.IntegerField(verbose_name="Порядковый номер")
 
     def __str__(self):
@@ -73,6 +79,7 @@ class Variant(models.Model):
     class Meta:
         verbose_name = "Вариант ответа"
         verbose_name_plural = "Варианты ответов"
+        ordering = ["order"]
 
 
 class Session(models.Model):
@@ -83,7 +90,7 @@ class Session(models.Model):
     ended_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата окончания прохождения теста")
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     interpretation_text = models.TextField(verbose_name="Текст заключения")
-    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
+    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптированной образовательной программы")
     score_count = models.IntegerField(verbose_name="Количество баллов")
 
     class Meta:
@@ -97,7 +104,7 @@ class Answer(models.Model):
     session = models.ForeignKey("Session", on_delete=models.CASCADE, verbose_name="Сессия")
     test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест")
     variants = models.ManyToManyField("Variant", through="AnswerVariant")
-    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптивной образовательной программы")
+    ind_edu_program_text = models.TextField(verbose_name="Текст для адаптированной образовательной программы")
 
     class Meta:
         verbose_name = "Ответ"
@@ -111,8 +118,11 @@ class AnswerVariant(models.Model):
 
 
 class InterpretationRanges(models.Model):
-    test = models.ForeignKey("Test", on_delete=models.CASCADE, verbose_name="Тест",
-                             related_name='interpretation_ranges')
+    objects = InterpretationRangesQuerySet.as_manager()
+
+    test = models.ForeignKey(
+        "Test", on_delete=models.CASCADE, verbose_name="Тест", related_name="interpretation_ranges"
+    )
     interpretation_text = models.TextField(verbose_name="Текст заключения")
     score_from = models.FloatField()
     score_to = models.FloatField()

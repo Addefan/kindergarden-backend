@@ -4,11 +4,9 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0011_auto_20230302_1027'),
-        ('surveys', '0011_surveyresult_interpretation_level'),
+        ("surveys", "0011_auto_20230302_1027"),
+        ("surveys", "0011_surveyresult_interpretation_level"),
     ]
 
-    operations = [
-    ]
+    operations = []

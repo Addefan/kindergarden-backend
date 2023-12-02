@@ -5,35 +5,53 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0014_rename_approved_application_status'),
-        ('kindergarten', '0007_auto_20211210_0649'),
+        ("children", "0014_rename_approved_application_status"),
+        ("kindergarten", "0007_auto_20211210_0649"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='groupvisit',
-            name='group',
+            model_name="groupvisit",
+            name="group",
         ),
         migrations.AddField(
-            model_name='course',
-            name='attenders',
-            field=models.ManyToManyField(to='children.Child'),
+            model_name="course",
+            name="attenders",
+            field=models.ManyToManyField(to="children.Child"),
         ),
         migrations.AlterField(
-            model_name='groupvisit',
-            name='status',
-            field=models.CharField(choices=[('+', 'Attended'), ('В', 'Holiday'), ('НП', 'Not attended with unknown reason'), ('УП', 'Not attended with known reason')], max_length=2),
+            model_name="groupvisit",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("+", "Attended"),
+                    ("В", "Holiday"),
+                    ("НП", "Not attended with unknown reason"),
+                    ("УП", "Not attended with known reason"),
+                ],
+                max_length=2,
+            ),
         ),
         migrations.CreateModel(
-            name='IndividualVisit',
+            name="IndividualVisit",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('date', models.DateField()),
-                ('status', models.CharField(choices=[('+', 'Attended'), ('В', 'Holiday'), ('НП', 'Not attended with unknown reason'), ('УП', 'Not attended with known reason')], max_length=2)),
-                ('child', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='children.child')),
-                ('course', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.course')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("date", models.DateField()),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("+", "Attended"),
+                            ("В", "Holiday"),
+                            ("НП", "Not attended with unknown reason"),
+                            ("УП", "Not attended with known reason"),
+                        ],
+                        max_length=2,
+                    ),
+                ),
+                ("child", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="children.child")),
+                ("course", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="kindergarten.course")),
             ],
         ),
     ]

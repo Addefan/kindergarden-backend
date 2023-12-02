@@ -1,0 +1,16 @@
+{% extends 'consultations/base_mail.html' %}
+
+{% block body %}
+    <div>
+        <h3 style="color: #115590;">Запись на {{ consultation.start_time }}</h3>
+        <p>К вам была произведена запись.</p>
+        <p>Полное имя клиента: <b>{{ consultation.full_name }}</b></p>
+        <p>Возраст ребенка: <b>{{ consultation.child_age }}</b></p>
+        <p>Причина обращения: <b>{{ consultation.reason }}</b></p>
+        <p>Контакты клиента:</p>
+        <ul>
+            <li>Почта: <b>{{ consultation.email }}</b></li>
+            <li>Номер телефона: <b>{{ consultation.phone_number }}</b></li>
+        </ul>
+    </div>
+{% endblock %}

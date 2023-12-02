@@ -8,25 +8,27 @@ from kindergarten import models
 
 @admin.register(models.CourseEventTask)
 class CourseEventTaskAdmin(admin.ModelAdmin):
-    list_display = ('course_event', 'title', 'description', 'assigned_at', 'updated_at')
+    list_display = ("course_event", "title", "description", "assigned_at", "updated_at")
 
 
 @admin.register(models.CourseEvent)
 class CourseEventAdmin(admin.ModelAdmin):
-    list_display = ('course', 'start', 'end')
+    list_display = ("course", "start", "end")
 
 
 class TimetableInline(admin.TabularInline):
     model = models.CourseTimetableEvent
-    ordering = ('weekday', 'start_time', 'end_time')
+    ordering = ("weekday", "start_time", "end_time")
     extra = 1
 
 
-@admin.register(models.Course, )
+@admin.register(
+    models.Course,
+)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ('title', 'get_specialist', 'get_attenders_links', 'start_date', 'finish_date')
+    list_display = ("title", "get_specialist", "get_attenders_links", "start_date", "finish_date")
     inlines = [TimetableInline]
-    filter_horizontal = ('attenders',)
+    filter_horizontal = ("attenders",)
 
     @admin.display(description="Преподаватель курса")
     def get_specialist(self, obj: models.Course):
@@ -35,13 +37,13 @@ class CourseAdmin(admin.ModelAdmin):
     @admin.display(description="Участники курса")
     def get_attenders_links(self, obj: models.Course):
         children = [f"<a href={get_model_change(child)}>{child.credentials}</a>" for child in obj.attenders.all()]
-        return format_html("</br>".join(children[:3]) + (f"и еще {len(children) - 3}" if len(children) > 3 else ''))
+        return format_html("</br>".join(children[:3]) + (f"и еще {len(children) - 3}" if len(children) > 3 else ""))
 
 
 class GroupTaskMarkInline(admin.TabularInline):
     model = models.GroupTaskMark
     extra = 0
-    fields = ('child', 'mark', 'assignee')
+    fields = ("child", "mark", "assignee")
 
     def has_add_permission(self, request, obj):
         return False
@@ -69,14 +71,14 @@ class TaskFileInline(admin.TabularInline):
 
 @admin.register(models.GroupTask)
 class GroupTaskAdmin(admin.ModelAdmin):
-    list_display = ('title', 'group', 'date', 'assignee')
+    list_display = ("title", "group", "date", "assignee")
     inlines = [GroupTaskMarkInline, TaskFileInline]
 
 
 class ChildInline(admin.TabularInline):
     model = Child
     extra = 0
-    fields = ('first_name', 'last_name', 'patronymic')
+    fields = ("first_name", "last_name", "patronymic")
     show_change_link = True
 
     def has_add_permission(self, request, obj):
@@ -88,11 +90,17 @@ class ChildInline(admin.TabularInline):
 
 @admin.register(models.Group)
 class GroupAdmin(admin.ModelAdmin):
-    list_display = ('name', 'created_at', 'graduated_at',)
-    inlines = [ChildInline, ]
-    search_fields = ('name',)
-    list_filter = ('created_at', 'graduated_at')
-    filter_horizontal = ('specialists',)
+    list_display = (
+        "name",
+        "created_at",
+        "graduated_at",
+    )
+    inlines = [
+        ChildInline,
+    ]
+    search_fields = ("name",)
+    list_filter = ("created_at", "graduated_at")
+    filter_horizontal = ("specialists",)
 
 
 @admin.register(models.VBMAPP)
@@ -111,3 +119,8 @@ class GroupAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(models.EducationalArea)
+class EducationalAreaAdmin(admin.ModelAdmin):
+    pass

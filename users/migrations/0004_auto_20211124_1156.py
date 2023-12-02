@@ -4,36 +4,44 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0003_auto_20211119_1128'),
+        ("users", "0003_auto_20211119_1128"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='RegistrationCode',
+            name="RegistrationCode",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('code', models.CharField(max_length=32, unique=True)),
-                ('used', models.BooleanField(default=False)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("code", models.CharField(max_length=32, unique=True)),
+                ("used", models.BooleanField(default=False)),
             ],
         ),
         migrations.RemoveField(
-            model_name='baseuser',
-            name='is_staff',
+            model_name="baseuser",
+            name="is_staff",
         ),
         migrations.RemoveField(
-            model_name='baseuser',
-            name='is_superuser',
+            model_name="baseuser",
+            name="is_superuser",
         ),
         migrations.AddField(
-            model_name='baseuser',
-            name='is_email_confirmed',
+            model_name="baseuser",
+            name="is_email_confirmed",
             field=models.BooleanField(default=False),
         ),
         migrations.AlterField(
-            model_name='baseuser',
-            name='role',
-            field=models.CharField(choices=[('superuser', 'Суперпользователь'), ('admin', 'Администратор'), ('supervisor', 'Руководитель'), ('parent', 'Родитель'), ('specialist', 'Специалист')], max_length=15),
+            model_name="baseuser",
+            name="role",
+            field=models.CharField(
+                choices=[
+                    ("superuser", "Суперпользователь"),
+                    ("admin", "Администратор"),
+                    ("supervisor", "Руководитель"),
+                    ("parent", "Родитель"),
+                    ("specialist", "Специалист"),
+                ],
+                max_length=15,
+            ),
         ),
     ]

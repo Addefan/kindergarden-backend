@@ -7,57 +7,99 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('children', '0019_child_pmpk'),
-        ('kindergarten', '0033_courseevent'),
+        ("children", "0019_child_pmpk"),
+        ("kindergarten", "0033_courseevent"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='CourseEventTask',
+            name="CourseEventTask",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255, verbose_name='Название')),
-                ('description', models.TextField(verbose_name='Содержание задания')),
-                ('assigned_at', models.DateField(auto_now_add=True, verbose_name='Дата создания')),
-                ('updated_at', models.DateField(auto_now=True, verbose_name='Дата обновления')),
-                ('course_event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.courseevent')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255, verbose_name="Название")),
+                ("description", models.TextField(verbose_name="Содержание задания")),
+                ("assigned_at", models.DateField(auto_now_add=True, verbose_name="Дата создания")),
+                ("updated_at", models.DateField(auto_now=True, verbose_name="Дата обновления")),
+                (
+                    "course_event",
+                    models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="kindergarten.courseevent"),
+                ),
             ],
             options={
-                'verbose_name': 'Домашнее задание курса',
-                'verbose_name_plural': 'Домашние задания курсов',
+                "verbose_name": "Домашнее задание курса",
+                "verbose_name_plural": "Домашние задания курсов",
             },
         ),
         migrations.AlterModelOptions(
-            name='grouptaskmark',
-            options={'verbose_name': 'Оценка группового задания', 'verbose_name_plural': 'Оценки групповых заданий'},
+            name="grouptaskmark",
+            options={"verbose_name": "Оценка группового задания", "verbose_name_plural": "Оценки групповых заданий"},
         ),
         migrations.AlterModelOptions(
-            name='taskfile',
-            options={'verbose_name': 'Приложение к заданию', 'verbose_name_plural': 'Приложения к заданиям'},
+            name="taskfile",
+            options={"verbose_name": "Приложение к заданию", "verbose_name_plural": "Приложения к заданиям"},
         ),
         migrations.AddField(
-            model_name='taskfile',
-            name='event_task',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.courseeventtask', verbose_name='Задание'),
+            model_name="taskfile",
+            name="event_task",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                to="kindergarten.courseeventtask",
+                verbose_name="Задание",
+            ),
         ),
         migrations.CreateModel(
-            name='CourseEventTaskMark',
+            name="CourseEventTaskMark",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('mark', models.PositiveSmallIntegerField(validators=[django.core.validators.MinValueValidator(1), django.core.validators.MaxValueValidator(5)], verbose_name='Оценка')),
-                ('commentary', models.TextField(blank=True, null=True, verbose_name='Комментарий к оценке')),
-                ('assigned_at', models.DateField(auto_now_add=True, verbose_name='Дата создания')),
-                ('assignee', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL, verbose_name='Кем поставлено')),
-                ('child', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='children.child', verbose_name='Ребенок')),
-                ('task', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='kindergarten.courseeventtask', verbose_name='Задание')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "mark",
+                    models.PositiveSmallIntegerField(
+                        validators=[
+                            django.core.validators.MinValueValidator(1),
+                            django.core.validators.MaxValueValidator(5),
+                        ],
+                        verbose_name="Оценка",
+                    ),
+                ),
+                ("commentary", models.TextField(blank=True, null=True, verbose_name="Комментарий к оценке")),
+                ("assigned_at", models.DateField(auto_now_add=True, verbose_name="Дата создания")),
+                (
+                    "assignee",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to=settings.AUTH_USER_MODEL,
+                        verbose_name="Кем поставлено",
+                    ),
+                ),
+                (
+                    "child",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="children.child",
+                        verbose_name="Ребенок",
+                    ),
+                ),
+                (
+                    "task",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="kindergarten.courseeventtask",
+                        verbose_name="Задание",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Оценка задания курса',
-                'verbose_name_plural': 'Оценки заданий курсов',
-                'unique_together': {('task', 'child')},
+                "verbose_name": "Оценка задания курса",
+                "verbose_name_plural": "Оценки заданий курсов",
+                "unique_together": {("task", "child")},
             },
         ),
     ]

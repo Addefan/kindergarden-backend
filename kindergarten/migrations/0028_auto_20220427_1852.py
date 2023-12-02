@@ -5,20 +5,21 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0011_alter_specialist_category_category'),
-        ('kindergarten', '0027_auto_20220427_1850'),
+        ("staff", "0011_alter_specialist_category_category"),
+        ("kindergarten", "0027_auto_20220427_1850"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='coursetimetableevent',
-            options={'ordering': ('course', 'start_date', 'end_date')},
+            name="coursetimetableevent",
+            options={"ordering": ("course", "start_date", "end_date")},
         ),
         migrations.AlterField(
-            model_name='course',
-            name='specialist',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='staff.specialist', verbose_name='Преподаватель'),
+            model_name="course",
+            name="specialist",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="staff.specialist", verbose_name="Преподаватель"
+            ),
         ),
     ]

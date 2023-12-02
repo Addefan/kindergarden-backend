@@ -5,16 +5,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0002_vbmapp_vbmappfirstlevel_vbmappsecondlevel_vbmappthirdlevel'),
+        ("kindergarten", "0002_vbmapp_vbmappfirstlevel_vbmappsecondlevel_vbmappthirdlevel"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='vbmapp',
-            name='max_level',
-            field=models.PositiveSmallIntegerField(default=3, validators=[django.core.validators.MinValueValidator(1), django.core.validators.MaxValueValidator(3)]),
+            model_name="vbmapp",
+            name="max_level",
+            field=models.PositiveSmallIntegerField(
+                default=3,
+                validators=[django.core.validators.MinValueValidator(1), django.core.validators.MaxValueValidator(3)],
+            ),
             preserve_default=False,
         ),
     ]

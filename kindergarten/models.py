@@ -5,11 +5,15 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
 from django.db.models import Q
 
+from kindergarten.querysets import VBMAPPCTEQuerySet
+
 
 class Group(models.Model):
     logo = models.ImageField(null=True, blank=True, upload_to="kindergarten/group_logos", verbose_name="Логотип")
     name = models.CharField(max_length=255, verbose_name="Название")
-    specialists = models.ManyToManyField('staff.Specialist', blank=True, verbose_name='Специалисты, работающие с группой')
+    specialists = models.ManyToManyField(
+        "staff.Specialist", blank=True, verbose_name="Специалисты, работающие с группой"
+    )
     created_at = models.DateField(blank=True, verbose_name="Дата начала обучения")
     graduated_at = models.DateField(blank=True, verbose_name="Дата выпуска")
 
@@ -17,8 +21,7 @@ class Group(models.Model):
         verbose_name = "Группа"
         verbose_name_plural = "Группы"
 
-    def save(self, force_insert=False, force_update=False, using=None,
-             update_fields=None):
+    def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
         cnt = 0
         if self.id is not None:
             cnt = 1
@@ -29,12 +32,17 @@ class Group(models.Model):
         if self.graduated_at is None or self.graduated_at <= self.created_at:
             self.graduated_at = self.created_at + datetime.timedelta(days=1)
 
-        if Group.objects.filter(Q(created_at__lte=self.created_at, graduated_at__gt=self.created_at) |
-                                Q(created_at__lte=self.graduated_at, graduated_at__gt=self.graduated_at),
-                                name=self.name
-                                ).count() > cnt:
+        if (
+            Group.objects.filter(
+                Q(created_at__lte=self.created_at, graduated_at__gt=self.created_at)
+                | Q(created_at__lte=self.graduated_at, graduated_at__gt=self.graduated_at),
+                name=self.name,
+            ).count()
+            > cnt
+        ):
             raise IntegrityError(
-                f"Group with name={self.name} already exists in ({self.created_at};{self.graduated_at}) timeline")
+                f"Group with name={self.name} already exists in ({self.created_at};{self.graduated_at}) timeline"
+            )
         else:
             return super(Group, self).save(force_insert, force_update, using, update_fields)
 
@@ -43,7 +51,9 @@ class Group(models.Model):
 
 
 class GroupVisit(models.Model):
-    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_visits")
+    child = models.ForeignKey(
+        "children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_visits"
+    )
     date = models.DateField(verbose_name="Дата")
     status = models.CharField(max_length=2, verbose_name="Статус")
 
@@ -56,8 +66,8 @@ class GroupVisit(models.Model):
 
 
 class IndividualVisit(models.Model):
-    child = models.ForeignKey('children.Child', on_delete=models.CASCADE, verbose_name="Ребенок")
-    course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE, verbose_name="Курс")
+    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
+    course_event = models.ForeignKey("CourseEvent", on_delete=models.CASCADE, verbose_name="Курс")
     status = models.CharField(max_length=2, verbose_name="Статус")
 
     class Meta:
@@ -71,8 +81,10 @@ class IndividualVisit(models.Model):
 class Course(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
-    specialist = models.ForeignKey("staff.Specialist", on_delete=models.CASCADE, verbose_name="Преподаватель", related_name='courses')
-    attenders = models.ManyToManyField('children.Child', verbose_name="Участники")
+    specialist = models.ForeignKey(
+        "staff.Specialist", on_delete=models.CASCADE, verbose_name="Преподаватель", related_name="courses"
+    )
+    attenders = models.ManyToManyField("children.Child", verbose_name="Участники")
     start_date = models.DateField(verbose_name="Дата начала")
     finish_date = models.DateField(verbose_name="Дата завершения")
 
@@ -83,34 +95,52 @@ class Course(models.Model):
     def __str__(self):
         return f"Курс {self.title} [{self.specialist.credentials}]"
 
-    def save(self, force_insert=False, force_update=False, using=None,
-             update_fields=None):
+    def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
         result = super(Course, self).save(force_insert, force_update, using, update_fields)
         from kindergarten.tasks import create_events
+
         create_events.delay(self.id)
         return result
 
 
 class VbmappFirstLevel(models.Model):
-    vbmapp = models.OneToOneField('VBMAPP', on_delete=models.CASCADE)
+    vbmapp = models.OneToOneField("VBMAPP", on_delete=models.CASCADE)
     min_max = [MinValueValidator(0), MaxValueValidator(2048)]
     mand = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Манд")
     tact = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Такт")
     behavior = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение слушателя")
-    visual_perception = \
-        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Визуальное восприятие")
+    visual_perception = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Визуальное восприятие"
+    )
     game = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Игра")
     social_skills = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Социальные навыки")
     imitation = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Имитация")
     echo = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Эхо")
-    spontaneous_vocal_behavior = \
-        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Спонтанное вокальное поведение")
+    spontaneous_vocal_behavior = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Спонтанное вокальное поведение"
+    )
 
     @property
     def points(self):
-        return sum([bin(i).count("1") for i in
-                    [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
-                     self.imitation, self.echo, self.spontaneous_vocal_behavior]])
+        return (
+            sum(
+                [
+                    bin(i).count("1")
+                    for i in [
+                        self.mand,
+                        self.tact,
+                        self.behavior,
+                        self.visual_perception,
+                        self.game,
+                        self.social_skills,
+                        self.imitation,
+                        self.echo,
+                        self.spontaneous_vocal_behavior,
+                    ]
+                ]
+            )
+            / 2
+        )
 
     class Meta:
         verbose_name = "Первый уровень VB-MAPP"
@@ -121,21 +151,24 @@ class VbmappFirstLevel(models.Model):
 
 
 class VbmappSecondLevel(models.Model):
-    vbmapp = models.OneToOneField('VBMAPP', on_delete=models.CASCADE)
+    vbmapp = models.OneToOneField("VBMAPP", on_delete=models.CASCADE)
     min_max = [MinValueValidator(0), MaxValueValidator(2048)]
     mand = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Манд")
     tact = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Такт")
     behavior = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение слушателя")
-    visual_perception = \
-        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Визуальное восприятие")
+    visual_perception = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Визуальное восприятие"
+    )
     game = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Игра")
     social_skills = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Социальные навыки")
     imitation = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Имитация")
     fhk_difference = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Различение по ФХК")
-    intra_verbal_skills = models.PositiveSmallIntegerField(default=0, validators=min_max,
-                                                           verbose_name="Интра-вербальные навыки")
-    in_group_behavior = \
-        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение в группе")
+    intra_verbal_skills = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Интра-вербальные навыки"
+    )
+    in_group_behavior = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Поведение в группе"
+    )
     linguistic = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Лингвистика")
 
     class Meta:
@@ -144,41 +177,80 @@ class VbmappSecondLevel(models.Model):
 
     @property
     def points(self):
-        return sum([bin(i).count("1") for i in
-                    [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
-                     self.imitation, self.fhk_difference, self.intra_verbal_skills, self.in_group_behavior,
-                     self.linguistic]])
+        return (
+            sum(
+                [
+                    bin(i).count("1")
+                    for i in [
+                        self.mand,
+                        self.tact,
+                        self.behavior,
+                        self.visual_perception,
+                        self.game,
+                        self.social_skills,
+                        self.imitation,
+                        self.fhk_difference,
+                        self.intra_verbal_skills,
+                        self.in_group_behavior,
+                        self.linguistic,
+                    ]
+                ]
+            )
+            / 2
+        )
 
     def __str__(self):
         return f"Второй уровень VB-MAPP [{self.vbmapp.id}]"
 
 
 class VbmappThirdLevel(models.Model):
-    vbmapp = models.OneToOneField('VBMAPP', on_delete=models.CASCADE)
+    vbmapp = models.OneToOneField("VBMAPP", on_delete=models.CASCADE)
     min_max = [MinValueValidator(0), MaxValueValidator(2048)]
     mand = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Манд")
     tact = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Такт")
     behavior = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение слушателя")
-    visual_perception = \
-        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Визуальное восприятие")
+    visual_perception = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Визуальное восприятие"
+    )
     game = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Игра")
     social_skills = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Социальные навыки")
     reading = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Чтение")
     writing = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Письмо")
     fhk_difference = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Различение по ФХК")
-    intra_verbal_skills = \
-        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Интра-вербальные навыки")
-    in_group_behavior = \
-        models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Поведение в группе")
+    intra_verbal_skills = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Интра-вербальные навыки"
+    )
+    in_group_behavior = models.PositiveSmallIntegerField(
+        default=0, validators=min_max, verbose_name="Поведение в группе"
+    )
     linguistic = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Лингвистика")
     math = models.PositiveSmallIntegerField(default=0, validators=min_max, verbose_name="Математика")
 
     @property
     def points(self):
-        return sum([bin(i).count("1") for i in
-                    [self.mand, self.tact, self.behavior, self.visual_perception, self.game, self.social_skills,
-                     self.reading, self.writing, self.fhk_difference, self.intra_verbal_skills, self.in_group_behavior,
-                     self.linguistic, self.math]])
+        return (
+            sum(
+                [
+                    bin(i).count("1")
+                    for i in [
+                        self.mand,
+                        self.tact,
+                        self.behavior,
+                        self.visual_perception,
+                        self.game,
+                        self.social_skills,
+                        self.reading,
+                        self.writing,
+                        self.fhk_difference,
+                        self.intra_verbal_skills,
+                        self.in_group_behavior,
+                        self.linguistic,
+                        self.math,
+                    ]
+                ]
+            )
+            / 2
+        )
 
     class Meta:
         verbose_name = "Третий уровень VB-MAPP"
@@ -189,6 +261,7 @@ class VbmappThirdLevel(models.Model):
 
 
 class VBMAPP(models.Model):
+    objects = VBMAPPCTEQuerySet.as_manager()
     child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     child_age = models.PositiveSmallIntegerField(verbose_name="Возраст при тестировании", null=True)
     test_date = models.DateField(verbose_name="Дата проведения")
@@ -199,13 +272,13 @@ class VBMAPP(models.Model):
     def points(self):
         points = 0
         try:
-            points += VbmappFirstLevel.objects.get(vbmapp=self).points
-            points += VbmappSecondLevel.objects.get(vbmapp=self).points
-            points += VbmappThirdLevel.objects.get(vbmapp=self).points
+            points += self.vbmappfirstlevel.points
+            points += self.vbmappsecondlevel.points
+            points += self.vbmappthirdlevel.points
         except ObjectDoesNotExist:
             pass
         finally:
-            return points / 2
+            return points
 
     class Meta:
         verbose_name = "VB-MAPP"
@@ -216,128 +289,137 @@ class VBMAPP(models.Model):
 
 
 class GroupTask(models.Model):
-    group = models.ForeignKey('Group', on_delete=models.CASCADE, verbose_name='Группа')
-    date = models.DateField(verbose_name='Дата задания')
-    title = models.CharField(max_length=255, verbose_name='Название')
-    description = models.TextField(verbose_name='Содержание задания')
-    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
-    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
-    assignee = models.ForeignKey('staff.Specialist', null=True, blank=True, on_delete=models.SET_NULL,
-                                 verbose_name='Кем задано')
+    group = models.ForeignKey("Group", on_delete=models.CASCADE, verbose_name="Группа")
+    date = models.DateField(verbose_name="Дата задания")
+    title = models.CharField(max_length=255, verbose_name="Название")
+    description = models.TextField(verbose_name="Содержание задания")
+    assigned_at = models.DateField(auto_now_add=True, verbose_name="Дата создания")
+    updated_at = models.DateField(auto_now=True, verbose_name="Дата обновления")
+    assignee = models.ForeignKey(
+        "staff.Specialist", null=True, blank=True, on_delete=models.SET_NULL, verbose_name="Кем задано"
+    )
 
     class Meta:
-        verbose_name = 'Задание для группы'
-        verbose_name_plural = 'Задания для групп'
+        verbose_name = "Задание для группы"
+        verbose_name_plural = "Задания для групп"
 
     def __str__(self):
         return f"Задание [{self.group}, {self.date}]"
 
 
 class TaskFile(models.Model):
-    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание', null=True, blank=True)
-    event_task = models.ForeignKey('CourseEventTask', on_delete=models.CASCADE, verbose_name='Задание', null=True,
-                                   blank=True)
-    file = models.FileField(upload_to='group_tasks/', verbose_name='Приложение')
-    created_by = models.ForeignKey('staff.Specialist', on_delete=models.SET_NULL, null=True, blank=True)
+    task = models.ForeignKey("GroupTask", on_delete=models.CASCADE, verbose_name="Задание", null=True, blank=True)
+    event_task = models.ForeignKey(
+        "CourseEventTask", on_delete=models.CASCADE, verbose_name="Задание", null=True, blank=True
+    )
+    file = models.FileField(upload_to="group_tasks/", verbose_name="Приложение")
+    created_by = models.ForeignKey("staff.Specialist", on_delete=models.SET_NULL, null=True, blank=True)
     added_at = models.DateField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Приложение к заданию'
-        verbose_name_plural = 'Приложения к заданиям'
+        verbose_name = "Приложение к заданию"
+        verbose_name_plural = "Приложения к заданиям"
 
 
 class GroupTaskMark(models.Model):
-    task = models.ForeignKey('GroupTask', on_delete=models.CASCADE, verbose_name='Задание')
-    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
-                                            verbose_name='Оценка')
-    commentary = models.TextField(verbose_name='Комментарий к оценке', null=True, blank=True)
-    child = models.ForeignKey('children.Child', on_delete=models.SET_NULL, null=True, blank=True,
-                              verbose_name='Ребенок')
-    assignee = models.ForeignKey('users.BaseUser', on_delete=models.SET_NULL, null=True, blank=True,
-                                 verbose_name='Кем поставлено')
-    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
+    task = models.ForeignKey("GroupTask", on_delete=models.CASCADE, verbose_name="Задание")
+    mark = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name="Оценка"
+    )
+    commentary = models.TextField(verbose_name="Комментарий к оценке", null=True, blank=True)
+    child = models.ForeignKey(
+        "children.Child", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Ребенок"
+    )
+    assignee = models.ForeignKey(
+        "users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Кем поставлено"
+    )
+    assigned_at = models.DateField(auto_now_add=True, verbose_name="Дата создания")
 
     class Meta:
-        verbose_name = 'Оценка группового задания'
-        verbose_name_plural = 'Оценки групповых заданий'
-        unique_together = ('task', 'child')
+        verbose_name = "Оценка группового задания"
+        verbose_name_plural = "Оценки групповых заданий"
+        unique_together = ("task", "child")
 
 
 class CourseTimetableEvent(models.Model):
     class Weekday(models.TextChoices):
-        MONDAY = '0', 'Понедельник'
-        TUESDAY = '1', 'Вторник'
-        WEDNESDAY = '2', 'Среда'
-        THURSDAY = '3', 'Четверг'
-        FRIDAY = '4', 'Пятница'
-        SATURDAY = '5', 'Суббота'
-        SUNDAY = '6', 'Воскресенье'
+        MONDAY = "0", "Понедельник"
+        TUESDAY = "1", "Вторник"
+        WEDNESDAY = "2", "Среда"
+        THURSDAY = "3", "Четверг"
+        FRIDAY = "4", "Пятница"
+        SATURDAY = "5", "Суббота"
+        SUNDAY = "6", "Воскресенье"
 
-    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name='Курс', related_name='timetable_events')
-    weekday = models.CharField(max_length=1, choices=Weekday.choices, verbose_name='День недели')
-    start_time = models.TimeField(verbose_name='Дата начала')
-    end_time = models.TimeField(verbose_name='Дата конца')
+    course = models.ForeignKey("Course", on_delete=models.CASCADE, verbose_name="Курс", related_name="timetable_events")
+    weekday = models.CharField(max_length=1, choices=Weekday.choices, verbose_name="День недели")
+    start_time = models.TimeField(verbose_name="Дата начала")
+    end_time = models.TimeField(verbose_name="Дата конца")
 
     class Meta:
-        ordering = ('course', 'start_time', 'end_time')
+        ordering = ("course", "start_time", "end_time")
 
-    def save(self, force_insert=False, force_update=False, using=None,
-             update_fields=None):
+    def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
         result = super(CourseTimetableEvent, self).save(force_insert, force_update, using, update_fields)
         from kindergarten.tasks import create_events
+
         create_events.delay(self.course.id)
         return result
 
     def delete(self, *args, **kwargs):
         result = super(CourseTimetableEvent, self).delete(*args, **kwargs)
         from kindergarten.tasks import create_events
+
         create_events.delay(self.course.id)
         return result
 
 
 class CourseEvent(models.Model):
-    course = models.ForeignKey('Course', on_delete=models.CASCADE, verbose_name='Курс')
-    start = models.DateTimeField(verbose_name='Дата и время начала')
-    end = models.DateTimeField(verbose_name='Дата и время конца')
+    course = models.ForeignKey("Course", on_delete=models.CASCADE, verbose_name="Курс")
+    start = models.DateTimeField(verbose_name="Дата и время начала")
+    end = models.DateTimeField(verbose_name="Дата и время конца")
 
     class Meta:
-        verbose_name = 'Занятие'
-        verbose_name_plural = 'Занятия'
+        verbose_name = "Занятие"
+        verbose_name_plural = "Занятия"
 
     def __str__(self):
         return f"Занятие по {self.course.title}, {self.start} - {self.end}"
 
 
 class CourseEventTask(models.Model):
-    course_event = models.ForeignKey('CourseEvent', on_delete=models.CASCADE)
-    title = models.CharField(max_length=255, verbose_name='Название')
-    description = models.TextField(verbose_name='Содержание задания')
-    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
-    updated_at = models.DateField(auto_now=True, verbose_name='Дата обновления')
+    course_event = models.ForeignKey("CourseEvent", on_delete=models.CASCADE, verbose_name="Курс")
+    title = models.CharField(max_length=255, verbose_name="Название")
+    description = models.TextField(verbose_name="Содержание задания")
+    assigned_at = models.DateField(auto_now_add=True, verbose_name="Дата создания")
+    updated_at = models.DateField(auto_now=True, verbose_name="Дата обновления")
 
     class Meta:
-        verbose_name = 'Домашнее задание курса'
-        verbose_name_plural = 'Домашние задания курсов'
+        verbose_name = "Домашнее задание курса"
+        verbose_name_plural = "Домашние задания курсов"
 
     def __str__(self):
         return f"Задание на занятие {self.course_event.id}"
 
 
 class CourseEventTaskMark(models.Model):
-    task = models.ForeignKey('CourseEventTask', on_delete=models.CASCADE, verbose_name='Задание')
-    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
-                                            verbose_name='Оценка')
-    commentary = models.TextField(verbose_name='Комментарий к оценке', null=True, blank=True)
-    child = models.ForeignKey('children.Child', on_delete=models.SET_NULL, null=True, blank=True,
-                              verbose_name='Ребенок')
-    assignee = models.ForeignKey('users.BaseUser', on_delete=models.SET_NULL, null=True, blank=True,
-                                 verbose_name='Кем поставлено')
-    assigned_at = models.DateField(auto_now_add=True, verbose_name='Дата создания')
+    task = models.ForeignKey("CourseEventTask", on_delete=models.CASCADE, verbose_name="Задание")
+    mark = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name="Оценка"
+    )
+    commentary = models.TextField(verbose_name="Комментарий к оценке", null=True, blank=True)
+    child = models.ForeignKey(
+        "children.Child", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Ребенок"
+    )
+    assignee = models.ForeignKey(
+        "users.BaseUser", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Кем поставлено"
+    )
+    assigned_at = models.DateField(auto_now_add=True, verbose_name="Дата создания")
 
     class Meta:
-        verbose_name = 'Оценка задания курса'
-        verbose_name_plural = 'Оценки заданий курсов'
-        unique_together = ('task', 'child')
+        verbose_name = "Оценка задания курса"
+        verbose_name_plural = "Оценки заданий курсов"
+        unique_together = ("task", "child")
 
     def __str__(self):
         return f"Оценка за задание{self.task.title}f"
@@ -347,11 +429,9 @@ class Lesson(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     specialist = models.ForeignKey(
-        "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True, related_name='lessons'
+        "staff.Specialist", on_delete=models.SET_NULL, verbose_name="Преподаватель", null=True, related_name="lessons"
     )
     is_individual = models.BooleanField(verbose_name="Индивидуальное ли занятие", default=True)
-    child = models.ManyToManyField("children.Child", verbose_name="Участники", related_name="lessons", blank=True)
-    group = models.ManyToManyField("Group", verbose_name="Группы", related_name="lessons", blank=True)
     start_date = models.DateField(verbose_name="Дата начала")
     start_time = models.TimeField(verbose_name="Время начала")
     finish_time = models.TimeField(verbose_name="Время завершения")
@@ -360,22 +440,35 @@ class Lesson(models.Model):
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
 
     educational_area = models.ForeignKey(
-        'EducationalArea', related_name='lessons', null=False, on_delete=models.DO_NOTHING
+        "EducationalArea", related_name="lessons", null=False, on_delete=models.CASCADE
+    )
+    group = models.ForeignKey(
+        "Group", on_delete=models.CASCADE, related_name="lessons", null=True, verbose_name="Группа"
+    )
+    child = models.ForeignKey(
+        "children.Child", on_delete=models.CASCADE, related_name="lessons", null=True, verbose_name="Ребенок"
     )
 
 
 class EducationalArea(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название", null=False)
 
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = "образовательная область"
+        verbose_name_plural = "образовательные области"
+
 
 class OrganizedEducationalActivity(models.Model):
     title = models.CharField(max_length=255, verbose_name="Название", null=False)
     theme = models.CharField(max_length=255, verbose_name="Тема", null=False)
-    purpose = models.TextField(verbose_name='Цель', null=False)
-    literature = models.TextField(verbose_name='Литература', null=False)
+    purpose = models.TextField(verbose_name="Цель", null=False)
+    literature = models.TextField(verbose_name="Литература", null=False)
 
     lesson = models.ForeignKey(
-        'Lesson', related_name='organized_educational_activities', on_delete=models.DO_NOTHING, null=False
+        "Lesson", related_name="organized_educational_activities", on_delete=models.DO_NOTHING, null=False
     )
 
 
@@ -390,11 +483,18 @@ class HomeWork(models.Model):
 
 class HomeWorkMark(models.Model):
     home_work = models.ForeignKey("Lesson", related_name="home_work_mark", on_delete=models.CASCADE)
-    mark = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)],
-                                            verbose_name="Оценка")
+    mark = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)], verbose_name="Оценка"
+    )
     commentary = models.TextField(verbose_name="Комментарий к оценке", null=True, blank=True)
-    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, null=True, blank=True,
-                              verbose_name="Ребенок", related_name="home_work_marks")
+    child = models.ForeignKey(
+        "children.Child",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name="Ребенок",
+        related_name="home_work_marks",
+    )
 
     created_at = models.DateTimeField(verbose_name="Время создания", auto_now_add=True)
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
@@ -410,12 +510,14 @@ class LessonComment(models.Model):
     updated_at = models.DateTimeField(verbose_name="Время изменения", auto_now=True)
 
     class Meta:
-        verbose_name = 'Комментарий к уроку'
-        verbose_name_plural = 'Комментарии к урокам'
+        verbose_name = "Комментарий к уроку"
+        verbose_name_plural = "Комментарии к урокам"
 
 
 class GroupAbsence(models.Model):
-    child = models.ForeignKey("children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_absence")
+    child = models.ForeignKey(
+        "children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_absence"
+    )
     date = models.DateField(verbose_name="Дата")
     reasons = models.CharField(max_length=127, verbose_name="Причины")
 

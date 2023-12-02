@@ -6,40 +6,62 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('children', '0020_alter_child_pmpk'),
-        ('surveys', '0005_delete_surveyresult'),
+        ("children", "0020_alter_child_pmpk"),
+        ("surveys", "0005_delete_surveyresult"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='SurveyResult',
+            name="SurveyResult",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('interpretation_results', models.TextField(null=True)),
-                ('created_at', models.DateTimeField()),
-                ('session_id', models.IntegerField(unique=True)),
-                ('child', models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='children.child', verbose_name='Ребенок')),
-                ('survey', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='surveys.survey', verbose_name='Опрос')),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Пользователь')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("interpretation_results", models.TextField(null=True)),
+                ("created_at", models.DateTimeField()),
+                ("session_id", models.IntegerField(unique=True)),
+                (
+                    "child",
+                    models.ForeignKey(
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="children.child",
+                        verbose_name="Ребенок",
+                    ),
+                ),
+                (
+                    "survey",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="surveys.survey", verbose_name="Опрос"
+                    ),
+                ),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to=settings.AUTH_USER_MODEL,
+                        verbose_name="Пользователь",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Результат опроса',
-                'verbose_name_plural': 'Результаты опросов',
+                "verbose_name": "Результат опроса",
+                "verbose_name_plural": "Результаты опросов",
             },
         ),
         migrations.CreateModel(
-            name='UserAnswer',
+            name="UserAnswer",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('user_answer', models.TextField()),
-                ('is_correct', models.BooleanField()),
-                ('question', models.CharField(max_length=300)),
-                ('question_id', models.IntegerField()),
-                ('type', models.CharField(max_length=50)),
-                ('survey_result', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='surveys.surveyresult')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("user_answer", models.TextField()),
+                ("is_correct", models.BooleanField()),
+                ("question", models.CharField(max_length=300)),
+                ("question_id", models.IntegerField()),
+                ("type", models.CharField(max_length=50)),
+                (
+                    "survey_result",
+                    models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="surveys.surveyresult"),
+                ),
             ],
         ),
     ]

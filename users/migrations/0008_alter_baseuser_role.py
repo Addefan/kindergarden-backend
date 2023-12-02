@@ -4,15 +4,24 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0007_auto_20211227_1348'),
+        ("users", "0007_auto_20211227_1348"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='baseuser',
-            name='role',
-            field=models.CharField(choices=[('superuser', 'Суперпользователь'), ('admin', 'Администратор'), ('supervisor', 'Руководитель'), ('parent', 'Родитель'), ('specialist', 'Специалист')], default='parent', max_length=15),
+            model_name="baseuser",
+            name="role",
+            field=models.CharField(
+                choices=[
+                    ("superuser", "Суперпользователь"),
+                    ("admin", "Администратор"),
+                    ("supervisor", "Руководитель"),
+                    ("parent", "Родитель"),
+                    ("specialist", "Специалист"),
+                ],
+                default="parent",
+                max_length=15,
+            ),
         ),
     ]

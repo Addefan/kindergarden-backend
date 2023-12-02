@@ -5,25 +5,32 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('staff', '0016_auto_20230323_1509'),
+        ("staff", "0016_auto_20230323_1509"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Event',
+            name="Event",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255, verbose_name='Название')),
-                ('description', models.TextField(verbose_name='Описание')),
-                ('started_at', models.DateTimeField(verbose_name='Дата и время начала')),
-                ('ended_at', models.DateTimeField(verbose_name='Дата и время окончания')),
-                ('specialist', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='events', to='staff.specialist', verbose_name='Специалист')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255, verbose_name="Название")),
+                ("description", models.TextField(verbose_name="Описание")),
+                ("started_at", models.DateTimeField(verbose_name="Дата и время начала")),
+                ("ended_at", models.DateTimeField(verbose_name="Дата и время окончания")),
+                (
+                    "specialist",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="events",
+                        to="staff.specialist",
+                        verbose_name="Специалист",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Мероприятие',
-                'verbose_name_plural': 'Мероприятия',
+                "verbose_name": "Мероприятие",
+                "verbose_name_plural": "Мероприятия",
             },
         ),
     ]

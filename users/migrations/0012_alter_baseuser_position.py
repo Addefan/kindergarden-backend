@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0011_baseuser_position'),
+        ("users", "0011_baseuser_position"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='baseuser',
-            name='position',
-            field=models.TextField(blank=True, null=True, verbose_name='Должность'),
+            model_name="baseuser",
+            name="position",
+            field=models.TextField(blank=True, null=True, verbose_name="Должность"),
         ),
     ]

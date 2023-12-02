@@ -2,18 +2,18 @@
 
 {% if texts|length > 1 %}
     <ul class="unordered-list mb-2">
-    {% for ind_edu_program_text in texts %}
-        {% if ind_edu_program_text != "" %}
+    {% for text in texts %}
+        {% if text %}
             <li>
-                {{ ind_edu_program_text }}
+                {{ text }}
             </li>
         {% endif %}
     {% endfor %}
     </ul>
 {% else %}
-    {% for ind_edu_program_text in texts %}
+    {% for text in texts %}
         <p class="px-4">
-            {{ ind_edu_program_text }}
+            {{ text|default_if_none:"" }}
         </p>
     {% endfor %}
 {% endif %}

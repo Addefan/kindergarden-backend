@@ -4,19 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0003_alter_survey_options'),
+        ("surveys", "0003_alter_survey_options"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='SurveyResult',
+            name="SurveyResult",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('child_id', models.BigIntegerField(verbose_name='ID ребенка')),
-                ('user_id', models.BigIntegerField(verbose_name='ID пользователя')),
-                ('user_answer', models.JSONField(verbose_name='Ответы')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("child_id", models.BigIntegerField(verbose_name="ID ребенка")),
+                ("user_id", models.BigIntegerField(verbose_name="ID пользователя")),
+                ("user_answer", models.JSONField(verbose_name="Ответы")),
             ],
         ),
     ]

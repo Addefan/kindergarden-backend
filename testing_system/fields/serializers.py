@@ -3,6 +3,8 @@ from collections import OrderedDict
 from drf_yasg import openapi
 from rest_framework import serializers
 
+from testing_system.services import set_interpretation_range_level
+
 
 class SessionListField(serializers.JSONField):
     """
@@ -15,13 +17,15 @@ class SessionListField(serializers.JSONField):
 
     def to_representation(self, value):
         representation: OrderedDict = OrderedDict()
-
         for test_result in value:
             title = test_result.get("title")
             if title is None:
                 continue
 
             representation[test_result.pop("title")] = test_result
+            representation[title]["level"] = set_interpretation_range_level(
+                representation[title]["score"], self.context["interpretation_levels"], title
+            )
 
         return representation
 
@@ -43,11 +47,10 @@ class SessionListField(serializers.JSONField):
                             type=openapi.TYPE_STRING,
                         ),
                         "date": openapi.Schema(
-                            title="Diagnostics passing date in ISO format",
-                            type=openapi.TYPE_STRING
-                        )
+                            title="Diagnostics passing date in ISO format", type=openapi.TYPE_STRING
+                        ),
                     },
-                    required=["score", "result", "date"]
+                    required=["score", "result", "date"],
                 )
             },
             "required": ["<diagnostics title>"],
@@ -69,12 +72,14 @@ class ChildVariantListField(serializers.ListField):
 
     class Meta:
         swagger_schema_fields = {
-            'title': 'Child\'s chosen variant detail nested serializers list',
-            'type': openapi.TYPE_ARRAY,
-            'items': openapi.Items(type=openapi.TYPE_OBJECT, properties={
-                'child': openapi.Schema(type=openapi.TYPE_STRING),
-                'score': openapi.Schema(type=openapi.TYPE_NUMBER),
-            }),
-            'required': ['child', 'score']
+            "title": "Child's chosen variant detail nested serializers list",
+            "type": openapi.TYPE_ARRAY,
+            "items": openapi.Items(
+                type=openapi.TYPE_OBJECT,
+                properties={
+                    "child": openapi.Schema(type=openapi.TYPE_STRING),
+                    "score": openapi.Schema(type=openapi.TYPE_NUMBER),
+                },
+            ),
+            "required": ["child", "score"],
         }
-

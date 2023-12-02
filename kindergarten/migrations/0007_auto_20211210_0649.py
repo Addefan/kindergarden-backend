@@ -5,46 +5,51 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0006_auto_20211129_1548'),
+        ("kindergarten", "0006_auto_20211129_1548"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='vbmapp',
-            name='max_level',
+            model_name="vbmapp",
+            name="max_level",
         ),
         migrations.RemoveField(
-            model_name='vbmappfirstlevel',
-            name='vbmapp',
+            model_name="vbmappfirstlevel",
+            name="vbmapp",
         ),
         migrations.RemoveField(
-            model_name='vbmappsecondlevel',
-            name='vbmapp',
+            model_name="vbmappsecondlevel",
+            name="vbmapp",
         ),
         migrations.RemoveField(
-            model_name='vbmappthirdlevel',
-            name='vbmapp',
+            model_name="vbmappthirdlevel",
+            name="vbmapp",
         ),
         migrations.AddField(
-            model_name='vbmapp',
-            name='first_level',
-            field=models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='kindergarten.vbmappfirstlevel'),
+            model_name="vbmapp",
+            name="first_level",
+            field=models.OneToOneField(
+                blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to="kindergarten.vbmappfirstlevel"
+            ),
         ),
         migrations.AddField(
-            model_name='vbmapp',
-            name='second_level',
-            field=models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='kindergarten.vbmappsecondlevel'),
+            model_name="vbmapp",
+            name="second_level",
+            field=models.OneToOneField(
+                blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to="kindergarten.vbmappsecondlevel"
+            ),
         ),
         migrations.AddField(
-            model_name='vbmapp',
-            name='third_level',
-            field=models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='kindergarten.vbmappthirdlevel'),
+            model_name="vbmapp",
+            name="third_level",
+            field=models.OneToOneField(
+                blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to="kindergarten.vbmappthirdlevel"
+            ),
         ),
         migrations.AlterField(
-            model_name='group',
-            name='graduated_at',
+            model_name="group",
+            name="graduated_at",
             field=models.DateField(),
         ),
     ]

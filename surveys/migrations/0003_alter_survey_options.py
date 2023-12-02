@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('surveys', '0002_auto_20220607_1743'),
+        ("surveys", "0002_auto_20220607_1743"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='survey',
-            options={'verbose_name': 'Опрос', 'verbose_name_plural': 'Опросы'},
+            name="survey",
+            options={"verbose_name": "Опрос", "verbose_name_plural": "Опросы"},
         ),
     ]

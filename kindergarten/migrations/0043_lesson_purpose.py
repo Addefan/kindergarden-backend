@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0042_merge_20230411_2030'),
+        ("kindergarten", "0042_merge_20230411_2030"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='lesson',
-            name='purpose',
-            field=models.CharField(default='Цель занятия', max_length=255, verbose_name='Цель занятия'),
+            model_name="lesson",
+            name="purpose",
+            field=models.CharField(default="Цель занятия", max_length=255, verbose_name="Цель занятия"),
         ),
     ]

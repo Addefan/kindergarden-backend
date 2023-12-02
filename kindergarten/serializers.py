@@ -1,16 +1,49 @@
+from collections import OrderedDict
+
 from django.core.exceptions import ObjectDoesNotExist
+from drf_yasg.utils import swagger_serializer_method
 from rest_framework import serializers
 
 from children.models import Child
 from children.serializers import NotNestedChildSimpleSerializer
-from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, NotNestedGroupSerializer
-from kindergarten.models import VBMAPP, VbmappFirstLevel, VbmappSecondLevel, VbmappThirdLevel, Course, \
-    IndividualVisit, GroupVisit, GroupTask, GroupTaskMark, TaskFile, CourseEvent, CourseEventTask, CourseEventTaskMark, \
-    HomeWorkMark, Lesson, HomeWork, LessonComment, GroupAbsence, Menu, Dish
-from kindergarten.services import vbmapp_interpreter, vbmapp_interpretation_percent
+from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupWithChildrenSerializer
+from kindergarten.models import (
+    VBMAPP,
+    VbmappFirstLevel,
+    VbmappSecondLevel,
+    VbmappThirdLevel,
+    Course,
+    IndividualVisit,
+    GroupVisit,
+    GroupTask,
+    GroupTaskMark,
+    TaskFile,
+    CourseEvent,
+    CourseEventTask,
+    CourseEventTaskMark,
+    HomeWorkMark,
+    Lesson,
+    HomeWork,
+    LessonComment,
+    GroupAbsence,
+    Menu,
+    Dish,
+)
+from kindergarten.services import (
+    vbmapp_interpreter,
+    vbmapp_interpretation_percent,
+    check_is_lesson_not_in_working_time,
+    check_is_lesson_intersecting_existing_lessons,
+    VBMAPPService,
+)
 from management.serializers import HolidaySerializer
-from staff.serializers import NotNestedSpecialistSerializer, NotNestedSpecialistSmallSerializer, \
-    NotNestedSpecialistShortSerializer, EventWithoutUserSerializer
+from staff.serializers import (
+    NotNestedSpecialistSerializer,
+    NotNestedSpecialistSmallSerializer,
+    NotNestedSpecialistShortSerializer,
+    EventWithoutUserSerializer,
+)
+from users.enums import BaseUserRole
 from users.serializers import NotNestedUserSerializer, EducationalAreaSerializer
 
 
@@ -30,28 +63,30 @@ class VBMAPPSerializer(serializers.ModelSerializer):
 
     def get_interpretations(self, obj):
         try:
-            first_level_points = VbmappFirstLevel.objects.get(vbmapp=obj).points
+            first_level_points = obj.vbmappfirstlevel.points
         except ObjectDoesNotExist:
             first_level_points = None
 
         try:
-            second_level_points = VbmappSecondLevel.objects.get(vbmapp=obj).points
+            second_level_points = obj.vbmappsecondlevel.points
         except ObjectDoesNotExist:
             second_level_points = None
 
         try:
-            third_level_points = VbmappThirdLevel.objects.get(vbmapp=obj).points
+            third_level_points = obj.vbmappthirdlevel.points
         except ObjectDoesNotExist:
             third_level_points = None
 
-        serializer = InterpretationSerializer(data={
-            "level_1": vbmapp_interpreter(first_level_points, 1),
-            "level_2": vbmapp_interpreter(second_level_points, 2),
-            "level_3": vbmapp_interpreter(third_level_points, 3),
-            "level_1_percent": vbmapp_interpretation_percent(first_level_points, 1),
-            "level_2_percent": vbmapp_interpretation_percent(second_level_points, 2),
-            "level_3_percent": vbmapp_interpretation_percent(third_level_points, 3),
-        })
+        serializer = InterpretationSerializer(
+            data={
+                "level_1": vbmapp_interpreter(first_level_points, 1),
+                "level_2": vbmapp_interpreter(second_level_points, 2),
+                "level_3": vbmapp_interpreter(third_level_points, 3),
+                "level_1_percent": vbmapp_interpretation_percent(first_level_points, 1),
+                "level_2_percent": vbmapp_interpretation_percent(second_level_points, 2),
+                "level_3_percent": vbmapp_interpretation_percent(third_level_points, 3),
+            }
+        )
         serializer.is_valid()
         return serializer.validated_data
 
@@ -82,6 +117,103 @@ class VBMAPPThirdLevelSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class AggregatedByChildVBMAPPResultBaseSerializer(serializers.Serializer):
+    level = serializers.IntegerField()
+
+
+class AggregatedByChildVBMAPPResultListSerializer(AggregatedByChildVBMAPPResultBaseSerializer):
+    score = serializers.FloatField()
+
+
+class AggregatedByChildVBMAPPResultDetailSerializer(AggregatedByChildVBMAPPResultBaseSerializer):
+    first_level_points = serializers.FloatField()
+    second_level_points = serializers.FloatField()
+    third_level_points = serializers.FloatField()
+
+
+class VBMAPPDetailSerializer(serializers.Serializer):
+    mand = serializers.FloatField()
+    visual_perception = serializers.FloatField()
+    imitation = serializers.FloatField()
+    spontaneous_vocal_behavior = serializers.FloatField()
+    game = serializers.FloatField()
+    linguistic = serializers.FloatField()
+    social_skills = serializers.FloatField()
+    behavior = serializers.FloatField()
+    math = serializers.FloatField()
+    in_group_behavior = serializers.FloatField()
+    tact = serializers.FloatField()
+    intra_verbal_skills = serializers.FloatField()
+    fhk_difference = serializers.FloatField()
+    echo = serializers.FloatField()
+    reading = serializers.FloatField()
+    writing = serializers.FloatField()
+    summary = AggregatedByChildVBMAPPResultDetailSerializer()
+
+
+class AggregatedByChildVBMAPPBaseSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source="child.full_name")
+    id = serializers.IntegerField(source="child_id")
+    results = serializers.SerializerMethodField()
+
+    class Meta:
+        model = VBMAPP
+        fields = ["color", "test_date", "full_name", "id", "results"]
+
+
+class AggregatedByChildVBMAPPListSerializer(AggregatedByChildVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=AggregatedByChildVBMAPPResultListSerializer)
+    def get_results(self, instance):
+        vbmapp_service = VBMAPPService(instance)
+        data = OrderedDict(
+            level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+            score=vbmapp_service.calculate_vbmapp_metric(
+                instance.vbmappfirstlevel.points,
+                instance.vbmappsecondlevel.points,
+                instance.vbmappthirdlevel.points,
+            ),
+        )
+        serializer = AggregatedByChildVBMAPPResultListSerializer(data)
+
+        return serializer.data
+
+
+class AggregatedByChildVBMAPPDetailSerializer(AggregatedByChildVBMAPPBaseSerializer):
+    @swagger_serializer_method(serializer_or_field=VBMAPPDetailSerializer)
+    def get_results(self, instance):
+        vbmapp_service = VBMAPPService(instance)
+        data: OrderedDict = vbmapp_service.calculate_vbmapp_columns_points()
+        data["summary"] = OrderedDict(
+            level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+            first_level_points=instance.vbmappfirstlevel.points,
+            second_level_points=instance.vbmappsecondlevel.points,
+            third_level_points=instance.vbmappthirdlevel.points,
+        )
+
+        serializer = VBMAPPDetailSerializer(data)
+        return serializer.data
+
+
+class VBMAPPRadarChartSerializer(serializers.Serializer):
+    month = serializers.IntegerField(min_value=1, max_value=12)
+    session = serializers.SerializerMethodField(method_name="get_session")
+
+    def get_session(self, instance: VBMAPP):
+        print(instance.vbmappfirstlevel.points, instance.vbmappsecondlevel.points, instance.vbmappthirdlevel.points)
+        vbmapp_service = VBMAPPService(instance)
+        data = OrderedDict(
+            level=vbmapp_service.calculate_vbmapp_metric(1, 2, 3),
+            score=vbmapp_service.calculate_vbmapp_metric(
+                instance.vbmappfirstlevel.points,
+                instance.vbmappsecondlevel.points,
+                instance.vbmappthirdlevel.points,
+            ),
+        )
+        serializer = AggregatedByChildVBMAPPResultListSerializer(data)
+
+        return serializer.data
+
+
 class GroupVisitSerializer(serializers.ModelSerializer):
     class Meta:
         model = GroupVisit
@@ -92,7 +224,8 @@ class GroupVisitSerializer(serializers.ModelSerializer):
         child: Child = validated_data["child"]
         if not child.group.created_at <= validated_data["date"] <= child.group.graduated_at:
             raise serializers.ValidationError(
-                f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}")
+                f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}"
+            )
         return super(GroupVisitSerializer, self).create(validated_data)
 
 
@@ -270,8 +403,9 @@ class CreateIndividualVisitSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
-        IndividualVisit.objects.filter(child=validated_data["child"],
-                                       course_event=validated_data["course_event"]).delete()
+        IndividualVisit.objects.filter(
+            child=validated_data["child"], course_event=validated_data["course_event"]
+        ).delete()
         return super(CreateIndividualVisitSerializer, self).create(validated_data)
 
 
@@ -287,20 +421,42 @@ class NotNestedLessonCommentSerializer(serializers.ModelSerializer):
         exclude = ("lesson", "creator")
 
 
-class LessonCreateSerializer(serializers.ModelSerializer):
+class LessonChangeSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
-        if attrs["start_time"] > attrs["finish_time"]:
+        start_time, finish_time, start_date = attrs.get("start_time"), attrs.get("finish_time"), attrs.get("start_date")
+        if start_time > finish_time:
             raise serializers.ValidationError("Неправильно указано время начала и конца")
+        elif check_is_lesson_not_in_working_time(start_time, finish_time):
+            raise serializers.ValidationError("Время проведения урока вне времени работы детского сада")
+        elif self.context.get("request").user.role != BaseUserRole.SPECIALIST:
+            raise serializers.ValidationError("Авторизованный пользователь не является специалистом")
 
-        is_individual = attrs.get('is_individual')
-        if is_individual is None:
-            return super(LessonCreateSerializer, self).validate(attrs)
-        if is_individual:
-            attrs["group"] = tuple()
+        if attrs.get("is_individual"):
+            if not attrs.get("child"):
+                raise serializers.ValidationError(
+                    "Вы должны выбрать ребенка или отметить, что это занятие не индивидуальное"
+                )
         else:
-            attrs["child"] = tuple()
-        return super(LessonCreateSerializer, self).validate(attrs)
+            if not attrs.get("group"):
+                raise serializers.ValidationError(
+                    "Вы должны выбрать группу или отметить, что это занятие индивидуальное"
+                )
 
+        intersection_check_result = check_is_lesson_intersecting_existing_lessons(
+            start_time,
+            finish_time,
+            start_date,
+            group=attrs.get("group"),
+            child=attrs.get("child"),
+            specialist=self.context.get("request").user.specialist,
+            updating_lesson=self.instance,
+        )
+        if intersection_check_result.get("is_intersecting"):
+            raise serializers.ValidationError(intersection_check_result.get("message"))
+        return attrs
+
+
+class LessonCreateSerializer(LessonChangeSerializer):
     def create(self, validated_data):
         validated_data["specialist"] = self.context["request"].user.specialist
         return super(LessonCreateSerializer, self).create(validated_data)
@@ -308,40 +464,26 @@ class LessonCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Lesson
         exclude = ("specialist",)
+        extra_kwargs = {"is_individual": {"required": True}}
 
 
-class LessonUpdateSerializer(serializers.ModelSerializer):
-    def validate(self, attrs):
-        start_time = attrs.get('start_time', self.instance.start_time)
-        finish_time = attrs.get('finish_time', self.instance.finish_time)
-        if start_time > finish_time:
-            raise serializers.ValidationError("Неправильно указано время начала и конца")
-
-        is_individual = attrs.get('is_individual')
-        if is_individual is None:
-            return super(LessonUpdateSerializer, self).validate(attrs)
-        if is_individual:
-            attrs["group"] = tuple()
-        else:
-            attrs["child"] = tuple()
-        return super(LessonUpdateSerializer, self).validate(attrs)
-
+class LessonUpdateSerializer(LessonChangeSerializer):
     class Meta:
         model = Lesson
         exclude = ("specialist",)
         extra_kwargs = {
-            'title': {'required': False},
-            'description': {'required': False},
-            'start_date': {'required': False},
-            'start_time': {'required': False},
-            'finish_time': {'required': False},
-            'educational_area': {'required': False}
+            "title": {"required": False},
+            "description": {"required": False},
+            "start_date": {"required": False},
+            "start_time": {"required": False},
+            "finish_time": {"required": False},
+            "educational_area": {"required": False},
         }
 
 
 class LessonSerializer(serializers.ModelSerializer):
-    group = NotNestedGroupSerializer(read_only=True, many=True)
-    child = NotNestedChildSimpleSerializer(read_only=True, many=True)
+    group = GroupWithChildrenSerializer(read_only=True)
+    child = NotNestedChildSimpleSerializer(read_only=True)
     specialist = NotNestedSpecialistShortSerializer(read_only=True)
     comments = NotNestedLessonCommentSerializer(read_only=True, many=True)
     educational_area = EducationalAreaSerializer(many=False, required=False)
@@ -381,8 +523,7 @@ class HomeWorkMarkSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         lesson: Lesson = data["course_event"].course
-        child = data["child"]
-        if child not in lesson.children.all():
+        if data["child"] != lesson.child:
             raise serializers.ValidationError({"child": "Ребенок не является участником данного урока"})
         return data
 
@@ -393,7 +534,6 @@ class HomeWorkMarkSerializer(serializers.ModelSerializer):
 
 
 class LessonCommentCreateSerializer(serializers.ModelSerializer):
-
     def create(self, validated_data):
         validated_data["creator"] = self.context["request"].user.specialist
         return super(LessonCommentCreateSerializer, self).create(validated_data)

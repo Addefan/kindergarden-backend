@@ -5,16 +5,17 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0007_auto_20211210_0649'),
-        ('children', '0010_rename_parent_user_child_parent'),
+        ("kindergarten", "0007_auto_20211210_0649"),
+        ("children", "0010_rename_parent_user_child_parent"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='child',
-            name='group',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='kindergarten.group'),
+            model_name="child",
+            name="group",
+            field=models.ForeignKey(
+                blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to="kindergarten.group"
+            ),
         ),
     ]

@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('kindergarten', '0024_taskfile_created_by'),
+        ("kindergarten", "0024_taskfile_created_by"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='grouptaskmark',
-            name='updated_at',
+            model_name="grouptaskmark",
+            name="updated_at",
         ),
     ]

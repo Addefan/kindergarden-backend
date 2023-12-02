@@ -1,4 +1,5 @@
 {% extends "testing_system/snippets/session/base_container.html" %}
+{% load testing_system %}
 {% block content %}
 <div class="container">
     <div class="row">
@@ -12,7 +13,7 @@
     <div class="row">
         <div class="col-12">
             <div class="text-break">
-                {{ session.interpretation_text }}
+                {% include "testing_system/snippets/session/ind_edu_program_text_list.html" with texts=session.interpretation_text|split:"." %}
             </div>
         </div>
     </div>
