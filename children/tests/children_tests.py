@@ -7,7 +7,7 @@ from rest_framework import status
 
 from children.models import Anamnesis, BirthCertificate, MedicalData
 from core.tests import BaseTestViewSet
-from factories import ChildFactory
+from factories import ChildFactory, SpecialistFactory
 from kindergarten.factories import GroupVisitFactory
 
 
@@ -56,6 +56,21 @@ class TestChildViewSet(BaseTestViewSet):
             auth_kwargs(child.user),
             reverse("children-detail", kwargs={"pk": child.id}),
         )
+
+    def test_access_for_specialist(self, api_client, auth_kwargs, user_parent, group_with_specialist):
+        ChildFactory(user=user_parent, group=group_with_specialist)
+        specialist = group_with_specialist.specialists.all()[0]
+        response = api_client.get(reverse("children-list"), **auth_kwargs(specialist.user))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) > 0
+
+    def test_access_denied_or_specialist(self, api_client, auth_kwargs, child):
+        specialist = SpecialistFactory()
+        response = api_client.get(reverse("children-list"), **auth_kwargs(specialist.user))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) == 0
 
 
 def base_get_child_info(api_client, auth_kwargs, url, parameter, field):

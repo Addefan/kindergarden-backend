@@ -28,10 +28,11 @@ from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
 from kindergarten.models import GroupVisit
 from management.models import Holiday
+from staff.models import Specialist
+from users.enums import BaseUserRole
 
 
 class ChildViewSet(viewsets.ModelViewSet):
-    queryset = Child.objects
     serializer_class = ChildSerializer
 
     permission_classes = (ChildPermissions,)
@@ -49,13 +50,14 @@ class ChildViewSet(viewsets.ModelViewSet):
     filterset_fields = ["id", "user", "group", "first_name", "last_name", "patronymic"]
     ordering = ("id",)
 
+    def get_queryset(self):
+        if self.request.user.role == BaseUserRole.SPECIALIST:
+            specialist = Specialist.objects.get(user=self.request.user)
+            return Child.objects.filter(group__in=specialist.group_set.all())
+        return Child.objects
+
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
-
-        # page = self.paginate_queryset(queryset)
-        # if page is not None:
-        #     serializer = self.get_serializer(page, many=True)
-        #     return self.get_paginated_response(serializer.data)
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
