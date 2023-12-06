@@ -11,6 +11,7 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
+from children.filters import IsSpecialistChildFilter
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
 from children.permissions import ChildInfoPermissions, ApplicationPermissions, ChildPermissions
 from children.serializers import (
@@ -28,16 +29,15 @@ from core.defaults.permissions import IsSpecialist
 from core.serializers import ExceptionSerializer
 from kindergarten.models import GroupVisit
 from management.models import Holiday
-from staff.models import Specialist
-from users.enums import BaseUserRole
 
 
 class ChildViewSet(viewsets.ModelViewSet):
     serializer_class = ChildSerializer
+    queryset = Child.objects
 
     permission_classes = (ChildPermissions,)
     authentication_classes = (TokenAuthentication, SessionAuthentication)
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter, IsSpecialistChildFilter)
     pagination_class = DefaultPagination
 
     search_fields = (
@@ -49,12 +49,6 @@ class ChildViewSet(viewsets.ModelViewSet):
     ordering_fields = ("id", "user", "group", "first_name", "last_name", "patronymic")
     filterset_fields = ["id", "user", "group", "first_name", "last_name", "patronymic"]
     ordering = ("id",)
-
-    def get_queryset(self):
-        if self.request.user.role == BaseUserRole.SPECIALIST:
-            specialist = Specialist.objects.get(user=self.request.user)
-            return Child.objects.filter(group__in=specialist.group_set.all())
-        return Child.objects
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -244,7 +238,7 @@ class ChildSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
     permission_classes = (ChildPermissions,)
     authentication_classes = (TokenAuthentication, SessionAuthentication)
 
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter, IsSpecialistChildFilter)
     pagination_class = DefaultPagination
 
     search_fields = ("=id", "first_name", "last_name", "patronymic")
