@@ -221,7 +221,9 @@ def test_search_child_with_date_parameter(api_client, auth_kwargs, child):
 
 def test_specialist_search_own_child(api_client, auth_kwargs, specialist_with_not_empty_group):
     child = specialist_with_not_empty_group.group_set.all()[0].child_set.all()[0]
-    response = api_client.get(f"{reverse('children_search-list')}?id={child.id}", **auth_kwargs(specialist_with_not_empty_group.user))
+    response = api_client.get(
+        f"{reverse('children_search-list')}?id={child.id}", **auth_kwargs(specialist_with_not_empty_group.user)
+    )
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()["results"]["children"]) > 0
