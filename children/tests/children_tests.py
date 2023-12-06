@@ -57,15 +57,13 @@ class TestChildViewSet(BaseTestViewSet):
             reverse("children-detail", kwargs={"pk": child.id}),
         )
 
-    def test_access_for_specialist(self, api_client, auth_kwargs, user_parent, group_with_specialist):
-        ChildFactory(user=user_parent, group=group_with_specialist)
-        specialist = group_with_specialist.specialists.all()[0]
-        response = api_client.get(reverse("children-list"), **auth_kwargs(specialist.user))
+    def test_specialist_has_access_to_own_child(self, api_client, auth_kwargs, specialist_with_not_empty_group):
+        response = api_client.get(reverse("children-list"), **auth_kwargs(specialist_with_not_empty_group.user))
 
         assert response.status_code == status.HTTP_200_OK
         assert len(response.json()) > 0
 
-    def test_access_denied_or_specialist(self, api_client, auth_kwargs, child):
+    def test_specialist_has_no_access_to_other_child(self, api_client, auth_kwargs, child):
         specialist = SpecialistFactory()
         response = api_client.get(reverse("children-list"), **auth_kwargs(specialist.user))
 
@@ -219,6 +217,23 @@ def test_search_child_with_date_parameter(api_client, auth_kwargs, child):
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()["results"]["children"][0]["group_visits"]) > 0
+
+
+def test_specialist_search_own_child(api_client, auth_kwargs, specialist_with_not_empty_group):
+    child = specialist_with_not_empty_group.group_set.all()[0].child_set.all()[0]
+    response = api_client.get(f"{reverse('children_search-list')}?id={child.id}", **auth_kwargs(specialist_with_not_empty_group.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()["results"]["children"]) > 0
+
+
+def test_specialist_cannot_search_other_child(api_client, auth_kwargs, specialist_with_not_empty_group):
+    child = specialist_with_not_empty_group.group_set.all()[0].child_set.all()[0]
+    specialist = SpecialistFactory()
+    response = api_client.get(f"{reverse('children_search-list')}?id={child.id}", **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()["results"]["children"]) == 0
 
 
 def test_count_children(api_client, auth_kwargs, user_for_specialist_creation):
