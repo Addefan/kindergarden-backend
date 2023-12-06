@@ -208,6 +208,8 @@ else:
         "http://localhost:8000",
     )
 
+CSRF_TRUSTED_ORIGINS = ["https://asd.kpfu.ru"]
+
 # smtp
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = env("EMAIL_HOST")
