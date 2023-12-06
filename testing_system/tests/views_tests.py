@@ -98,6 +98,13 @@ def test_get_sessions_with_filter_by_group(client, session_with_auth_user):
     assert session_with_auth_user.child.first_name in response.content.decode()
 
 
+def test_specialist_has_no_access_to_other_child_session(client, session_with_auth_user):
+    session = SessionFactory(test=session_with_auth_user.test)
+    response = check_response_for_list(client, "session_list", session_with_auth_user.test.id)
+
+    assert session.child.first_name not in response.content.decode()
+
+
 def test_get_session(client, session_with_auth_user):
     response = client.get(
         reverse(
@@ -206,8 +213,6 @@ def test_select_child(client, child, test_with_auth_user):
 
 
 def test_get_subject_areas_without_child_id_failed(client):
-    response = client.get(
-        reverse("subject_areas")
-    )
+    response = client.get(reverse("subject_areas"))
     assert response.status_code == HTTPStatus.FOUND
     assert response.url == "/testing_system/external/"

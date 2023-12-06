@@ -83,6 +83,7 @@ from testing_system.services import (
 )
 from testing_system.services.docs import download_text_docx, download_xlsx
 from testing_system.services.utils import login_user
+from users.enums import BaseUserRole
 
 
 class LoginCheckView(GenericAPIView):
@@ -179,13 +180,18 @@ class SessionListView(
 
     def get_queryset(self):
         test_id = self.kwargs.get("id")
-        return (
+        queryset = (
             super(SessionListView, self)
             .get_queryset()
             .select_related("child")
             .select_related("child__group")
             .filter(test_id=test_id)
         )
+        user = self.request.user
+        if user.role == BaseUserRole.SPECIALIST:
+            specialist = Specialist.objects.get(user=user)
+            return queryset.filter(child__group__in=specialist.group_set.all())
+        return queryset
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
