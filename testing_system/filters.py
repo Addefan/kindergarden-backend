@@ -11,7 +11,6 @@ from rest_framework.filters import BaseFilterBackend
 
 from kindergarten.models import Group
 from staff.models import Specialist
-from staff.services import check_specialist
 from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
 from testing_system.querysets import SessionQuerySet
@@ -165,10 +164,6 @@ class SessionFilterBackend(DjangoFilterBackend):
         ]
 
     def filter_queryset(self, request, queryset, view):
-        specialist = check_specialist(request.user)
-        if specialist:
-            queryset = queryset.filter(child__group__in=specialist.group_set.all())
-
         if view.action == "retrieve":
             subquery: Subquery = Subquery(Session.objects.fetch_sessions_aggregated_by_time())
             filter_conditions: Q = (

@@ -59,7 +59,12 @@ from testing_system.mixins import (
     SelectChildMixin,
 )
 from testing_system.models import Test, Session, Answer, Question, InterpretationRanges
-from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test, IsSpecialistTestMixin
+from testing_system.permissions import (
+    IsChildParentTestMixin,
+    is_not_parent_test,
+    IsSpecialistTestMixin,
+    IsInSpecialistGroupPermission,
+)
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import (
@@ -445,6 +450,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
     Returns a list of all sessions aggregated by children either session details aggregated by children.
     """
 
+    permission_classes = (IsInSpecialistGroupPermission,)
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "session__test"
@@ -498,6 +504,7 @@ class SessionConclusionViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSe
     Returns a list of diagnostics conclusions
     """
 
+    permission_classes = (IsInSpecialistGroupPermission,)
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "test"
@@ -657,11 +664,7 @@ def download_session_results(request, session_id, kwargs):
 
 
 def download_interpretation_docx(request, session_id):
-    parameters = {
-        "heading": "Заключение",
-        "content_field": "interpretation_text",
-        "filename_prefix": "interpretation"
-    }
+    parameters = {"heading": "Заключение", "content_field": "interpretation_text", "filename_prefix": "interpretation"}
     return download_session_results(request, session_id, parameters)
 
 
@@ -669,7 +672,7 @@ def download_ind_edu_program_text_docx(request, session_id):
     parameters = {
         "heading": "Адаптированная образовательная программа",
         "content_field": "ind_edu_program_text",
-        "filename_prefix": "ind_edu_program_text"
+        "filename_prefix": "ind_edu_program_text",
     }
     return download_session_results(request, session_id, parameters)
 
