@@ -105,6 +105,13 @@ def test_specialist_has_only_own_child_sessions(client, session_with_auth_user):
     assert session.child.first_name not in response.content.decode()
 
 
+def test_not_specialist_has_access_for_session_list(client, superuser, session):
+    client.force_login(superuser)
+    response = check_response_for_list(client, "session_list", session.test.id)
+
+    assert session.child.first_name in response.content.decode()
+
+
 def test_get_session(client, session_with_auth_user):
     response = client.get(
         reverse(
