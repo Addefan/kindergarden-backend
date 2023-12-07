@@ -645,7 +645,7 @@ def download_interpretation_docx(request, session_id):
 def download_ind_edu_program_text_docx(request, session_id):
     session = get_object_or_404(Session, id=session_id)
     return download_text_docx(
-        request, session_id, "Адаптированная образовательная программа", "ind_edu_program_text", "ind_edu_program_text"
+        request, session_id, "Индивидуальная программа развития", "ind_edu_program_text", "ind_edu_program_text"
     )
 
 
