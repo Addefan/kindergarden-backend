@@ -39,6 +39,13 @@ def test_download_test_answers(client, test_with_auth_user):
     assert response.get("Content-Disposition") == f'attachment; filename="{file_name}_answers.xlsx"'
 
 
+def test_parent_has_no_access_to_download_test_answers(client, user_parent, test):
+    client.force_login(user_parent)
+    response = client.get(reverse("download_answers", args=(test.id,)))
+
+    assert response.status_code == HTTPStatus.FORBIDDEN
+
+
 def test_download_interpretation_docx(client, session_with_auth_user):
     response = check_response(client, "download_interpretation_docx", session_with_auth_user.id)
 
