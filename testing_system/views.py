@@ -30,6 +30,7 @@ from core.defaults.permissions import IsParent
 from core.utils.db_utils import ConcatWS
 from kindergarten.models import Group
 from staff.models import Specialist
+from staff.services import check_specialist
 from testing_system.enums import AgeRanges
 from testing_system.filters import (
     TestFilterSet,
@@ -83,7 +84,6 @@ from testing_system.services import (
 )
 from testing_system.services.docs import download_text_docx, download_xlsx
 from testing_system.services.utils import login_user
-from users.enums import BaseUserRole
 
 
 class LoginCheckView(GenericAPIView):
@@ -187,9 +187,8 @@ class SessionListView(
             .select_related("child__group")
             .filter(test_id=test_id)
         )
-        user = self.request.user
-        if user.role == BaseUserRole.SPECIALIST:
-            specialist = Specialist.objects.get(user=user)
+        specialist = check_specialist(self.request.user)
+        if specialist:
             return queryset.filter(child__group__in=specialist.group_set.all())
         return queryset
 
@@ -213,6 +212,9 @@ class SessionDetailView(LoginRequiredMixin, IsNotParentTestMixin, DynamicFieldsM
         test_id: int = self.kwargs.get("test_id")
         session_id: int = self.kwargs.get("session_id")
         session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        specialist = check_specialist(self.request.user)
+        if specialist:
+            session_queryset = session_queryset.filter(child__group__in=specialist.group_set.all())
         return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
 
     def get_context_data(self, **kwargs) -> dict:
@@ -363,7 +365,9 @@ def download_test_answers(request, test_id):
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="{file_name}_answers.xlsx"'
 
-    workbook = download_xlsx(test)
+    specialist = check_specialist(request.user)
+
+    workbook = download_xlsx(test, specialist)
     workbook.save(response)
 
     return response

@@ -11,8 +11,8 @@ from testing_system.tests.factories import (
 
 
 @pytest.fixture
-def test(user_for_specialist_creation):
-    return TestFactory(author=user_for_specialist_creation)
+def test(specialist):
+    return TestFactory(author=specialist.user)
 
 
 @pytest.fixture
