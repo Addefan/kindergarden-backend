@@ -149,7 +149,7 @@ def test_get_tests_list(api_client, auth_kwargs, specialist, test, child):
 
 def test_get_aggregated_by_child_session_for_group_list(api_client, auth_kwargs, specialist):
     sessions = SessionFactory.create_batch(2)
-    group = GroupFactory(child_set=[session.child for session in sessions])
+    group = GroupFactory(child_set=[session.child for session in sessions], specialists=specialist)
 
     url = f"{reverse('sessions-list')}?group={group.id}"
     response = api_client.get(url, **auth_kwargs(specialist.user))
@@ -167,6 +167,7 @@ def test_get_aggregated_by_child_session_for_certain_child_list(api_client, auth
 
 
 def test_get_aggregated_by_child_session_for_group_retrieve(api_client, auth_kwargs, specialist, session_with_answer):
+    session_with_answer.child.group.specialists.add(specialist)
     url = (
         f"{reverse('sessions-detail', args=(session_with_answer.test.id,))}?group={session_with_answer.child.group.id}"
     )
@@ -179,6 +180,7 @@ def test_get_aggregated_by_child_session_for_group_retrieve(api_client, auth_kwa
 def test_get_aggregated_by_child_session_for_certain_child_retrieve(
     api_client, auth_kwargs, specialist, session_with_answer
 ):
+    session_with_answer.child.group.specialists.add(specialist)
     url = f"{reverse('sessions-detail', args=(session_with_answer.test.id,))}?child={session_with_answer.child.id}"
     response = api_client.get(url, **auth_kwargs(specialist.user))
 
@@ -189,7 +191,7 @@ def test_get_aggregated_by_child_session_for_certain_child_retrieve(
 
 def test_get_session_conclusion_for_group_list(api_client, auth_kwargs, specialist):
     sessions = SessionFactory.create_batch(2)
-    group = GroupFactory(child_set=[session.child for session in sessions])
+    group = GroupFactory(child_set=[session.child for session in sessions], specialists=specialist)
 
     url = f"{reverse('conclusions-list')}?group={group.id}"
     response = api_client.get(url, **auth_kwargs(specialist.user))
