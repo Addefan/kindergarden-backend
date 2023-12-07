@@ -31,6 +31,12 @@ class IsChildParentTestMixin(UserPassesTestMixin):
         return user.is_child_parent(child_id)
 
 
+def is_not_parent_test(user: Union[BaseUser, AnonymousUser]) -> bool:
+    if getattr(user, "role", None) == BaseUserRole.PARENT:
+        raise PermissionDenied()
+    return True
+
+
 class IsInSpecialistGroupPermission(permissions.BasePermission):
     @staticmethod
     def check_specialist_permission(request):
@@ -50,12 +56,3 @@ class IsInSpecialistGroupPermission(permissions.BasePermission):
 
     def has_permission(self, request, view):
         return self.check_specialist_permission(request)
-
-    def has_object_permission(self, request, view, object):
-        return self.check_specialist_permission(request)
-
-
-def is_not_parent_test(user: Union[BaseUser, AnonymousUser]) -> bool:
-    if getattr(user, "role", None) == BaseUserRole.PARENT:
-        raise PermissionDenied()
-    return True
