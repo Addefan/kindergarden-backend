@@ -647,16 +647,31 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         return Response(result.data)
 
 
+def download_session_results(request, session_id, kwargs):
+    queryset = Session.objects
+    specialist = check_specialist(request.user)
+    if specialist:
+        queryset = queryset.filter(child__group__in=specialist.group_set.all())
+    session = get_object_or_404(queryset, id=session_id)
+    return download_text_docx(request, session_id, **kwargs)
+
+
 def download_interpretation_docx(request, session_id):
-    session = get_object_or_404(Session, id=session_id)
-    return download_text_docx(request, session_id, "Заключение", "interpretation_text", "interpretation")
+    parameters = {
+        "heading": "Заключение",
+        "content_field": "interpretation_text",
+        "filename_prefix": "interpretation"
+    }
+    return download_session_results(request, session_id, parameters)
 
 
 def download_ind_edu_program_text_docx(request, session_id):
-    session = get_object_or_404(Session, id=session_id)
-    return download_text_docx(
-        request, session_id, "Адаптированная образовательная программа", "ind_edu_program_text", "ind_edu_program_text"
-    )
+    parameters = {
+        "heading": "Адаптированная образовательная программа",
+        "content_field": "ind_edu_program_text",
+        "filename_prefix": "ind_edu_program_text"
+    }
+    return download_session_results(request, session_id, parameters)
 
 
 class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormView):
