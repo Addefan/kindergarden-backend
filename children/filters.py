@@ -1,12 +1,11 @@
 from rest_framework import filters
 
-from staff.models import Specialist
-from users.enums import BaseUserRole
+from staff.services import check_specialist
 
 
 class IsSpecialistChildFilter(filters.BaseFilterBackend):
     def filter_queryset(self, request, queryset, view):
-        if request.user.role == BaseUserRole.SPECIALIST:
-            specialist = Specialist.objects.get(user=request.user)
+        specialist = check_specialist(request.user)
+        if specialist:
             return queryset.filter(group__in=specialist.group_set.all())
         return queryset
