@@ -52,6 +52,11 @@ def child(user_parent, group):
 
 
 @pytest.fixture
+def child_with_specialist(user_parent, group_with_specialist):
+    return ChildFactory(user=user_parent, group=group_with_specialist)
+
+
+@pytest.fixture
 def user_for_specialist_creation():
     return UserForSpecialistFactory()
 
@@ -61,6 +66,12 @@ def specialist(user_for_specialist_creation):
     specialist = Specialist.objects.create(user=user_for_specialist_creation, position="teacher")
 
     return specialist
+
+
+@pytest.fixture
+def specialist_with_not_empty_group(user_parent, group_with_specialist):
+    ChildFactory(user=user_parent, group=group_with_specialist)
+    return group_with_specialist.specialists.all()[0]
 
 
 @pytest.fixture

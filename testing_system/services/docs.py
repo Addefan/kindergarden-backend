@@ -12,6 +12,7 @@ from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 
+from staff.models import Specialist
 from testing_system.enums import Headers
 from testing_system.models import Test, Question, Variant, Session, Answer
 
@@ -122,7 +123,7 @@ def download_text_docx(request, session_id, heading, content_field, filename_pre
     return response
 
 
-def download_xlsx(test: Test):
+def download_xlsx(test: Test, specialist: Specialist | None):
     sessions = (
         test.sessions.order_by("started_at")
         .select_related("child")
@@ -136,7 +137,8 @@ def download_xlsx(test: Test):
         )
         .all()
     )
-
+    if specialist:
+        sessions = sessions.filter(child__group__in=specialist.group_set.all())
     workbook = Workbook()
     sheet = workbook.active
 
