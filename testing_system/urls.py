@@ -47,6 +47,7 @@ from testing_system.views import (
     download_ind_edu_program_text_docx,
     SelectGroupView,
     SelectChildView,
+    ChildConclusionAPIView,
 )
 
 question_router = SimpleRouter()
@@ -59,6 +60,11 @@ test_router = SimpleRouter()
 test_router.register(r"tests", TestViewSet, basename="test")
 test_router.register(r"sessions", AggregatedByChildSessionViewSet, basename="sessions")
 test_router.register(r"conclusions", SessionConclusionViewSet, basename="conclusions")
+
+
+class ChildConslusionAPIView:
+    pass
+
 
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
@@ -97,4 +103,5 @@ urlpatterns = [
     ),
     path("select_group/", SelectGroupView.as_view(), name="select_group"),
     path("select_child/", SelectChildView.as_view(), name="select_child"),
+    path("child/<int:id>/conclusions/", ChildConclusionAPIView.as_view(), name="child_conclusion"),
 ]

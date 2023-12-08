@@ -19,7 +19,7 @@ from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import GenericAPIView, ListAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -81,7 +81,7 @@ from testing_system.services import (
     import_json,
     download_docx,
 )
-from testing_system.services.docs import download_text_docx, download_xlsx
+from testing_system.services.docs import download_text_docx, download_xlsx, create_conclusions_docx
 from testing_system.services.utils import login_user
 
 
@@ -647,6 +647,21 @@ def download_ind_edu_program_text_docx(request, session_id):
     return download_text_docx(
         request, session_id, "Адаптированная образовательная программа", "ind_edu_program_text", "ind_edu_program_text"
     )
+
+
+class ChildConclusionAPIView(RetrieveAPIView):
+    def get_queryset(self):
+        return Session.objects.filter(child_id=self.kwargs.get("id")).select_related("test")
+
+    def get(self, request, *args, **kwargs):
+        child = Child.objects.filter(id=self.kwargs.get("id"))
+        if not child.first():
+            raise ValidationError({"id": "Неправильный ID ребенка"})
+
+        sessions = self.get_queryset()
+        create_conclusions_docx(child=child, sessions=sessions)
+
+        return Response({"status": 200})
 
 
 class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormView):
