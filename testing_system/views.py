@@ -30,6 +30,7 @@ from core.defaults.permissions import IsParent
 from core.utils.db_utils import ConcatWS
 from kindergarten.models import Group
 from staff.models import Specialist
+from staff.services import check_specialist
 from testing_system.enums import AgeRanges
 from testing_system.filters import (
     TestFilterSet,
@@ -58,7 +59,12 @@ from testing_system.mixins import (
     SelectChildMixin,
 )
 from testing_system.models import Test, Session, Answer, Question, InterpretationRanges
-from testing_system.permissions import IsChildParentTestMixin, is_not_parent_test, IsSpecialistTestMixin
+from testing_system.permissions import (
+    IsChildParentTestMixin,
+    is_not_parent_test,
+    IsSpecialistTestMixin,
+    IsInSpecialistGroupPermission,
+)
 from testing_system.permissions import IsNotParentTestMixin
 from testing_system.querysets import QuestionQuerySet
 from testing_system.serializers import (
@@ -179,13 +185,17 @@ class SessionListView(
 
     def get_queryset(self):
         test_id = self.kwargs.get("id")
-        return (
+        queryset = (
             super(SessionListView, self)
             .get_queryset()
             .select_related("child")
             .select_related("child__group")
             .filter(test_id=test_id)
         )
+        specialist = check_specialist(self.request.user)
+        if specialist:
+            return queryset.filter(child__group__in=specialist.group_set.all())
+        return queryset
 
     def get_context_data(self, *, object_list=None, **kwargs):
         return {
@@ -207,6 +217,9 @@ class SessionDetailView(LoginRequiredMixin, IsNotParentTestMixin, DynamicFieldsM
         test_id: int = self.kwargs.get("test_id")
         session_id: int = self.kwargs.get("session_id")
         session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        specialist = check_specialist(self.request.user)
+        if specialist:
+            session_queryset = session_queryset.filter(child__group__in=specialist.group_set.all())
         return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
 
     def get_context_data(self, **kwargs) -> dict:
@@ -357,7 +370,9 @@ def download_test_answers(request, test_id):
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="{file_name}_answers.xlsx"'
 
-    workbook = download_xlsx(test)
+    specialist = check_specialist(request.user)
+
+    workbook = download_xlsx(test, specialist)
     workbook.save(response)
 
     return response
@@ -435,6 +450,7 @@ class AggregatedByChildSessionViewSet(ListModelMixin, RetrieveModelMixin, Generi
     Returns a list of all sessions aggregated by children either session details aggregated by children.
     """
 
+    permission_classes = (IsInSpecialistGroupPermission,)
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "session__test"
@@ -488,6 +504,7 @@ class SessionConclusionViewSet(RetrieveModelMixin, ListModelMixin, GenericViewSe
     Returns a list of diagnostics conclusions
     """
 
+    permission_classes = (IsInSpecialistGroupPermission,)
     filter_backends = (SessionFilterBackend,)
     filterset_class = SessionAggregatedByChildFilter
     lookup_field = "test"
@@ -637,9 +654,18 @@ class ChildSessionsRadarChartView(ChildIdParamCheckingMixin, GenericAPIView):
         return Response(result.data)
 
 
+def download_session_results(request, session_id, kwargs):
+    queryset = Session.objects
+    specialist = check_specialist(request.user)
+    if specialist:
+        queryset = queryset.filter(child__group__in=specialist.group_set.all())
+    session = get_object_or_404(queryset, id=session_id)
+    return download_text_docx(request, session_id, **kwargs)
+
+
 def download_interpretation_docx(request, session_id):
-    session = get_object_or_404(Session, id=session_id)
-    return download_text_docx(request, session_id, "Заключение", "interpretation_text", "interpretation")
+    parameters = {"heading": "Заключение", "content_field": "interpretation_text", "filename_prefix": "interpretation"}
+    return download_session_results(request, session_id, parameters)
 
 
 def download_ind_edu_program_text_docx(request, session_id):

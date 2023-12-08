@@ -11,6 +11,7 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
+from children.filters import IsSpecialistChildFilter
 from children.models import Child, Anamnesis, BirthCertificate, MedicalData, Application
 from children.permissions import ChildInfoPermissions, ApplicationPermissions, ChildPermissions
 from children.serializers import (
@@ -31,12 +32,12 @@ from management.models import Holiday
 
 
 class ChildViewSet(viewsets.ModelViewSet):
-    queryset = Child.objects
     serializer_class = ChildSerializer
+    queryset = Child.objects
 
     permission_classes = (ChildPermissions,)
     authentication_classes = (TokenAuthentication, SessionAuthentication)
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter, IsSpecialistChildFilter)
     pagination_class = DefaultPagination
 
     search_fields = (
@@ -51,11 +52,6 @@ class ChildViewSet(viewsets.ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
-
-        # page = self.paginate_queryset(queryset)
-        # if page is not None:
-        #     serializer = self.get_serializer(page, many=True)
-        #     return self.get_paginated_response(serializer.data)
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
@@ -242,7 +238,7 @@ class ChildSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
     permission_classes = (ChildPermissions,)
     authentication_classes = (TokenAuthentication, SessionAuthentication)
 
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter, IsSpecialistChildFilter)
     pagination_class = DefaultPagination
 
     search_fields = ("=id", "first_name", "last_name", "patronymic")
