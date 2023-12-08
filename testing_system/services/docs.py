@@ -2,9 +2,10 @@ import io
 import itertools
 import json
 import operator
+from datetime import date
 from tempfile import NamedTemporaryFile
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, QuerySet
 from django.http import FileResponse, HttpResponse
 from docx import Document
 from docx.shared import Pt
@@ -12,6 +13,7 @@ from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 
+from children.models import Child
 from testing_system.enums import Headers
 from testing_system.models import Test, Question, Variant, Session, Answer
 
@@ -184,3 +186,25 @@ def download_xlsx(test: Test):
         column.alignment = Alignment(horizontal="left")  # выравнивание контента по левому краю
 
     return workbook
+
+
+def create_conclusion_tabel(document: Document, session: Session) -> None:
+    pass
+
+
+def create_conclusions_docx(child: Child, sessions: QuerySet[Session]) -> Document:
+    document = Document()
+
+    document.add_heading("Заключение по результатам диагностического обследования")
+    document.add_paragraph(f"ФИО ребенка: {' '.join((child.last_name, child.first_name, child.patronymic))}")
+    document.add_paragraph(f"Дата рождения: {child.birthdate.strftime('%d/%m/%Y')}")
+    document.add_paragraph(f"Хронологический возраст: {(date.today() - child.birthdate) // 365}")
+    document.add_paragraph(f"Дата рождения: {child.birthdate.strftime('%d/%m/%Y')}")
+    document.add_paragraph(f"Специалист: ")
+    document.add_paragraph(f"Другая информация: ")
+    document.add_paragraph(f"Характеристика ребенка: ")
+    document.add_paragraph(f"Состояние слуха: ")
+    document.add_paragraph(f"Состояние зрения: ")
+
+    for session in sessions:
+        create_conclusion_tabel(document, session)
