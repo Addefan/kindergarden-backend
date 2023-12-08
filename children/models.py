@@ -102,7 +102,7 @@ class MedicalData(models.Model):
 class Application(models.Model):
     child = models.ForeignKey("Child", on_delete=models.CASCADE, verbose_name="Ребенок")
     is_adapted_study = models.BooleanField(
-        verbose_name="Необходимо обучение по адаптированной образовательной программе"
+        verbose_name="Необходимо обучение по индивидуальной образовательной программе"
     )
     is_special_environ = models.BooleanField(
         verbose_name="Необходимы специальные условия для организации обучения и воспитания"

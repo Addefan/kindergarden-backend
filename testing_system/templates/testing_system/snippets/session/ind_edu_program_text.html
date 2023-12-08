@@ -4,9 +4,9 @@
 <div class="container">
     <div class="row">
         <div class="col-12 d-flex justify-content-between align-items-center mb-3">
-            <h3>Адаптированная образовательная программа</h3>
+            <h3>Индивидуальная программа развития</h3>
             {% if session.ind_edu_program_text %}
-            <a href="{% url 'download_ind_edu_program_text_docx' session.id %}" class="btn btn-primary">Скачать АОП</a>
+            <a href="{% url 'download_ind_edu_program_text_docx' session.id %}" class="btn btn-primary">Скачать ИПР</a>
             {% endif %}
         </div>
     </div>

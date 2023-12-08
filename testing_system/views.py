@@ -669,12 +669,10 @@ def download_interpretation_docx(request, session_id):
 
 
 def download_ind_edu_program_text_docx(request, session_id):
-    parameters = {
-        "heading": "Адаптированная образовательная программа",
-        "content_field": "ind_edu_program_text",
-        "filename_prefix": "ind_edu_program_text",
-    }
-    return download_session_results(request, session_id, parameters)
+    session = get_object_or_404(Session, id=session_id)
+    return download_text_docx(
+        request, session_id, "Индивидуальная программа развития", "ind_edu_program_text", "ind_edu_program_text"
+    )
 
 
 class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormView):
