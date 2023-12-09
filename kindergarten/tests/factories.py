@@ -6,7 +6,7 @@ from kindergarten.models import GroupVisit, Lesson, EducationalArea
 
 class GroupVisitFactory(factory.django.DjangoModelFactory):
     child = factory.SubFactory(ChildFactory)
-    date = factory.Faker("date_this_month")
+    date = factory.LazyAttribute(lambda _self: _self.child.group.created_at)
     status = factory.Faker("random_letter")
     reasons = factory.Faker("word")
 
