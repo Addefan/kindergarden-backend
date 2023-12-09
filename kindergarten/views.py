@@ -135,6 +135,7 @@ from staff.models import Specialist
 from testing_system.mappings import months_generalization
 from testing_system.views import ChildIdParamCheckingMixin
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
+from users.enums import BaseUserRole
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -1203,27 +1204,15 @@ class ReportDownloadXLSXView(views.APIView):
 
 class AllLessonsListAPIView(ListAPIView):
     serializer_class = LessonSerializer
-    queryset = Lesson.objects.select_related("child_user")
+    queryset = Lesson.objects.select_related("child__user", "group", "educational_area", "specialist")
 
     def get_queryset(self):
         user = self.request.user
 
-        if user.role == "specialist":
-            return self.get_specialist_lessons(user)
+        if user.role == BaseUserRole.PARENT:
+            children = Child.objects.filter(user__id=user.id)
+            return self.queryset.filter(child__id__in=children)
 
-        elif user.role == "parent":
-            return self.get_parent_lessons(user)
-
-        elif user.role in ["supervisor", "superuser"]:
-            return self.get_all_lessons()
-
-    def get_specialist_lessons(self, user):
-        specialist = Specialist.objects.filter(user=user).first()
-        return self.queryset.filter(specialist__id=specialist.id).all()
-
-    def get_parent_lessons(self, user):
-        children = Child.objects.filter(user__id=user.id)
-        return self.queryset.filter(child__id__in=children)
-
-    def get_all_lessons(self):
-        return self.queryset.all()
+        elif user.role in [BaseUserRole.SUPERVISOR, BaseUserRole.SUPERUSER, BaseUserRole.ADMIN,
+                           BaseUserRole.SPECIALIST]:
+            return self.queryset.all()
