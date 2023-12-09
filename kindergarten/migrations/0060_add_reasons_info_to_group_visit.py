@@ -9,11 +9,11 @@ def move_forward(apps, schema_editor):
 
     group_visits = GroupVisit.objects.all()
     for group_visit in group_visits:
-        group_visit.reason = GroupAbsence.objects.filter(date=group_visit.date, child=group_visit.child).values(
+        group_visit.reasons = GroupAbsence.objects.filter(date=group_visit.date, child=group_visit.child).values(
             "reasons"
         )
 
-    GroupVisit.objects.bulk_update(group_visits, ["reason"])
+    GroupVisit.objects.bulk_update(group_visits, ["reasons"])
 
 
 def move_backward(apps, schema_editor):
@@ -23,9 +23,9 @@ def move_backward(apps, schema_editor):
     group_visits = GroupVisit.objects.all()
     group_absences = []
     for group_visit in group_visits:
-        if group_visit.reason:
+        if group_visit.reasons:
             group_absences.append(
-                GroupAbsence(child=group_visit.child, date=group_visit.date, reasons=group_visit.reason)
+                GroupAbsence(child=group_visit.child, date=group_visit.date, reasons=group_visit.reasons)
             )
 
     GroupAbsence.objects.bulk_create(group_absences)
@@ -33,7 +33,7 @@ def move_backward(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("kindergarten", "0059_groupvisit_reason"),
+        ("kindergarten", "0059_groupvisit_reasons"),
     ]
 
     operations = [migrations.RunPython(move_forward, move_backward)]

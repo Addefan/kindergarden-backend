@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name="groupvisit",
-            name="reason",
+            name="reasons",
             field=models.CharField(max_length=127, null=True, verbose_name="Причина"),
         ),
     ]

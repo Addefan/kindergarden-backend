@@ -5,7 +5,7 @@ from django.db import migrations
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("kindergarten", "0060_add_reason_info_to_group_visit"),
+        ("kindergarten", "0060_add_reasons_info_to_group_visit"),
     ]
 
     operations = [

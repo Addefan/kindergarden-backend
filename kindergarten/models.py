@@ -56,7 +56,7 @@ class GroupVisit(models.Model):
     )
     date = models.DateField(verbose_name="Дата")
     status = models.CharField(max_length=2, verbose_name="Статус")
-    reason = models.CharField(max_length=127, null=True, verbose_name="Причина")
+    reasons = models.CharField(max_length=127, null=True, verbose_name="Причина")
 
     class Meta:
         verbose_name = "Посещение"

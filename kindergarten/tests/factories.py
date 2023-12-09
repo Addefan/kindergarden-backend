@@ -8,7 +8,7 @@ class GroupVisitFactory(factory.django.DjangoModelFactory):
     child = factory.SubFactory(ChildFactory)
     date = factory.Faker("date_this_month")
     status = factory.Faker("random_letter")
-    reason = factory.Faker("word")
+    reasons = factory.Faker("word")
 
     class Meta:
         model = GroupVisit
