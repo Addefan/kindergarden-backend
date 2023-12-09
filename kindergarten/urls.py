@@ -22,7 +22,6 @@ router.register("courseTaskMarks", views.CourseTaskMarkViewSet, basename="course
 router.register("lesson", views.LessonViewSet, basename="lessons")
 router.register("homeWork", views.HomeWorkViewSet, basename="home-works")
 router.register("lessonComment", views.LessonCommentViewSet, basename="lesson-comment")
-# router.register("groupAbsence", views.GroupAbsenceViewSet, basename="groupAbsence")
 router.register("educationalArea", views.EducationalAreaViewSet, basename="educationalArea")
 router.register("menu", views.MenuViewSet, basename="menu")
 router.register("menuDishes", views.MenuDishViewSet, basename="dishes")

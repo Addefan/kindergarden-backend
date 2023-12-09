@@ -155,18 +155,6 @@ class LessonCommentFilterSet(filters.FilterSet):
         }
 
 
-# class GroupAbsenceFilterSet(filters.FilterSet):
-#     class Meta:
-#         model = GroupAbsence
-#         fields = {
-#             "child__group": ["exact"],
-#             "id": ["exact"],
-#             "child": ["exact"],
-#             "date": ["exact", "year__exact", "month__exact", "year__gt", "year__lt", "month__gte", "month__lte"],
-#             "reasons": ["exact"],
-#         }
-
-
 class AggregatedByChildVBMAPPFilterSet(SessionAggregatedByChildFilter):
     pass
 
