@@ -25,7 +25,6 @@ from kindergarten.models import (
     Lesson,
     HomeWork,
     LessonComment,
-    GroupAbsence,
     Menu,
     Dish,
 )
@@ -552,10 +551,10 @@ class LessonCommentViewSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class GroupAbsenceSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = GroupAbsence
-        fields = "__all__"
+# class GroupAbsenceSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = GroupAbsence
+#         fields = "__all__"
 
 
 class DishSerializer(serializers.ModelSerializer):
