@@ -1203,6 +1203,27 @@ class ReportDownloadXLSXView(views.APIView):
 
 class AllLessonsListAPIView(ListAPIView):
     serializer_class = LessonSerializer
+    queryset = Lesson.objects.select_related("child_user")
 
     def get_queryset(self):
-        return Lesson.objects.all()
+        user = self.request.user
+
+        if user.role == "specialist":
+            return self.get_specialist_lessons(user)
+
+        elif user.role == "parent":
+            return self.get_parent_lessons(user)
+
+        elif user.role in ["supervisor", "superuser"]:
+            return self.get_all_lessons()
+
+    def get_specialist_lessons(self, user):
+        specialist = Specialist.objects.filter(user=user).first()
+        return self.queryset.filter(specialist__id=specialist.id).all()
+
+    def get_parent_lessons(self, user):
+        children = Child.objects.filter(user__id=user.id)
+        return self.queryset.filter(child__id__in=children)
+
+    def get_all_lessons(self):
+        return self.queryset.all()
