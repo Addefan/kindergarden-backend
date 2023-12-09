@@ -9,13 +9,14 @@ from django.db.models import Prefetch, QuerySet
 from django.http import FileResponse, HttpResponse
 from docx import Document
 from docx.shared import Pt
+from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 
 from children.models import Child
 from testing_system.enums import Headers
-from testing_system.models import Test, Question, Variant, Session, Answer
+from testing_system.models import Test, Question, Variant, Session, Answer, AnswerVariant
 
 
 def add_attribute(variant_paragraph, attr, value):
@@ -189,22 +190,56 @@ def download_xlsx(test: Test):
 
 
 def create_conclusion_tabel(document: Document, session: Session) -> None:
-    pass
+    max_scores: dict[int, int] = {}
+    for question in session.test.questions.all():
+        scores = [variant.score for variant in question.variants.all()]
+        max_scores[question.id] = max(scores)
+
+    answers = session.answer_set.all()
+    strong_sides: list[AnswerVariant] = []
+    weak_sides: list[AnswerVariant] = []
+    for answer in answers:
+        for ans_var in answer.answervariant_set.all():
+            if max_scores.get(ans_var.variant.question.id) == ans_var.variant.score:
+                strong_sides.append(ans_var.variant.interpretation_text)
+            else:
+                weak_sides.append(ans_var.variant.interpretation_text)
+
+    test_title = document.add_heading(session.test.name, level=2)
+    test_title.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+
+    table = document.add_table(rows=1, cols=2)
+    header_cells = table.rows[0].cells
+    header_cells[0].paragraphs[0].add_run("Сильные стороны").bold = True
+    header_cells[1].paragraphs[0].add_run("Слабые стороны").bold = True
+    for strong_side, weak_side in zip(strong_sides, weak_sides):
+        new_row_cells = table.add_row().cells
+        new_row_cells[0].text = strong_side or ""
+        new_row_cells[1].text = weak_side or ""
+
+    document.add_heading(f"Количество баллов: {session.score_count}", level=3)
 
 
-def create_conclusions_docx(child: Child, sessions: QuerySet[Session]) -> Document:
+def create_conclusions_docx(child: Child, sessions: QuerySet[Session]) -> io.BytesIO:
     document = Document()
 
-    document.add_heading("Заключение по результатам диагностического обследования")
-    document.add_paragraph(f"ФИО ребенка: {' '.join((child.last_name, child.first_name, child.patronymic))}")
-    document.add_paragraph(f"Дата рождения: {child.birthdate.strftime('%d/%m/%Y')}")
-    document.add_paragraph(f"Хронологический возраст: {(date.today() - child.birthdate) // 365}")
-    document.add_paragraph(f"Дата рождения: {child.birthdate.strftime('%d/%m/%Y')}")
-    document.add_paragraph(f"Специалист: ")
-    document.add_paragraph(f"Другая информация: ")
-    document.add_paragraph(f"Характеристика ребенка: ")
-    document.add_paragraph(f"Состояние слуха: ")
-    document.add_paragraph(f"Состояние зрения: ")
+    main_heading = document.add_heading("Заключение по результатам диагностического обследования")
+    main_heading.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+    document.add_paragraph(
+        f"\nФИО ребенка: {' '.join((child.last_name or '', child.first_name or '', child.patronymic or ''))}\n"
+        f"Дата рождения: {child.birthdate.strftime('%d/%m/%Y')}\n"
+        f"Хронологический возраст: {(date.today() - child.birthdate).days // 365}\n"
+        f"Специалист: \n"
+        f"Другая информация: \n"
+        f"Характеристика ребенка: \n"
+        f"Состояние слуха: \n"
+        f"Состояние зрения: \n"
+    )
 
     for session in sessions:
         create_conclusion_tabel(document, session)
+
+    result = io.BytesIO()
+    document.save(result)
+
+    return result

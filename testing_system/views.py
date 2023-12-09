@@ -656,7 +656,13 @@ class ChildConclusionAPIView(RetrieveAPIView):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        return Session.objects.filter(child_id=self.kwargs.get("id")).select_related("test")
+        return Session.objects.filter(child_id=self.kwargs.get("id")).prefetch_related(
+            "test",
+            "test__questions",
+            "test__questions__variants",
+            "answer_set__answervariant_set",
+            "answer_set__answervariant_set__variant__question",
+        )
 
     def get(self, request, *args, **kwargs):
         child = Child.objects.filter(id=self.kwargs.get("id")).first()
