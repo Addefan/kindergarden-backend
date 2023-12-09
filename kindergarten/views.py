@@ -395,15 +395,24 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
 @method_decorator(
     name="create",
     decorator=swagger_auto_schema(
-        operation_description="Create group visit. You can update created visits by passing same child with the same date"
+        operation_description="Create or delete group visit. "
+        "You can update created visits by passing the same child with the same date. "
+        "To add info about 'reasons' use PUT/PATCH method"
     ),
 )
 @method_decorator(
-    name="update", decorator=swagger_auto_schema(operation_description="Use POST with same child and date to update")
+    name="update",
+    decorator=swagger_auto_schema(
+        operation_description="Use to update info about group visit reasons. "
+        "Just pass reasons like 'first_reason,second_reason,...'"
+    ),
 )
 @method_decorator(
     name="partial_update",
-    decorator=swagger_auto_schema(operation_description="Use POST with same child and date to update"),
+    decorator=swagger_auto_schema(
+        operation_description="Use to update info about group visit reasons. "
+        "Just pass reasons like 'first_reason,second_reason,...'"
+    ),
 )
 class GroupVisitViewSet(viewsets.ModelViewSet):
     serializer_class = GroupVisitSerializer
