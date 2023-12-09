@@ -25,7 +25,6 @@ from kindergarten.models import (
     Lesson,
     HomeWork,
     LessonComment,
-    GroupAbsence,
     Menu,
     Dish,
 )
@@ -215,18 +214,19 @@ class VBMAPPRadarChartSerializer(serializers.Serializer):
 
 
 class GroupVisitSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        child: Child = attrs.get("child")
+        date = attrs.get("date")
+        if child and date:
+            if not child.group.created_at <= date <= child.group.graduated_at:
+                raise serializers.ValidationError(
+                    f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}"
+                )
+        return attrs
+
     class Meta:
         model = GroupVisit
         fields = "__all__"
-
-    def create(self, validated_data):
-        GroupVisit.objects.filter(child=validated_data["child"], date=validated_data["date"]).delete()
-        child: Child = validated_data["child"]
-        if not child.group.created_at <= validated_data["date"] <= child.group.graduated_at:
-            raise serializers.ValidationError(
-                f"Дата посещения данной группы должна быть между {child.group.created_at} и {child.group.graduated_at}"
-            )
-        return super(GroupVisitSerializer, self).create(validated_data)
 
 
 class GroupVisitListSerializer(serializers.Serializer):
@@ -549,12 +549,6 @@ class LessonCommentViewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LessonComment
-        fields = "__all__"
-
-
-class GroupAbsenceSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = GroupAbsence
         fields = "__all__"
 
 

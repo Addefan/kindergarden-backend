@@ -1,7 +1,17 @@
 import factory.django
 
 from factories import SpecialistFactory, GroupFactory, ChildFactory
-from kindergarten.models import Lesson, EducationalArea
+from kindergarten.models import GroupVisit, Lesson, EducationalArea
+
+
+class GroupVisitFactory(factory.django.DjangoModelFactory):
+    child = factory.SubFactory(ChildFactory)
+    date = factory.LazyAttribute(lambda _self: _self.child.group.created_at)
+    status = factory.Faker("random_letter")
+    reasons = factory.Faker("word")
+
+    class Meta:
+        model = GroupVisit
 
 
 class EducationalAreaFactory(factory.django.DjangoModelFactory):
