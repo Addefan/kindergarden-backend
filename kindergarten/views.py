@@ -1210,8 +1210,11 @@ class AllLessonsListAPIView(ListAPIView):
         user = self.request.user
 
         if user.role == BaseUserRole.PARENT:
-            return self.queryset.filter(
+            queryset = self.queryset.filter(
                 Q(child__isnull=False, group__isnull=True) | Q(child__isnull=True, group__isnull=False))
+            children = Child.objects.filter(user=user)
+            queryset = queryset.filter(child__in=children)
 
-        else:
-            return self.queryset.all()
+            return queryset
+
+        return self.queryset.all()
