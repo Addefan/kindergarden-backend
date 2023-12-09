@@ -8,7 +8,7 @@ from rest_framework import status
 from children.models import Anamnesis, BirthCertificate, MedicalData
 from core.tests import BaseTestViewSet
 from factories import ChildFactory, SpecialistFactory
-from kindergarten.factories import GroupVisitFactory
+from kindergarten.tests.factories import GroupVisitFactory
 
 
 class TestChildViewSet(BaseTestViewSet):
