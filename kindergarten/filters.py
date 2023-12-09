@@ -55,6 +55,7 @@ class GroupVisitFilterSet(filters.FilterSet):
             "child": ["exact"],
             "date": ["exact", "year__exact", "month__exact", "year__gt", "year__lt", "month__gte", "month__lte"],
             "status": ["exact"],
+            "reason": ["exact"],
         }
 
 
