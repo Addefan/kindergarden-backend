@@ -123,7 +123,7 @@ def download_text_docx(request, session_id, heading, content_field, filename_pre
     return response
 
 
-def download_xlsx(test: Test, specialist):
+def download_xlsx(test: Test, specialist: Specialist | None):
     sessions = (
         test.sessions.order_by("started_at")
         .select_related("child")
