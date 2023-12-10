@@ -1204,17 +1204,14 @@ class ReportDownloadXLSXView(views.APIView):
 
 class AllLessonsListAPIView(ListAPIView):
     serializer_class = LessonSerializer
-    queryset = Lesson.objects.select_related("child__user", "group", "educational_area", "specialist")
+    queryset = Lesson.objects.select_related("child", "group", "educational_area", "specialist")
 
     def get_queryset(self):
         user = self.request.user
 
         if user.role == BaseUserRole.PARENT:
-            queryset = self.queryset.filter(
-                Q(child__isnull=False, group__isnull=True) | Q(child__isnull=True, group__isnull=False))
-            children = Child.objects.filter(user=user)
-            queryset = queryset.filter(child__in=children)
-
+            children = Child.objects.filter(user__id=user.id).all()
+            queryset = self.queryset.filter(Q(child__in=children) | Q(group__isnull=False))
             return queryset
 
         return self.queryset.all()
