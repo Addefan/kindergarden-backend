@@ -1,7 +1,7 @@
 import factory.django
 
 from factories import SpecialistFactory, GroupFactory, ChildFactory
-from kindergarten.models import GroupVisit, Lesson, EducationalArea
+from kindergarten.models import Lesson, EducationalArea, GroupVisit
 
 
 class GroupVisitFactory(factory.django.DjangoModelFactory):

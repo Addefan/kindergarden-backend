@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('children', '0022_alter_child_user'),
+        ("children", "0022_alter_child_user"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='application',
-            name='is_adapted_study',
-            field=models.BooleanField(verbose_name='Необходимо обучение по индивидуальной образовательной программе'),
+            model_name="application",
+            name="is_adapted_study",
+            field=models.BooleanField(verbose_name="Необходимо обучение по индивидуальной образовательной программе"),
         ),
     ]

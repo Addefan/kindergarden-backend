@@ -4,25 +4,26 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0015_auto_20231023_0016'),
+        ("testing_system", "0015_auto_20231023_0016"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='answer',
-            name='ind_edu_program_text',
-            field=models.TextField(verbose_name='Текст для индивидуальной образовательной программы'),
+            model_name="answer",
+            name="ind_edu_program_text",
+            field=models.TextField(verbose_name="Текст для индивидуальной образовательной программы"),
         ),
         migrations.AlterField(
-            model_name='session',
-            name='ind_edu_program_text',
-            field=models.TextField(verbose_name='Текст для индивидуальной образовательной программы'),
+            model_name="session",
+            name="ind_edu_program_text",
+            field=models.TextField(verbose_name="Текст для индивидуальной образовательной программы"),
         ),
         migrations.AlterField(
-            model_name='variant',
-            name='ind_edu_program_text',
-            field=models.TextField(blank=True, null=True, verbose_name='Текст для индивидуальной образовательной программы'),
+            model_name="variant",
+            name="ind_edu_program_text",
+            field=models.TextField(
+                blank=True, null=True, verbose_name="Текст для индивидуальной образовательной программы"
+            ),
         ),
     ]

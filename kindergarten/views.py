@@ -133,6 +133,7 @@ from testing_system.mappings import months_generalization
 from testing_system.views import ChildIdParamCheckingMixin
 from users.enums import BaseUserRole
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
+from users.enums import BaseUserRole
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -1146,6 +1147,17 @@ class ReportDownloadXLSXView(views.APIView):
 
 class AllLessonsListAPIView(ListAPIView):
     serializer_class = LessonSerializer
+    queryset = Lesson.objects.select_related("child", "group", "educational_area", "specialist")
 
     def get_queryset(self):
-        return Lesson.objects.all()
+        user = self.request.user
+
+        if user.role == BaseUserRole.PARENT:
+            children = Child.objects.filter(user__id=user.id).all()
+            group_ids = [child.group_id for child in children]
+
+            queryset = self.queryset.filter(Q(child__in=children) | Q(group__id__in=group_ids))
+
+            return queryset
+
+        return self.queryset.all()
