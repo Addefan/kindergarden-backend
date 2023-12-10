@@ -6,9 +6,7 @@ from kindergarten.models import Lesson, EducationalArea
 
 @pytest.fixture
 def educational_area() -> EducationalArea:
-    return EducationalAreaFactory(
-        title="test_educational_area"
-    )
+    return EducationalAreaFactory(title="test_educational_area")
 
 
 @pytest.fixture

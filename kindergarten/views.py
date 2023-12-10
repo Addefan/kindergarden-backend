@@ -1213,8 +1213,7 @@ class AllLessonsListAPIView(ListAPIView):
             children = Child.objects.filter(user__id=user.id).all()
             group_ids = [child.group_id for child in children]
 
-            queryset = self.queryset.filter(
-                Q(child__in=children) | Q(group__id__in=group_ids))
+            queryset = self.queryset.filter(Q(child__in=children) | Q(group__id__in=group_ids))
 
             return queryset
 
