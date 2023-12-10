@@ -70,7 +70,6 @@ from kindergarten.models import (
     Lesson,
     HomeWork,
     LessonComment,
-    GroupAbsence,
     OrganizedEducationalActivity,
     EducationalArea,
     Menu,
@@ -90,7 +89,6 @@ from kindergarten.permissions import (
     LessonPermissions,
     HomeWorkPermissions,
     LessonCommentPermissions,
-    AbsencePermissions,
 )
 from kindergarten.serializers import (
     VBMAPPSerializer,
@@ -118,7 +116,6 @@ from kindergarten.serializers import (
     LessonCommentViewSerializer,
     LessonCreateSerializer,
     HomeWorkCreateSerializer,
-    GroupAbsenceSerializer,
     LessonUpdateSerializer,
     MenuSerializer,
     MenuCreatingSerializer,
@@ -134,6 +131,7 @@ from management.serializers import HolidaySerializer
 from staff.models import Specialist
 from testing_system.mappings import months_generalization
 from testing_system.views import ChildIdParamCheckingMixin
+from users.enums import BaseUserRole
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
 from users.enums import BaseUserRole
 
@@ -398,15 +396,24 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
 @method_decorator(
     name="create",
     decorator=swagger_auto_schema(
-        operation_description="Create group visit. You can update created visits by passing same child with the same date"
+        operation_description="Create or delete group visit. "
+        "You can update created visits by passing the same child with the same date. "
+        "To add info about 'reasons' use PUT/PATCH method"
     ),
 )
 @method_decorator(
-    name="update", decorator=swagger_auto_schema(operation_description="Use POST with same child and date to update")
+    name="update",
+    decorator=swagger_auto_schema(
+        operation_description="Use to update info about group visit reasons. "
+        "Just pass reasons like 'first_reason,second_reason,...'"
+    ),
 )
 @method_decorator(
     name="partial_update",
-    decorator=swagger_auto_schema(operation_description="Use POST with same child and date to update"),
+    decorator=swagger_auto_schema(
+        operation_description="Use to update info about group visit reasons. "
+        "Just pass reasons like 'first_reason,second_reason,...'"
+    ),
 )
 class GroupVisitViewSet(viewsets.ModelViewSet):
     serializer_class = GroupVisitSerializer
@@ -416,7 +423,7 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
 
-    search_fields = ("=id", "child", "date", "status")
+    search_fields = ("=id", "child", "date", "status", "reasons")
     ordering_fields = (
         "id",
         "child",
@@ -426,17 +433,16 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
     ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == "parent":
+        if self.request.user.role == BaseUserRole.PARENT:
             return GroupVisit.objects.filter(child__in=self.request.user.child_set.all())
-        else:
-            return GroupVisit.objects
+        return GroupVisit.objects
 
     def create(self, request, *args, **kwargs):
         if request.data["status"] != "":
             return super(GroupVisitViewSet, self).create(request, *args, **kwargs)
-        else:
-            GroupVisit.objects.filter(date=request.data["date"], child=request.data["child"]).delete()
-            return Response({}, status=status.HTTP_200_OK)
+
+        GroupVisit.objects.filter(date=request.data["date"], child=request.data["child"]).delete()
+        return Response({}, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
         operation_description="Count visits",
@@ -980,69 +986,6 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
-
-
-class GroupAbsenceViewSet(viewsets.ModelViewSet):
-    serializer_class = GroupAbsenceSerializer
-
-    permission_classes = (
-        IsAuthenticated,
-        AbsencePermissions,
-    )
-    authentication_classes = (TokenAuthentication,)
-    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
-    pagination_class = DefaultPagination
-
-    search_fields = ("=id", "child", "date", "reasons")
-    ordering_fields = (
-        "id",
-        "child",
-        "date",
-    )
-    filterset_class = filters.GroupAbsenceFilterSet
-    ordering = ("id",)
-
-    def get_queryset(self):
-        if self.request.user.role == "parent":
-            return GroupAbsence.objects.filter(child__in=self.request.user.child_set.all())
-        else:
-            return GroupAbsence.objects
-
-    def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            for object in serializer.data:
-                object["reasons"] = object["reasons"].split(",")
-            return self.get_paginated_response(serializer.data)
-
-        serializer = self.get_serializer(queryset, many=True)
-        for object in serializer.data.results:
-            object.reasons = object.reasons.split(",")
-            print(serializer.data)
-        return Response(serializer.data)
-
-    def retrieve(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(instance)
-        for object in serializer.data:
-            object.reasons = object.reasons.split(",")
-        return Response(serializer.data)
-
-    def create(self, request, *args, **kwargs):
-        instance = GroupAbsence.objects.filter(child=request.data["child"], date=request.data["date"]).first()
-        if instance:
-            serializer = self.get_serializer(instance, data=request.data)
-            serializer.is_valid(raise_exception=True)
-            self.perform_update(serializer)
-            return Response(serializer.data)
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        self.perform_create(serializer)
-        headers = self.get_success_headers(serializer.data)
-        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
 class EducationalAreaViewSet(viewsets.ModelViewSet):
