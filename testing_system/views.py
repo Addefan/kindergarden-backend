@@ -656,7 +656,7 @@ class ChildConclusionAPIView(RetrieveAPIView):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        return Session.objects.filter(child_id=self.kwargs.get("id")).prefetch_related(
+        return Session.objects.filter(Q(child_id=self.kwargs.get("id")) & Q(test__is_main=True)).prefetch_related(
             "test",
             "test__questions",
             "test__questions__variants",

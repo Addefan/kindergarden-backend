@@ -4,8 +4,9 @@ import json
 import operator
 from datetime import date
 from tempfile import NamedTemporaryFile
+from typing import Optional
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Prefetch, QuerySet, Q
 from django.http import FileResponse, HttpResponse
 from docx import Document
 from docx.shared import Pt
@@ -189,7 +190,9 @@ def download_xlsx(test: Test):
     return workbook
 
 
-def create_conclusion_tabel(document: Document, session: Session) -> None:
+def create_session_conclusion_sides_zip(session: Session) -> itertools.zip_longest:
+    """Returns itertools.zip_longest where strong and weak sides are zipped"""
+
     max_scores: dict[int, int] = {}
     for question in session.test.questions.all():
         scores = [variant.score for variant in question.variants.all()]
@@ -200,24 +203,38 @@ def create_conclusion_tabel(document: Document, session: Session) -> None:
     weak_sides: list[AnswerVariant] = []
     for answer in answers:
         for ans_var in answer.answervariant_set.all():
-            if max_scores.get(ans_var.variant.question.id) == ans_var.variant.score:
-                strong_sides.append(ans_var.variant.interpretation_text)
-            else:
-                weak_sides.append(ans_var.variant.interpretation_text)
+            if ans_var.variant.interpretation_text:
+                if max_scores.get(ans_var.variant.question.id) == ans_var.variant.score:
+                    strong_sides.append(ans_var.variant.interpretation_text)
+                else:
+                    weak_sides.append(ans_var.variant.interpretation_text)
 
-    test_title = document.add_heading(session.test.name, level=2)
+    return itertools.zip_longest(strong_sides, weak_sides)
+
+
+def create_session_conclusion_tabel(
+    document: Document, test: Test, sides: itertools.zip_longest | tuple = (), session: Session = None
+) -> None:
+    test_title = document.add_heading(test.name, level=2)
     test_title.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
 
     table = document.add_table(rows=1, cols=2)
     header_cells = table.rows[0].cells
     header_cells[0].paragraphs[0].add_run("Сильные стороны").bold = True
     header_cells[1].paragraphs[0].add_run("Слабые стороны").bold = True
-    for strong_side, weak_side in zip(strong_sides, weak_sides):
+    for strong_side, weak_side in sides:
         new_row_cells = table.add_row().cells
         new_row_cells[0].text = strong_side or ""
         new_row_cells[1].text = weak_side or ""
 
-    document.add_heading(f"Количество баллов: {session.score_count}", level=3)
+    if not sides:
+        new_row_cells = table.add_row().cells
+        new_row_cells[0].text = "-"
+        new_row_cells[1].text = "-"
+
+    if session:
+        document.add_heading(f"Количество баллов: {session.score_count}", level=3)
+    document.add_paragraph()  # пустая строка перед новым заключением
 
 
 def create_conclusions_docx(child: Child, sessions: QuerySet[Session]) -> io.BytesIO:
@@ -228,6 +245,7 @@ def create_conclusions_docx(child: Child, sessions: QuerySet[Session]) -> io.Byt
     document.add_paragraph(
         f"\nФИО ребенка: {' '.join((child.last_name or '', child.first_name or '', child.patronymic or ''))}\n"
         f"Дата рождения: {child.birthdate.strftime('%d/%m/%Y')}\n"
+        f"Дата обследования: \n"
         f"Хронологический возраст: {(date.today() - child.birthdate).days // 365}\n"
         f"Специалист: \n"
         f"Другая информация: \n"
@@ -237,7 +255,13 @@ def create_conclusions_docx(child: Child, sessions: QuerySet[Session]) -> io.Byt
     )
 
     for session in sessions:
-        create_conclusion_tabel(document, session)
+        sides = create_session_conclusion_sides_zip(session=session)
+        create_session_conclusion_tabel(document=document, test=session.test, sides=sides, session=session)
+
+    passed_tests = [session.test.id for session in sessions]
+    not_passed_tests = Test.objects.filter(Q(is_main=True) & ~Q(id__in=passed_tests))
+    for test in not_passed_tests:
+        create_session_conclusion_tabel(document=document, test=test)
 
     result = io.BytesIO()
     document.save(result)
