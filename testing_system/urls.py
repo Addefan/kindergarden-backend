@@ -62,10 +62,6 @@ test_router.register(r"sessions", AggregatedByChildSessionViewSet, basename="ses
 test_router.register(r"conclusions", SessionConclusionViewSet, basename="conclusions")
 
 
-class ChildConslusionAPIView:
-    pass
-
-
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
     path("login/", LoginCheckView.as_view(), name="login_check"),
