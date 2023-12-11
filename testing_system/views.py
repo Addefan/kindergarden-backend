@@ -23,7 +23,8 @@ from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 
 from children.forms import ChildForm
 from children.models import Child
@@ -670,6 +671,7 @@ def download_interpretation_docx(request, session_id):
 
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
 def download_ind_edu_program_text_docx(request, session_id):
     session = get_object_or_404(Session, id=session_id)
     response = download_text_docx(
