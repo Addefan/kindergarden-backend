@@ -1,3 +1,4 @@
+import django_filters
 from django.db.models import Max
 from django_cte import With
 from django_filters import rest_framework as filters
@@ -16,6 +17,7 @@ from kindergarten.models import (
     CourseEventTask,
     CourseEventTaskMark,
     LessonComment,
+    Group,
 )
 from testing_system.filters import SessionAggregatedByChildFilter
 
@@ -175,3 +177,20 @@ class AggregatedByChildVBMAPPFilterBackend(DjangoFilterBackend):
         )
 
         return super(AggregatedByChildVBMAPPFilterBackend, self).filter_queryset(request, cte, view)
+
+
+class GroupAttendanceAggregatedByDateFilterSet(filters.FilterSet):
+    group = django_filters.NumberFilter(field_name="child__group_id", lookup_expr="exact", label="group")
+    date = django_filters.DateFilter(field_name="date", lookup_expr="exact", label="date")
+
+    class Meta:
+        fields = ("date", "group")
+
+
+class GroupAttendanceAggregatedByDateFilterBackend(DjangoFilterBackend):
+    attendance_status = "П"
+
+    def filter_queryset(self, request, queryset, view):
+        queryset = queryset.filter(status=self.attendance_status)
+
+        return super(GroupAttendanceAggregatedByDateFilterBackend, self).filter_queryset(request, queryset, view)
