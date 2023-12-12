@@ -52,7 +52,7 @@ class BaseFilterMixin:
 
     def get_filter_backend(self):
         qs: QuerySet = super().get_queryset()
-        return self.filter_set_class(self.request.GET, qs)
+        return self.filter_set_class(self.request.GET, qs, request=self.request)
 
     def get_queryset(self):
         return self.get_filter_backend().qs

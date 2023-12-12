@@ -5,15 +5,17 @@ import coreschema
 import django_filters
 from django import forms
 from django.db.models import Q, QuerySet, Subquery
-from django_filters import NumberFilter, CharFilter
+from django_filters import NumberFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import BaseFilterBackend
 
 from kindergarten.models import Group
+from staff.models import Specialist
 from testing_system.fields import GroupMultipleChoiceFilter
 from testing_system.models import Test, Session
 from testing_system.querysets import SessionQuerySet
 from testing_system.services import clean_value, LookupGenerator
+from users.enums import BaseUserRole
 
 
 class TestFilterSet(django_filters.FilterSet):
@@ -60,6 +62,13 @@ class TestFilterSet(django_filters.FilterSet):
         )
 
 
+def group_queryset(request):
+    if request is None or request.user.role != BaseUserRole.SPECIALIST:
+        return Group.objects.all()
+    specialist = Specialist.objects.get(user=request.user)
+    return Group.objects.filter(specialists__in=[specialist])
+
+
 class SessionFilterSet(django_filters.FilterSet):
     child = django_filters.CharFilter(
         label="ФИО ребенка", method="filter_by_children", widget=forms.TextInput(attrs={"class": "form-control"})
@@ -72,7 +81,7 @@ class SessionFilterSet(django_filters.FilterSet):
     group = GroupMultipleChoiceFilter(
         field_name="child__group__name",
         label=Group._meta.verbose_name_plural,
-        queryset=Group.objects.all(),
+        queryset=group_queryset,
         method="filter_by_group",
         widget=forms.SelectMultiple(
             attrs={
