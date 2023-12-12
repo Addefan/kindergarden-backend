@@ -2,18 +2,23 @@ import io
 import itertools
 import json
 import operator
+from datetime import date
 from tempfile import NamedTemporaryFile
+from typing import Optional
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, QuerySet, Q
 from django.http import FileResponse, HttpResponse
 from docx import Document
 from docx.shared import Pt
+from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
 from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook import Workbook
 
+from children.models import Child
+from staff.models import Specialist
 from testing_system.enums import Headers
-from testing_system.models import Test, Question, Variant, Session, Answer
+from testing_system.models import Test, Question, Variant, Session, Answer, AnswerVariant
 
 
 def add_attribute(variant_paragraph, attr, value):
@@ -122,7 +127,7 @@ def download_text_docx(request, session_id, heading, content_field, filename_pre
     return response
 
 
-def download_xlsx(test: Test):
+def download_xlsx(test: Test, specialist: Specialist | None):
     sessions = (
         test.sessions.order_by("started_at")
         .select_related("child")
@@ -136,7 +141,8 @@ def download_xlsx(test: Test):
         )
         .all()
     )
-
+    if specialist:
+        sessions = sessions.filter(child__group__in=specialist.group_set.all())
     workbook = Workbook()
     sheet = workbook.active
 
@@ -184,3 +190,82 @@ def download_xlsx(test: Test):
         column.alignment = Alignment(horizontal="left")  # выравнивание контента по левому краю
 
     return workbook
+
+
+def create_session_conclusion_sides_zip(session: Session) -> itertools.zip_longest:
+    """Returns itertools.zip_longest where strong and weak sides are zipped"""
+
+    max_scores: dict[int, int] = {}
+    for question in session.test.questions.all():
+        scores = [variant.score for variant in question.variants.all()]
+        max_scores[question.id] = max(scores)
+
+    answers = session.answer_set.all()
+    strong_sides: list[AnswerVariant] = []
+    weak_sides: list[AnswerVariant] = []
+    for answer in answers:
+        for ans_var in answer.answervariant_set.all():
+            if ans_var.variant.interpretation_text:
+                if max_scores.get(ans_var.variant.question.id) == ans_var.variant.score:
+                    strong_sides.append(ans_var.variant.interpretation_text)
+                else:
+                    weak_sides.append(ans_var.variant.interpretation_text)
+
+    return itertools.zip_longest(strong_sides, weak_sides)
+
+
+def create_session_conclusion_tabel(
+    document: Document, test: Test, sides: itertools.zip_longest | tuple = (), session: Session = None
+) -> None:
+    test_title = document.add_heading(test.name, level=2)
+    test_title.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+
+    table = document.add_table(rows=1, cols=2)
+    header_cells = table.rows[0].cells
+    header_cells[0].paragraphs[0].add_run("Сильные стороны").bold = True
+    header_cells[1].paragraphs[0].add_run("Слабые стороны").bold = True
+    for strong_side, weak_side in sides:
+        new_row_cells = table.add_row().cells
+        new_row_cells[0].text = strong_side or ""
+        new_row_cells[1].text = weak_side or ""
+
+    if not sides:
+        new_row_cells = table.add_row().cells
+        new_row_cells[0].text = "-"
+        new_row_cells[1].text = "-"
+
+    if session:
+        document.add_heading(f"Количество баллов: {session.score_count}", level=3)
+    document.add_paragraph()  # пустая строка перед новым заключением
+
+
+def create_conclusions_docx(child: Child, sessions: QuerySet[Session]) -> io.BytesIO:
+    document = Document()
+
+    main_heading = document.add_heading("Заключение по результатам диагностического обследования")
+    main_heading.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+    document.add_paragraph(
+        f"\nФИО ребенка: {' '.join((child.last_name or '', child.first_name or '', child.patronymic or ''))}\n"
+        f"Дата рождения: {child.birthdate.strftime('%d/%m/%Y')}\n"
+        f"Дата обследования: \n"
+        f"Хронологический возраст: {(date.today() - child.birthdate).days // 365}\n"
+        f"Специалист: \n"
+        f"Другая информация: \n"
+        f"Характеристика ребенка: \n"
+        f"Состояние слуха: \n"
+        f"Состояние зрения: \n"
+    )
+
+    for session in sessions:
+        sides = create_session_conclusion_sides_zip(session=session)
+        create_session_conclusion_tabel(document=document, test=session.test, sides=sides, session=session)
+
+    passed_tests = [session.test.id for session in sessions]
+    not_passed_tests = Test.objects.filter(Q(is_main=True) & ~Q(id__in=passed_tests))
+    for test in not_passed_tests:
+        create_session_conclusion_tabel(document=document, test=test)
+
+    result = io.BytesIO()
+    document.save(result)
+
+    return result

@@ -6,7 +6,6 @@ from kindergarten.models import (
     GroupVisit,
     GroupTask,
     TaskFile,
-    GroupTaskMark,
     CourseEventTask,
     CourseEventTaskMark,
 )
@@ -398,11 +397,6 @@ class LessonCommentPermissions(permissions.NoPermissions):
                 self._is_superuser(request),
             )
         )
-
-
-class AbsencePermissions(GroupVisitPermissions):
-    parent_permissions = ("list", "retrieve")
-    designated_actions = ("list", "retrieve", "count", "create", "update", "partial_update", "destroy")
 
 
 class MenuPermissions(ParentPermissionMixin):
