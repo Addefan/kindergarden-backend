@@ -1,7 +1,8 @@
 import json
 import operator
 from functools import cache
-from urllib.parse import urlencode
+from io import BytesIO
+from urllib.parse import urlencode, quote
 
 from django.conf import settings
 from django.contrib import messages
@@ -19,8 +20,9 @@ from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import GenericAPIView, ListAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.decorators import api_view, permission_classes
@@ -89,7 +91,7 @@ from testing_system.services import (
     import_json,
     download_docx,
 )
-from testing_system.services.docs import download_text_docx, download_xlsx
+from testing_system.services.docs import download_text_docx, download_xlsx, create_conclusions_docx
 from testing_system.services.utils import login_user
 
 
@@ -678,6 +680,35 @@ def download_ind_edu_program_text_docx(request, session_id):
         request, session_id, "Индивидуальная программа развития", "ind_edu_program_text", "ind_edu_program_text"
     )
     return response
+
+
+class ChildConclusionAPIView(RetrieveAPIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        return Session.objects.filter(Q(child_id=self.kwargs.get("id")) & Q(test__is_main=True)).prefetch_related(
+            "test",
+            "test__questions",
+            "test__questions__variants",
+            "answer_set__answervariant_set",
+            "answer_set__answervariant_set__variant__question",
+        )
+
+    def get(self, request, *args, **kwargs):
+        child = Child.objects.filter(id=self.kwargs.get("id")).first()
+        if not child:
+            raise ValidationError({"id": "Неправильный ID ребенка"})
+
+        sessions = self.get_queryset()
+        conclusions_bytesio: BytesIO = create_conclusions_docx(child=child, sessions=sessions)
+
+        filename = f"Заключение [{child.last_name} {child.first_name}].docx"
+        response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        response["Content-Disposition"] = f"attachment; filename*=utf-8''{quote(filename)}"
+        response.write(conclusions_bytesio.getvalue())
+
+        return response
 
 
 class SelectGroupView(IsSpecialistTestMixin, SelectGroupMixin, ListView, FormView):
