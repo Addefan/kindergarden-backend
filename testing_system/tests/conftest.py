@@ -11,8 +11,8 @@ from testing_system.tests.factories import (
 
 
 @pytest.fixture
-def test(user_for_specialist_creation):
-    return TestFactory(author=user_for_specialist_creation)
+def test(specialist):
+    return TestFactory(author=specialist.user)
 
 
 @pytest.fixture
@@ -24,8 +24,8 @@ def test_with_questions(test):
 
 
 @pytest.fixture
-def session(test, child):
-    return SessionFactory(test=test, child=child)
+def session(test, child_with_specialist):
+    return SessionFactory(test=test, child=child_with_specialist)
 
 
 @pytest.fixture
@@ -55,5 +55,6 @@ def test_with_auth_user(client, test):
 
 @pytest.fixture
 def session_with_auth_user(client, session):
-    client.force_login(session.test.author)
+    specialist_for_child_group = session.child.group.specialists.all()[0]
+    client.force_login(specialist_for_child_group.user)
     return session

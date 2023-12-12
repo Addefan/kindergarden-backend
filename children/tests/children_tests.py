@@ -7,8 +7,8 @@ from rest_framework import status
 
 from children.models import Anamnesis, BirthCertificate, MedicalData
 from core.tests import BaseTestViewSet
-from factories import ChildFactory
-from kindergarten.factories import GroupVisitFactory
+from factories import ChildFactory, SpecialistFactory
+from kindergarten.tests.factories import GroupVisitFactory
 
 
 class TestChildViewSet(BaseTestViewSet):
@@ -56,6 +56,19 @@ class TestChildViewSet(BaseTestViewSet):
             auth_kwargs(child.user),
             reverse("children-detail", kwargs={"pk": child.id}),
         )
+
+    def test_specialist_has_access_to_own_child(self, api_client, auth_kwargs, specialist_with_not_empty_group):
+        response = api_client.get(reverse("children-list"), **auth_kwargs(specialist_with_not_empty_group.user))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) > 0
+
+    def test_specialist_has_no_access_to_other_child(self, api_client, auth_kwargs, child):
+        specialist = SpecialistFactory()
+        response = api_client.get(reverse("children-list"), **auth_kwargs(specialist.user))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) == 0
 
 
 def base_get_child_info(api_client, auth_kwargs, url, parameter, field):
@@ -204,6 +217,25 @@ def test_search_child_with_date_parameter(api_client, auth_kwargs, child):
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()["results"]["children"][0]["group_visits"]) > 0
+
+
+def test_specialist_search_own_child(api_client, auth_kwargs, specialist_with_not_empty_group):
+    child = specialist_with_not_empty_group.group_set.all()[0].child_set.all()[0]
+    response = api_client.get(
+        f"{reverse('children_search-list')}?id={child.id}", **auth_kwargs(specialist_with_not_empty_group.user)
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()["results"]["children"]) > 0
+
+
+def test_specialist_cannot_search_other_child(api_client, auth_kwargs, specialist_with_not_empty_group):
+    child = specialist_with_not_empty_group.group_set.all()[0].child_set.all()[0]
+    specialist = SpecialistFactory()
+    response = api_client.get(f"{reverse('children_search-list')}?id={child.id}", **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()["results"]["children"]) == 0
 
 
 def test_count_children(api_client, auth_kwargs, user_for_specialist_creation):

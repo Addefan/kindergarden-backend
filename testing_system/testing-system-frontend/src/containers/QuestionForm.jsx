@@ -145,12 +145,12 @@ const QuestionForm = ({closeEditing, questionOrder}) => {
                       <Trash/>
                     </Button>
                   </div>
-                  <FloatingLabel label="Текст для адаптированной образовательной программы"
+                  <FloatingLabel label="Текст для индивидуальной образовательной программы"
                                  className="flex-fill form-floating-text">
                   <Form.Control
                     as='textarea'
                     id={`ind-edu-program-text-${variant.id}`}
-                    placeholder='Текст для адаптированной образовательной программы'
+                    placeholder='Текст для индивидуальной образовательной программы'
                     value={variant.ind_edu_program_text}
                     onChange={(e) => {
                       const updatedVariant = {...variant, ind_edu_program_text: e.target.value};

@@ -103,9 +103,14 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
 
 class GroupVisitSearchSerializer(serializers.ModelSerializer):
+    reasons = serializers.SerializerMethodField("get_reasons_list", read_only=True)
+
+    def get_reasons_list(self, obj):
+        return obj.reasons.split(",") if obj.reasons else None
+
     class Meta:
         model = GroupVisit
-        fields = "__all__"
+        fields = ["id", "child", "date", "status", "reasons"]
 
 
 class GroupSearchSerializer(serializers.ModelSerializer):
