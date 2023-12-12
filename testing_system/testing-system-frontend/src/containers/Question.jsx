@@ -77,7 +77,7 @@ const Question = ({question, idx}) => {
               <tr>
                 <th>№</th>
                 <th>Вариант ответа</th>
-                <th>Текст для индивидуальной образовательной программы</th>
+                <th>Текст для индивидуальной программы развития</th>
                 <th>Текст для заключения</th>
                 <th className='w-10'>Балл</th>
               </tr>
@@ -165,12 +165,12 @@ const Question = ({question, idx}) => {
                       <Trash/>
                     </Button>
                   </div>
-                  <FloatingLabel label="Текст для индивидуальной образовательной программы"
+                  <FloatingLabel label="Текст для индивидуальной программы развития"
                                  className="flex-fill form-floating-text">
                   <Form.Control
                     as='textarea'
                     id={`question-${questionCopy.id}-variant-${variant.id}-adaptive-text-edit`}
-                    placeholder='Текст для индивидуальной образовательной программы'
+                    placeholder='Текст для индивидуальной программы развития'
                     value={variant.ind_edu_program_text}
                     onChange={(e) => {
                       const updatedVariant = {...variant, ind_edu_program_text: e.target.value};
