@@ -27,6 +27,7 @@ from kindergarten.models import (
     LessonComment,
     Menu,
     Dish,
+    Group,
 )
 from kindergarten.services import (
     vbmapp_interpreter,
@@ -592,3 +593,16 @@ class ReportSerializer(serializers.Serializer):
     missing_count = serializers.IntegerField(min_value=0)
     menu = MenuCreatingSerializer(many=True)
     events = EventWithoutUserSerializer(many=True)
+
+
+class GroupAttendanceAggregatedByDateSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source="child__group_id")
+    number_of_present = serializers.IntegerField()
+    number_of_absent = serializers.IntegerField()
+    number_of_children = serializers.IntegerField()
+    date = serializers.DateField()
+    percentage = serializers.FloatField()
+
+    class Meta:
+        model = Group
+        fields = ("id", "name", "number_of_present", "number_of_absent", "number_of_children", "date", "percentage")

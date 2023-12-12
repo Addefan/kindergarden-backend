@@ -29,6 +29,7 @@ router.register("menuDishes", views.MenuDishViewSet, basename="dishes")
 urlpatterns = [
     path("", include(router.urls)),
     path("dashboard/", views.DashboardView.as_view()),
+    path("dashboard/attendance", views.GroupAttendanceAggregatedByDateView.as_view(), name="attendance"),
     path("courses/<int:course_id>/events/", views.CourseTimetableEventsViewSet.as_view()),
     path(
         "lesson/<int:pk>/educational_activities/<int:educational_activity_id>/",

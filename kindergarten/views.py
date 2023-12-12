@@ -7,7 +7,7 @@ from operator import is_not
 import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count, Q, Value
+from django.db.models import Count, Q, Value, F
 from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
@@ -124,6 +124,7 @@ from kindergarten.serializers import (
     AggregatedByChildVBMAPPListSerializer,
     AggregatedByChildVBMAPPDetailSerializer,
     VBMAPPRadarChartSerializer,
+    GroupAttendanceAggregatedByDateSerializer,
 )
 from kindergarten.services import get_queryset_for_report
 from management.models import Holiday
@@ -1161,3 +1162,30 @@ class AllLessonsListAPIView(ListAPIView):
             return queryset
 
         return self.queryset.all()
+
+
+class GroupAttendanceAggregatedByDateView(ListAPIView):
+    model = GroupVisit
+    serializer_class = GroupAttendanceAggregatedByDateSerializer
+
+    def get_queryset(self):
+        return (
+            self.model.objects.filter(status="П")
+            .values("child__group_id", "date")
+            .annotate(number_of_present=Count("child_id"))
+        )
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        group_children_number_mapping = {
+            item.pop("id"): item
+            for item in Group.objects.values("id", "name").annotate(number_of_children=Count("child"))
+        }
+
+        for instance in queryset:
+            instance.update(group_children_number_mapping.get(instance["child__group_id"]))
+            instance["number_of_absent"] = instance["number_of_children"] - instance["number_of_present"]
+            instance["percentage"] = round(instance["number_of_present"] / instance["number_of_children"], 2)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
