@@ -25,6 +25,8 @@ services:
     build:
       context: ../
       dockerfile: deploy/python/Dockerfile
+      args:
+        API_URL: https://asd.kpfu.ru/api/v1
     volumes:
       - media:/app/media
     networks:

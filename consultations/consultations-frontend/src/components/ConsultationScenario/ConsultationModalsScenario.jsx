@@ -23,7 +23,7 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
         <div>
             <MyButton className="mybtn-active btn-size"
                       onClick={() => setShowModalFormConsultation(true)}>
-                Запись на консультацию!
+                Запись на консультацию
             </MyButton>
             <MyModal title={"Заявление на консультацию"}
                      handleClose={() => closeModalForm(setShowModalFormConsultation)}
