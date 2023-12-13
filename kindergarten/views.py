@@ -50,6 +50,8 @@ from kindergarten.filters import (
     LessonCommentFilterSet,
     GroupAttendanceAggregatedByDateFilterBackend,
     GroupAttendanceAggregatedByDateFilterSet,
+    AggregatedByChildVBMAPPFilterSet,
+    AggregatedByChildVBMAPPFilterBackend,
 )
 from kindergarten.group_and_course_serializers import (
     GroupSerializer,
@@ -255,11 +257,16 @@ class VBMappThirdLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
     )
 
 
-class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+class AggregatedByChildVBMAPPBaseView(AggregatedByChildVBMAPPMixin, ListAPIView):
+    filterset_class = AggregatedByChildVBMAPPFilterSet
+    filter_backends = (AggregatedByChildVBMAPPFilterBackend,)
+
+
+class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPBaseView):
     serializer_class = AggregatedByChildVBMAPPListSerializer
 
 
-class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPBaseView):
     serializer_class = AggregatedByChildVBMAPPDetailSerializer
 
 
@@ -1193,7 +1200,7 @@ class GroupAttendanceAggregatedByDateViewSet(ListModelMixin, RetrieveModelMixin,
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.model.objects)
-        date = queryset[0].date
+        date = self.request.query_params.get("date")
         number_of_present = queryset.count()
         number_of_children = Child.objects.filter(group_id__isnull=False).count()
         number_of_absent = number_of_children - number_of_present

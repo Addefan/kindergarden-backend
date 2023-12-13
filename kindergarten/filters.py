@@ -3,7 +3,10 @@ from django.db.models import Max, Q
 from django_cte import With
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.exceptions import ValidationError
+from rest_framework.request import Request
 
+from kindergarten.mixins import ValidateGroupAttendanceQueryParamMixin
 from kindergarten.models import (
     IndividualVisit,
     GroupVisit,
@@ -186,10 +189,11 @@ class GroupAttendanceAggregatedByDateFilterSet(filters.FilterSet):
         fields = ("date",)
 
 
-class GroupAttendanceAggregatedByDateFilterBackend(DjangoFilterBackend):
+class GroupAttendanceAggregatedByDateFilterBackend(ValidateGroupAttendanceQueryParamMixin, DjangoFilterBackend):
     attendance_status = "П"
 
     def filter_queryset(self, request, queryset, view):
+        self.validate_query_params(request)
         filter_params = Q(status=self.attendance_status)
         if view.action == "retrieve" and view.kwargs.get("group") is not None:
             filter_params &= Q(child__group_id=view.kwargs.get("group"))
