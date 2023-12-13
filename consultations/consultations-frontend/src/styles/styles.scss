@@ -1,0 +1,11 @@
+#root {
+    @import 'bootstrap/scss/bootstrap.scss';
+
+    .btn-gap {
+        gap: 10px
+    }
+    .btn-size {
+        height: 80px;
+        width: 300px;
+    }
+}
