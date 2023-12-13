@@ -1,5 +1,5 @@
 import django_filters
-from django.db.models import Max
+from django.db.models import Max, Q
 from django_cte import With
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
@@ -180,17 +180,20 @@ class AggregatedByChildVBMAPPFilterBackend(DjangoFilterBackend):
 
 
 class GroupAttendanceAggregatedByDateFilterSet(filters.FilterSet):
-    group = django_filters.NumberFilter(field_name="child__group_id", lookup_expr="exact", label="group")
     date = django_filters.DateFilter(field_name="date", lookup_expr="exact", label="date")
 
     class Meta:
-        fields = ("date", "group")
+        fields = ("date",)
 
 
 class GroupAttendanceAggregatedByDateFilterBackend(DjangoFilterBackend):
     attendance_status = "П"
 
     def filter_queryset(self, request, queryset, view):
-        queryset = queryset.filter(status=self.attendance_status)
+        filter_params = Q(status=self.attendance_status)
+        if view.action == "retrieve" and view.kwargs.get("group") is not None:
+            filter_params &= Q(child__group_id=view.kwargs.get("group"))
+
+        queryset = queryset.filter(filter_params)
 
         return super(GroupAttendanceAggregatedByDateFilterBackend, self).filter_queryset(request, queryset, view)

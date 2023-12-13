@@ -2,6 +2,7 @@ from calendar import monthrange
 from collections import defaultdict
 from datetime import datetime
 from functools import partial
+from itertools import chain
 from operator import is_not
 
 import pytz
@@ -9,6 +10,7 @@ from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Count, Q, Value, F
 from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
@@ -22,10 +24,12 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from children.models import Child
 from core.defaults.exceptions import DateParseException
@@ -44,6 +48,8 @@ from kindergarten.filters import (
     CourseTaskFilterSet,
     CourseTaskMarkFilterSet,
     LessonCommentFilterSet,
+    GroupAttendanceAggregatedByDateFilterBackend,
+    GroupAttendanceAggregatedByDateFilterSet,
 )
 from kindergarten.group_and_course_serializers import (
     GroupSerializer,
@@ -124,7 +130,8 @@ from kindergarten.serializers import (
     AggregatedByChildVBMAPPListSerializer,
     AggregatedByChildVBMAPPDetailSerializer,
     VBMAPPRadarChartSerializer,
-    GroupAttendanceAggregatedByDateSerializer,
+    GroupAttendanceAggregatedByDateRetrieveSerializer,
+    GroupAttendanceAggregatedByDateListSerializer,
 )
 from kindergarten.services import get_queryset_for_report
 from management.models import Holiday
@@ -1164,18 +1171,44 @@ class AllLessonsListAPIView(ListAPIView):
         return self.queryset.all()
 
 
-class GroupAttendanceAggregatedByDateView(ListAPIView):
+class GroupAttendanceAggregatedByDateViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
     model = GroupVisit
-    serializer_class = GroupAttendanceAggregatedByDateSerializer
+    lookup_field = "group"
+    lookup_url_kwarg = "group"
+    filter_backends = (GroupAttendanceAggregatedByDateFilterBackend,)
+    filterset_class = GroupAttendanceAggregatedByDateFilterSet
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return GroupAttendanceAggregatedByDateListSerializer
+
+        return GroupAttendanceAggregatedByDateRetrieveSerializer
 
     def get_queryset(self):
         return (
-            self.model.objects.filter(status="П")
-            .values("child__group_id", "date")
+            self.model.objects.values("child__group_id", "date")
             .annotate(number_of_present=Count("child_id"))
+            .order_by("-date", "child__group__name")
         )
 
     def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.model.objects)
+        date = queryset[0].date
+        number_of_present = queryset.count()
+        number_of_children = Child.objects.filter(group_id__isnull=False).count()
+        number_of_absent = number_of_children - number_of_present
+        percentage = round(number_of_present / number_of_children, 2)
+        return Response(
+            data=dict(
+                number_of_absent=number_of_absent,
+                number_of_children=number_of_children,
+                number_of_present=number_of_present,
+                date=date,
+                percentage=percentage,
+            )
+        )
+
+    def retrieve(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
         group_children_number_mapping = {
             item.pop("id"): item

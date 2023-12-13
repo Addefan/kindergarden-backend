@@ -1,4 +1,4 @@
-from django.urls import include, path
+from django.urls import include, path, register_converter
 from rest_framework.routers import DefaultRouter
 
 from kindergarten import views
@@ -25,11 +25,11 @@ router.register("lessonComment", views.LessonCommentViewSet, basename="lesson-co
 router.register("educationalArea", views.EducationalAreaViewSet, basename="educationalArea")
 router.register("menu", views.MenuViewSet, basename="menu")
 router.register("menuDishes", views.MenuDishViewSet, basename="dishes")
+router.register("attendance", views.GroupAttendanceAggregatedByDateViewSet, basename="attendance")
 
 urlpatterns = [
     path("", include(router.urls)),
     path("dashboard/", views.DashboardView.as_view()),
-    path("dashboard/attendance", views.GroupAttendanceAggregatedByDateView.as_view(), name="attendance"),
     path("courses/<int:course_id>/events/", views.CourseTimetableEventsViewSet.as_view()),
     path(
         "lesson/<int:pk>/educational_activities/<int:educational_activity_id>/",
