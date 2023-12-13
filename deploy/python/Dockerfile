@@ -36,7 +36,7 @@ RUN npm ci
 COPY consultations/consultations-frontend/ .
 
 ARG API_URL
-ENV API_URL $API_URL
+ENV VITE_API_URL $API_URL
 
 RUN npm run build
 
