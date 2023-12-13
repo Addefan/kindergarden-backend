@@ -202,6 +202,7 @@ if DEBUG:
 else:
     CORS_ALLOWED_ORIGINS = (
         "http://ds.a.uenv.ru",
+        "http://ds.kpfu.ru",
         "http://asd.kpfu.ru",
         "https://asd.kpfu.ru",
         "http://localhost:3000",
