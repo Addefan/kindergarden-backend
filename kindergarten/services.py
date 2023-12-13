@@ -2,7 +2,8 @@ from collections import OrderedDict
 from datetime import datetime, time as Time, date as Date, timedelta
 from typing import MutableMapping, Union, Mapping
 
-from django.db.models import Q
+from django.db.models import Q, Count, QuerySet
+from django.http import Http404
 
 from children.models import Child
 from kindergarten.models import (
@@ -425,3 +426,28 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
         )
         temp_date += timedelta(days=1)
     return queryset
+
+
+def set_extra_fields(instance: MutableMapping) -> None:
+    instance["number_of_absent"] = instance["number_of_children"] - instance["number_of_present"]
+    instance["percentage"] = round(instance["number_of_present"] / instance["number_of_children"], 2)
+
+
+def set_group_attendance_extra_fields(instance: MutableMapping, group_id: int) -> MutableMapping:
+    group = Group.objects.filter(id=group_id).values("id", "name").annotate(number_of_children=Count("child")).first()
+
+    instance.update(group)
+    set_extra_fields(instance)
+
+    return instance
+
+
+def create_summary_group_attendance_report(queryset: QuerySet, date: Date):
+    summary_group_attendance_report = dict(
+        date=date,
+        number_of_present=queryset.count(),
+        number_of_children=Child.objects.filter(group_id__isnull=False).count(),
+    )
+    set_extra_fields(summary_group_attendance_report)
+
+    return summary_group_attendance_report

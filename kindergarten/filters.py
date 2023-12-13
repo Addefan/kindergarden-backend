@@ -1,5 +1,6 @@
 import django_filters
 from django.db.models import Max, Q
+from django.http import Http404
 from django_cte import With
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
@@ -194,10 +195,12 @@ class GroupAttendanceAggregatedByDateFilterBackend(ValidateGroupAttendanceQueryP
 
     def filter_queryset(self, request, queryset, view):
         self.validate_query_params(request)
+        if not GroupVisit.objects.filter(date=request.query_params.get("date")).exists():
+            raise Http404
+
         filter_params = Q(status=self.attendance_status)
-        if view.action == "retrieve" and view.kwargs.get("group") is not None:
+        if view.action == "retrieve":
             filter_params &= Q(child__group_id=view.kwargs.get("group"))
 
         queryset = queryset.filter(filter_params)
-
         return super(GroupAttendanceAggregatedByDateFilterBackend, self).filter_queryset(request, queryset, view)

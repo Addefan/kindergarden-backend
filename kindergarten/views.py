@@ -135,7 +135,11 @@ from kindergarten.serializers import (
     GroupAttendanceAggregatedByDateRetrieveSerializer,
     GroupAttendanceAggregatedByDateListSerializer,
 )
-from kindergarten.services import get_queryset_for_report
+from kindergarten.services import (
+    get_queryset_for_report,
+    set_group_attendance_extra_fields,
+    create_summary_group_attendance_report,
+)
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -1201,31 +1205,11 @@ class GroupAttendanceAggregatedByDateViewSet(ListModelMixin, RetrieveModelMixin,
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.model.objects)
         date = self.request.query_params.get("date")
-        number_of_present = queryset.count()
-        number_of_children = Child.objects.filter(group_id__isnull=False).count()
-        number_of_absent = number_of_children - number_of_present
-        percentage = round(number_of_present / number_of_children, 2)
-        return Response(
-            data=dict(
-                number_of_absent=number_of_absent,
-                number_of_children=number_of_children,
-                number_of_present=number_of_present,
-                date=date,
-                percentage=percentage,
-            )
-        )
 
-    def retrieve(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        group_children_number_mapping = {
-            item.pop("id"): item
-            for item in Group.objects.values("id", "name").annotate(number_of_children=Count("child"))
-        }
-
-        for instance in queryset:
-            instance.update(group_children_number_mapping.get(instance["child__group_id"]))
-            instance["number_of_absent"] = instance["number_of_children"] - instance["number_of_present"]
-            instance["percentage"] = round(instance["number_of_present"] / instance["number_of_children"], 2)
-
-        serializer = self.get_serializer(queryset, many=True)
+        serializer = self.get_serializer(create_summary_group_attendance_report(queryset, date))
         return Response(serializer.data)
+
+    def get_object(self):
+        instance = self.filter_queryset(self.get_queryset()).first()
+
+        return set_group_attendance_extra_fields(instance, self.kwargs.get("group"))
