@@ -3,7 +3,7 @@ import Modal from 'react-bootstrap/Modal';
 import './styles.css'
 const MyModal = ({children, ...props}) => {
     return (
-        <Modal show={props.show} onHide={() => props.handleClose(false)}
+        <Modal className="my-custom-modal" show={props.show} onHide={() => props.handleClose(false)}
                aria-labelledby="contained-modal-title-vcenter"
                size={props.size ? props.size : undefined}
                centered>
