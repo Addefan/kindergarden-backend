@@ -1,3 +1,5 @@
+import coreapi
+import coreschema
 import django_filters
 from django.db import models
 from django.db.models import Max, Q
@@ -5,6 +7,7 @@ from django.http import Http404
 from django_cte import With
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_yasg import openapi
 from rest_framework.exceptions import ValidationError
 from rest_framework.request import Request
 

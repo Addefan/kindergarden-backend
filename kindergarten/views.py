@@ -22,7 +22,7 @@ from openpyxl.workbook import Workbook
 from rest_framework import views, status, viewsets, mixins, generics
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, NotFound
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
@@ -63,6 +63,7 @@ from kindergarten.mixins import (
     AggregatedByChildVBMAPPMixin,
     VBMAPPPassingTestMixin,
     GroupAttendanceDataFetchMixin,
+    ValidateGroupAttendanceQueryParamMixin,
 )
 from kindergarten.models import (
     VBMAPP,
@@ -1192,6 +1193,14 @@ class GroupAttendanceAggregatedByDateViewSet(
     lookup_field = "group"
     lookup_url_kwarg = "group"
     filter_backends = (GroupAttendanceAggregatedByDateFilterBackend,)
+    swagger_kwargs = {
+        "manual_parameters": [openapi.Parameter("date", openapi.IN_QUERY, required=True, type=openapi.TYPE_STRING)],
+        "responses": {
+            status.HTTP_400_BAD_REQUEST: f"{ValidateGroupAttendanceQueryParamMixin.non_validate_message} |"
+            f" {ValidateGroupAttendanceQueryParamMixin.non_existence_message}",
+            status.HTTP_404_NOT_FOUND: str(NotFound.default_detail),
+        },
+    }
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -1202,11 +1211,16 @@ class GroupAttendanceAggregatedByDateViewSet(
     def get_queryset(self):
         return self.model.objects
 
+    @swagger_auto_schema(**swagger_kwargs)
     def list(self, request, *args, **kwargs):
         instance = self.get_attendance_statistics()
         serializer = self.get_serializer(instance)
 
         return Response(serializer.data)
+
+    @swagger_auto_schema(**swagger_kwargs)
+    def retrieve(self, request, *args, **kwargs):
+        return super(GroupAttendanceAggregatedByDateViewSet, self).retrieve(request, *args, **kwargs)
 
     def get_object(self):
         instance = self.get_attendance_statistics(
