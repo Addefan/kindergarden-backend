@@ -34,7 +34,7 @@ from rest_framework.viewsets import GenericViewSet
 from children.models import Child
 from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
-from core.defaults.permissions import IsSpecialist
+from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import (
@@ -1190,11 +1190,12 @@ class GroupAttendanceAggregatedByDateViewSet(
     ListModelMixin, RetrieveModelMixin, GroupAttendanceDataFetchMixin, GenericViewSet
 ):
     model = GroupVisit
+    permission_classes = (IsSupervisor | IsSuperuser,)
     lookup_field = "group"
     lookup_url_kwarg = "group"
     filter_backends = (GroupAttendanceAggregatedByDateFilterBackend,)
     swagger_kwargs = {
-        "manual_parameters": [openapi.Parameter("date", openapi.IN_QUERY, required=True, type=openapi.TYPE_STRING)],
+        "manual_parameters": (openapi.Parameter("date", openapi.IN_QUERY, required=True, type=openapi.TYPE_STRING),),
         "responses": {
             status.HTTP_400_BAD_REQUEST: f"{ValidateGroupAttendanceQueryParamMixin.non_validate_message} |"
             f" {ValidateGroupAttendanceQueryParamMixin.non_existence_message}",

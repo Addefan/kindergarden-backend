@@ -13,11 +13,11 @@ class BaseTestRetrieveView:
 
 
 class BaseTestListView:
-    def base_test_list(self, api_client, auth_kwargs, url):
+    def base_test_list(self, api_client, auth_kwargs, url, size=0):
         response = api_client.get(url, **auth_kwargs)
 
         assert response.status_code == status.HTTP_200_OK
-        assert len(response.json()) > 0
+        assert len(response.json()) > size
 
 
 class BaseTestCreateView:
