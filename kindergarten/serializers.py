@@ -595,12 +595,16 @@ class ReportSerializer(serializers.Serializer):
     events = EventWithoutUserSerializer(many=True)
 
 
-class GroupAttendanceAggregatedByDateListSerializer(serializers.Serializer):
-    number_of_present = serializers.IntegerField()
-    number_of_absent = serializers.IntegerField()
-    number_of_children = serializers.IntegerField()
-    date = serializers.DateField()
+class GroupAttendanceAggregatedByDateStatisticsSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
     percentage = serializers.FloatField()
+
+
+class GroupAttendanceAggregatedByDateListSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    total = serializers.IntegerField()
+    attended = GroupAttendanceAggregatedByDateStatisticsSerializer()
+    not_attended = GroupAttendanceAggregatedByDateStatisticsSerializer()
 
 
 class GroupAttendanceAggregatedByDateRetrieveSerializer(
@@ -608,4 +612,4 @@ class GroupAttendanceAggregatedByDateRetrieveSerializer(
 ):
     class Meta:
         model = Group
-        fields = ("id", "name", "number_of_present", "number_of_absent", "number_of_children", "date", "percentage")
+        fields = ("id", "name", "date", "total", "attended", "not_attended")

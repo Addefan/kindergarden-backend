@@ -58,7 +58,12 @@ from kindergarten.group_and_course_serializers import (
     DashboardGroupSerializer,
     CourseSerializer,
 )
-from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin, VBMAPPPassingTestMixin
+from kindergarten.mixins import (
+    MenuPermissionsMixin,
+    AggregatedByChildVBMAPPMixin,
+    VBMAPPPassingTestMixin,
+    GroupAttendanceDataFetchMixin,
+)
 from kindergarten.models import (
     VBMAPP,
     VbmappFirstLevel,
@@ -136,8 +141,7 @@ from kindergarten.serializers import (
 )
 from kindergarten.services import (
     get_queryset_for_report,
-    set_group_attendance_extra_fields,
-    create_summary_group_attendance_report,
+    set_extra_fields,
 )
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -1181,7 +1185,9 @@ class AllLessonsListAPIView(ListAPIView):
         return self.queryset.all()
 
 
-class GroupAttendanceAggregatedByDateViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
+class GroupAttendanceAggregatedByDateViewSet(
+    ListModelMixin, RetrieveModelMixin, GroupAttendanceDataFetchMixin, GenericViewSet
+):
     model = GroupVisit
     lookup_field = "group"
     lookup_url_kwarg = "group"
@@ -1197,23 +1203,14 @@ class GroupAttendanceAggregatedByDateViewSet(ListModelMixin, RetrieveModelMixin,
         return self.model.objects
 
     def list(self, request, *args, **kwargs):
-        number_of_present = self.filter_queryset(self.get_queryset().filter(status="П")).count()
-        number_of_absent = self.filter_queryset(self.get_queryset().filter(status__in=["Б", "Н"])).count()
-        date = self.request.query_params.get("date")
+        instance = self.get_attendance_statistics()
+        serializer = self.get_serializer(instance)
 
-        serializer = self.get_serializer(
-            create_summary_group_attendance_report(number_of_present, number_of_absent, date)
-        )
         return Response(serializer.data)
 
     def get_object(self):
-        instance = Group.objects.filter(id=self.kwargs.get("group")).values("id", "name").first()
-        number_of_present = self.filter_queryset(self.get_queryset().filter(status="П")).count()
-        number_of_absent = self.filter_queryset(self.get_queryset().filter(status__in=("Н", "Б"))).count()
-        instance.update(
-            date=self.request.query_params.get("date"),
-            number_of_present=number_of_present,
-            number_of_absent=number_of_absent,
+        instance = self.get_attendance_statistics(
+            **Group.objects.filter(id=self.kwargs.get("group")).values("id", "name").first()
         )
 
-        return set_group_attendance_extra_fields(instance)
+        return instance
