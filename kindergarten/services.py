@@ -429,24 +429,23 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
 
 
 def set_extra_fields(instance: MutableMapping) -> None:
-    instance["number_of_absent"] = instance["number_of_children"] - instance["number_of_present"]
-    instance["percentage"] = round(instance["number_of_present"] / instance["number_of_children"], 2)
+    instance["number_of_children"] = instance["number_of_absent"] + instance["number_of_present"]
+    instance["percentage"] = (
+        round(instance["number_of_present"] / instance["number_of_children"], 2)
+        if instance["number_of_children"] != 0
+        else 0
+    )
 
 
-def set_group_attendance_extra_fields(instance: MutableMapping, group_id: int) -> MutableMapping:
-    group = Group.objects.filter(id=group_id).values("id", "name").annotate(number_of_children=Count("child")).first()
-
-    instance.update(group)
+def set_group_attendance_extra_fields(instance: MutableMapping) -> MutableMapping:
     set_extra_fields(instance)
 
     return instance
 
 
-def create_summary_group_attendance_report(queryset: QuerySet, date: Date):
+def create_summary_group_attendance_report(number_of_present, number_of_absent, date: Date):
     summary_group_attendance_report = dict(
-        date=date,
-        number_of_present=queryset.count(),
-        number_of_children=Child.objects.filter(group_id__isnull=False).count(),
+        date=date, number_of_present=number_of_present, number_of_absent=number_of_absent
     )
     set_extra_fields(summary_group_attendance_report)
 

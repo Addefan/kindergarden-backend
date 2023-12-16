@@ -606,8 +606,6 @@ class GroupAttendanceAggregatedByDateListSerializer(serializers.Serializer):
 class GroupAttendanceAggregatedByDateRetrieveSerializer(
     serializers.ModelSerializer, GroupAttendanceAggregatedByDateListSerializer
 ):
-    id = serializers.IntegerField(source="child__group_id")
-
     class Meta:
         model = Group
         fields = ("id", "name", "number_of_present", "number_of_absent", "number_of_children", "date", "percentage")

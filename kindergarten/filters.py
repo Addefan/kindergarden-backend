@@ -1,4 +1,5 @@
 import django_filters
+from django.db import models
 from django.db.models import Max, Q
 from django.http import Http404
 from django_cte import With
@@ -183,22 +184,12 @@ class AggregatedByChildVBMAPPFilterBackend(DjangoFilterBackend):
         return super(AggregatedByChildVBMAPPFilterBackend, self).filter_queryset(request, cte, view)
 
 
-class GroupAttendanceAggregatedByDateFilterSet(filters.FilterSet):
-    date = django_filters.DateFilter(field_name="date", lookup_expr="exact", label="date")
-
-    class Meta:
-        fields = ("date",)
-
-
 class GroupAttendanceAggregatedByDateFilterBackend(ValidateGroupAttendanceQueryParamMixin, DjangoFilterBackend):
-    attendance_status = "П"
-
     def filter_queryset(self, request, queryset, view):
         self.validate_query_params(request)
-        if not GroupVisit.objects.filter(date=request.query_params.get("date")).exists():
-            raise Http404
+        date = request.query_params.get("date")
 
-        filter_params = Q(status=self.attendance_status)
+        filter_params = Q(date=date)
         if view.action == "retrieve":
             filter_params &= Q(child__group_id=view.kwargs.get("group"))
 
