@@ -15,16 +15,16 @@
 #root {
     @import 'reset';
 
+    margin: 0; // 1
     font-family: var(--#{$prefix}body-font-family);
-
-    .modal {
-        background: rgba(0, 0, 0, 0.5);
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-    }
+    @include font-size(var(--#{$prefix}body-font-size));
+    font-weight: var(--#{$prefix}body-font-weight);
+    line-height: var(--#{$prefix}body-line-height);
+    color: var(--#{$prefix}body-color);
+    text-align: var(--#{$prefix}body-text-align);
+    background-color: var(--#{$prefix}body-bg); // 2
+    -webkit-text-size-adjust: 100%; // 3
+    -webkit-tap-highlight-color: rgba($black, 0); // 4
 
     @import "bootstrap/scss/reboot";
     @import "bootstrap/scss/type";
@@ -70,5 +70,13 @@
     .btn-size {
         height: 80px;
         width: 300px;
+    }
+    .modal {
+        background: rgba(0, 0, 0, 0.5);
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
     }
 }
