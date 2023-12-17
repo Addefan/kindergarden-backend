@@ -5,13 +5,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Тестирование подприложения</title>
-      <link rel="stylesheet" href="{% static 'consultations-frontend/assets/ts-css.css' %}">
-
+    <link rel='stylesheet' id='wp-block-library-css' href='https://ds.kpfu.ru/wp-includes/css/dist/block-library/style.min.css?ver=6.3.2' media='all' />
+    <link rel='stylesheet' id='twentytwenty-style-css' href='https://ds.kpfu.ru/wp-content/themes/twentytwenty-child/style.css?ver=1.1.0' media='all' />
 </head>
 <body>
     <div id="root">
         {# Рендеринг React будет происходить тут #}
     </div>
+    <link rel="stylesheet" href="{% static 'consultations-frontend/assets/ts-css.css' %}">
     <script src="{% static 'consultations-frontend/assets/js-bundle.js' %}"></script>
 
 </body>

@@ -20,13 +20,11 @@ const PrimaryDiagnosticModalsScenario = ({closeModalForm, handleFinish}) => {
 
     return (
         <div>
-            <MyButton className="mybtn-active btn-size" style={{'height': '40px', 'width': '300px'}}
-                      onClick={() => setShowModalFormPrimaryDiagnostic(true)}>
-                Запись на первичную диагностику!
+            <MyButton className="mybtn-active btn-size" onClick={() => setShowModalFormPrimaryDiagnostic(true)}>
+                Запись на первичную диагностику
             </MyButton>
             <MyModal title={"Заявление на первичную диагностику"}
                      handleClose={() => closeModalForm(setShowModalFormPrimaryDiagnostic)}
-                     size="lg"
                      show={showModalFormPrimaryDiagnostic}>
                 {{
                     child1: <FormUserInfo

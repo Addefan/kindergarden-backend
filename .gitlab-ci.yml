@@ -16,6 +16,7 @@ deploy_prod:
     VIRTUAL_HOST: asd.kpfu.ru
   only:
     - master
+  retry: 2
 
 test_python:
   stage: test

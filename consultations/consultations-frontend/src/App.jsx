@@ -24,7 +24,7 @@ function App() {
 
     return (
         <div className="App">
-            <div className="d-flex justify-content-center align-items-center vh-100 btn-gap">
+            <div className="d-flex justify-content-center align-items-center btn-gap">
                 <ConsultationModalsScenario closeModalForm={closeModalForm} handleFinish={handleFinish}/>
                 <PrimaryDiagnosticModalsScenario closeModalForm={closeModalForm} handleFinish={handleFinish}/>
             </div>

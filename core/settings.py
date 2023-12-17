@@ -201,9 +201,9 @@ if DEBUG:
     CORS_ORIGIN_ALLOW_ALL = True
 else:
     CORS_ALLOWED_ORIGINS = (
-        "http://ds.a.uenv.ru",
-        "http://asd.kpfu.ru",
-        "https://asd.kpfu.ru",
+        "https://ds.ya.uenv.ru",  # stage frontend
+        "https://ds.kpfu.ru",  # wordpress
+        "https://asd.kpfu.ru",  # prod frontend
         "http://localhost:3000",
         "http://localhost:8000",
     )
