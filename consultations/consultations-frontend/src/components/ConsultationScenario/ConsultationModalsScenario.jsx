@@ -27,7 +27,6 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
             </MyButton>
             <MyModal title={"Заявление на консультацию"}
                      handleClose={() => closeModalForm(setShowModalFormConsultation)}
-                     size="lg"
                      show={showModalFormConsultation}>
                 {{
                     child1: <FormUserInfo
@@ -41,7 +40,6 @@ const ConsultationModalsScenario = ({closeModalForm, handleFinish}) => {
             </MyModal>
             <MyModal title={"Выбор времени записи на консультацию"}
                      handleClose={() => closeModalForm(setShowModalSpecialist)}
-                     size="lg"
                      show={showModalSpecialist}>
                 {{
                     child1: <FormSelectSpecialist/>,

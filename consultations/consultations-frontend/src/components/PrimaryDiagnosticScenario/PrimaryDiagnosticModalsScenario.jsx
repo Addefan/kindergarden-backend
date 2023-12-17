@@ -25,7 +25,6 @@ const PrimaryDiagnosticModalsScenario = ({closeModalForm, handleFinish}) => {
             </MyButton>
             <MyModal title={"Заявление на первичную диагностику"}
                      handleClose={() => closeModalForm(setShowModalFormPrimaryDiagnostic)}
-                     size="lg"
                      show={showModalFormPrimaryDiagnostic}>
                 {{
                     child1: <FormUserInfo
