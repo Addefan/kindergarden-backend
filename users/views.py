@@ -43,6 +43,7 @@ from users.services import (
     COLUMN_HEADER_SPECIALIST_TIMETABLE,
     BODY_SPECIALIST_TIMETABLE,
 )
+from users.utils import is_valid_date
 
 
 def get_authorization_start_url(request) -> HttpResponseRedirect:
@@ -283,6 +284,9 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
         try:
             start_date = request.query_params.get("start_date")
             end_date = request.query_params.get("end_date")
+
+            if start_date and not is_valid_date(start_date) or end_date and not is_valid_date(end_date):
+                raise Http404()
 
             specialist = Specialist.objects.get(user=request.user)
             queryset = (
