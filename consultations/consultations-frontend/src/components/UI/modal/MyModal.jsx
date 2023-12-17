@@ -10,7 +10,7 @@ const MyModal = ({children, ...props}) => {
                 <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
                     <div className="modal-content">
                         <div className="modal-header">
-                            <h5 className="modal-title">{props.title}</h5>
+                            <h4 className="modal-title">{props.title}</h4>
                             <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" onClick={() => props.handleClose(false)}></button>
                         </div>
                         <div className="modal-body">{children.child1}</div>
