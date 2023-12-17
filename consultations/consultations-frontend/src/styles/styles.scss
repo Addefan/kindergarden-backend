@@ -13,6 +13,8 @@
 @import "bootstrap/scss/root";
 
 #root {
+    @import 'reset';
+
     font-family: var(--#{$prefix}body-font-family);
 
     .modal {
