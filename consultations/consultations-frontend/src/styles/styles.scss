@@ -15,9 +15,8 @@
 #root {
     @import 'reset';
 
-    margin: 0; // 1
     font-family: var(--#{$prefix}body-font-family);
-    @include font-size(var(--#{$prefix}body-font-size));
+    font-size: 14px !important;
     font-weight: var(--#{$prefix}body-font-weight);
     line-height: var(--#{$prefix}body-line-height);
     color: var(--#{$prefix}body-color);
@@ -78,5 +77,8 @@
         right: 0;
         bottom: 0;
         left: 0;
+    }
+    .form-control {
+        font-size: 14px;
     }
 }
