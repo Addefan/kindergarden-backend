@@ -25,6 +25,7 @@ router.register("lessonComment", views.LessonCommentViewSet, basename="lesson-co
 router.register("educationalArea", views.EducationalAreaViewSet, basename="educationalArea")
 router.register("menu", views.MenuViewSet, basename="menu")
 router.register("menuDishes", views.MenuDishViewSet, basename="dishes")
+router.register("attendance", views.GroupAttendanceAggregatedByDateViewSet, basename="attendance")
 
 urlpatterns = [
     path("", include(router.urls)),

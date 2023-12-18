@@ -11,6 +11,7 @@ from factories import (
     UserParentFactory,
     SuperUserFactory,
     ParentFactory,
+    SupervisorFactory,
 )
 from staff.models import Specialist, Feedback
 from users.models import BaseUser
@@ -34,6 +35,11 @@ def user_parent():
 @pytest.fixture
 def superuser():
     return SuperUserFactory()
+
+
+@pytest.fixture
+def supervisor():
+    return SupervisorFactory()
 
 
 @pytest.fixture

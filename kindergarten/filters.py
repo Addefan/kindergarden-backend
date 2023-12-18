@@ -1,8 +1,10 @@
-from django.db.models import Max
+from django.db.models import Max, Q
+from django.db.models import Max, Q
 from django_cte import With
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
 
+from kindergarten.mixins import ValidateGroupAttendanceQueryParamMixin
 from kindergarten.models import (
     IndividualVisit,
     GroupVisit,
@@ -175,3 +177,16 @@ class AggregatedByChildVBMAPPFilterBackend(DjangoFilterBackend):
         )
 
         return super(AggregatedByChildVBMAPPFilterBackend, self).filter_queryset(request, cte, view)
+
+
+class GroupAttendanceAggregatedByDateFilterBackend(ValidateGroupAttendanceQueryParamMixin, DjangoFilterBackend):
+    def filter_queryset(self, request, queryset, view):
+        self.validate_query_params(request)
+        date = request.query_params.get("date")
+
+        filter_params = Q(date=date)
+        if view.action == "retrieve":
+            filter_params &= Q(child__group_id=view.kwargs.get("group"))
+
+        queryset = queryset.filter(filter_params)
+        return super(GroupAttendanceAggregatedByDateFilterBackend, self).filter_queryset(request, queryset, view)

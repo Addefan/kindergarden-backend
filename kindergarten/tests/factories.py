@@ -1,13 +1,15 @@
 import factory.django
+from factory import faker
 
 from factories import SpecialistFactory, GroupFactory, ChildFactory
+from kindergarten.choices import StatusChoices
 from kindergarten.models import Lesson, EducationalArea, GroupVisit
 
 
 class GroupVisitFactory(factory.django.DjangoModelFactory):
     child = factory.SubFactory(ChildFactory)
     date = factory.LazyAttribute(lambda _self: _self.child.group.created_at)
-    status = factory.Faker("random_letter")
+    status = faker.Faker("enum", enum_cls=StatusChoices)
     reasons = factory.Faker("word")
 
     class Meta:
