@@ -12,6 +12,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from children.models import Child
 from core.utils.db_utils import ConcatWS
+from kindergarten.choices import StatusChoices
 from kindergarten.models import VBMAPP
 from kindergarten.permissions import MenuPermissions
 from kindergarten.services import VBMAPPService, set_extra_fields
@@ -73,8 +74,8 @@ GroupAttendanceViewSetType = TypeVar("GroupAttendanceViewSetType", GenericViewSe
 
 
 class GroupAttendanceDataFetchMixin:
-    attendance_statuses = ("П",)
-    non_attendance_statuses = ("Б", "Н")
+    attendance_statuses = (StatusChoices.attended,)
+    non_attendance_statuses = (StatusChoices.sick, StatusChoices.absent)
 
     def get_attendance_statistics(self: GroupAttendanceViewSetType, **kwargs) -> MutableMapping:
         attendance_count = self.filter_queryset(self.get_queryset().filter(status__in=self.attendance_statuses)).count()
