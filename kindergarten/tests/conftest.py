@@ -1,7 +1,7 @@
 import pytest
 
-from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory
 from kindergarten.models import Lesson, EducationalArea
+from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory
 
 
 @pytest.fixture

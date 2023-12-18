@@ -1,5 +1,4 @@
 import re
-from abc import abstractmethod, ABC
 from collections import OrderedDict
 from typing import Type, MutableMapping, TypeVar
 

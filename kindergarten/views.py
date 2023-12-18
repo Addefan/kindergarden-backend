@@ -2,15 +2,13 @@ from calendar import monthrange
 from collections import defaultdict
 from datetime import datetime
 from functools import partial
-from itertools import chain
 from operator import is_not
 
 import pytz
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Count, Q, Value, F
+from django.db.models import Count, Q, Value
 from django.http import Http404, HttpResponse
-from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
@@ -24,7 +22,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, NotFound
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import ListAPIView
 from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -142,7 +140,6 @@ from kindergarten.serializers import (
 )
 from kindergarten.services import (
     get_queryset_for_report,
-    set_extra_fields,
 )
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -151,7 +148,6 @@ from testing_system.mappings import months_generalization
 from testing_system.views import ChildIdParamCheckingMixin
 from users.enums import BaseUserRole
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
-from users.enums import BaseUserRole
 
 
 class VBMappViewSet(viewsets.ModelViewSet):

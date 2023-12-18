@@ -1,15 +1,8 @@
-import coreapi
-import coreschema
-import django_filters
-from django.db import models
 from django.db.models import Max, Q
-from django.http import Http404
+from django.db.models import Max, Q
 from django_cte import With
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_yasg import openapi
-from rest_framework.exceptions import ValidationError
-from rest_framework.request import Request
 
 from kindergarten.mixins import ValidateGroupAttendanceQueryParamMixin
 from kindergarten.models import (
@@ -25,7 +18,6 @@ from kindergarten.models import (
     CourseEventTask,
     CourseEventTaskMark,
     LessonComment,
-    Group,
 )
 from testing_system.filters import SessionAggregatedByChildFilter
 

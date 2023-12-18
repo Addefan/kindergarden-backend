@@ -2,8 +2,7 @@ from collections import OrderedDict
 from datetime import datetime, time as Time, date as Date, timedelta
 from typing import MutableMapping, Union, Mapping
 
-from django.db.models import Q, Count, QuerySet
-from django.http import Http404
+from django.db.models import Q
 
 from children.models import Child
 from kindergarten.models import (

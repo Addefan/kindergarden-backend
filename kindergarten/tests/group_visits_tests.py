@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 from rest_framework import status
 
-from core.tests import BaseTestViewSet, BaseTestRetrieveView, BaseTestPermissionsMixin
+from core.tests import BaseTestPermissionsMixin
 from factories import ParentFactory, ChildFactory
 from kindergarten.choices import StatusChoices
 from kindergarten.models import GroupVisit

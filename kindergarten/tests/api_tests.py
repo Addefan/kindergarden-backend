@@ -1,8 +1,6 @@
 from django.urls import reverse
 from rest_framework import status
 
-from kindergarten.tests.conftest import lesson
-
 
 def test_to_get_not_empty_list_api_view_for_parent(api_client, parent, auth_kwargs, lesson):
     response = api_client.get(reverse("lessons"), **auth_kwargs(parent.user))
