@@ -12,7 +12,7 @@ from rest_framework import viewsets, status, mixins
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
-from rest_framework.exceptions import AuthenticationFailed, APIException
+from rest_framework.exceptions import AuthenticationFailed, APIException, ParseError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -286,7 +286,7 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
             end_date = request.query_params.get("end_date")
 
             if start_date and not is_valid_date(start_date) or end_date and not is_valid_date(end_date):
-                raise Http404()
+                raise ParseError(detail="Несуществующая дата в параметре start_date или end_date")
 
             specialist = Specialist.objects.get(user=request.user)
             queryset = (

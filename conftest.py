@@ -12,6 +12,7 @@ from factories import (
     SuperUserFactory,
     ParentFactory,
 )
+from kindergarten.tests.factories import LessonFactory
 from staff.models import Specialist, Feedback
 from users.models import BaseUser
 
@@ -84,6 +85,11 @@ def feedback(specialist, child):
     feedback = Feedback.objects.create(child=child, text="all is correct", author=specialist, is_internal=True)
 
     return feedback.id
+
+
+@pytest.fixture
+def lesson(specialist):
+    return LessonFactory()
 
 
 def generate_auth_token(user: Type[BaseUser]):
