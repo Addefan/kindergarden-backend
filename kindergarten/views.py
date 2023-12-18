@@ -9,6 +9,7 @@ from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Count, Q, Value
 from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
@@ -1220,8 +1221,7 @@ class GroupAttendanceAggregatedByDateViewSet(
         return super(GroupAttendanceAggregatedByDateViewSet, self).retrieve(request, *args, **kwargs)
 
     def get_object(self):
-        instance = self.get_attendance_statistics(
-            **Group.objects.filter(id=self.kwargs.get("group")).values("id", "name").first()
-        )
+        group = get_object_or_404(Group, id=self.kwargs.get("group"))
+        instance = self.get_attendance_statistics(id=group.id, name=group.name)
 
         return instance
