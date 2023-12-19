@@ -2,9 +2,9 @@ import React from "react";
 
 export function getErrors(error) {
     if (error === "age") {
-        return <p>Возраст от 0 до 8</p>;
+        return <p>Введите возраст от 0 до 8</p>;
     } else if (error === "number") {
-        return <p>Введите корректный номер с +7</p>;
+        return <p>Введите номер телефона с +7</p>;
     } else {
         return null;
     }

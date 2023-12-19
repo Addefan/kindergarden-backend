@@ -51,7 +51,7 @@ const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=fa
                                     isInvalid={!validationError?.isNumber}
                                     onChange={(e) => dispatch(addHandler({key: 'phone_number', value: e.target.value}))}
                                 />
-                                {!validationError['isNumber'] && <Form.Control.Feedback type='invalid'>
+                                {!validationError['isNumber'] && <Form.Control.Feedback type='invalid' className='invalid'>
                                     {getErrors("number")}
                                 </Form.Control.Feedback>}
                             </Form.Group>
@@ -81,7 +81,7 @@ const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=fa
                                     isInvalid={!validationError?.isChild}
                                     onChange={(e) => dispatch(addHandler({key: 'child_age', value: e.target.value}))}
                                 />
-                                {!validationError['isChild'] && <Form.Control.Feedback type='invalid'>
+                                {!validationError['isChild'] && <Form.Control.Feedback type='invalid' className='invalid'>
                                     {getErrors("age")}
                                 </Form.Control.Feedback>}
                             </Form.Group>
