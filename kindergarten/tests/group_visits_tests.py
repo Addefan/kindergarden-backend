@@ -136,7 +136,8 @@ class TestGroupAttendanceAggregatedByDateViewSet(BaseTestPermissionsMixin):
         )
         response = api_client.get(url, **auth_kwargs(superuser))
 
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["total"] == 0
 
     def test_retrieve_group_attendance(self, api_client, auth_kwargs, group, superuser):
         attended_count = 3
