@@ -301,6 +301,7 @@ class VBMAPPRadarChartView(ChildIdParamCheckingMixin, ListAPIView):
 class GroupViewSet(viewsets.ModelViewSet):
     serializer_class = GroupSerializer
 
+    http_method_names = ["get"]
     permission_classes = (GroupPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
