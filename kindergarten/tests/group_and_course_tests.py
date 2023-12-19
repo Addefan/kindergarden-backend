@@ -1,3 +1,4 @@
+from django.test import override_settings
 from django.urls import reverse
 from django.utils.http import urlencode
 from rest_framework import status
@@ -33,3 +34,21 @@ def test_group_retrieve(api_client, auth_kwargs, specialist):
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json().get("name") == group.name
+
+
+@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+def test_course_list_retrieve(api_client, auth_kwargs, course):
+    response = api_client.get(reverse("courses-list"), **auth_kwargs(course.specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json().get("results")) == 1
+
+
+@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+def test_course_retrieve(api_client, auth_kwargs, course):
+    response = api_client.get(
+        reverse("courses-detail", kwargs={"pk": course.id}), **auth_kwargs(course.specialist.user)
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json().get("title") == course.title

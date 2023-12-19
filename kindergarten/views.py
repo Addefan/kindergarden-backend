@@ -326,10 +326,11 @@ class GroupViewSet(viewsets.ModelViewSet):
             )  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
 
 
-class CousreViewSet(viewsets.ModelViewSet):
+class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects
     serializer_class = CourseSerializer
 
+    http_method_names = ["get"]
     permission_classes = (CoursePermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)

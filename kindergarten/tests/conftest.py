@@ -1,7 +1,7 @@
 import pytest
 
 from kindergarten.models import Lesson, EducationalArea
-from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory
+from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory, CourseFactory
 
 
 @pytest.fixture
@@ -12,6 +12,11 @@ def group_visit(child):
 @pytest.fixture
 def group_visit_with_specialist(child_with_specialist):
     return GroupVisitFactory(child=child_with_specialist)
+
+
+@pytest.fixture
+def course():
+    return CourseFactory()
 
 
 @pytest.fixture

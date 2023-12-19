@@ -3,7 +3,27 @@ from factory import faker
 
 from factories import SpecialistFactory, GroupFactory, ChildFactory
 from kindergarten.choices import StatusChoices
-from kindergarten.models import Lesson, EducationalArea, GroupVisit
+from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course
+
+
+class CourseFactory(factory.django.DjangoModelFactory):
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+    specialist = factory.SubFactory(SpecialistFactory)
+    start_date = factory.Faker("date")
+    finish_date = factory.Faker("date")
+
+    @factory.post_generation
+    def attenders(self, create, extracted, **kwargs):
+        if not create:
+            return
+
+        if extracted:
+            for attender in extracted:
+                self.attenders.add(attender)
+
+    class Meta:
+        model = Course
 
 
 class GroupVisitFactory(factory.django.DjangoModelFactory):
