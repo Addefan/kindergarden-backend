@@ -429,5 +429,9 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
 
 def set_extra_fields(instance: MutableMapping) -> None:
     instance["total"] = instance["attended"]["count"] + instance["not_attended"]["count"]
-    instance["attended"]["percentage"] = round(instance["attended"]["count"] / instance["total"], 2)
-    instance["not_attended"]["percentage"] = round(instance["not_attended"]["count"] / instance["total"], 2)
+    instance["attended"]["percentage"] = (
+        round(instance["attended"]["count"] / instance["total"], 4) if instance["total"] != 0 else 0
+    )
+    instance["not_attended"]["percentage"] = (
+        round(instance["not_attended"]["count"] / instance["total"], 4) if instance["total"] != 0 else 0
+    )
