@@ -9,12 +9,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import views, status
 from rest_framework.authtoken.models import Token
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
-from sentry_sdk import capture_exception
-
-from core.celery import app
-from surveys.tasks import synchronize_surveys_task
 
 
 class StatusView(views.APIView):
@@ -59,32 +54,3 @@ def auth_admin(request):
             login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
 
         return redirect(reverse("admin:index"))
-
-
-@api_view(["POST"])
-@csrf_exempt
-@authentication_classes([])
-@permission_classes([])
-def timer_worker_view(request, key: str):
-    if settings.CELERY_YANDEX_SERVERLESS_KEY != key:
-        return JsonResponse({"status": "error", "message": "not found"}, status=404)
-
-    for message in request.data["messages"]:
-        function = synchronize_surveys_task
-
-        # делаем принудительное сохранение результатов (об этом ниже)
-        store_result_original_value = app.conf.task_store_eager_result
-        app.conf.task_store_eager_result = True
-
-        # вызываем таск
-        result = function.apply()
-
-        # возвращаем настройки в исходное положение
-        app.conf.task_store_eager_result = store_result_original_value
-
-        # возвращаем ответ в зависимости  от успешности обработки задачи
-        if not result.successful():
-            capture_exception(result.info)
-            return JsonResponse({"status": "error", "info": str(result.info)})
-
-    return JsonResponse({"status": "ok"}, status=200)
