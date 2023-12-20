@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from children.models import Child
 from children.serializers import NotNestedChildSimpleSerializer
+from kindergarten.fields import PercentField
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupWithChildrenSerializer
 from kindergarten.models import (
     VBMAPP,
@@ -597,7 +598,7 @@ class ReportSerializer(serializers.Serializer):
 
 class GroupAttendanceAggregatedByDateStatisticsSerializer(serializers.Serializer):
     count = serializers.IntegerField()
-    percentage = serializers.FloatField()
+    percentage = PercentField(min_value=0, max_value=1)
 
 
 class GroupAttendanceAggregatedByDateListSerializer(serializers.Serializer):
