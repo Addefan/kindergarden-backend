@@ -85,7 +85,6 @@ INSTALLED_APPS = [
     "management",
     "import_export",
     "corsheaders",
-    "surveys",
     "testing_system",
 ]
 
