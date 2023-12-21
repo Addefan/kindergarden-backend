@@ -83,7 +83,6 @@ deploy_cloud:
       --environment AWS_DEFAULT_REGION="ru-central1"
       --environment EMAIL_PORT=$EMAIL_PORT
       --environment DEFAULT_PAGE_SIZE=$DEFAULT_PAGE_SIZE
-      --environment SURVEYS_HOST=$SURVEYS_HOST
       --environment SECRET_KEY=$SECRET_KEY
       --environment EMAIL_HOST=$EMAIL_HOST
       --environment EMAIL_USE_SSL=true
@@ -92,10 +91,8 @@ deploy_cloud:
       --environment BACKEND_HOST=https://d5dun3qc2t02jg4uhfo2.apigw.yandexcloud.net
       --environment FRONTEND_HOST=$FRONTEND_HOST
       --environment EMAIL_HOST_PASSWORD=$EMAIL_HOST_PASSWORD
-      --environment SURVEYS_LOGIN=$SURVEYS_LOGIN
       --environment EMAIL_HOST_USER=$EMAIL_HOST_USER
       --environment MAX_PAGE_SIZE=$MAX_PAGE_SIZE
-      --environment SURVEYS_PASSWORD=$SURVEYS_PASSWORD
       --environment CELERY_YANDEX_SERVERLESS_KEY=$CELERY_YANDEX_SERVERLESS_KEY
       --environment CELERY_BROKER_IS_SECURE=$CELERY_BROKER_IS_SECURE
       --environment SENTRY_DSN=$SENTRY_DSN
