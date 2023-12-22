@@ -78,32 +78,13 @@
         bottom: 0;
         left: 0;
     }
-    .modal-body{
-      max-height: 470px;
-      overflow: auto;
-    }
     .form-control {
         font-size: 14px;
     }
     .invalid {
         color: red
     }
-    .mybtn-time, .mybtn-time-active {
-        background: white;
-        height: 35px;
-        width: 70px;
-        border: 1px solid #285d9c;
-        margin: 1px;
-        color: #285d9c
-    }
-    .mybtn-time:hover {
-        color: white;
-        background: #285d9c;
-    }
-
-    .mybtn-time-active {
-        color: white;
-        background: #285d9c;
-    }
-
+    @import "UI/MyButton";
+    @import "UI/MyLoader";
+    @import "UI/MyModal";
 }

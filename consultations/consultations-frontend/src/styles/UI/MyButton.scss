@@ -1,0 +1,46 @@
+.mybtnbase, .mybtn, .mybtn-time, .mybtn-day {
+    padding: 5px 15px;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid;
+
+    &.mybtn, &.mybtn-active {
+        background: rgba(40, 93, 156, 0.55);
+
+        &.mybtn-active {
+            background: #285d9c;
+        }
+    }
+
+    &.mybtn-day, &.mybtn-day-active {
+        background: rgba(138, 136, 136, 0.15);
+        height: 55px;
+        width: 55px;
+        color: black;
+        border: 1px solid white;
+
+        &.mybtn-day-active {
+            background: rgba(138, 136, 136, 0.52);
+        }
+    }
+
+    &.mybtn-time, &.mybtn-time-active {
+        background: white;
+        height: 35px;
+        width: 70px;
+        border: 1px solid #285d9c;
+        margin: 1px;
+        color: #285d9c;
+
+        &.mybtn-time:hover {
+            color: white;
+            background: #285d9c;
+        }
+
+        &.mybtn-time-active {
+            color: white;
+            background: #285d9c;
+        }
+    }
+}
