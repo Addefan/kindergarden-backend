@@ -76,14 +76,14 @@ const FormUserInfo = ({userInfo, addHandler,  submitModalForm=null, isLoading=fa
                                 <Form.Control
                                     type="number"
                                     placeholder="Введите возраст ребенка"
+                                    min="0"
+                                    max="8"
                                     value={userInfo.child_age}
                                     required
                                     isInvalid={!validationError?.isChild}
                                     onChange={(e) => dispatch(addHandler({key: 'child_age', value: e.target.value}))}
                                 />
-                                {!validationError['isChild'] && <Form.Control.Feedback type='invalid' className='invalid'>
-                                    {getErrors("age")}
-                                </Form.Control.Feedback>}
+
                             </Form.Group>
                         </Col>
                     </Row>
