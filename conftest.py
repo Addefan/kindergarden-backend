@@ -23,6 +23,11 @@ def enable_db_access_for_tests(db):
     pass
 
 
+@pytest.fixture(autouse=True)
+def override_settings(settings):
+    settings.CELERY_TASK_ALWAYS_EAGER = True
+
+
 @pytest.fixture
 def api_client():
     return APIClient()

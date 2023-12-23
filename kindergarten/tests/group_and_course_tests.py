@@ -36,7 +36,6 @@ def test_group_retrieve(api_client, auth_kwargs, specialist):
     assert response.json().get("name") == group.name
 
 
-@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 def test_course_list_retrieve(api_client, auth_kwargs, course):
     response = api_client.get(reverse("courses-list"), **auth_kwargs(course.specialist.user))
 
@@ -44,7 +43,6 @@ def test_course_list_retrieve(api_client, auth_kwargs, course):
     assert len(response.json().get("results")) == 1
 
 
-@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 def test_course_retrieve(api_client, auth_kwargs, course):
     response = api_client.get(
         reverse("courses-detail", kwargs={"pk": course.id}), **auth_kwargs(course.specialist.user)
