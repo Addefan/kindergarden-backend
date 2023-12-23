@@ -138,6 +138,7 @@ from kindergarten.serializers import (
     VBMAPPRadarChartSerializer,
     GroupAttendanceAggregatedByDateRetrieveSerializer,
     GroupAttendanceAggregatedByDateListSerializer,
+    MenuUpdatingSerializer,
 )
 from kindergarten.services import (
     get_queryset_for_report,
@@ -1022,6 +1023,8 @@ class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action in ["list", "retrieve", "create"]:
             return MenuCreatingSerializer
+        if self.action == "update":
+            return MenuUpdatingSerializer
         return MenuSerializer
 
 
