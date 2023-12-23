@@ -566,6 +566,10 @@ class MenuDishSerializer(DishSerializer):
         fields = ["id", "name"]
 
 
+class MenuDishUpdateSerializer(MenuDishSerializer):
+    id = serializers.IntegerField(required=False)
+
+
 class MenuSerializer(serializers.ModelSerializer):
     class Meta:
         model = Menu
@@ -586,6 +590,30 @@ class MenuCreatingSerializer(MenuSerializer):
             Dish.objects.bulk_create(dish_objects)
 
         return menu
+
+
+class MenuUpdatingSerializer(MenuSerializer):
+    dishes = MenuDishUpdateSerializer(many=True)
+
+    def update(self, instance, validated_data):
+        new_dishes = validated_data.pop("dishes", None)
+        old_dishes = {dish.id: dish for dish in instance.dishes.all()}
+
+        for_create, for_update, not_for_delete = [], [], []
+        for new_dish in new_dishes:
+            if not new_dish.get("id"):
+                for_create.append(Dish(**new_dish | {"menu": instance}))
+            else:
+                not_for_delete.append(new_dish["id"])
+                dish = old_dishes[new_dish["id"]]
+                dish.name = new_dish["name"]
+                for_update.append(dish)
+
+        instance.dishes.exclude(id__in=not_for_delete).delete()
+        Dish.objects.bulk_create(for_create)
+        Dish.objects.bulk_update(for_update, fields=("name",))
+
+        return instance
 
 
 class ReportSerializer(serializers.Serializer):
