@@ -1045,7 +1045,7 @@ class ReportView(generics.ListAPIView):
         return get_queryset_for_report(start_date, end_date)
 
     @swagger_auto_schema(
-        operation_description="Report per days for specialist",
+        operation_description="Report per days for supervisor",
         manual_parameters=[
             openapi.Parameter(
                 "start_date",
