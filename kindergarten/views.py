@@ -1038,14 +1038,14 @@ class ReportView(generics.ListAPIView):
     serializer_class = ReportSerializer
     pagination_class = DefaultPagination
 
-    permission_classes = [IsSpecialist]
+    permission_classes = [IsSupervisor | IsSuperuser]
 
     def get_queryset(self):
         start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
         return get_queryset_for_report(start_date, end_date)
 
     @swagger_auto_schema(
-        operation_description="Report per days for specialist",
+        operation_description="Report per days for supervisor",
         manual_parameters=[
             openapi.Parameter(
                 "start_date",
@@ -1080,7 +1080,7 @@ class ReportView(generics.ListAPIView):
 
 
 class ReportDownloadXLSXView(views.APIView):
-    permission_classes = [IsSpecialist]
+    permission_classes = [IsSupervisor | IsSuperuser]
 
     def get_queryset(self):
         start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
