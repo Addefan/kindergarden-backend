@@ -405,7 +405,7 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
     menu = Menu.objects.prefetch_related("dishes").filter(date__range=[start_date, end_date])
     events = Event.objects.filter(started_at__range=[start_date, end_date + timedelta(days=1)])
     visits_count = GroupVisit.objects.filter(status="П", date__range=[start_date, end_date])
-    missing_count = GroupVisit.objects.filter(status="Н", date__range=[start_date, end_date])
+    missing_count = GroupVisit.objects.filter(status__in=["Н", "Б"], date__range=[start_date, end_date])
 
     queryset = []
     temp_date = start_date
