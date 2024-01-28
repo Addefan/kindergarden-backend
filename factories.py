@@ -34,6 +34,13 @@ class SuperUserFactory(AbstractUserFactory):
         model = BaseUser
 
 
+class SupervisorFactory(AbstractUserFactory):
+    role = BaseUserRole.SUPERVISOR
+
+    class Meta:
+        model = BaseUser
+
+
 class UserParentFactory(AbstractUserFactory):
     role = BaseUserRole.PARENT
 

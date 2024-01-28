@@ -9,6 +9,7 @@ from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Count, Q, Value
 from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg import openapi
@@ -20,17 +21,19 @@ from openpyxl.workbook import Workbook
 from rest_framework import views, status, viewsets, mixins, generics
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, NotFound
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.generics import ListAPIView
+from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from children.models import Child
 from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
-from core.defaults.permissions import IsSpecialist
+from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import (
@@ -44,6 +47,9 @@ from kindergarten.filters import (
     CourseTaskFilterSet,
     CourseTaskMarkFilterSet,
     LessonCommentFilterSet,
+    GroupAttendanceAggregatedByDateFilterBackend,
+    AggregatedByChildVBMAPPFilterSet,
+    AggregatedByChildVBMAPPFilterBackend,
 )
 from kindergarten.group_and_course_serializers import (
     GroupSerializer,
@@ -51,7 +57,13 @@ from kindergarten.group_and_course_serializers import (
     DashboardGroupSerializer,
     CourseSerializer,
 )
-from kindergarten.mixins import MenuPermissionsMixin, AggregatedByChildVBMAPPMixin, VBMAPPPassingTestMixin
+from kindergarten.mixins import (
+    MenuPermissionsMixin,
+    AggregatedByChildVBMAPPMixin,
+    VBMAPPPassingTestMixin,
+    GroupAttendanceDataFetchMixin,
+    ValidateGroupAttendanceQueryParamMixin,
+)
 from kindergarten.models import (
     VBMAPP,
     VbmappFirstLevel,
@@ -124,8 +136,13 @@ from kindergarten.serializers import (
     AggregatedByChildVBMAPPListSerializer,
     AggregatedByChildVBMAPPDetailSerializer,
     VBMAPPRadarChartSerializer,
+    GroupAttendanceAggregatedByDateRetrieveSerializer,
+    GroupAttendanceAggregatedByDateListSerializer,
+    MenuUpdatingSerializer,
 )
-from kindergarten.services import get_queryset_for_report
+from kindergarten.services import (
+    get_queryset_for_report,
+)
 from management.models import Holiday
 from management.serializers import HolidaySerializer
 from staff.models import Specialist
@@ -133,7 +150,6 @@ from testing_system.mappings import months_generalization
 from testing_system.views import ChildIdParamCheckingMixin
 from users.enums import BaseUserRole
 from users.serializers import OrganizedEducationalActivitySerializer, EducationalAreaSerializer
-from users.enums import BaseUserRole
 
 
 class VBMappViewSet(viewsets.ModelViewSet):
@@ -247,11 +263,16 @@ class VBMappThirdLevelViewSet(VBMAPPPassingTestMixin, viewsets.ModelViewSet):
     )
 
 
-class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+class AggregatedByChildVBMAPPBaseView(AggregatedByChildVBMAPPMixin, ListAPIView):
+    filterset_class = AggregatedByChildVBMAPPFilterSet
+    filter_backends = (AggregatedByChildVBMAPPFilterBackend,)
+
+
+class AggregatedByChildVBMAPPListAPIView(AggregatedByChildVBMAPPBaseView):
     serializer_class = AggregatedByChildVBMAPPListSerializer
 
 
-class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPMixin, ListAPIView):
+class AggregatedByChildVBMAPPDetailAPIView(AggregatedByChildVBMAPPBaseView):
     serializer_class = AggregatedByChildVBMAPPDetailSerializer
 
 
@@ -1002,6 +1023,8 @@ class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action in ["list", "retrieve", "create"]:
             return MenuCreatingSerializer
+        if self.action == "update":
+            return MenuUpdatingSerializer
         return MenuSerializer
 
 
@@ -1015,14 +1038,14 @@ class ReportView(generics.ListAPIView):
     serializer_class = ReportSerializer
     pagination_class = DefaultPagination
 
-    permission_classes = [IsSpecialist]
+    permission_classes = [IsSupervisor | IsSuperuser]
 
     def get_queryset(self):
         start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
         return get_queryset_for_report(start_date, end_date)
 
     @swagger_auto_schema(
-        operation_description="Report per days for specialist",
+        operation_description="Report per days for supervisor",
         manual_parameters=[
             openapi.Parameter(
                 "start_date",
@@ -1057,7 +1080,7 @@ class ReportView(generics.ListAPIView):
 
 
 class ReportDownloadXLSXView(views.APIView):
-    permission_classes = [IsSpecialist]
+    permission_classes = [IsSupervisor | IsSuperuser]
 
     def get_queryset(self):
         start_date, end_date = self.request.GET.get("start_date", ""), self.request.GET.get("end_date", "")
@@ -1161,3 +1184,47 @@ class AllLessonsListAPIView(ListAPIView):
             return queryset
 
         return self.queryset.all()
+
+
+class GroupAttendanceAggregatedByDateViewSet(
+    ListModelMixin, RetrieveModelMixin, GroupAttendanceDataFetchMixin, GenericViewSet
+):
+    model = GroupVisit
+    permission_classes = (IsSupervisor | IsSuperuser,)
+    lookup_field = "group"
+    lookup_url_kwarg = "group"
+    filter_backends = (GroupAttendanceAggregatedByDateFilterBackend,)
+    swagger_kwargs = {
+        "manual_parameters": (openapi.Parameter("date", openapi.IN_QUERY, required=True, type=openapi.TYPE_STRING),),
+        "responses": {
+            status.HTTP_400_BAD_REQUEST: f"{ValidateGroupAttendanceQueryParamMixin.non_validate_message} |"
+            f" {ValidateGroupAttendanceQueryParamMixin.non_existence_message}",
+            status.HTTP_404_NOT_FOUND: str(NotFound.default_detail),
+        },
+    }
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return GroupAttendanceAggregatedByDateListSerializer
+
+        return GroupAttendanceAggregatedByDateRetrieveSerializer
+
+    def get_queryset(self):
+        return self.model.objects
+
+    @swagger_auto_schema(**swagger_kwargs)
+    def list(self, request, *args, **kwargs):
+        instance = self.get_attendance_statistics()
+        serializer = self.get_serializer(instance)
+
+        return Response(serializer.data)
+
+    @swagger_auto_schema(**swagger_kwargs)
+    def retrieve(self, request, *args, **kwargs):
+        return super(GroupAttendanceAggregatedByDateViewSet, self).retrieve(request, *args, **kwargs)
+
+    def get_object(self):
+        group = get_object_or_404(Group, id=self.kwargs.get("group"))
+        instance = self.get_attendance_statistics(id=group.id, name=group.name)
+
+        return instance

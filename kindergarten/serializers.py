@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from children.models import Child
 from children.serializers import NotNestedChildSimpleSerializer
+from kindergarten.fields import PercentField
 from kindergarten.group_and_course_serializers import NotNestedCourseSerializer, GroupWithChildrenSerializer
 from kindergarten.models import (
     VBMAPP,
@@ -27,6 +28,7 @@ from kindergarten.models import (
     LessonComment,
     Menu,
     Dish,
+    Group,
 )
 from kindergarten.services import (
     vbmapp_interpreter,
@@ -564,6 +566,10 @@ class MenuDishSerializer(DishSerializer):
         fields = ["id", "name"]
 
 
+class MenuDishUpdateSerializer(MenuDishSerializer):
+    id = serializers.IntegerField(required=False)
+
+
 class MenuSerializer(serializers.ModelSerializer):
     class Meta:
         model = Menu
@@ -586,9 +592,53 @@ class MenuCreatingSerializer(MenuSerializer):
         return menu
 
 
+class MenuUpdatingSerializer(MenuSerializer):
+    dishes = MenuDishUpdateSerializer(many=True)
+
+    def update(self, instance, validated_data):
+        new_dishes = validated_data.pop("dishes", None)
+        old_dishes = {dish.id: dish for dish in instance.dishes.all()}
+
+        for_create, for_update, not_for_delete = [], [], []
+        for new_dish in new_dishes:
+            if not new_dish.get("id"):
+                for_create.append(Dish(**new_dish | {"menu": instance}))
+            else:
+                not_for_delete.append(new_dish["id"])
+                dish = old_dishes[new_dish["id"]]
+                dish.name = new_dish["name"]
+                for_update.append(dish)
+
+        instance.dishes.exclude(id__in=not_for_delete).delete()
+        Dish.objects.bulk_create(for_create)
+        Dish.objects.bulk_update(for_update, fields=("name",))
+
+        return instance
+
+
 class ReportSerializer(serializers.Serializer):
     date = serializers.DateField()
     visits_count = serializers.IntegerField(min_value=0)
     missing_count = serializers.IntegerField(min_value=0)
     menu = MenuCreatingSerializer(many=True)
     events = EventWithoutUserSerializer(many=True)
+
+
+class GroupAttendanceAggregatedByDateStatisticsSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    percentage = PercentField(min_value=0, max_value=1)
+
+
+class GroupAttendanceAggregatedByDateListSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    total = serializers.IntegerField()
+    attended = GroupAttendanceAggregatedByDateStatisticsSerializer()
+    not_attended = GroupAttendanceAggregatedByDateStatisticsSerializer()
+
+
+class GroupAttendanceAggregatedByDateRetrieveSerializer(
+    serializers.ModelSerializer, GroupAttendanceAggregatedByDateListSerializer
+):
+    class Meta:
+        model = Group
+        fields = ("id", "name", "date", "total", "attended", "not_attended")
