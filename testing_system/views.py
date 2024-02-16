@@ -92,7 +92,7 @@ from testing_system.services import (
 )
 from testing_system.services.docs import download_text_docx, download_xlsx, create_conclusions_docx
 from testing_system.services.utils import login_user
-from users.enums import BaseUserRole
+
 
 
 class LoginCheckView(GenericAPIView):
@@ -180,7 +180,7 @@ class TestDeleteView(LoginRequiredMixin, IsNotParentTestMixin, TestMixin, Delete
 
 
 class SessionListView(
-    SessionFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView
+    LoginRequiredMixin, IsNotParentTestMixin, SessionFilterOrderingMixin, DynamicFieldsMixin, PaginationMixin, ListView
 ):
     context_object_name = "sessions"
     model = Session
@@ -188,7 +188,6 @@ class SessionListView(
     fields = ["child.group", "child", "started_at", "interpretation_text"]
 
     def get_queryset(self):
-        self.request.user.role = BaseUserRole.PARENT
         test_id = self.kwargs.get("id")
         queryset = (
             super(SessionListView, self)
@@ -211,7 +210,7 @@ class SessionListView(
         }
 
 
-class SessionDetailView(DynamicFieldsMixin, DetailView):
+class SessionDetailView(LoginRequiredMixin, IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
     context_object_name = "session"
     model = Session
     template_name = "testing_system/session_detail.html"
@@ -219,7 +218,6 @@ class SessionDetailView(DynamicFieldsMixin, DetailView):
 
     @cache
     def get_object(self, queryset=None):
-        self.request.user.role = BaseUserRole.PARENT
         test_id: int = self.kwargs.get("test_id")
         session_id: int = self.kwargs.get("session_id")
         session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
