@@ -81,7 +81,8 @@ from testing_system.serializers import (
     TestSerializer,
     GroupedByTestRadarChartSessionSerializer,
     SessionConclusionSerializer,
-    SessionListConclusionSerializer, YandexFormResultSerializer,
+    SessionListConclusionSerializer,
+    YandexFormResultSerializer,
 )
 from testing_system.services import (
     create_questions_dict,
