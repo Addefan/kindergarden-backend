@@ -20,9 +20,10 @@ from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView, CreateAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -80,7 +81,7 @@ from testing_system.serializers import (
     TestSerializer,
     GroupedByTestRadarChartSessionSerializer,
     SessionConclusionSerializer,
-    SessionListConclusionSerializer,
+    SessionListConclusionSerializer, YandexFormResultSerializer,
 )
 from testing_system.services import (
     create_questions_dict,
@@ -747,3 +748,9 @@ class SelectChildView(IsSpecialistTestMixin, SelectChildMixin, ListView, FormVie
             + "?"
             + urlencode({"child_id": self.request.POST.get("child")})
         )
+
+
+class YandexFormResultCreateViewSet(viewsets.ModelViewSet):
+    permission_classes = [AllowAny]
+    http_method_names = ["post"]
+    serializer_class = YandexFormResultSerializer

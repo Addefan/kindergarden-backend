@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from testing_system.fields import SessionListField
 from testing_system.fields.serializers import ChildVariantListField
-from testing_system.models import Test, InterpretationRanges, Question, Variant, Session
+from testing_system.models import Test, InterpretationRanges, Question, Variant, Session, YandexFormResult
 from testing_system.services import set_interpretation_range_level
 
 
@@ -157,3 +157,9 @@ class GroupedByMonthRadarChartSessionSerializer(serializers.Serializer):
 class GroupedByTestRadarChartSessionSerializer(serializers.Serializer):
     test_name = serializers.CharField(max_length=500)
     sessions_grouped_by_month = GroupedByMonthRadarChartSessionSerializer(many=True, read_only=True)
+
+
+class YandexFormResultSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = YandexFormResult
+        fields = ("id", "author", "answers",)
