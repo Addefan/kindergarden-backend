@@ -130,3 +130,8 @@ class InterpretationRanges(models.Model):
     class Meta:
         verbose_name = "Диапазон заключения"
         verbose_name_plural = "Диапазоны заключения"
+
+
+class YandexFormResult(models.Model):
+    author = models.EmailField()
+    answers = models.JSONField()
