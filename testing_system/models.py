@@ -3,7 +3,7 @@ import uuid
 from django.db import models
 from django.db.models import Prefetch, QuerySet
 
-from .enums import QuestionType
+from .enums import QuestionType, YandexFormResultStatus
 from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet, InterpretationRangesQuerySet
 
 
@@ -135,3 +135,6 @@ class InterpretationRanges(models.Model):
 class YandexFormResult(models.Model):
     author = models.EmailField()
     answers = models.JSONField()
+    status = models.CharField(
+        choices=YandexFormResultStatus.choices, max_length=11, default=YandexFormResultStatus.queued
+    )

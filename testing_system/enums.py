@@ -40,3 +40,9 @@ class Headers(Enum):
     IND_EDU_PROGRAM_TEXT = "Текст адаптивной образовательной программы"
     QUESTION = "Вопрос"
     ANSWER = "Ответ"
+
+
+class YandexFormResultStatus(models.TextChoices):
+    queued = "queued", "Ожидает рассмотрения"
+    declined = "declined", "Отклонено"
+    accepted = "accepted", "Принято"
