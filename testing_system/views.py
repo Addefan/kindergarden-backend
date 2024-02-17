@@ -21,7 +21,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status, viewsets, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView, CreateAPIView
-from rest_framework.mixins import RetrieveModelMixin, ListModelMixin
+from rest_framework.mixins import RetrieveModelMixin, ListModelMixin, CreateModelMixin
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
@@ -82,7 +82,7 @@ from testing_system.serializers import (
     GroupedByTestRadarChartSessionSerializer,
     SessionConclusionSerializer,
     SessionListConclusionSerializer,
-    YandexFormResultSerializer,
+    YandexFormResultCreateSerializer,
 )
 from testing_system.services import (
     create_questions_dict,
@@ -751,7 +751,6 @@ class SelectChildView(IsSpecialistTestMixin, SelectChildMixin, ListView, FormVie
         )
 
 
-class YandexFormResultCreateViewSet(viewsets.ModelViewSet):
+class YandexFormResultCreateViewSet(CreateModelMixin, viewsets.GenericViewSet):
     permission_classes = [AllowAny]
-    http_method_names = ["post"]
-    serializer_class = YandexFormResultSerializer
+    serializer_class = YandexFormResultCreateSerializer

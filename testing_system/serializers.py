@@ -159,7 +159,7 @@ class GroupedByTestRadarChartSessionSerializer(serializers.Serializer):
     sessions_grouped_by_month = GroupedByMonthRadarChartSessionSerializer(many=True, read_only=True)
 
 
-class YandexFormResultSerializer(serializers.ModelSerializer):
+class YandexFormResultCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = YandexFormResult
         fields = ("id", "author", "answers",)
