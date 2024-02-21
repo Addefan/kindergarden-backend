@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from testing_system.enums import YandexFormResultStatus
 from testing_system.models import YandexFormResult
+from testing_system.tasks import send_accepted_application_notifications
 
 
 # Register your models here.
@@ -17,10 +18,9 @@ class YandexFormResultAdmin(admin.ModelAdmin):
 
     @admin.action(description="Принять выбранные заявки")
     def accept_marked_applications(self, request, queryset):
+        send_accepted_application_notifications.delay(list(queryset.values_list("author", flat=True)))
         return self.handle_marked_applications(queryset, YandexFormResultStatus.accepted)
 
     @admin.action(description="Отклонить выбранные заявки")
     def decline_marked_applications(self, request, queryset):
         return self.handle_marked_applications(queryset, YandexFormResultStatus.declined)
-
-
