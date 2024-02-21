@@ -133,8 +133,13 @@ class InterpretationRanges(models.Model):
 
 
 class YandexFormResult(models.Model):
-    author = models.EmailField()
-    answers = models.JSONField()
+    author = models.EmailField(verbose_name="Автор")
+    answers = models.JSONField(verbose_name="Ответы")
     status = models.CharField(
-        choices=YandexFormResultStatus.choices, max_length=11, default=YandexFormResultStatus.queued
+        choices=YandexFormResultStatus.choices, max_length=11, default=YandexFormResultStatus.queued,
+        verbose_name="Статус"
     )
+
+    class Meta:
+        verbose_name = "Заявка"
+        verbose_name_plural = "Заявки"
