@@ -4,7 +4,13 @@ from django.db import models
 from django.db.models import Prefetch, QuerySet
 
 from .enums import QuestionType, YandexFormResultStatus
-from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet, InterpretationRangesQuerySet
+from .querysets import (
+    SessionQuerySet,
+    QuestionQuerySet,
+    AnswerQuerySet,
+    InterpretationRangesQuerySet,
+    YandexFormResultQuerySet,
+)
 
 
 class TestQuerySet(QuerySet):
@@ -133,11 +139,15 @@ class InterpretationRanges(models.Model):
 
 
 class YandexFormResult(models.Model):
+    objects = YandexFormResultQuerySet.as_manager()
+
     author = models.EmailField(verbose_name="Автор")
     answers = models.JSONField(verbose_name="Ответы")
     status = models.CharField(
-        choices=YandexFormResultStatus.choices, max_length=11, default=YandexFormResultStatus.queued,
-        verbose_name="Статус"
+        choices=YandexFormResultStatus.choices,
+        max_length=11,
+        default=YandexFormResultStatus.queued,
+        verbose_name="Статус",
     )
 
     class Meta:

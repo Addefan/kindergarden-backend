@@ -11,6 +11,6 @@ def send_accepted_application_notifications(recipients):
         subject="Заявка на участие в конкурсе «Импульс достижений»",
         message="",
         html_message=render_to_string(f"testing_system/mail/application_success_email.html"),
-        from_email=settings.EMAIL_HOST_USER,
+        from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=recipients,
     )

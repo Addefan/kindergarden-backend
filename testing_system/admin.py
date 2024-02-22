@@ -18,7 +18,10 @@ class YandexFormResultAdmin(admin.ModelAdmin):
 
     @admin.action(description="Принять выбранные заявки")
     def accept_marked_applications(self, request, queryset):
-        send_accepted_application_notifications.delay(list(queryset.values_list("author", flat=True)))
+        recipients = list(
+            queryset.fetch_json_field_values("email", "Адрес электронной почты").values_list("email", flat=True)
+        )
+        send_accepted_application_notifications.delay(recipients)
         return self.handle_marked_applications(queryset, YandexFormResultStatus.accepted)
 
     @admin.action(description="Отклонить выбранные заявки")
