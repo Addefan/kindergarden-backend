@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.template.defaultfilters import truncatechars
+from django.utils.html import format_html
 
 from testing_system.enums import YandexFormResultStatus, YandexFormResultAnswerFields
 from testing_system.models import YandexFormResult
@@ -37,13 +39,15 @@ class AdminDisplayMixin:
 
     @admin.display(description="Конкурсная работа")
     def competition_work(self, obj):
-        return self.get_answers_field_value(
+        link = self.get_answers_field_value(
             obj, getattr(YandexFormResultAnswerFields, self.competition_work.__name__).value
         )
+        return format_html("<a href='%s' target=_blank>%s</a>" % (link, truncatechars(link, 25)))
 
     @admin.display(description="Аннотации")
     def annotations(self, obj):
-        return self.get_answers_field_value(obj, getattr(YandexFormResultAnswerFields, self.annotations.__name__).value)
+        link = self.get_answers_field_value(obj, getattr(YandexFormResultAnswerFields, self.annotations.__name__).value)
+        return format_html("<a href='%s' target=_blank>%s</a>" % (link, truncatechars(link, 25)))
 
 
 @admin.register(YandexFormResult)
