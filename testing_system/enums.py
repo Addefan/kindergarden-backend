@@ -46,3 +46,12 @@ class YandexFormResultStatus(models.TextChoices):
     queued = "queued", "Ожидает рассмотрения"
     declined = "declined", "Отклонено"
     accepted = "accepted", "Принято"
+
+
+class YandexFormResultAnswerFields(Enum):
+    credentials = "Фамилия Имя Отчество"
+    name = "Название Вашей конкурсной работы"
+    nomination = "Номинация"
+    competition_work = "Конкурсная работа"
+    annotations = "Аннотации"
+    status = "Статус заявления"
