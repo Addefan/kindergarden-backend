@@ -1,3 +1,4 @@
+import json
 import uuid
 
 from django.db import models
@@ -11,6 +12,13 @@ from .querysets import (
     InterpretationRangesQuerySet,
     YandexFormResultQuerySet,
 )
+
+
+class NotOnlyASCIIJSONField(models.JSONField):
+    def get_prep_value(self, value):
+        if value is None:
+            return value
+        return json.dumps(value, cls=self.encoder, ensure_ascii=False)
 
 
 class TestQuerySet(QuerySet):
@@ -142,7 +150,7 @@ class YandexFormResult(models.Model):
     objects = YandexFormResultQuerySet.as_manager()
 
     author = models.EmailField(verbose_name="Автор")
-    answers = models.JSONField(verbose_name="Ответы")
+    answers = NotOnlyASCIIJSONField(verbose_name="Ответы")
     status = models.CharField(
         choices=YandexFormResultStatus.choices,
         max_length=11,
