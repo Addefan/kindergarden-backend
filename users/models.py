@@ -53,7 +53,12 @@ class BaseUser(AbstractUser):
 
     @property
     def is_staff(self):
-        return self.role in [BaseUserRole.ADMIN, BaseUserRole.SUPERVISOR, BaseUserRole.SUPERUSER]
+        return self.role in [
+            BaseUserRole.ADMIN,
+            BaseUserRole.SUPERVISOR,
+            BaseUserRole.SUPERUSER,
+            BaseUserRole.SPECIALIST,
+        ]
 
     @property
     def is_superuser(self):

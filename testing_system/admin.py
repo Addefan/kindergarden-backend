@@ -1,14 +1,12 @@
 from enum import Enum
-from functools import partial
 
 from django.contrib import admin
-from django.template.defaultfilters import truncatechars
 from django.template.loader import render_to_string
-from django.utils.html import format_html
 
 from testing_system.enums import YandexFormResultStatus, YandexFormResultAnswerFields, NominationChoices
 from testing_system.models import YandexFormResult
 from testing_system.tasks import send_accepted_application_notifications
+from users.enums import BaseUserRole
 
 
 class AdminActionsMixin:
@@ -79,8 +77,27 @@ class YandexFormResultChoicesFilter(admin.SimpleListFilter):
         return queryset.filter(**filter_lookups)
 
 
+class YandexFormResultAdminPermissionMixin:
+    def has_add_permission(self, request):
+        return False
+
+    def base_permission_rules(self, request, perm):
+        return not request.user.is_anonymous and (perm or request.user.role == BaseUserRole.SPECIALIST)
+
+    def has_module_permission(self, request):
+        return self.base_permission_rules(request, super().has_module_permission(request))
+
+    def has_change_permission(self, request, obj=None):
+        return self.base_permission_rules(request, super().has_change_permission(request, obj))
+
+    def has_view_permission(self, request, obj=None):
+        return self.base_permission_rules(request, super().has_view_permission(request, obj))
+
+
 @admin.register(YandexFormResult)
-class YandexFormResultAdmin(AdminActionsMixin, YandexFormResultAdminDisplayMixin, admin.ModelAdmin):
+class YandexFormResultAdmin(
+    AdminActionsMixin, YandexFormResultAdminDisplayMixin, YandexFormResultAdminPermissionMixin, admin.ModelAdmin
+):
     actions = ["accept_marked_applications", "decline_marked_applications"]
     list_display_links = None
     list_filter = (YandexFormResultChoicesFilter,)
