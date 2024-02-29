@@ -1,10 +1,24 @@
+import json
 import uuid
 
 from django.db import models
 from django.db.models import Prefetch, QuerySet
 
 from .enums import QuestionType, YandexFormResultStatus
-from .querysets import SessionQuerySet, QuestionQuerySet, AnswerQuerySet, InterpretationRangesQuerySet
+from .querysets import (
+    SessionQuerySet,
+    QuestionQuerySet,
+    AnswerQuerySet,
+    InterpretationRangesQuerySet,
+    YandexFormResultQuerySet,
+)
+
+
+class NotOnlyASCIIJSONField(models.JSONField):
+    def get_prep_value(self, value):
+        if value is None:
+            return value
+        return json.dumps(value, cls=self.encoder, ensure_ascii=False)
 
 
 class TestQuerySet(QuerySet):
@@ -133,8 +147,17 @@ class InterpretationRanges(models.Model):
 
 
 class YandexFormResult(models.Model):
-    author = models.EmailField()
-    answers = models.JSONField()
+    objects = YandexFormResultQuerySet.as_manager()
+
+    author = models.EmailField(verbose_name="Автор")
+    answers = NotOnlyASCIIJSONField(verbose_name="Ответы")
     status = models.CharField(
-        choices=YandexFormResultStatus.choices, max_length=11, default=YandexFormResultStatus.queued
+        choices=YandexFormResultStatus.choices,
+        max_length=11,
+        default=YandexFormResultStatus.queued,
+        verbose_name="Статус",
     )
+
+    class Meta:
+        verbose_name = "Заявка"
+        verbose_name_plural = "Заявки"

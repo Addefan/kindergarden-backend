@@ -1,10 +1,11 @@
 from datetime import timedelta
-import factory
 
+import factory
 from django.utils import timezone
 
 from factories import UserForSpecialistFactory, ChildFactory
-from testing_system.models import Test, Session, Question, Variant, Answer, InterpretationRanges
+from testing_system.enums import YandexFormResultStatus, NominationChoices
+from testing_system.models import Test, Session, Question, Variant, Answer, InterpretationRanges, YandexFormResult
 
 
 class TestFactory(factory.django.DjangoModelFactory):
@@ -81,3 +82,28 @@ class InterpretationRangesFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = InterpretationRanges
+
+
+class YandexFormAnswerFactory(factory.DictFactory):
+    credentials = factory.Faker("name")
+    age = factory.Faker("random_int", min=18, max=90)
+    city = factory.Faker("city")
+    education = factory.Faker("word")
+    company = factory.Faker("company")
+    address = factory.Faker("address")
+    phone = factory.Faker("phone_number")
+    email = factory.Faker("email")
+    job = factory.Faker("job")
+    nomination = factory.Faker("random_element", elements=[nomination for nomination in NominationChoices.values])
+    annotations = factory.Faker("url")
+    competition_work = factory.Faker("url")
+    name = factory.Faker("word")
+
+
+class YandexFormResultFactory(factory.django.DjangoModelFactory):
+    author = factory.Faker("email")
+    status = factory.Faker("random_element", elements=[status for status in YandexFormResultStatus.values])
+    answers = factory.SubFactory(YandexFormAnswerFactory)
+
+    class Meta:
+        model = YandexFormResult
