@@ -98,7 +98,6 @@ def test_get_sessions_with_filter_by_group(client, session_with_auth_user):
     assert session_with_auth_user.child.first_name in response.content.decode()
 
 
-@pytest.mark.skip(reason="external issues")
 def test_specialist_has_only_own_child_sessions(client, session_with_auth_user):
     session = SessionFactory(test=session_with_auth_user.test)
     response = check_response_for_list(client, "session_list", session_with_auth_user.test.id)
@@ -124,7 +123,6 @@ def test_get_session(client, session_with_auth_user):
     assert session_with_auth_user.test.name in response.content.decode()
 
 
-@pytest.mark.skip(reason="external issues")
 def test_specialist_has_no_access_to_other_child_session(client, session_with_auth_user):
     session = SessionFactory(test=session_with_auth_user.test)
     response = client.get(

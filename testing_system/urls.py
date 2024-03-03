@@ -48,6 +48,7 @@ from testing_system.views import (
     SelectGroupView,
     SelectChildView,
     ChildConclusionAPIView,
+    YandexFormResultCreateViewSet
 )
 
 question_router = SimpleRouter()
@@ -60,6 +61,7 @@ test_router = SimpleRouter()
 test_router.register(r"tests", TestViewSet, basename="test")
 test_router.register(r"sessions", AggregatedByChildSessionViewSet, basename="sessions")
 test_router.register(r"conclusions", SessionConclusionViewSet, basename="conclusions")
+test_router.register(r"yf/results", YandexFormResultCreateViewSet, basename="yandexform_results")
 
 
 urlpatterns = [
