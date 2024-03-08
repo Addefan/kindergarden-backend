@@ -96,7 +96,6 @@ from testing_system.services.docs import download_text_docx, download_xlsx, crea
 from testing_system.services.utils import login_user
 
 
-
 class LoginCheckView(GenericAPIView):
     filter_backends = (AuthTokenCheckFilter,)
     permission_classes = []
@@ -597,6 +596,9 @@ def external(request):
 
 def external_child(request):
     form = ChildForm()
+    child_id = request.session.get("child_id")
+    if child_id is not None:
+        return redirect("subject_areas")
     if request.method == "POST":
         form = ChildForm(request.POST)
         if form.is_valid():
