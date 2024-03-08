@@ -23,7 +23,6 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView, CreateAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin, CreateModelMixin
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -575,6 +574,8 @@ class SubjectAreasView(View):
         if child_id is None:
             return redirect("external")
 
+        child = Child.objects.get(id=child_id)
+
         tests = Test.objects.filter(is_main=True)
 
         tests_data = [
@@ -585,7 +586,10 @@ class SubjectAreasView(View):
             for test in tests
         ]
 
-        context = {"tests": tests_data}
+        context = {
+            "tests": tests_data,
+            "child": child,
+        }
 
         return render(request, "testing_system/subject_areas.html", context)
 
