@@ -96,7 +96,6 @@ from testing_system.services.docs import download_text_docx, download_xlsx, crea
 from testing_system.services.utils import login_user
 
 
-
 class LoginCheckView(GenericAPIView):
     filter_backends = (AuthTokenCheckFilter,)
     permission_classes = []
@@ -107,7 +106,7 @@ class LoginCheckView(GenericAPIView):
     def get(self, request, *args, **kwargs):
         is_login = login_user(request)
         if is_login:
-            return redirect("test_list")
+            return redirect(request.GET.get("next") or "test_list")
         return redirect("/")
 
 
