@@ -29,7 +29,7 @@ router.register("attendance", views.GroupAttendanceAggregatedByDateViewSet, base
 
 urlpatterns = [
     path("", include(router.urls)),
-    path("dashboard/", views.DashboardView.as_view()),
+    path("dashboard/", views.DashboardView.as_view(), name="group_visit_analytics_in_months"),
     path("courses/<int:course_id>/events/", views.CourseTimetableEventsViewSet.as_view()),
     path(
         "lesson/<int:pk>/educational_activities/<int:educational_activity_id>/",
