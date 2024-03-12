@@ -1,6 +1,7 @@
 from abc import abstractmethod
 from collections import defaultdict
 from datetime import timedelta
+from functools import wraps
 from typing import Callable
 
 import pytz
@@ -153,26 +154,33 @@ class ConsultationsPrimaryDiagnosticAnalyticsSerializer(serializers.Serializer):
     diagnoses = serializers.SerializerMethodField()
     ages = serializers.SerializerMethodField()
 
+    @staticmethod
+    def aggregate(default_fabric):
+        def decorator(func):
+            @wraps(func)
+            def wrapper(self, obj):
+                result = defaultdict(default_fabric)
+
+                for row in obj:
+                    func(self, (row, result))
+
+                return result
+
+            return wrapper
+
+        return decorator
+
+    @aggregate(int)
     def get_completed(self, obj):
-        result = defaultdict(int)
+        row, result = obj
+        result[row["type"]] += row["count"]
 
-        for row in obj:
-            result[row["type"]] += row["count"]
-
-        return result
-
+    @aggregate(lambda: defaultdict(int))
     def get_diagnoses(self, obj):
-        result = defaultdict(lambda: defaultdict(int))
+        row, result = obj
+        result[row["type"]][row["diagnosis"]] += row["count"]
 
-        for row in obj:
-            result[row["type"]][row["diagnosis"]] += row["count"]
-
-        return result
-
+    @aggregate(dict)
     def get_ages(self, obj):
-        result = defaultdict(dict)
-
-        for row in obj:
-            result[row["diagnosis"]][row["child_age"]] = row["count"]
-
-        return result
+        row, result = obj
+        result[row["diagnosis"]][row["child_age"]] = row["count"]
