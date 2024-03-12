@@ -1,5 +1,7 @@
 from abc import abstractmethod
+from collections import defaultdict
 from datetime import timedelta
+from functools import wraps
 from typing import Callable
 
 import pytz
@@ -145,3 +147,66 @@ class SpecialistPrimaryDiagnosticAvailableTimesSerializer(AvailableTimesGettingM
     class Meta:
         model = Specialist
         fields = ["id", "available_times"]
+
+
+class CompletedConsultationsPrimaryDiagnosticsSerializer(serializers.Serializer):
+    diagnostic = serializers.IntegerField()
+    consultation = serializers.IntegerField()
+
+
+class DiagnosesSerializer(serializers.Serializer):
+    aut_spec_dis = serializers.IntegerField()
+    other = serializers.IntegerField()
+    null = serializers.IntegerField()
+
+
+class DiagnosesByAppointmentTypeSerializer(serializers.Serializer):
+    diagnostic = DiagnosesSerializer()
+    consultation = DiagnosesSerializer()
+
+
+class AgesConsultationsPrimaryDiagnosticsSerializer(serializers.Serializer):
+    aut_spec_dis = serializers.DictField(child=serializers.IntegerField())
+    other = serializers.DictField(child=serializers.IntegerField())
+    null = serializers.DictField(child=serializers.IntegerField())
+
+
+class ConsultationsPrimaryDiagnosticsAnalyticsSerializer(serializers.Serializer):
+    completed = serializers.SerializerMethodField()
+    diagnoses = serializers.SerializerMethodField()
+    ages = serializers.SerializerMethodField()
+
+    @staticmethod
+    def aggregate(default_fabric, serializer):
+        def decorator(func):
+            @wraps(func)
+            def wrapper(self, obj):
+                result = defaultdict(default_fabric)
+
+                for row in obj:
+                    func(self, (row, result))
+
+                result["null"] = result[None]
+                return serializer(result).data
+
+            return wrapper
+
+        return decorator
+
+    @aggregate(int, CompletedConsultationsPrimaryDiagnosticsSerializer)
+    @swagger_serializer_method(serializer_or_field=CompletedConsultationsPrimaryDiagnosticsSerializer)
+    def get_completed(self, obj):
+        row, result = obj
+        result[row["type"]] += row["count"]
+
+    @aggregate(lambda: defaultdict(int), DiagnosesByAppointmentTypeSerializer)
+    @swagger_serializer_method(serializer_or_field=DiagnosesByAppointmentTypeSerializer)
+    def get_diagnoses(self, obj):
+        row, result = obj
+        result[row["type"]][row["diagnosis"]] += row["count"]
+
+    @aggregate(dict, AgesConsultationsPrimaryDiagnosticsSerializer)
+    @swagger_serializer_method(serializer_or_field=AgesConsultationsPrimaryDiagnosticsSerializer)
+    def get_ages(self, obj):
+        row, result = obj
+        result[row["diagnosis"]][row["child_age"]] = row["count"]
