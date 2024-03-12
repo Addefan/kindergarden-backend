@@ -20,10 +20,10 @@ from consultations.serializers import (
     ConsultationCreatingSerializer,
     AppointmentSerializer,
     AppointmentBaseInfoSerializer,
-    ConsultationsPrimaryDiagnosticAnalyticsSerializer,
+    ConsultationsPrimaryDiagnosticsAnalyticsSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
-from core.defaults.permissions import IsSpecialist
+from core.defaults.permissions import IsSpecialist, IsSuperuser
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Specialist, Event
@@ -129,8 +129,10 @@ class ConsultationsPrimaryDiagnosticAnalyticsView(GenericAPIView):
         Appointment.objects.filter(end_time__lt=datetime.now(pytz.utc))
         .values("type", "diagnosis", "child_age")
         .annotate(count=Count("id"))
+        .order_by("child_age")
     )
-    serializer_class = ConsultationsPrimaryDiagnosticAnalyticsSerializer
+    serializer_class = ConsultationsPrimaryDiagnosticsAnalyticsSerializer
+    permission_classes = (IsSuperuser,)
 
     def get(self, request, *args, **kwargs):
         return Response(self.get_serializer(self.get_queryset()).data)
