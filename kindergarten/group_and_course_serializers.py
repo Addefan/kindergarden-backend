@@ -35,7 +35,7 @@ class GroupWithChildrenSerializer(serializers.ModelSerializer):
 class DashboardGroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
-        fields = "__all__"
+        fields = ["id", "name"]
 
 
 class CourseSerializer(serializers.ModelSerializer):
