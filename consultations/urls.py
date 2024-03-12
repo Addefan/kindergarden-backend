@@ -21,4 +21,9 @@ urlpatterns = [
         name="diagnostic_available_times",
     ),
     path("selectAvailableTime", views.index_view, name="select_available_time"),
+    path(
+        "consultationsPrimaryDiagnosticAnalytics",
+        views.ConsultationsPrimaryDiagnosticAnalyticsView.as_view(),
+        name="consultations_primary_diagnostic_analytics",
+    ),
 ]
