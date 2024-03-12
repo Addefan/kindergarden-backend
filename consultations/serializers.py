@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from collections import defaultdict
 from datetime import timedelta
 from typing import Callable
 
@@ -145,3 +146,33 @@ class SpecialistPrimaryDiagnosticAvailableTimesSerializer(AvailableTimesGettingM
     class Meta:
         model = Specialist
         fields = ["id", "available_times"]
+
+
+class ConsultationsPrimaryDiagnosticAnalyticsSerializer(serializers.Serializer):
+    completed = serializers.SerializerMethodField()
+    diagnoses = serializers.SerializerMethodField()
+    ages = serializers.SerializerMethodField()
+
+    def get_completed(self, obj):
+        result = defaultdict(int)
+
+        for row in obj:
+            result[row["type"]] += row["count"]
+
+        return result
+
+    def get_diagnoses(self, obj):
+        result = defaultdict(lambda: defaultdict(int))
+
+        for row in obj:
+            result[row["type"]][row["diagnosis"]] += row["count"]
+
+        return result
+
+    def get_ages(self, obj):
+        result = defaultdict(dict)
+
+        for row in obj:
+            result[row["diagnosis"]][row["child_age"]] = row["count"]
+
+        return result
