@@ -170,7 +170,7 @@ class TestGroupVisitPerMonthsView(BaseTestPermissionsMixin):
     def test_permission_denied_for_specialist(self, api_client, auth_kwargs, specialist):
         self.base_test_permission_denied(api_client, auth_kwargs(specialist.user), url=reverse("group_visit_analytics_in_months"))
 
-    def test_group_visits_formatting(self, api_client, auth_kwargs, supervisor):
+    def test_group_visits_forming(self, api_client, auth_kwargs, supervisor):
         today = datetime.datetime.now().date()
         GroupVisitFactory.create(date=today, status=StatusChoices.attended)
 
@@ -179,7 +179,7 @@ class TestGroupVisitPerMonthsView(BaseTestPermissionsMixin):
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["visits"][0]["current"] == 1
 
-    def test_group_truancies_formatting(self, api_client, auth_kwargs, supervisor):
+    def test_group_truancies_forming(self, api_client, auth_kwargs, supervisor):
         today = datetime.datetime.now().date()
         HolidayFactory.create(date=today - relativedelta(days=1))
         GroupVisitFactory.create(date=today, status=StatusChoices.attended)
