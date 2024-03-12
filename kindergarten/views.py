@@ -140,7 +140,8 @@ from kindergarten.serializers import (
     MenuUpdatingSerializer,
 )
 from kindergarten.services import (
-    get_queryset_for_report, get_count_of_group_visits,
+    get_queryset_for_report,
+    get_count_of_group_visits,
 )
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -417,22 +418,22 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
     name="create",
     decorator=swagger_auto_schema(
         operation_description="Create or delete group visit. "
-                              "You can update created visits by passing the same child with the same date. "
-                              "To add info about 'reasons' use PUT/PATCH method"
+        "You can update created visits by passing the same child with the same date. "
+        "To add info about 'reasons' use PUT/PATCH method"
     ),
 )
 @method_decorator(
     name="update",
     decorator=swagger_auto_schema(
         operation_description="Use to update info about group visit reasons. "
-                              "Just pass reasons like 'first_reason,second_reason,...'"
+        "Just pass reasons like 'first_reason,second_reason,...'"
     ),
 )
 @method_decorator(
     name="partial_update",
     decorator=swagger_auto_schema(
         operation_description="Use to update info about group visit reasons. "
-                              "Just pass reasons like 'first_reason,second_reason,...'"
+        "Just pass reasons like 'first_reason,second_reason,...'"
     ),
 )
 class GroupVisitViewSet(viewsets.ModelViewSet):
@@ -523,6 +524,7 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
 
 class DashboardView(views.APIView):
     permission_classes = [IsSupervisor | IsSuperuser]
+
     @swagger_auto_schema(
         operation_description="Dashboard analytics",
         responses={
@@ -551,18 +553,22 @@ class DashboardView(views.APIView):
         visits, truancies = [], []
         for group in groups:
             group_data = DashboardGroupSerializer(group).data
-            visits.append({
-                "group": group_data,
-                "current": current_visits_count[group.id],
-                "prev": prev_visits_count[group.id],
-                "two_months_before": two_months_visits_count[group.id],
-            })
-            truancies.append({
-                "group": group_data,
-                "current": current_days - current_visits_count[group.id] - holidays_current,
-                "prev": prev_days - prev_visits_count[group.id] - holiday_prev,
-                "two_months_before": two_months_days - two_months_visits_count[group.id] - holidays_two_months,
-            })
+            visits.append(
+                {
+                    "group": group_data,
+                    "current": current_visits_count[group.id],
+                    "prev": prev_visits_count[group.id],
+                    "two_months_before": two_months_visits_count[group.id],
+                }
+            )
+            truancies.append(
+                {
+                    "group": group_data,
+                    "current": current_days - current_visits_count[group.id] - holidays_current,
+                    "prev": prev_days - prev_visits_count[group.id] - holiday_prev,
+                    "two_months_before": two_months_days - two_months_visits_count[group.id] - holidays_two_months,
+                }
+            )
 
         return Response(data={"visits": visits, "truancies": truancies})
 
@@ -1146,7 +1152,7 @@ class GroupAttendanceAggregatedByDateViewSet(
         "manual_parameters": (openapi.Parameter("date", openapi.IN_QUERY, required=True, type=openapi.TYPE_STRING),),
         "responses": {
             status.HTTP_400_BAD_REQUEST: f"{ValidateGroupAttendanceQueryParamMixin.non_validate_message} |"
-                                         f" {ValidateGroupAttendanceQueryParamMixin.non_existence_message}",
+            f" {ValidateGroupAttendanceQueryParamMixin.non_existence_message}",
             status.HTTP_404_NOT_FOUND: str(NotFound.default_detail),
         },
     }

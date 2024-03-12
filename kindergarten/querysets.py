@@ -8,6 +8,5 @@ class VBMAPPCTEQuerySet(CTEQuerySet):
 
 
 class GroupVisitQuerySet(QuerySet):
-
     def group_visits_by_group_id(self, filter_params):
         return self.filter(filter_params).values("child__group", "date").annotate(group_visit_count=Count("id"))

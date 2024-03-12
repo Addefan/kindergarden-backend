@@ -4,15 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0018_yandexformresult'),
+        ("testing_system", "0018_yandexformresult"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='yandexformresult',
-            name='status',
-            field=models.CharField(choices=[('queued', 'Ожидает рассмотрения'), ('declined', 'Отклонено'), ('accepted', 'Принято')], default='queued', max_length=11),
+            model_name="yandexformresult",
+            name="status",
+            field=models.CharField(
+                choices=[("queued", "Ожидает рассмотрения"), ("declined", "Отклонено"), ("accepted", "Принято")],
+                default="queued",
+                max_length=11,
+            ),
         ),
     ]

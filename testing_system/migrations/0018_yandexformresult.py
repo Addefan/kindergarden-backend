@@ -4,18 +4,17 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('testing_system', '0017_auto_20231212_1440'),
+        ("testing_system", "0017_auto_20231212_1440"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='YandexFormResult',
+            name="YandexFormResult",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('author', models.EmailField(max_length=254)),
-                ('answers', models.JSONField()),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("author", models.EmailField(max_length=254)),
+                ("answers", models.JSONField()),
             ],
         ),
     ]

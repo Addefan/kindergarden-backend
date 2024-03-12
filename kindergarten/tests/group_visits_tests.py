@@ -168,7 +168,9 @@ class TestGroupVisitPerMonthsView(BaseTestPermissionsMixin):
     """
 
     def test_permission_denied_for_specialist(self, api_client, auth_kwargs, specialist):
-        self.base_test_permission_denied(api_client, auth_kwargs(specialist.user), url=reverse("group_visit_analytics_in_months"))
+        self.base_test_permission_denied(
+            api_client, auth_kwargs(specialist.user), url=reverse("group_visit_analytics_in_months")
+        )
 
     def test_group_visits_forming(self, api_client, auth_kwargs, supervisor):
         today = datetime.datetime.now().date()

@@ -48,7 +48,7 @@ from testing_system.views import (
     SelectGroupView,
     SelectChildView,
     ChildConclusionAPIView,
-    YandexFormResultCreateViewSet
+    YandexFormResultCreateViewSet,
 )
 
 question_router = SimpleRouter()

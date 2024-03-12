@@ -53,7 +53,6 @@ class NotNestedCourseSerializer(serializers.ModelSerializer):
 
 
 class DashboardSerializer(serializers.Serializer):  # only used for schema generation
-
     class DashboardVisitAndTruancySerializer(serializers.Serializer):
         group = DashboardGroupSerializer()
         current = serializers.IntegerField()
