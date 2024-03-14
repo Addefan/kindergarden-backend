@@ -438,9 +438,9 @@ def set_extra_fields(instance: MutableMapping) -> None:
     )
 
 
-def get_count_of_group_visits(start_date, end_date):
+def get_count_of_group_visits(**date_filter: datetime) -> defaultdict:
     visits_in_month = GroupVisit.objects.group_visits_by_group_id(
-        filter_params=Q(date__gte=start_date) & Q(date__lte=end_date) & Q(status=StatusChoices.attended)
+        filter_params=Q(status=StatusChoices.attended, **date_filter)
     )
 
     visits_count = defaultdict(int)
