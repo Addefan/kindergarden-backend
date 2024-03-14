@@ -6,7 +6,7 @@ from django.db import models, IntegrityError
 from django.db.models import Q
 
 from kindergarten.choices import StatusChoices
-from kindergarten.querysets import VBMAPPCTEQuerySet
+from kindergarten.querysets import VBMAPPCTEQuerySet, GroupVisitQuerySet
 
 
 class Group(models.Model):
@@ -52,6 +52,8 @@ class Group(models.Model):
 
 
 class GroupVisit(models.Model):
+    objects = GroupVisitQuerySet.as_manager()
+
     child = models.ForeignKey(
         "children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_visits"
     )

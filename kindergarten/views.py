@@ -1,5 +1,4 @@
 from calendar import monthrange
-from collections import defaultdict
 from datetime import datetime
 from functools import partial
 from operator import is_not
@@ -33,7 +32,7 @@ from rest_framework.viewsets import GenericViewSet
 from children.models import Child
 from core.defaults.exceptions import DateParseException
 from core.defaults.pagination import DefaultPagination
-from core.defaults.permissions import IsSpecialist, IsSupervisor, IsSuperuser
+from core.defaults.permissions import IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten import filters
 from kindergarten.filters import (
@@ -142,6 +141,7 @@ from kindergarten.serializers import (
 )
 from kindergarten.services import (
     get_queryset_for_report,
+    get_count_of_group_visits,
 )
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -523,6 +523,8 @@ class GroupVisitViewSet(viewsets.ModelViewSet):
 
 
 class DashboardView(views.APIView):
+    permission_classes = [IsSupervisor | IsSuperuser]
+
     @swagger_auto_schema(
         operation_description="Dashboard analytics",
         responses={
@@ -530,93 +532,47 @@ class DashboardView(views.APIView):
             400: openapi.Response("Bad request response", ExceptionSerializer),
         },
     )
-    # TODO: Needs correct recalculation which is kinda hard becasue we only store truancies
     def get(self, request, format=None):
-        visits_list = list()
-        truancies = list()
-        total = defaultdict(lambda: defaultdict(int))
-        current_month = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        month_before = current_month - relativedelta(months=1)
-        two_months_before = current_month - relativedelta(months=2)
-        current = GroupVisit.objects.filter(date__gte=current_month, date__lte=datetime.now().today())
-        prev = GroupVisit.objects.filter(date__gte=month_before, date__lte=current_month)
-        two_months = GroupVisit.objects.filter(date__gte=two_months_before, date__lte=current_month)
-        current_total = current.count()
-        prev_total = prev.count()
-        two_months_total = two_months.count()
+        current_month = datetime.today().replace(day=1)
+        month_range = [current_month, current_month - relativedelta(months=1), current_month - relativedelta(months=2)]
 
-        current = current.values("child__group").annotate(vcount=Count("child__group"))
-        prev = prev.values("child__group").annotate(vcount=Count("child__group"))
-        two_months = two_months.values("child__group").annotate(vcount=Count("child__group"))
-        groups = {group.id: group for group in Group.objects.all()}
+        holidays = Holiday.objects.aggregate(
+            current=Count("id", filter=Q(date__gte=month_range[0], date__lte=datetime.today())),
+            prev=Count("id", filter=Q(date__gte=month_range[1], date__lt=month_range[0])),
+            two_months=Count("id", filter=Q(date__gte=month_range[2], date__lt=month_range[1])),
+        )
 
-        holidays_current = Holiday.objects.filter(date__gte=current_month, date__lte=datetime.now().date()).count()
-        holiday_prev = Holiday.objects.filter(date__gte=month_before, date__lte=current_month).count()
-        holidays_two_months = Holiday.objects.filter(date__gte=two_months_before, date__lte=month_before).count()
+        current_visits_count = get_count_of_group_visits(date__gte=month_range[0], date__lte=datetime.today())
+        prev_visits_count = get_count_of_group_visits(date__gte=month_range[1], date__lt=month_range[0])
+        two_months_visits_count = get_count_of_group_visits(date__gte=month_range[2], date__lt=month_range[1])
 
         current_days = datetime.now().day
-        prev_days = monthrange(month_before.year, month_before.month)[1]
-        two_months_days = monthrange(two_months_before.year, two_months_before.month)[1]
+        prev_days = monthrange(month_range[1].year, month_range[1].month)[1]
+        two_months_days = monthrange(month_range[2].year, month_range[2].month)[1]
 
-        total["truancies"]["current"] = current_total
-        total["truancies"]["prev"] = prev_total
-        total["truancies"]["two_months_before"] = two_months_total
+        groups = Group.objects.filter(graduated_at__gte=current_month)
 
-        total["visits"]["current"] = current_days - holidays_current - current_total
-        total["visits"]["prev"] = prev_days - holiday_prev - prev_total
-        total["visits"]["two_months_before"] = two_months_days - holidays_two_months - two_months_total
-
-        for truancy in current:
-            truancies.append(
+        visits, truancies = [], []
+        for group in groups:
+            group_data = DashboardGroupSerializer(group).data
+            visits.append(
                 {
-                    "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
-                    "current": truancy["vcount"],
-                    "prev": 0,
-                    "two_months_before": 0,
+                    "group": group_data,
+                    "current": current_visits_count[group.id],
+                    "prev": prev_visits_count[group.id],
+                    "two_months_before": two_months_visits_count[group.id],
                 }
             )
-        for truancy in prev:
-            found = False
-            for tr in truancies:
-                if tr["group"]["id"] == truancy["child__group"]:
-                    found = True
-                    tr["prev"] = truancy["vcount"]
-            if not found:
-                truancies.append(
-                    {
-                        "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
-                        "current": 0,
-                        "prev": truancy["vcount"],
-                        "two_months_before": 0,
-                    }
-                )
+            truancies.append(
+                {
+                    "group": group_data,
+                    "current": current_days - current_visits_count[group.id] - holidays["current"],
+                    "prev": prev_days - prev_visits_count[group.id] - holidays["prev"],
+                    "two_months_before": two_months_days - two_months_visits_count[group.id] - holidays["two_months"],
+                }
+            )
 
-        for truancy in two_months:
-            found = False
-            for tr in truancies:
-                if tr["group"]["id"] == truancy["child__group"]:
-                    found = True
-                    tr["two_months_before"] = truancy["vcount"]
-            if not found:
-                truancies.append(
-                    {
-                        "group": DashboardGroupSerializer(groups[truancy["child__group"]]).data,
-                        "current": 0,
-                        "prev": 0,
-                        "two_months_before": truancy["vcount"],
-                    }
-                )
-
-        for truancy in truancies:
-            visit = {
-                "group": truancy["group"],
-                "current": current_days - truancy["current"] - holidays_current,
-                "prev": prev_days - truancy["prev"] - holiday_prev,
-                "two_months_before": two_months_days - truancy["two_months_before"] - holidays_two_months,
-            }
-            visits_list.append(visit)
-
-        return Response(data={"visits": visits_list, "truancies": truancies, "total": total})
+        return Response(data={"visits": visits, "truancies": truancies})
 
 
 class GroupTaskViewSet(viewsets.ModelViewSet):

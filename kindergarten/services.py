@@ -1,10 +1,11 @@
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict
 from datetime import datetime, time as Time, date as Date, timedelta
 from typing import MutableMapping, Union, Mapping
 
 from django.db.models import Q
 
 from children.models import Child
+from kindergarten.choices import StatusChoices
 from kindergarten.models import (
     Group,
     Lesson,
@@ -435,3 +436,15 @@ def set_extra_fields(instance: MutableMapping) -> None:
     instance["not_attended"]["percentage"] = (
         round(instance["not_attended"]["count"] / instance["total"], 4) if instance["total"] != 0 else 0
     )
+
+
+def get_count_of_group_visits(**date_filter: datetime) -> defaultdict:
+    visits_in_month = GroupVisit.objects.group_visits_by_group_id(
+        filter_params=Q(status=StatusChoices.attended, **date_filter)
+    )
+
+    visits_count = defaultdict(int)
+    for visit in visits_in_month:
+        visits_count[visit["child__group"]] += 1
+
+    return visits_count

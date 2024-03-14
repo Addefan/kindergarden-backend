@@ -162,4 +162,8 @@ class GroupedByTestRadarChartSessionSerializer(serializers.Serializer):
 class YandexFormResultCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = YandexFormResult
-        fields = ("id", "author", "answers",)
+        fields = (
+            "id",
+            "author",
+            "answers",
+        )
