@@ -21,6 +21,7 @@ from testing_system.views import (
     TestCreateView,
     TestUpdateView,
     TestListView,
+    TestExternalListView,
     SessionListView,
     SessionDetailView,
     TestExportJSONView,
@@ -63,7 +64,6 @@ test_router.register(r"sessions", AggregatedByChildSessionViewSet, basename="ses
 test_router.register(r"conclusions", SessionConclusionViewSet, basename="conclusions")
 test_router.register(r"yf/results", YandexFormResultCreateViewSet, basename="yandexform_results")
 
-
 urlpatterns = [
     path("", RedirectView.as_view(url=reverse_lazy("test_list")), name="main"),
     path("login/", LoginCheckView.as_view(), name="login_check"),
@@ -89,6 +89,8 @@ urlpatterns = [
     path("external/", external, name="external"),
     path("external_child/", external_child, name="external_child"),
     path("subject_areas/", SubjectAreasView.as_view(), name="subject_areas"),
+    path("tests_external/<int:test_id>/sessions/<int:session_id>/", TestExternalListView.as_view(),
+         name="tests_external"),
     path(
         "download_docx_interpretation_text/sessions/<int:session_id>/",
         download_interpretation_docx,

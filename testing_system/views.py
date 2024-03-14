@@ -210,6 +210,34 @@ class SessionListView(
         }
 
 
+class TestExternalListView(DynamicFieldsMixin, DetailView):
+    context_object_name = "session"
+    model = Session
+    template_name = "testing_system/tests_external.html"
+    fields = ["child", "started_at", "test", "score_count"]
+
+    @cache
+    def get_object(self, queryset=None):
+        test_id: int = self.kwargs.get("test_id")
+        session_id: int = self.kwargs.get("session_id")
+        session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
+
+    def get_context_data(self, **kwargs) -> dict:
+        prefetched_variants: QuestionQuerySet = Question.objects.prefetch_variants(self.object.test.id)
+        session_context_data: dict = {
+            "questions": prefetched_variants,
+            "answers": self.get_object().answer_set.get_aggregated_answers(),
+            "variants": prefetched_variants.get_aggregated_variants(),
+        }
+
+        return {
+            **super(TestExternalListView, self).get_context_data(**kwargs),
+            **self.get_fields_context_data(),
+            **session_context_data,
+        }
+
+
 class SessionDetailView(LoginRequiredMixin, IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
     context_object_name = "session"
     model = Session
