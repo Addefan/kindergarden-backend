@@ -23,7 +23,6 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView, CreateAPIView
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin, CreateModelMixin
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -211,6 +210,34 @@ class SessionListView(
         }
 
 
+class TestExternalListView(DynamicFieldsMixin, DetailView):
+    context_object_name = "session"
+    model = Session
+    template_name = "testing_system/tests_external.html"
+    fields = ["child", "started_at", "test", "score_count"]
+
+    @cache
+    def get_object(self, queryset=None):
+        test_id: int = self.kwargs.get("test_id")
+        session_id: int = self.kwargs.get("session_id")
+        session_queryset: QuerySet = self.model.objects.prefetch_related("answer_set")
+        return get_object_or_404(session_queryset, test_id=test_id, id=session_id)
+
+    def get_context_data(self, **kwargs) -> dict:
+        prefetched_variants: QuestionQuerySet = Question.objects.prefetch_variants(self.object.test.id)
+        session_context_data: dict = {
+            "questions": prefetched_variants,
+            "answers": self.get_object().answer_set.get_aggregated_answers(),
+            "variants": prefetched_variants.get_aggregated_variants(),
+        }
+
+        return {
+            **super(TestExternalListView, self).get_context_data(**kwargs),
+            **self.get_fields_context_data(),
+            **session_context_data,
+        }
+
+
 class SessionDetailView(LoginRequiredMixin, IsNotParentTestMixin, DynamicFieldsMixin, DetailView):
     context_object_name = "session"
     model = Session
@@ -254,7 +281,16 @@ class SessionCreateView(CreateView):
         return Session.objects.all()
 
     def get_success_url(self):
+        if self.request.user.is_authenticated:
+            return self.get_success_url_users()
+        else:
+            return self.get_success_url_external()
+
+    def get_success_url_users(self):
         return reverse("session_list", args=(self.object.test.id,))
+
+    def get_success_url_external(self):
+        return reverse("tests_external", args=(self.object.test.id, self.object.id))
 
     @classmethod
     def create_formset(cls, questions: QuerySet, data: QueryDict = None):
@@ -575,6 +611,8 @@ class SubjectAreasView(View):
         if child_id is None:
             return redirect("external")
 
+        child = Child.objects.get(id=child_id)
+
         tests = Test.objects.filter(is_main=True)
 
         tests_data = [
@@ -585,7 +623,10 @@ class SubjectAreasView(View):
             for test in tests
         ]
 
-        context = {"tests": tests_data}
+        context = {
+            "tests": tests_data,
+            "child": child,
+        }
 
         return render(request, "testing_system/subject_areas.html", context)
 
@@ -596,6 +637,9 @@ def external(request):
 
 def external_child(request):
     form = ChildForm()
+    child_id = request.session.get("child_id")
+    if child_id is not None:
+        return redirect("subject_areas")
     if request.method == "POST":
         form = ChildForm(request.POST)
         if form.is_valid():

@@ -8,8 +8,15 @@
         <link rel="stylesheet" href="{% static 'testing_system/css/bootstrap-select.min.css' %}">
         <link rel="stylesheet" href="{% static 'testing_system/css/subject_areas.css' %}?">
 {% endblock %}
-
+<title>{% block title %}Области тестирования{% endblock %}</title>
 {% block body %}
+<nav class="header navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container px-4">
+        <b class="text-center fs-4 fw-bold text-white">
+            Текущий ребёнок: {{ child.first_name }} {{ child.last_name }}
+        </b>
+    </div>
+</nav>
 <h1 class="text-center">Выберите область тестирования</h1>
 <div class="list-container container-fluid px-2 mx-auto my-3">
     {% for test in tests %}
