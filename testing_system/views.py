@@ -281,7 +281,16 @@ class SessionCreateView(CreateView):
         return Session.objects.all()
 
     def get_success_url(self):
+        if self.request.user.is_authenticated:
+            return self.get_success_url_users()
+        else:
+            return self.get_success_url_external()
+
+    def get_success_url_users(self):
         return reverse("session_list", args=(self.object.test.id,))
+
+    def get_success_url_external(self):
+        return reverse("tests_external", args=(self.object.test.id, self.object.id))
 
     @classmethod
     def create_formset(cls, questions: QuerySet, data: QueryDict = None):
