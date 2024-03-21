@@ -3,7 +3,7 @@ from factory import faker
 
 from factories import SpecialistFactory, GroupFactory, ChildFactory
 from kindergarten.choices import StatusChoices
-from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course
+from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask
 
 
 class CourseFactory(factory.django.DjangoModelFactory):
@@ -57,3 +57,14 @@ class LessonFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = Lesson
+
+
+class GroupTaskFactory(factory.django.DjangoModelFactory):
+    group = factory.SubFactory(GroupFactory)
+    date = factory.Faker("date")
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+    assignee = factory.SubFactory(SpecialistFactory)
+
+    class Meta:
+        model = GroupTask

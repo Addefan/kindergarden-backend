@@ -1,6 +1,6 @@
 import datetime
 from datetime import timedelta
-from typing import MutableMapping
+from typing import MutableMapping, Any
 
 from django.urls import reverse
 from django.utils.http import urlencode

@@ -104,7 +104,7 @@ def lesson(specialist):
 
 
 def generate_auth_token(user: Type[BaseUser]):
-    token = Token.objects.create(user=user)
+    token, _ = Token.objects.get_or_create(user=user)
     return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
 
 

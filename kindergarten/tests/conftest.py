@@ -1,7 +1,9 @@
 import pytest
 
-from kindergarten.models import Lesson, EducationalArea
-from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory, CourseFactory
+from factories import GroupFactory, SpecialistFactory
+from kindergarten.models import Lesson, EducationalArea, GroupTask
+from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory, CourseFactory, \
+    GroupTaskFactory
 
 
 @pytest.fixture
@@ -38,3 +40,11 @@ def lesson(educational_area, specialist, child) -> Lesson:
         finish_time="16:00:00",
         educational_area=educational_area,
     )
+
+
+@pytest.fixture
+def group_task() -> GroupTask:
+    specialist = SpecialistFactory()
+    group = GroupFactory(specialists=specialist)
+
+    return GroupTaskFactory(group=group, assignee=specialist)
