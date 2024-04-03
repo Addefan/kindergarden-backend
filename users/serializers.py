@@ -219,21 +219,30 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
 
     def get_fields(self):
         all_fields = {
-            "title": serializers.CharField(label='Название', max_length=255),
+            "title": serializers.CharField(label="Название", max_length=255),
             "time": serializers.SerializerMethodField("get_time"),
             "date": serializers.SerializerMethodField("get_date"),
             "group_or_child": serializers.SerializerMethodField("get_group_or_child"),
-            "educational_area": OrderedDict([
-                ("educational_area", EducationalAreaExportExcelSerializer(many=False)),
-                ("title_educational_activity",
-                 serializers.SerializerMethodField("get_title_educational_activity", required=False)),
-                ("theme_educational_activity", serializers.SerializerMethodField("get_theme_educational_activity")),
-                ("purpose_educational_activity", serializers.SerializerMethodField("get_purpose_educational_activity")),
-                ("literature_educational_activity",
-                 serializers.SerializerMethodField("get_literature_educational_activity")),
-            ]),
+            "educational_area": OrderedDict(
+                [
+                    ("educational_area", EducationalAreaExportExcelSerializer(many=False)),
+                    (
+                        "title_educational_activity",
+                        serializers.SerializerMethodField("get_title_educational_activity", required=False),
+                    ),
+                    ("theme_educational_activity", serializers.SerializerMethodField("get_theme_educational_activity")),
+                    (
+                        "purpose_educational_activity",
+                        serializers.SerializerMethodField("get_purpose_educational_activity"),
+                    ),
+                    (
+                        "literature_educational_activity",
+                        serializers.SerializerMethodField("get_literature_educational_activity"),
+                    ),
+                ]
+            ),
         }
-        fields_order = self.context.get("fields")
+        fields_order = self.context.get("fields", [])
         fields = super().get_fields()
         for field in fields_order:
             if field == "educational_area":

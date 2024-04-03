@@ -42,6 +42,7 @@ from users.services import (
     get_redirect_uri,
     COLUMN_HEADER_SPECIALIST_TIMETABLE,
     BODY_SPECIALIST_TIMETABLE,
+    change_column_header,
 )
 from users.utils import is_valid_date
 
@@ -314,7 +315,9 @@ class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, SpecialistTimetableAP
 
     def get_serializer_context(self):
         context = super(SpecialistTimetableExportExcelAPIView, self).get_serializer_context()
-        context["fields"] = self.request.query_params.get("fields", "date,time,title,group_or_child,educational_area").split(",")
+        context["fields"] = self.request.query_params.get(
+            "fields", "date,time,title,group_or_child,educational_area"
+        ).split(",")
         return context
 
     def get_serializer_class(self):
@@ -328,4 +331,9 @@ class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, SpecialistTimetableAP
         },
     )
     def list(self, request, *args, **kwargs):
+        if request.query_params.get("fields"):
+            try:
+                change_column_header(request.query_params.get("fields").split(","))
+            except KeyError:
+                raise ParseError(detail="Переданы неправильные значения в параметре fields")
         return super().list(request)
