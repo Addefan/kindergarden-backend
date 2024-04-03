@@ -54,7 +54,7 @@ class UserSerializer(CreateUserSerializer):
     patronymic = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(required=True)
     password = serializers.CharField(max_length=128, write_only=True, required=True)
-
+    photo_url = serializers.URLField(required=False, allow_null=True)
     parent_set = ParentSerializer(read_only=True, many=True)
 
     class Meta:
