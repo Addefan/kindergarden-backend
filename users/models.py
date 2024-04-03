@@ -46,6 +46,7 @@ class BaseUser(AbstractUser):
     is_email_confirmed = models.BooleanField(default=False, verbose_name="Почта подтверждена")
     patronymic = models.CharField(max_length=255, null=True, blank=True, verbose_name="Отчество")
     role = models.CharField(choices=BaseUserRole.choices, max_length=15, default="parent", verbose_name="Роль")
+    photo_url = models.URLField(null=True, blank=True, verbose_name="Фото")
     objects = UserManager()
 
     USERNAME_FIELD = "email"
