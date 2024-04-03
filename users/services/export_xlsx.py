@@ -36,7 +36,7 @@ BODY_SPECIALIST_TIMETABLE = {
 }
 
 
-def add_titles_to_column_header(fields):
+def add_titles_to_column_header(fields: list) -> dict:
     titles = []
     all_fields = {
         "title": "Название",

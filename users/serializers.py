@@ -242,8 +242,8 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
                 ]
             ),
         }
-        fields_order = self.context.get("fields", [])
-        fields = super().get_fields()
+        fields_order: list = self.context.get("fields", [])
+        fields: OrderedDict = super().get_fields()
         for field in fields_order:
             if field == "educational_area":
                 fields.update(all_fields[field])
