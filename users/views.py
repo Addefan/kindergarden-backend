@@ -298,7 +298,7 @@ class SpecialistTimetableAPIView(mixins.ListModelMixin, viewsets.GenericViewSet)
             queryset = queryset.filter(start_date__gte=start_date) if start_date else queryset
             queryset = queryset.filter(start_date__lte=end_date) if end_date else queryset
 
-            serializer = self.serializer_class(queryset, many=True)
+            serializer = self.get_serializer(queryset, many=True)
             return Response(data=serializer.data)
         except ObjectDoesNotExist:
             raise Http404()
@@ -311,6 +311,14 @@ class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, SpecialistTimetableAP
     filename = "export.xlsx"
     column_header = COLUMN_HEADER_SPECIALIST_TIMETABLE
     body = BODY_SPECIALIST_TIMETABLE
+
+    def get_serializer_context(self):
+        context = super(SpecialistTimetableExportExcelAPIView, self).get_serializer_context()
+        context["fields"] = self.request.query_params.get("fields", "date,time,title,group_or_child,educational_area").split(",")
+        return context
+
+    def get_serializer_class(self):
+        return SpecialistTimetableExportExcelSerializer
 
     @swagger_auto_schema(
         operation_description="Export xlsx timetable of specialist",
