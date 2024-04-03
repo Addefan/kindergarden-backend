@@ -42,7 +42,7 @@ from users.services import (
     get_redirect_uri,
     COLUMN_HEADER_SPECIALIST_TIMETABLE,
     BODY_SPECIALIST_TIMETABLE,
-    change_column_header,
+    add_titles_to_column_header,
 )
 from users.utils import is_valid_date
 
@@ -312,12 +312,11 @@ class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, SpecialistTimetableAP
     filename = "export.xlsx"
     column_header = COLUMN_HEADER_SPECIALIST_TIMETABLE
     body = BODY_SPECIALIST_TIMETABLE
+    default_fields = "date,time,title,group_or_child,educational_area"
 
     def get_serializer_context(self):
         context = super(SpecialistTimetableExportExcelAPIView, self).get_serializer_context()
-        context["fields"] = self.request.query_params.get(
-            "fields", "date,time,title,group_or_child,educational_area"
-        ).split(",")
+        context["fields"] = self.request.query_params.get("fields", self.default_fields).split(",")
         return context
 
     def get_serializer_class(self):
@@ -331,9 +330,11 @@ class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, SpecialistTimetableAP
         },
     )
     def list(self, request, *args, **kwargs):
-        if request.query_params.get("fields"):
-            try:
-                change_column_header(request.query_params.get("fields").split(","))
-            except KeyError:
-                raise ParseError(detail="Переданы неправильные значения в параметре fields")
+        try:
+            self.column_header = add_titles_to_column_header(
+                request.query_params.get("fields", self.default_fields).split(",")
+            )
+        except KeyError:
+            raise ParseError(detail="Переданы неправильные значения в параметре fields")
+
         return super().list(request)

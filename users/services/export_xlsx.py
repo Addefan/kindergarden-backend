@@ -1,15 +1,4 @@
 COLUMN_HEADER_SPECIALIST_TIMETABLE = {
-    "titles": [
-        "Дата",
-        "Время",
-        "Название",
-        "ФИО или группа",
-        "Образовательная область",
-        "Название организованной образовательной деятельности (ООД)",
-        "Тема организованной образовательной деятельности (ООД)",
-        "Цель организованной образовательной деятельности (ООД)",
-        "Используемая литература (автор, название, № ООД, страница)",
-    ],
     "column_width": [15, 22, 30, 30, 38, 38, 38, 38, 38],
     "height": 72,
     "style": {
@@ -47,7 +36,7 @@ BODY_SPECIALIST_TIMETABLE = {
 }
 
 
-def change_column_header(fields):
+def add_titles_to_column_header(fields):
     titles = []
     all_fields = {
         "title": "Название",
@@ -68,3 +57,4 @@ def change_column_header(fields):
         else:
             titles.append(all_fields[field])
     COLUMN_HEADER_SPECIALIST_TIMETABLE["titles"] = titles
+    return COLUMN_HEADER_SPECIALIST_TIMETABLE
