@@ -124,7 +124,7 @@ class ProfileSerializer(serializers.Serializer):
     patronymic = serializers.CharField(required=False, allow_blank=True)
     role = serializers.CharField()
     email = serializers.EmailField()
-
+    photo_url = serializers.URLField(required=False, allow_null=True)
     child_set = ChildWithGroupSerializer(required=False, many=True)
 
 
