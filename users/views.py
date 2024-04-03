@@ -323,11 +323,33 @@ class SpecialistTimetableExportExcelAPIView(XLSXFileMixin, SpecialistTimetableAP
         return SpecialistTimetableExportExcelSerializer
 
     @swagger_auto_schema(
-        operation_description="Export xlsx timetable of specialist",
+        operation_description="Позволяет получить расписание специалиста в формате XLSX",
         responses={
-            200: openapi.Response("Successful response", SpecialistTimetableExportExcelSerializer),
+            200: openapi.Response("Successful response"),
             400: openapi.Response("Bad request response", ExceptionSerializer),
         },
+        manual_parameters=[
+            openapi.Parameter(
+                "start_date",
+                openapi.IN_QUERY,
+                description="Начальная дата",
+                type=openapi.FORMAT_DATE,
+            ),
+            openapi.Parameter(
+                "end_date",
+                openapi.IN_QUERY,
+                description="Конечная дата",
+                type=openapi.FORMAT_DATE,
+            ),
+            openapi.Parameter(
+                "fields",
+                openapi.IN_QUERY,
+                description="Список полей, которые выберет пользователь для отображения в таблице. "
+                "Допустимые параметры: title, time, date, group_or_child, educational_area. "
+                "Передавать следует через запятую",
+                type=openapi.TYPE_STRING,
+            ),
+        ],
     )
     def list(self, request, *args, **kwargs):
         try:
