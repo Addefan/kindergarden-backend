@@ -45,6 +45,7 @@ def get_user_from_unienv(unienv_user_profile: dict) -> Optional[BaseUser]:
     middle_name = unienv_user_profile.get("middle_name")
     email = unienv_user_profile.get("email")
     kpfu_employee_page_url = unienv_user_profile.get("kpfu_employee_page_url")
+    photo_url = unienv_user_profile.get("photo_url")
 
     if role != "student":
         defaults = {
@@ -53,6 +54,7 @@ def get_user_from_unienv(unienv_user_profile: dict) -> Optional[BaseUser]:
             "patronymic": middle_name,
             "role": BaseUserRole.SPECIALIST,
             "is_email_confirmed": True,
+            "photo_url": photo_url,
         }
         username = email.split("@")[0].lower()
 

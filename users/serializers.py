@@ -54,7 +54,7 @@ class UserSerializer(CreateUserSerializer):
     patronymic = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(required=True)
     password = serializers.CharField(max_length=128, write_only=True, required=True)
-
+    photo_url = serializers.URLField(required=False, allow_null=True)
     parent_set = ParentSerializer(read_only=True, many=True)
 
     class Meta:
@@ -69,6 +69,7 @@ class UserSerializer(CreateUserSerializer):
             "role",
             "parent_set",
             "is_email_confirmed",
+            "photo_url"
         )
 
     def update(self, instance, validated_data) -> get_user_model():
@@ -124,7 +125,7 @@ class ProfileSerializer(serializers.Serializer):
     patronymic = serializers.CharField(required=False, allow_blank=True)
     role = serializers.CharField()
     email = serializers.EmailField()
-
+    photo_url = serializers.URLField(required=False, allow_null=True)
     child_set = ChildWithGroupSerializer(required=False, many=True)
 
 
