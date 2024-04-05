@@ -56,7 +56,7 @@ class ApplicationAdmin(admin.ModelAdmin):  # TODO: override admin change status 
         needs = [
             obj._meta.get_field(i).verbose_name for i in ["is_special_environ", "is_adapted_study"] if getattr(obj, i)
         ]
-        return format_html(f"<p>{'</br>'.join(needs)}</p>")
+        return format_html(f"<p>{'<br>'.join(needs)}</p>")
 
     @admin.display(description="Дополнительная информация")
     def colored_status(self, obj: models.Application):
