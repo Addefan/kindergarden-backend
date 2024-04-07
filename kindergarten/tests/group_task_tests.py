@@ -5,8 +5,10 @@ from django.urls import reverse
 from rest_framework import status
 
 from children.models import Child
-from factories import ChildFactory
+from factories import ChildFactory, ParentFactory
 from kindergarten.models import GroupVisit, GroupTask, GroupTaskMark
+from kindergarten.tests.factories import GroupTaskMarkFactory
+from parents.models import Parent
 
 
 def test_create_group_task(api_client, auth_kwargs, specialist, group):
@@ -110,3 +112,22 @@ def test_get_group_task_mark(api_client, auth_kwargs, group_task_mark):
     )
 
     assert response.status_code == status.HTTP_200_OK
+
+
+def test_group_task_mark_retrieve(api_client, auth_kwargs, group_task_mark):
+    response = api_client.get(
+        reverse("group-task-marks-detail", args=(group_task_mark.id,)),
+        **auth_kwargs(group_task_mark.child.user)
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+
+
+def test_group_task_marks_retrieve(api_client, auth_kwargs, group_task_mark):
+    response = api_client.get(
+        reverse("group-task-marks-list"),
+        **auth_kwargs(group_task_mark.child.user)
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()) == 1
