@@ -1,9 +1,9 @@
 import pytest
 
 from factories import GroupFactory, SpecialistFactory
-from kindergarten.models import Lesson, EducationalArea, GroupTask
+from kindergarten.models import Lesson, EducationalArea, GroupTask, GroupTaskMark
 from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory, CourseFactory, \
-    GroupTaskFactory
+    GroupTaskFactory, GroupTaskMarkFactory
 
 
 @pytest.fixture
@@ -48,3 +48,8 @@ def group_task() -> GroupTask:
     group = GroupFactory(specialists=specialist)
 
     return GroupTaskFactory(group=group, assignee=specialist)
+
+
+@pytest.fixture
+def group_task_mark() -> GroupTaskMark:
+    return GroupTaskMarkFactory()

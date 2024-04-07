@@ -6,7 +6,7 @@ from rest_framework import status
 
 from children.models import Child
 from factories import ChildFactory
-from kindergarten.models import GroupVisit, GroupTask
+from kindergarten.models import GroupVisit, GroupTask, GroupTaskMark
 
 
 def test_create_group_task(api_client, auth_kwargs, specialist, group):
@@ -75,6 +75,7 @@ def test_specialist_access(api_client, auth_kwargs, specialist, group_task):
         reverse("group-tasks-detail", args=(group_task.id,)),
         **auth_kwargs(group_task.assignee.user)
     )
+    group_task.delete()
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -83,3 +84,29 @@ def test_specialist_access(api_client, auth_kwargs, specialist, group_task):
         **auth_kwargs(specialist.user)
     )
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_set_group_task_mark(api_client, auth_kwargs, group_task):
+    child: Child = ChildFactory(group=group_task.group)
+    data: dict[str, Any] = {
+        "mark": 5,
+        "child": child.id
+    }
+
+    response = api_client.post(
+        reverse("group-tasks-set-mark", args=(group_task.id,)),
+        data=data,
+        **auth_kwargs(child.user)
+    )
+
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json().get("mark") == 5
+
+
+def test_get_group_task_mark(api_client, auth_kwargs, group_task_mark):
+    response = api_client.get(
+        reverse("group-task-marks-detail", args=(group_task_mark.id,)),
+        **auth_kwargs(group_task_mark.assignee)
+    )
+
+    assert response.status_code == status.HTTP_200_OK

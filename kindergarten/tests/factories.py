@@ -1,9 +1,9 @@
 import factory.django
 from factory import faker
 
-from factories import SpecialistFactory, GroupFactory, ChildFactory
+from factories import SpecialistFactory, GroupFactory, ChildFactory, UserForSpecialistFactory
 from kindergarten.choices import StatusChoices
-from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask
+from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask, GroupTaskMark
 
 
 class CourseFactory(factory.django.DjangoModelFactory):
@@ -68,3 +68,15 @@ class GroupTaskFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = GroupTask
+
+
+class GroupTaskMarkFactory(factory.django.DjangoModelFactory):
+    task = factory.SubFactory(GroupTaskFactory)
+    mark = factory.Faker("pyint", min_value=1, max_value=5)
+    commentary = factory.Faker("sentence")
+    child = factory.SubFactory(ChildFactory)
+    assignee = factory.SubFactory(UserForSpecialistFactory)
+    assigned_at = factory.Faker("date")
+
+    class Meta:
+        model = GroupTaskMark
