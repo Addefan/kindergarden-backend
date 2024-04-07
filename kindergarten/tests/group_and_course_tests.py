@@ -5,7 +5,7 @@ from django.utils.http import urlencode
 from rest_framework import status
 
 from factories import GroupFactory
-from kindergarten.tests.factories import CourseFactory
+from kindergarten.tests.factories import CourseFactory, CourseEventFactory
 
 
 def get_url(base_url, query_params: dict) -> str:
@@ -67,3 +67,26 @@ def test_course_filtered_retrieve(api_client, auth_kwargs):
     assert empty_response.status_code == status.HTTP_200_OK
     assert filled_response.json().get("results")[0].get("id") == courses[1].id
     assert not empty_response.json().get("results")
+
+
+def test_get_course_events(api_client, auth_kwargs, course_event):
+    response = api_client.get(
+        reverse("course-events-list"),
+        **auth_kwargs(course_event.course.specialist.user)
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json().get("results")) == 1
+
+
+def test_filtered_get_course_events(api_client, auth_kwargs, course_event):
+    CourseEventFactory.create_batch(5)
+    query_params: dict[str, str | int] = {
+        "course": course_event.course.id,
+        "search": course_event.course.title
+    }
+    url: str = get_url(reverse("course-events-list"), query_params)
+    response = api_client.get(url, **auth_kwargs(course_event.course.specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json().get("results")) == 1

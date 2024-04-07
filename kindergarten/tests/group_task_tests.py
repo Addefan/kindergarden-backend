@@ -5,10 +5,8 @@ from django.urls import reverse
 from rest_framework import status
 
 from children.models import Child
-from factories import ChildFactory, ParentFactory
-from kindergarten.models import GroupVisit, GroupTask, GroupTaskMark
-from kindergarten.tests.factories import GroupTaskMarkFactory
-from parents.models import Parent
+from factories import ChildFactory
+from kindergarten.models import GroupTask
 
 
 def test_create_group_task(api_client, auth_kwargs, specialist, group):

@@ -3,7 +3,8 @@ from factory import faker
 
 from factories import SpecialistFactory, GroupFactory, ChildFactory, UserForSpecialistFactory
 from kindergarten.choices import StatusChoices
-from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask, GroupTaskMark
+from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask, GroupTaskMark, CourseEvent, \
+    CourseEventTask, CourseEventTaskMark
 
 
 class CourseFactory(factory.django.DjangoModelFactory):
@@ -80,3 +81,35 @@ class GroupTaskMarkFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = GroupTaskMark
+
+
+class CourseEventFactory(factory.django.DjangoModelFactory):
+    course = factory.SubFactory(CourseFactory)
+    start = factory.Faker("date_time")
+    end = factory.Faker("date_time")
+
+    class Meta:
+        model = CourseEvent
+
+
+class CourseEventTaskFactory(factory.django.DjangoModelFactory):
+    course_event = factory.SubFactory(CourseEventFactory)
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+    assigned_at = factory.Faker("date")
+    updated_at = factory.Faker("date")
+
+    class Meta:
+        model = CourseEventTask
+
+
+class CourseEventTaskMarkfactory(factory.django.DjangoModelFactory):
+    task = factory.SubFactory(CourseEventTaskFactory)
+    mark = factory.Faker("pyint", min_value=1, max_value=5)
+    commentary = factory.Faker("sentence")
+    assignee = factory.SubFactory(UserForSpecialistFactory)
+    child = factory.SubFactory(ChildFactory)
+    assigned_at = factory.Faker("date")
+
+    class Meta:
+        model = CourseEventTaskMark
