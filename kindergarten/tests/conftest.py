@@ -2,10 +2,10 @@ import pytest
 
 from factories import GroupFactory, SpecialistFactory
 from kindergarten.models import Lesson, EducationalArea, GroupTask, GroupTaskMark, Course, CourseEvent, CourseEventTask, \
-    CourseEventTaskMark, HomeWork
+    CourseEventTaskMark, HomeWork, Menu, Dish
 from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory, CourseFactory, \
     GroupTaskFactory, GroupTaskMarkFactory, CourseEventFactory, CourseEventTaskFactory, CourseEventTaskMarkfactory, \
-    HomeWorkFactory
+    HomeWorkFactory, MenuFactory, DishFactory
 
 
 @pytest.fixture
@@ -75,3 +75,13 @@ def course_event_task_mark() -> CourseEventTaskMark:
 @pytest.fixture
 def homework() -> HomeWork:
     return HomeWorkFactory()
+
+
+@pytest.fixture
+def menu() -> Menu:
+    return MenuFactory()
+
+
+@pytest.fixture
+def dish() -> Dish:
+    return DishFactory()
