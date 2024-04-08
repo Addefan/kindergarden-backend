@@ -4,7 +4,7 @@ from factory import faker
 from factories import SpecialistFactory, GroupFactory, ChildFactory, UserForSpecialistFactory
 from kindergarten.choices import StatusChoices
 from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask, GroupTaskMark, CourseEvent, \
-    CourseEventTask, CourseEventTaskMark
+    CourseEventTask, CourseEventTaskMark, HomeWork
 
 
 class CourseFactory(factory.django.DjangoModelFactory):
@@ -113,3 +113,12 @@ class CourseEventTaskMarkfactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = CourseEventTaskMark
+
+
+class HomeWorkFactory(factory.django.DjangoModelFactory):
+    lesson = factory.SubFactory(LessonFactory)
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+
+    class Meta:
+        model = HomeWork
