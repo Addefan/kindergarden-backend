@@ -89,8 +89,9 @@ urlpatterns = [
     path("external/", external, name="external"),
     path("external_child/", external_child, name="external_child"),
     path("subject_areas/", SubjectAreasView.as_view(), name="subject_areas"),
-    path("tests_external/<int:test_id>/sessions/<int:session_id>/", TestExternalListView.as_view(),
-         name="tests_external"),
+    path(
+        "tests_external/<int:test_id>/sessions/<int:session_id>/", TestExternalListView.as_view(), name="tests_external"
+    ),
     path(
         "download_docx_interpretation_text/sessions/<int:session_id>/",
         download_interpretation_docx,
