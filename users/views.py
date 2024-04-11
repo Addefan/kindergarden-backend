@@ -194,7 +194,7 @@ class ProfileAPIView(APIView):
                 "role": request.user.role,
                 "email": request.user.email,
                 "child_set": [] if request.user.role != "parent" else list(request.user.child_set.all()),
-                "photo_url": request.user.photo_url
+                "photo_url": request.user.photo_url,
             }
         )
 

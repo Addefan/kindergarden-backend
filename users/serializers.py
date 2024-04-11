@@ -71,7 +71,7 @@ class UserSerializer(CreateUserSerializer):
             "role",
             "parent_set",
             "is_email_confirmed",
-            "photo_url"
+            "photo_url",
         )
 
     def update(self, instance, validated_data) -> get_user_model():
