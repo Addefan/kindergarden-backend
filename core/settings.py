@@ -85,7 +85,6 @@ INSTALLED_APPS = [
     "management",
     "import_export",
     "corsheaders",
-    "surveys",
     "testing_system",
 ]
 
@@ -235,11 +234,6 @@ sentry_sdk.init(
     # django.contrib.auth) you may enable sending PII data.
     send_default_pii=True,
 )
-
-# SURVEYS SETTINGS
-SURVEYS_HOST = env("SURVEYS_HOST")
-SURVEYS_LOGIN = env("SURVEYS_LOGIN")
-SURVEYS_PASSWORD = env("SURVEYS_PASSWORD")
 
 HASH_REGEX = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 

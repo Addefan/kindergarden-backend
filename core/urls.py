@@ -24,7 +24,7 @@ from rest_framework import permissions
 from celery_yandex_serverless.django import worker_view_factory
 
 from core import settings, views
-from core.views import auth_admin, timer_worker_view
+from core.views import auth_admin
 from core.celery import app
 
 schema_view = get_schema_view(
@@ -47,7 +47,6 @@ api_v1_urls = [
     path("", include("children.urls")),
     path("", include("staff.urls")),
     path("status/", views.StatusView.as_view()),
-    path("", include("surveys.urls")),
     path("", include("consultations.urls")),
 ]
 
@@ -60,7 +59,6 @@ urlpatterns = [
     path("api/v1/", include(api_v1_urls)),
     path("", lambda request: redirect("admin:index")),
     path("api/v1/worker/<str:key>/", worker_view_factory(app)),
-    path("api/v1/timer_worker/<str:key>/", timer_worker_view),
     path("testing_system/", include("testing_system.urls")),
 ]
 

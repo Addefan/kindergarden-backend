@@ -81,9 +81,6 @@ class GroupAttendanceDataFetchMixin:
         non_attendance_count = self.filter_queryset(
             self.get_queryset().filter(status__in=self.non_attendance_statuses)
         ).count()
-        if attendance_count + non_attendance_count == 0:
-            raise Http404
-
         date = self.request.query_params.get("date")
 
         data = {

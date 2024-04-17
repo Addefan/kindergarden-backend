@@ -238,10 +238,10 @@ def test_specialist_cannot_search_other_child(api_client, auth_kwargs, specialis
     assert len(response.json()["results"]["children"]) == 0
 
 
-def test_count_children(api_client, auth_kwargs, user_for_specialist_creation):
+def test_count_children(api_client, auth_kwargs, superuser):
     children_count = 3
     ChildFactory.create_batch(children_count)
-    response = api_client.get(reverse("count_children"), **auth_kwargs(user_for_specialist_creation))
+    response = api_client.get(reverse("count_children"), **auth_kwargs(superuser))
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["children_count"] == children_count

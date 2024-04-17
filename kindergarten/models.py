@@ -5,7 +5,8 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, IntegrityError
 from django.db.models import Q
 
-from kindergarten.querysets import VBMAPPCTEQuerySet
+from kindergarten.choices import StatusChoices
+from kindergarten.querysets import VBMAPPCTEQuerySet, GroupVisitQuerySet
 
 
 class Group(models.Model):
@@ -51,11 +52,13 @@ class Group(models.Model):
 
 
 class GroupVisit(models.Model):
+    objects = GroupVisitQuerySet.as_manager()
+
     child = models.ForeignKey(
         "children.Child", on_delete=models.CASCADE, verbose_name="Ребенок", related_name="group_visits"
     )
     date = models.DateField(verbose_name="Дата")
-    status = models.CharField(max_length=2, verbose_name="Статус")
+    status = models.CharField(max_length=2, choices=StatusChoices.choices, verbose_name="Статус")
     reasons = models.CharField(max_length=127, null=True, verbose_name="Причина")
 
     class Meta:

@@ -35,7 +35,7 @@ class GroupWithChildrenSerializer(serializers.ModelSerializer):
 class DashboardGroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
-        fields = "__all__"
+        fields = ["id", "name"]
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -52,23 +52,12 @@ class NotNestedCourseSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class DashboardTotalVisitAndTruancySerializer(serializers.Serializer):  # only used in DashboardSerializer
-    current = serializers.IntegerField()
-    prev = serializers.IntegerField()
-    two_months_before = serializers.IntegerField()
-
-
 class DashboardSerializer(serializers.Serializer):  # only used for schema generation
-    class DashboradTotalVisitsSerializer(serializers.Serializer):
-        visits = DashboardTotalVisitAndTruancySerializer()
-        truancies = DashboardTotalVisitAndTruancySerializer()
-
     class DashboardVisitAndTruancySerializer(serializers.Serializer):
-        group = GroupSerializer()
+        group = DashboardGroupSerializer()
         current = serializers.IntegerField()
         prev = serializers.IntegerField()
         two_months_before = serializers.IntegerField()
 
     visits = DashboardVisitAndTruancySerializer(many=True)
     truancies = DashboardVisitAndTruancySerializer(many=True)
-    total = DashboradTotalVisitsSerializer()

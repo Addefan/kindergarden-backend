@@ -1,3 +1,5 @@
+from collections import OrderedDict
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
@@ -54,7 +56,7 @@ class UserSerializer(CreateUserSerializer):
     patronymic = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(required=True)
     password = serializers.CharField(max_length=128, write_only=True, required=True)
-
+    photo_url = serializers.URLField(required=False, allow_null=True)
     parent_set = ParentSerializer(read_only=True, many=True)
 
     class Meta:
@@ -69,6 +71,7 @@ class UserSerializer(CreateUserSerializer):
             "role",
             "parent_set",
             "is_email_confirmed",
+            "photo_url",
         )
 
     def update(self, instance, validated_data) -> get_user_model():
@@ -124,7 +127,7 @@ class ProfileSerializer(serializers.Serializer):
     patronymic = serializers.CharField(required=False, allow_blank=True)
     role = serializers.CharField()
     email = serializers.EmailField()
-
+    photo_url = serializers.URLField(required=False, allow_null=True)
     child_set = ChildWithGroupSerializer(required=False, many=True)
 
 
@@ -184,15 +187,6 @@ class EducationalAreaExportExcelSerializer(serializers.ModelSerializer):
 
 
 class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
-    date = serializers.SerializerMethodField("get_date")
-    time = serializers.SerializerMethodField("get_time")
-    group_or_child = serializers.SerializerMethodField("get_group_or_child")
-    educational_area = EducationalAreaExportExcelSerializer(many=False)
-    title_educational_activity = serializers.SerializerMethodField("get_title_educational_activity")
-    theme_educational_activity = serializers.SerializerMethodField("get_theme_educational_activity")
-    purpose_educational_activity = serializers.SerializerMethodField("get_purpose_educational_activity")
-    literature_educational_activity = serializers.SerializerMethodField("get_literature_educational_activity")
-
     def get_date(self, obj):
         return obj.start_date.strftime("%d.%m.%Y")
 
@@ -224,16 +218,40 @@ class SpecialistTimetableExportExcelSerializer(serializers.ModelSerializer):
     def get_literature_educational_activity(self, obj):
         return self.get_educational_activity_field(obj, "literature")
 
+    def get_fields(self):
+        all_fields = {
+            "title": serializers.CharField(label="Название", max_length=255),
+            "time": serializers.SerializerMethodField("get_time"),
+            "date": serializers.SerializerMethodField("get_date"),
+            "group_or_child": serializers.SerializerMethodField("get_group_or_child"),
+            "educational_area": OrderedDict(
+                [
+                    ("educational_area", EducationalAreaExportExcelSerializer(many=False)),
+                    (
+                        "title_educational_activity",
+                        serializers.SerializerMethodField("get_title_educational_activity", required=False),
+                    ),
+                    ("theme_educational_activity", serializers.SerializerMethodField("get_theme_educational_activity")),
+                    (
+                        "purpose_educational_activity",
+                        serializers.SerializerMethodField("get_purpose_educational_activity"),
+                    ),
+                    (
+                        "literature_educational_activity",
+                        serializers.SerializerMethodField("get_literature_educational_activity"),
+                    ),
+                ]
+            ),
+        }
+        fields_order: list = self.context.get("fields", [])
+        fields: OrderedDict = super().get_fields()
+        for field in fields_order:
+            if field == "educational_area":
+                fields.update(all_fields[field])
+            else:
+                fields[field] = all_fields[field]
+        return fields
+
     class Meta:
         model = Lesson
-        fields = [
-            "date",
-            "time",
-            "title",
-            "group_or_child",
-            "educational_area",
-            "title_educational_activity",
-            "theme_educational_activity",
-            "purpose_educational_activity",
-            "literature_educational_activity",
-        ]
+        fields = []

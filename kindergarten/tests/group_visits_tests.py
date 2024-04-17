@@ -1,6 +1,7 @@
 import datetime
 from datetime import timedelta
 from typing import MutableMapping, Any
+from dateutil.relativedelta import relativedelta
 
 from django.urls import reverse
 from django.utils.http import urlencode
@@ -11,6 +12,7 @@ from factories import ParentFactory, ChildFactory
 from kindergarten.choices import StatusChoices
 from kindergarten.models import GroupVisit
 from kindergarten.tests.factories import GroupVisitFactory
+from management.tests.factories import HolidayFactory
 
 
 def test_create_group_visit(api_client, auth_kwargs, specialist, child):
@@ -136,7 +138,8 @@ class TestGroupAttendanceAggregatedByDateViewSet(BaseTestPermissionsMixin):
         )
         response = api_client.get(url, **auth_kwargs(superuser))
 
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["total"] == 0
 
     def test_retrieve_group_attendance(self, api_client, auth_kwargs, group, superuser):
         attended_count = 3
@@ -157,3 +160,33 @@ class TestGroupAttendanceAggregatedByDateViewSet(BaseTestPermissionsMixin):
         assert response.json()["name"] == group.name
         assert response.json()["attended"]["count"] == attended_count
         assert response.json()["not_attended"]["count"] == not_attended_count
+
+
+class TestGroupVisitPerMonthsView(BaseTestPermissionsMixin):
+    """
+    Tests for DashboardView
+    """
+
+    def test_permission_denied_for_specialist(self, api_client, auth_kwargs, specialist):
+        self.base_test_permission_denied(
+            api_client, auth_kwargs(specialist.user), url=reverse("group_visit_analytics_in_months")
+        )
+
+    def test_group_visits_forming(self, api_client, auth_kwargs, supervisor):
+        today = datetime.datetime.now().date()
+        GroupVisitFactory.create(date=today, status=StatusChoices.attended)
+
+        response = api_client.get(reverse("group_visit_analytics_in_months"), **auth_kwargs(supervisor))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["visits"][0]["current"] == 1
+
+    def test_group_truancies_forming(self, api_client, auth_kwargs, supervisor):
+        today = datetime.datetime.now().date()
+        HolidayFactory.create(date=today - relativedelta(days=1))
+        GroupVisitFactory.create(date=today, status=StatusChoices.attended)
+
+        response = api_client.get(reverse("group_visit_analytics_in_months"), **auth_kwargs(supervisor))
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["truancies"][0]["current"] == today.day - 2
