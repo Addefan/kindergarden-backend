@@ -46,4 +46,5 @@ urlpatterns = [
     path("vbmapps/details", views.AggregatedByChildVBMAPPDetailAPIView.as_view(), name="vbmapps_details"),
     path("vbmapps/radar_chart", views.VBMAPPRadarChartView.as_view(), name="vbmapps_radar_chart"),
     path("lessons/", views.AllLessonsListAPIView.as_view(), name="lessons"),
+    path("image_compress/", views.ImageCompressingView.as_view(), name="image_compress"),
 ]
