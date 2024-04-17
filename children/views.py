@@ -25,7 +25,7 @@ from children.serializers import (
     ChildCountSerializer,
 )
 from core.defaults.pagination import DefaultPagination
-from core.defaults.permissions import IsSpecialist
+from core.defaults.permissions import IsSupervisor, IsSuperuser
 from core.serializers import ExceptionSerializer
 from kindergarten.models import GroupVisit
 from management.models import Holiday
@@ -283,7 +283,7 @@ class ChildSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class CountChildView(views.APIView):
-    permission_classes = [IsSpecialist]
+    permission_classes = [IsSupervisor | IsSuperuser]
 
     @swagger_auto_schema(
         operation_description="Get child count in kindergarten",

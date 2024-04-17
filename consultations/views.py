@@ -2,10 +2,11 @@ from datetime import datetime
 from django.shortcuts import render
 
 import pytz
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch, Q, Count
 from rest_framework import viewsets, mixins
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, GenericAPIView
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 
 from consultations.enums import AppointmentType
 from consultations.filters import AppointmentsSpecialistFilterSet, AppointmentsSpecialistFilterBackend
@@ -19,9 +20,10 @@ from consultations.serializers import (
     ConsultationCreatingSerializer,
     AppointmentSerializer,
     AppointmentBaseInfoSerializer,
+    ConsultationsPrimaryDiagnosticsAnalyticsSerializer,
 )
 from consultations.tasks import send_successful_consultation_creation_mail
-from core.defaults.permissions import IsSpecialist
+from core.defaults.permissions import IsSpecialist, IsSuperuser
 from kindergarten.models import Lesson
 from management.models import Holiday
 from staff.models import Specialist, Event
@@ -120,3 +122,17 @@ class SpecialistsPrimaryDiagnosticAvailableTimesView(
 def index_view(request):
     if request.method == "GET":
         return render(request, "consultations/test.html")
+
+
+class ConsultationsPrimaryDiagnosticAnalyticsView(GenericAPIView):
+    queryset = (
+        Appointment.objects.filter(end_time__lt=datetime.now(pytz.utc))
+        .values("type", "diagnosis", "child_age")
+        .annotate(count=Count("id"))
+        .order_by("child_age")
+    )
+    serializer_class = ConsultationsPrimaryDiagnosticsAnalyticsSerializer
+    permission_classes = (IsSuperuser,)
+
+    def get(self, request, *args, **kwargs):
+        return Response(self.get_serializer(self.get_queryset()).data)

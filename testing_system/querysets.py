@@ -161,3 +161,12 @@ class InterpretationRangesQuerySet(QuerySet):
             .annotate(level=Window(expression=RowNumber(), partition_by=[F("test_id")], order_by=[F("score_to")]))
             .values("level", "score_from", "score_to", "test__name")
         )
+
+
+class YandexFormResultQuerySet(QuerySet):
+    def fetch_json_field_values(
+        self,
+        lookup: str,
+        field: str,
+    ) -> QuerySet:
+        return self.extra(select={lookup: f"answers->>'{field}'"})

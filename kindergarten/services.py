@@ -1,10 +1,11 @@
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict
 from datetime import datetime, time as Time, date as Date, timedelta
 from typing import MutableMapping, Union, Mapping
 
 from django.db.models import Q
 
 from children.models import Child
+from kindergarten.choices import StatusChoices
 from kindergarten.models import (
     Group,
     Lesson,
@@ -405,7 +406,7 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
     menu = Menu.objects.prefetch_related("dishes").filter(date__range=[start_date, end_date])
     events = Event.objects.filter(started_at__range=[start_date, end_date + timedelta(days=1)])
     visits_count = GroupVisit.objects.filter(status="П", date__range=[start_date, end_date])
-    missing_count = GroupVisit.objects.filter(status="Н", date__range=[start_date, end_date])
+    missing_count = GroupVisit.objects.filter(status__in=["Н", "Б"], date__range=[start_date, end_date])
 
     queryset = []
     temp_date = start_date
@@ -429,5 +430,21 @@ def get_queryset_for_report(start_date: str, end_date: str) -> list:
 
 def set_extra_fields(instance: MutableMapping) -> None:
     instance["total"] = instance["attended"]["count"] + instance["not_attended"]["count"]
-    instance["attended"]["percentage"] = round(instance["attended"]["count"] / instance["total"], 2)
-    instance["not_attended"]["percentage"] = round(instance["not_attended"]["count"] / instance["total"], 2)
+    instance["attended"]["percentage"] = (
+        round(instance["attended"]["count"] / instance["total"], 4) if instance["total"] != 0 else 0
+    )
+    instance["not_attended"]["percentage"] = (
+        round(instance["not_attended"]["count"] / instance["total"], 4) if instance["total"] != 0 else 0
+    )
+
+
+def get_count_of_group_visits(**date_filter: datetime) -> defaultdict:
+    visits_in_month = GroupVisit.objects.group_visits_by_group_id(
+        filter_params=Q(status=StatusChoices.attended, **date_filter)
+    )
+
+    visits_count = defaultdict(int)
+    for visit in visits_in_month:
+        visits_count[visit["child__group"]] += 1
+
+    return visits_count
