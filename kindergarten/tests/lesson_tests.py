@@ -162,13 +162,13 @@ def test_homework_partial_update(api_client, auth_kwargs, homework):
     assert response.status_code == status.HTTP_200_OK
 
 
-def test_homework_parent_unpermitted_action(api_client, auth_kwargs, homework):
+def test_homework_parent_unpermitted_action(api_client, auth_kwargs, homework, parent):
     data: dict[str, Any] = {
         "title": "title"
     }
     response = api_client.patch(
         reverse("home-works-detail", args=(homework.id,)), data=data,
-        **auth_kwargs(homework.lesson.child.user)
+        **auth_kwargs(parent.user)
     )
 
     assert response.status_code == status.HTTP_403_FORBIDDEN

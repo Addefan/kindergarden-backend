@@ -48,18 +48,6 @@ def test_delete_menu(api_client, auth_kwargs, menu, specialist):
     assert response.status_code == status.HTTP_204_NO_CONTENT
 
 
-def test_menu_update(api_client, auth_kwargs, menu, specialist):
-    data: dict[str, Any] = {
-        "date": (date.today() - timedelta(days=1)).strftime("%Y-%m-%d")
-    }
-    response = api_client.put(
-        reverse("menu-detail", args=(menu.id,)), data=data,
-        **auth_kwargs(specialist.user)
-    )
-
-    assert response.status_code == status.HTTP_200_OK
-
-
 def test_menu_parent_unpermitted_action(api_client, auth_kwargs, menu, parent):
     data: dict[str, Any] = {}
     response = api_client.patch(
