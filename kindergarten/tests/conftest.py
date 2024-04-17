@@ -1,7 +1,11 @@
 import pytest
 
-from kindergarten.models import Lesson, EducationalArea
-from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory
+from factories import GroupFactory, SpecialistFactory
+from kindergarten.models import Lesson, EducationalArea, GroupTask, GroupTaskMark, Course, CourseEvent, CourseEventTask, \
+    CourseEventTaskMark, HomeWork, Menu, Dish
+from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory, CourseFactory, \
+    GroupTaskFactory, GroupTaskMarkFactory, CourseEventFactory, CourseEventTaskFactory, CourseEventTaskMarkfactory, \
+    HomeWorkFactory, MenuFactory, DishFactory
 
 
 @pytest.fixture
@@ -12,6 +16,11 @@ def group_visit(child):
 @pytest.fixture
 def group_visit_with_specialist(child_with_specialist):
     return GroupVisitFactory(child=child_with_specialist)
+
+
+@pytest.fixture
+def course() -> Course:
+    return CourseFactory()
 
 
 @pytest.fixture
@@ -33,3 +42,46 @@ def lesson(educational_area, specialist, child) -> Lesson:
         finish_time="16:00:00",
         educational_area=educational_area,
     )
+
+
+@pytest.fixture
+def group_task() -> GroupTask:
+    specialist = SpecialistFactory()
+    group = GroupFactory(specialists=specialist)
+
+    return GroupTaskFactory(group=group, assignee=specialist)
+
+
+@pytest.fixture
+def group_task_mark() -> GroupTaskMark:
+    return GroupTaskMarkFactory()
+
+
+@pytest.fixture
+def course_event() -> CourseEvent:
+    return CourseEventFactory()
+
+
+@pytest.fixture
+def course_event_task() -> CourseEventTask:
+    return CourseEventTaskFactory()
+
+
+@pytest.fixture
+def course_event_task_mark() -> CourseEventTaskMark:
+    return CourseEventTaskMarkfactory()
+
+
+@pytest.fixture
+def homework() -> HomeWork:
+    return HomeWorkFactory()
+
+
+@pytest.fixture
+def menu() -> Menu:
+    return MenuFactory()
+
+
+@pytest.fixture
+def dish() -> Dish:
+    return DishFactory()

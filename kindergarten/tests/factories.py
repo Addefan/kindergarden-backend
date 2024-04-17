@@ -1,9 +1,30 @@
 import factory.django
 from factory import faker
 
-from factories import SpecialistFactory, GroupFactory, ChildFactory
+from factories import SpecialistFactory, GroupFactory, ChildFactory, UserForSpecialistFactory
 from kindergarten.choices import StatusChoices
-from kindergarten.models import Lesson, EducationalArea, GroupVisit
+from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask, GroupTaskMark, CourseEvent, \
+    CourseEventTask, CourseEventTaskMark, HomeWork, Menu, Dish
+
+
+class CourseFactory(factory.django.DjangoModelFactory):
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+    specialist = factory.SubFactory(SpecialistFactory)
+    start_date = factory.Faker("date")
+    finish_date = factory.Faker("date")
+
+    @factory.post_generation
+    def attenders(self, create, extracted, **kwargs):
+        if not create:
+            return
+
+        if extracted:
+            for attender in extracted:
+                self.attenders.add(attender)
+
+    class Meta:
+        model = Course
 
 
 class GroupVisitFactory(factory.django.DjangoModelFactory):
@@ -37,3 +58,82 @@ class LessonFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = Lesson
+
+
+class GroupTaskFactory(factory.django.DjangoModelFactory):
+    group = factory.SubFactory(GroupFactory)
+    date = factory.Faker("date")
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+    assignee = factory.SubFactory(SpecialistFactory)
+
+    class Meta:
+        model = GroupTask
+
+
+class GroupTaskMarkFactory(factory.django.DjangoModelFactory):
+    task = factory.SubFactory(GroupTaskFactory)
+    mark = factory.Faker("pyint", min_value=1, max_value=5)
+    commentary = factory.Faker("sentence")
+    child = factory.SubFactory(ChildFactory)
+    assignee = factory.SubFactory(UserForSpecialistFactory)
+    assigned_at = factory.Faker("date")
+
+    class Meta:
+        model = GroupTaskMark
+
+
+class CourseEventFactory(factory.django.DjangoModelFactory):
+    course = factory.SubFactory(CourseFactory)
+    start = factory.Faker("date_time")
+    end = factory.Faker("date_time")
+
+    class Meta:
+        model = CourseEvent
+
+
+class CourseEventTaskFactory(factory.django.DjangoModelFactory):
+    course_event = factory.SubFactory(CourseEventFactory)
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+    assigned_at = factory.Faker("date")
+    updated_at = factory.Faker("date")
+
+    class Meta:
+        model = CourseEventTask
+
+
+class CourseEventTaskMarkfactory(factory.django.DjangoModelFactory):
+    task = factory.SubFactory(CourseEventTaskFactory)
+    mark = factory.Faker("pyint", min_value=1, max_value=5)
+    commentary = factory.Faker("sentence")
+    assignee = factory.SubFactory(UserForSpecialistFactory)
+    child = factory.SubFactory(ChildFactory)
+    assigned_at = factory.Faker("date")
+
+    class Meta:
+        model = CourseEventTaskMark
+
+
+class HomeWorkFactory(factory.django.DjangoModelFactory):
+    lesson = factory.SubFactory(LessonFactory)
+    title = factory.Faker("word")
+    description = factory.Faker("sentence")
+
+    class Meta:
+        model = HomeWork
+
+
+class MenuFactory(factory.django.DjangoModelFactory):
+    date = factory.Faker("date")
+
+    class Meta:
+        model = Menu
+
+
+class DishFactory(factory.django.DjangoModelFactory):
+    name = factory.Faker("sentence")
+    menu = factory.SubFactory(MenuFactory)
+
+    class Meta:
+        model = Dish

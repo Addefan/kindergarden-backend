@@ -192,6 +192,7 @@ class GroupTaskPermissions(permissions.NoPermissions):
         "update",
         "partial_update",
         "destroy",
+        "set_mark"
     )
 
     def has_permission(self, request, view) -> bool:
