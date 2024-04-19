@@ -6,7 +6,6 @@ from django.db import connection
 from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.views.decorators.csrf import csrf_exempt
 from rest_framework import views, status
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
@@ -41,7 +40,6 @@ class StatusView(views.APIView):
         )
 
 
-@csrf_exempt
 def auth_admin(request):
     if request.method == "POST":
         token = request.POST.get("token")
@@ -53,4 +51,6 @@ def auth_admin(request):
         if user.is_staff or user.is_superuser:
             login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
 
-        return redirect(reverse("admin:index"))
+        next_uri = request.POST.get("next")
+
+        return redirect(next_uri or reverse("admin:index"))
