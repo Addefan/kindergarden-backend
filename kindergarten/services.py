@@ -461,4 +461,4 @@ def get_compressed_image(url: str, size: Tuple[int, int] = (300, 300)):
     except UnidentifiedImageError:
         return None
 
-    return image.convert('RGB').resize(size)
+    return image.convert("RGB").resize(size)

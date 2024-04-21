@@ -35,7 +35,8 @@ from kindergarten.services import (
     vbmapp_interpretation_percent,
     check_is_lesson_not_in_working_time,
     check_is_lesson_intersecting_existing_lessons,
-    VBMAPPService, get_compressed_image,
+    VBMAPPService,
+    get_compressed_image,
 )
 from management.serializers import HolidaySerializer
 from staff.serializers import (

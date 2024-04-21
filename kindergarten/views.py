@@ -1198,8 +1198,8 @@ class ImageCompressingView(GenericAPIView):
 
         response: HttpResponse = HttpResponse(content_type="image/jpeg")
         serializer.validated_data.get("image").save(response, "JPEG")
-        response['Content-Disposition'] = 'attachment; filename="image.jpeg"'
-        response['Cache-Control'] = 'max-age=31536000'
-        response['Expires'] = (datetime.now() + timedelta(days=365)).strftime('%a, %d %b %Y %H:%M:%S GMT')
+        response["Content-Disposition"] = 'attachment; filename="image.jpeg"'
+        response["Cache-Control"] = "max-age=31536000"
+        response["Expires"] = (datetime.now() + timedelta(days=365)).strftime("%a, %d %b %Y %H:%M:%S GMT")
 
         return response

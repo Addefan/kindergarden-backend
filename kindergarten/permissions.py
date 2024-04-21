@@ -185,15 +185,7 @@ class CourseVisitPermissions(permissions.NoPermissions):
 
 class GroupTaskPermissions(permissions.NoPermissions):
     parent_actions = ("retrieve", "set_mark", "list")
-    specialist_actions = (
-        "create",
-        "list",
-        "retrieve",
-        "update",
-        "partial_update",
-        "destroy",
-        "set_mark"
-    )
+    specialist_actions = ("create", "list", "retrieve", "update", "partial_update", "destroy", "set_mark")
 
     def has_permission(self, request, view) -> bool:
         return any(
