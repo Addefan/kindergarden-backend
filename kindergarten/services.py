@@ -1,8 +1,11 @@
 from collections import OrderedDict, defaultdict
 from datetime import datetime, time as Time, date as Date, timedelta
-from typing import MutableMapping, Union, Mapping
+from io import BytesIO
+from typing import MutableMapping, Union, Mapping, Optional, Tuple
 
+import requests
 from django.db.models import Q
+from PIL import Image, UnidentifiedImageError
 
 from children.models import Child
 from kindergarten.choices import StatusChoices
@@ -448,3 +451,14 @@ def get_count_of_group_visits(**date_filter: datetime) -> defaultdict:
         visits_count[visit["child__group"]] += 1
 
     return visits_count
+
+
+def get_compressed_image(url: str, size: Tuple[int, int] = (300, 300)):
+    response = requests.get(url)
+
+    try:
+        image: Image = Image.open(BytesIO(response.content))
+    except UnidentifiedImageError:
+        return None
+
+    return image.convert("RGB").resize(size)

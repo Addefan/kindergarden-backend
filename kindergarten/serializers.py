@@ -36,6 +36,7 @@ from kindergarten.services import (
     check_is_lesson_not_in_working_time,
     check_is_lesson_intersecting_existing_lessons,
     VBMAPPService,
+    get_compressed_image,
 )
 from management.serializers import HolidaySerializer
 from staff.serializers import (
@@ -642,3 +643,15 @@ class GroupAttendanceAggregatedByDateRetrieveSerializer(
     class Meta:
         model = Group
         fields = ("id", "name", "date", "total", "attended", "not_attended")
+
+
+class ImageCompressingSerializer(serializers.Serializer):
+    url = serializers.URLField()
+    image = serializers.ImageField(read_only=True)
+
+    def validate(self, attrs):
+        image = get_compressed_image(attrs.get("url"))
+        if not image:
+            raise serializers.ValidationError({"url": "Ссылка не ведет к валидному изображнию"})
+
+        return attrs | {"image": image}

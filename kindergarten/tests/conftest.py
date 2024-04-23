@@ -1,11 +1,33 @@
 import pytest
 
 from factories import GroupFactory, SpecialistFactory
-from kindergarten.models import Lesson, EducationalArea, GroupTask, GroupTaskMark, Course, CourseEvent, CourseEventTask, \
-    CourseEventTaskMark, HomeWork, Menu, Dish
-from kindergarten.tests.factories import EducationalAreaFactory, LessonFactory, GroupVisitFactory, CourseFactory, \
-    GroupTaskFactory, GroupTaskMarkFactory, CourseEventFactory, CourseEventTaskFactory, CourseEventTaskMarkfactory, \
-    HomeWorkFactory, MenuFactory, DishFactory
+from kindergarten.models import (
+    Lesson,
+    EducationalArea,
+    GroupTask,
+    GroupTaskMark,
+    Course,
+    CourseEvent,
+    CourseEventTask,
+    CourseEventTaskMark,
+    HomeWork,
+    Menu,
+    Dish,
+)
+from kindergarten.tests.factories import (
+    EducationalAreaFactory,
+    LessonFactory,
+    GroupVisitFactory,
+    CourseFactory,
+    GroupTaskFactory,
+    GroupTaskMarkFactory,
+    CourseEventFactory,
+    CourseEventTaskFactory,
+    CourseEventTaskMarkfactory,
+    HomeWorkFactory,
+    MenuFactory,
+    DishFactory,
+)
 
 
 @pytest.fixture

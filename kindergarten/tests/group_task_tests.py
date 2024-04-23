@@ -26,8 +26,7 @@ def test_create_group_task(api_client, auth_kwargs, specialist, group):
 
 def test_delete_group_task(api_client, auth_kwargs, group_task):
     response = api_client.delete(
-        reverse("group-tasks-detail", args=(group_task.id,)),
-        **auth_kwargs(group_task.assignee.user)
+        reverse("group-tasks-detail", args=(group_task.id,)), **auth_kwargs(group_task.assignee.user)
     )
 
     assert response.status_code == status.HTTP_204_NO_CONTENT
@@ -41,10 +40,11 @@ def test_update_group_task(api_client, auth_kwargs, specialist, group_task):
         "assignee": group_task.assignee.id,
         "title": "title",
         "description": "description",
-        "taskfile_set": list()
+        "taskfile_set": list(),
     }
     response = api_client.put(
-        reverse("group-tasks-detail", args=(group_task.id,)), data=data,
+        reverse("group-tasks-detail", args=(group_task.id,)),
+        data=data,
         **auth_kwargs(group_task.assignee.user),
     )
 
@@ -55,13 +55,10 @@ def test_update_group_task(api_client, auth_kwargs, specialist, group_task):
 
 def test_partial_update_group_task(api_client, auth_kwargs, group, group_task):
     date: datetime.date = datetime.date.today() + datetime.timedelta(days=1)
-    data: dict[str, Any] = {
-        "group": group.id,
-        "date": date,
-        "taskfile_set": list()
-    }
+    data: dict[str, Any] = {"group": group.id, "date": date, "taskfile_set": list()}
     response = api_client.patch(
-        reverse("group-tasks-detail", args=(group_task.id,)), data=data,
+        reverse("group-tasks-detail", args=(group_task.id,)),
+        data=data,
         **auth_kwargs(group_task.assignee.user),
     )
 
@@ -72,31 +69,22 @@ def test_partial_update_group_task(api_client, auth_kwargs, group, group_task):
 
 def test_specialist_access(api_client, auth_kwargs, specialist, group_task):
     response = api_client.get(
-        reverse("group-tasks-detail", args=(group_task.id,)),
-        **auth_kwargs(group_task.assignee.user)
+        reverse("group-tasks-detail", args=(group_task.id,)), **auth_kwargs(group_task.assignee.user)
     )
     group_task.delete()
 
     assert response.status_code == status.HTTP_200_OK
 
-    response = api_client.get(
-        reverse("group-tasks-detail", args=(group_task.id,)),
-        **auth_kwargs(specialist.user)
-    )
+    response = api_client.get(reverse("group-tasks-detail", args=(group_task.id,)), **auth_kwargs(specialist.user))
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
 def test_set_group_task_mark(api_client, auth_kwargs, group_task):
     child: Child = ChildFactory(group=group_task.group)
-    data: dict[str, Any] = {
-        "mark": 5,
-        "child": child.id
-    }
+    data: dict[str, Any] = {"mark": 5, "child": child.id}
 
     response = api_client.post(
-        reverse("group-tasks-set-mark", args=(group_task.id,)),
-        data=data,
-        **auth_kwargs(child.user)
+        reverse("group-tasks-set-mark", args=(group_task.id,)), data=data, **auth_kwargs(child.user)
     )
 
     assert response.status_code == status.HTTP_201_CREATED
@@ -105,8 +93,7 @@ def test_set_group_task_mark(api_client, auth_kwargs, group_task):
 
 def test_get_group_task_mark(api_client, auth_kwargs, group_task_mark):
     response = api_client.get(
-        reverse("group-task-marks-detail", args=(group_task_mark.id,)),
-        **auth_kwargs(group_task_mark.assignee)
+        reverse("group-task-marks-detail", args=(group_task_mark.id,)), **auth_kwargs(group_task_mark.assignee)
     )
 
     assert response.status_code == status.HTTP_200_OK
@@ -114,18 +101,14 @@ def test_get_group_task_mark(api_client, auth_kwargs, group_task_mark):
 
 def test_group_task_mark_retrieve(api_client, auth_kwargs, group_task_mark):
     response = api_client.get(
-        reverse("group-task-marks-detail", args=(group_task_mark.id,)),
-        **auth_kwargs(group_task_mark.child.user)
+        reverse("group-task-marks-detail", args=(group_task_mark.id,)), **auth_kwargs(group_task_mark.child.user)
     )
 
     assert response.status_code == status.HTTP_200_OK
 
 
 def test_group_task_marks_retrieve(api_client, auth_kwargs, group_task_mark):
-    response = api_client.get(
-        reverse("group-task-marks-list"),
-        **auth_kwargs(group_task_mark.child.user)
-    )
+    response = api_client.get(reverse("group-task-marks-list"), **auth_kwargs(group_task_mark.child.user))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == 1

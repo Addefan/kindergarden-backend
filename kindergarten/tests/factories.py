@@ -3,8 +3,20 @@ from factory import faker
 
 from factories import SpecialistFactory, GroupFactory, ChildFactory, UserForSpecialistFactory
 from kindergarten.choices import StatusChoices
-from kindergarten.models import Lesson, EducationalArea, GroupVisit, Course, GroupTask, GroupTaskMark, CourseEvent, \
-    CourseEventTask, CourseEventTaskMark, HomeWork, Menu, Dish
+from kindergarten.models import (
+    Lesson,
+    EducationalArea,
+    GroupVisit,
+    Course,
+    GroupTask,
+    GroupTaskMark,
+    CourseEvent,
+    CourseEventTask,
+    CourseEventTaskMark,
+    HomeWork,
+    Menu,
+    Dish,
+)
 
 
 class CourseFactory(factory.django.DjangoModelFactory):

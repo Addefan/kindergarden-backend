@@ -1,5 +1,5 @@
 from calendar import monthrange
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import partial
 from operator import is_not
 
@@ -22,9 +22,9 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, NotFound
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, GenericAPIView
 from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -138,10 +138,12 @@ from kindergarten.serializers import (
     GroupAttendanceAggregatedByDateRetrieveSerializer,
     GroupAttendanceAggregatedByDateListSerializer,
     MenuUpdatingSerializer,
+    ImageCompressingSerializer,
 )
 from kindergarten.services import (
     get_queryset_for_report,
     get_count_of_group_visits,
+    get_compressed_image,
 )
 from management.models import Holiday
 from management.serializers import HolidaySerializer
@@ -1183,3 +1185,21 @@ class GroupAttendanceAggregatedByDateViewSet(
         instance = self.get_attendance_statistics(id=group.id, name=group.name)
 
         return instance
+
+
+class ImageCompressingView(GenericAPIView):
+    serializer_class = ImageCompressingSerializer
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer: ImageCompressingSerializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        response: HttpResponse = HttpResponse(content_type="image/jpeg")
+        serializer.validated_data.get("image").save(response, "JPEG")
+        response["Content-Disposition"] = 'attachment; filename="image.jpeg"'
+        response["Cache-Control"] = "max-age=31536000"
+        response["Expires"] = (datetime.now() + timedelta(days=365)).strftime("%a, %d %b %Y %H:%M:%S GMT")
+
+        return response
