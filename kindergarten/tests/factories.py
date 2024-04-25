@@ -16,6 +16,7 @@ from kindergarten.models import (
     HomeWork,
     Menu,
     Dish,
+    CourseTimetableEvent,
 )
 
 
@@ -149,3 +150,8 @@ class DishFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = Dish
+
+
+class CourseTimetableEventFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = CourseTimetableEvent
