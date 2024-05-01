@@ -183,6 +183,19 @@ class CourseVisitPermissions(permissions.NoPermissions):
         )
 
 
+class IndividualVisitPermissions(CourseVisitPermissions):
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any(
+            (
+                view.action in self.authorized_actions and self._is_authenticated(request),
+                view.action in self.specialist_actions
+                and self._is_authenticated(request)
+                and request.user.role == "specialist"
+                and obj.course_event.course.specialist.user == request.user,
+            )
+        )
+
+
 class GroupTaskPermissions(permissions.NoPermissions):
     parent_actions = ("retrieve", "set_mark", "list")
     specialist_actions = ("create", "list", "retrieve", "update", "partial_update", "destroy", "set_mark")

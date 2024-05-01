@@ -100,6 +100,7 @@ from kindergarten.permissions import (
     LessonPermissions,
     HomeWorkPermissions,
     LessonCommentPermissions,
+    IndividualVisitPermissions,
 )
 from kindergarten.serializers import (
     VBMAPPSerializer,
@@ -319,14 +320,10 @@ class GroupViewSet(viewsets.ModelViewSet):
     ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == "specialist":
-            return Group.objects.filter(specialists=self.request.user.specialist)
-        elif self.request.user.role in ["supervisor", "superuser"]:
+        if self.request.user.role in ["supervisor", "superuser"]:
             return Group.objects.all()
         else:
-            return (
-                Group.objects.none()
-            )  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
+            return Group.objects.filter(specialists=self.request.user.specialist)
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -355,7 +352,7 @@ class CourseViewSet(viewsets.ModelViewSet):
 class IndividualVisitViewSet(viewsets.ModelViewSet):
     serializer_class = IndividualVisitSerializer
 
-    permission_classes = (CourseVisitPermissions,)
+    permission_classes = (IndividualVisitPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -372,21 +369,20 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         if self.request.user.role == "specialist":
-            return IndividualVisit.objects.filter(
-                course_event__course__in=self.request.user.specialist.course_set.all()
-            )
+            return IndividualVisit.objects.filter(course_event__course__in=self.request.user.specialist.courses.all())
         elif self.request.user.role == "parent":
-            return IndividualVisit.objects.filter(child__in=self.request.user.parent.user.child_set.all())
+            return IndividualVisit.objects.filter(child__in=self.request.user.child_set.all())
         elif self.request.user.role in ["supervisor", "superuser"]:
             return IndividualVisit.objects.all()
 
     def create(self, request, *args, **kwargs):
         self.serializer_class = CreateIndividualVisitSerializer
+        print(request.data)
         if request.data["status"] != "":
             return super(IndividualVisitViewSet, self).create(request, *args, **kwargs)
         else:
             IndividualVisit.objects.filter(
-                date=request.data["date"], child=request.data["child"], course=request.data["course"]
+                child=request.data["child"], course_event=request.data["course_event"]
             ).delete()
             return Response({}, status=status.HTTP_200_OK)
 

@@ -17,6 +17,7 @@ from kindergarten.models import (
     Menu,
     Dish,
     CourseTimetableEvent,
+    IndividualVisit,
 )
 
 
@@ -155,3 +156,12 @@ class DishFactory(factory.django.DjangoModelFactory):
 class CourseTimetableEventFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = CourseTimetableEvent
+
+
+class IndividualVisitFactory(factory.django.DjangoModelFactory):
+    child = factory.SubFactory(ChildFactory)
+    course_event = factory.SubFactory(CourseEventFactory)
+    status = faker.Faker("enum", enum_cls=StatusChoices)
+
+    class Meta:
+        model = IndividualVisit

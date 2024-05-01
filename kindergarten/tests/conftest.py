@@ -1,6 +1,7 @@
 import pytest
 
-from factories import GroupFactory, SpecialistFactory
+from children.models import Child
+from factories import GroupFactory, SpecialistFactory, ChildFactory
 from kindergarten.models import (
     Lesson,
     EducationalArea,
@@ -13,6 +14,7 @@ from kindergarten.models import (
     HomeWork,
     Menu,
     Dish,
+    IndividualVisit,
 )
 from kindergarten.tests.factories import (
     EducationalAreaFactory,
@@ -27,12 +29,21 @@ from kindergarten.tests.factories import (
     HomeWorkFactory,
     MenuFactory,
     DishFactory,
+    IndividualVisitFactory,
 )
 
 
 @pytest.fixture
 def group_visit(child):
     return GroupVisitFactory(child=child)
+
+
+@pytest.fixture
+def individual_visit() -> IndividualVisit:
+    individual_visit: IndividualVisit = IndividualVisitFactory()
+    individual_visit.course_event.course.attenders.add(individual_visit.child)
+
+    return individual_visit
 
 
 @pytest.fixture

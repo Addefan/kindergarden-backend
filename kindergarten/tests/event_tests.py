@@ -1,34 +1,34 @@
-from datetime import date, timedelta, time
+from datetime import date, timedelta, time, datetime
 
 from kindergarten.models import CourseTimetableEvent, Course
 from kindergarten.utils import get_course_timetable_events
 
 
 def test_get_course_timetable_events(specialist):
+    start: date = datetime.strptime("15.05.2024", "%d.%m.%Y").date()
+    finish: date = start + timedelta(days=6)
+
     course: Course = Course.objects.create(
         title="Test Course",
         description="Test Course Description",
         specialist_id=specialist.id,
-        start_date=date.today(),
-        finish_date=date.today(),
+        start_date=start,
+        finish_date=start + timedelta(days=1),
     )
     CourseTimetableEvent.objects.create(
         course=course,
-        weekday=CourseTimetableEvent.Weekday.MONDAY,
+        weekday=CourseTimetableEvent.Weekday.WEDNESDAY,
         start_time=time(9, 0),
         end_time=time(10, 0),
-    ),
+    )
     CourseTimetableEvent.objects.create(
         course=course,
-        weekday=CourseTimetableEvent.Weekday.WEDNESDAY,
+        weekday=CourseTimetableEvent.Weekday.THURSDAY,
         start_time=time(11, 0),
         end_time=time(12, 0),
-    ),
+    )
 
-    start_date = date.today()
-    finish_date = date.today() + timedelta(days=7)
-
-    events = get_course_timetable_events(course, start_date, finish_date)
+    events = get_course_timetable_events(course, start, finish)
 
     assert len(events) == 2
 
