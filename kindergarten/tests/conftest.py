@@ -17,6 +17,7 @@ from kindergarten.models import (
     IndividualVisit,
     GroupVisit,
     OrganizedEducationalActivity,
+    LessonComment,
 )
 from kindergarten.tests.factories import (
     EducationalAreaFactory,
@@ -33,6 +34,7 @@ from kindergarten.tests.factories import (
     DishFactory,
     IndividualVisitFactory,
     OrganizedEducationalActivityFactory,
+    LessonCommentFactory,
 )
 
 
@@ -126,3 +128,8 @@ def dish() -> Dish:
 @pytest.fixture
 def organized_educational_activity() -> OrganizedEducationalActivity:
     return OrganizedEducationalActivityFactory()
+
+
+@pytest.fixture
+def lesson_comment() -> LessonComment:
+    return LessonCommentFactory()

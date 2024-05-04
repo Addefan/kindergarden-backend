@@ -19,6 +19,7 @@ from kindergarten.models import (
     CourseTimetableEvent,
     IndividualVisit,
     OrganizedEducationalActivity,
+    LessonComment,
 )
 
 
@@ -176,3 +177,13 @@ class OrganizedEducationalActivityFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = OrganizedEducationalActivity
+
+
+class LessonCommentFactory(factory.django.DjangoModelFactory):
+    lesson = factory.SubFactory(LessonFactory)
+    creator = factory.SubFactory(SpecialistFactory)
+    text = factory.Faker("sentence")
+    is_internal = True
+
+    class Meta:
+        model = LessonComment

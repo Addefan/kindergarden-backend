@@ -187,3 +187,53 @@ def test_organized_educational_activity_delete(api_client, auth_kwargs, organize
     )
 
     assert response.status_code == status.HTTP_204_NO_CONTENT
+
+
+def test_lesson_comment_specialist_access(api_client, auth_kwargs, lesson_comment, specialist):
+    response = api_client.get(reverse("lesson-comment-list"), **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json().get("count") == 1
+
+
+def test_lesson_comment_parent_access(api_client, auth_kwargs, lesson_comment, parent):
+    response = api_client.get(reverse("lesson-comment-list"), **auth_kwargs(parent.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json().get("count") == 0
+
+
+def test_lesson_comment_superuser_access(api_client, auth_kwargs, lesson_comment, superuser):
+    response = api_client.get(reverse("lesson-comment-list"), **auth_kwargs(superuser))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json().get("count") == 1
+
+
+def test_lesson_comment_detail(api_client, auth_kwargs, lesson_comment, specialist):
+    response = api_client.get(
+        reverse("lesson-comment-detail", args=(lesson_comment.id,)), **auth_kwargs(specialist.user)
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json().get("text") == lesson_comment.text
+
+
+def test_parent_lessons_list(api_client, parent, auth_kwargs, lesson):
+    response = api_client.get(reverse("lessons"), **auth_kwargs(parent.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()) > 0
+
+
+def test_unauthorized_lessons_list(api_client):
+    response = api_client.get(reverse("lessons"))
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_specialist_lessons_list(api_client, auth_kwargs, specialist, lesson):
+    response = api_client.get(reverse("lessons"), **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()) == 1

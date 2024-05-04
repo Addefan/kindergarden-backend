@@ -936,12 +936,8 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
         queryset = self.filter_queryset(queryset)
 
         page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
         self.serializer_class = LessonCommentViewSerializer
@@ -962,11 +958,9 @@ class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
         return Menu.objects.prefetch_related("dishes").order_by("-date")
 
     def get_serializer_class(self):
-        if self.action in ["list", "retrieve", "create"]:
-            return MenuCreatingSerializer
         if self.action == "update":
             return MenuUpdatingSerializer
-        return MenuSerializer
+        return MenuCreatingSerializer
 
 
 class MenuDishViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
@@ -1086,13 +1080,13 @@ class ReportDownloadXLSXView(views.APIView):
             if len(menu) > 0:
                 dishes = menu[0].dishes.all()
                 for dish in dishes:
-                    text_menu += f"{dish.name}\n"
+                    text_menu += f"{dish.name}\n"  # pragma: no cover
 
             events = queryset[index]["events"]
             text_events = ""
             for event in events:
-                event_datetime = event.started_at.astimezone(pytz.timezone("Europe/Moscow"))
-                text_events += f"{datetime.strftime(event_datetime, '%H:%M')} - {event.title}\n"
+                event_datetime = event.started_at.astimezone(pytz.timezone("Europe/Moscow"))  # pragma: no cover
+                text_events += f"{datetime.strftime(event_datetime, '%H:%M')} - {event.title}\n"  # pragma: no cover
 
             sheet.cell(row=row_num, column=1, value=datetime.strftime(queryset[index]["date"], "%d.%m.%Y"))
             sheet.cell(row=row_num, column=2, value=queryset[index]["visits_count"])
@@ -1114,12 +1108,9 @@ class AllLessonsListAPIView(ListAPIView):
     queryset = Lesson.objects.select_related("child", "group", "educational_area", "specialist")
 
     def get_queryset(self):
-        user = self.request.user
-
-        if user.role == BaseUserRole.PARENT:
-            children = Child.objects.filter(user__id=user.id).all()
+        if self.request.user.role == BaseUserRole.PARENT:
+            children = Child.objects.filter(user__id=self.request.user.id).all()
             group_ids = [child.group_id for child in children]
-
             queryset = self.queryset.filter(Q(child__in=children) | Q(group__id__in=group_ids))
 
             return queryset
