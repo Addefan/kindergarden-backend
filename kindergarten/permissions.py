@@ -168,6 +168,7 @@ class CourseVisitPermissions(permissions.NoPermissions):
                 view.action in self.specialist_actions
                 and self._is_authenticated(request)
                 and request.user.role == "specialist",
+                request.user.role == "superuser",
             )
         )
 
@@ -192,6 +193,7 @@ class IndividualVisitPermissions(CourseVisitPermissions):
                 and self._is_authenticated(request)
                 and request.user.role == "specialist"
                 and obj.course_event.course.specialist.user == request.user,
+                request.user.role == "superuser",
             )
         )
 

@@ -15,6 +15,8 @@ from kindergarten.models import (
     Menu,
     Dish,
     IndividualVisit,
+    GroupVisit,
+    OrganizedEducationalActivity,
 )
 from kindergarten.tests.factories import (
     EducationalAreaFactory,
@@ -30,11 +32,12 @@ from kindergarten.tests.factories import (
     MenuFactory,
     DishFactory,
     IndividualVisitFactory,
+    OrganizedEducationalActivityFactory,
 )
 
 
 @pytest.fixture
-def group_visit(child):
+def group_visit(child) -> GroupVisit:
     return GroupVisitFactory(child=child)
 
 
@@ -118,3 +121,8 @@ def menu() -> Menu:
 @pytest.fixture
 def dish() -> Dish:
     return DishFactory()
+
+
+@pytest.fixture
+def organized_educational_activity() -> OrganizedEducationalActivity:
+    return OrganizedEducationalActivityFactory()

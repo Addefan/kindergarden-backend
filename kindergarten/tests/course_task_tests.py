@@ -5,9 +5,10 @@ from django.urls import reverse
 from rest_framework import status
 
 from children.models import Child
-from factories import ChildFactory
+from factories import ChildFactory, ParentFactory
 from kindergarten.models import GroupTask, CourseEventTask, CourseEvent
 from kindergarten.tests.factories import CourseEventTaskFactory, CourseEventFactory
+from parents.models import Parent
 
 
 def test_create_course_event_task(api_client, auth_kwargs, course_event):
@@ -71,13 +72,35 @@ def test_specialist_access(api_client, auth_kwargs, specialist, course_event_tas
         reverse("course-tasks-detail", args=(course_event_task.id,)),
         **auth_kwargs(course_event_task.course_event.course.specialist.user),
     )
-
     assert response.status_code == status.HTTP_200_OK
 
     response = api_client.get(
         reverse("course-tasks-detail", args=(course_event_task.id,)), **auth_kwargs(specialist.user)
     )
+    assert response.status_code == status.HTTP_404_NOT_FOUND
 
+
+def test_superuser_access(api_client, auth_kwargs, superuser, course_event_task):
+    response = api_client.get(
+        reverse("course-tasks-detail", args=(course_event_task.id,)),
+        **auth_kwargs(superuser),
+    )
+    assert response.status_code == status.HTTP_200_OK
+
+
+def test_parent_access(api_client, auth_kwargs, child, course_event_task):
+    course_event_task.course_event.course.attenders.add(child)
+    response = api_client.get(
+        reverse("course-tasks-detail", args=(course_event_task.id,)),
+        **auth_kwargs(child.user),
+    )
+    assert response.status_code == status.HTTP_200_OK
+
+    parent: Parent = ParentFactory.create()
+    response = api_client.get(
+        reverse("course-tasks-detail", args=(course_event_task.id,)),
+        **auth_kwargs(parent.user),
+    )
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
@@ -91,6 +114,12 @@ def test_set_group_task_mark(api_client, auth_kwargs, child, course_event_task):
 
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json().get("mark") == 5
+
+
+def test_set_nonexistent_course_task_mark(api_client, auth_kwargs, child, course_event_task):
+    response = api_client.post(reverse("course-tasks-set-mark", args=(99999,)), data=dict(), **auth_kwargs(child.user))
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
 def test_get_group_task_mark(api_client, auth_kwargs, course_event_task_mark):

@@ -612,12 +612,10 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if self.request.user.role == "parent":
             return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all()).distinct()
-        if self.request.user.role == "specialist":
+        elif self.request.user.role == "specialist":
             return GroupTask.objects.filter(group__specialists=self.request.user.specialist)
-        if self.request.user.role == "supervisor":
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return GroupTask.objects.all()
-        else:
-            raise PermissionDenied()
 
     @action(
         methods=["POST"],
@@ -689,12 +687,13 @@ class CourseTimetableEventsViewSet(views.APIView):
             course = Course.objects.get(id=course_id)
         except Course.DoesNotExist:
             return Response(status=404, data={"message": "Page not found"})
-
+        print(f"bef: {start_date}, {finish_date}")
         if not start_date:
             start_date = course.start_date
 
         if not finish_date:
             finish_date = course.finish_date
+        print(f"af: {start_date}, {finish_date}")
 
         events = CourseEvent.objects.filter(course=course, start__gte=start_date, end__lte=finish_date)
 
@@ -726,10 +725,8 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             return query.filter(course__specialist=self.request.user.specialist)
         elif self.request.user.role in ["supervisor", "superuser"]:
             return query
-        elif self.request.user.role == "parent":
+        else:  # parent
             return query.filter(course__attenders__in=self.request.user.child_set.all())
-        else:
-            return CourseEvent.objects.none()
 
     @swagger_auto_schema(
         manual_parameters=[
@@ -743,12 +740,8 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
 
 
 class CourseTaskViewSet(viewsets.ModelViewSet):
@@ -790,15 +783,10 @@ class CourseTaskViewSet(viewsets.ModelViewSet):
             return CourseEventTask.objects.filter(
                 course_event__course__attenders__in=self.request.user.child_set.all()
             ).distinct()
-
-        if self.request.user.role == "specialist":
+        elif self.request.user.role == "specialist":
             return CourseEventTask.objects.filter(course_event__course__specialist=self.request.user.specialist)
-
-        if self.request.user.role == "supervisor":
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return CourseEventTask.objects.all()
-
-        else:
-            raise PermissionDenied()
 
     @action(
         methods=["POST"],

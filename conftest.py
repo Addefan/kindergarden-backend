@@ -4,6 +4,7 @@ import pytest
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
 
+from children.models import Child
 from factories import (
     UserForSpecialistFactory,
     ChildFactory,
@@ -59,7 +60,7 @@ def group_with_specialist(specialist):
 
 
 @pytest.fixture
-def child(user_parent, group):
+def child(user_parent, group) -> Child:
     return ChildFactory(user=user_parent, group=group)
 
 
