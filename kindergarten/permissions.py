@@ -168,6 +168,7 @@ class CourseVisitPermissions(permissions.NoPermissions):
                 view.action in self.specialist_actions
                 and self._is_authenticated(request)
                 and request.user.role == "specialist",
+                request.user.role == "superuser",
             )
         )
 
@@ -179,6 +180,20 @@ class CourseVisitPermissions(permissions.NoPermissions):
                 and self._is_authenticated(request)
                 and request.user.role == "specialist"
                 and obj.course.specialist == request.user,
+            )
+        )
+
+
+class IndividualVisitPermissions(CourseVisitPermissions):
+    def has_object_permission(self, request, view, obj) -> bool:
+        return any(
+            (
+                view.action in self.authorized_actions and self._is_authenticated(request),
+                view.action in self.specialist_actions
+                and self._is_authenticated(request)
+                and request.user.role == "specialist"
+                and obj.course_event.course.specialist.user == request.user,
+                request.user.role == "superuser",
             )
         )
 

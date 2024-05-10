@@ -98,6 +98,29 @@ def test__parent_has_no_access_for_other_child(api_client, auth_kwargs, speciali
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
+def test_list_group_visits(api_client, auth_kwargs, group_visit, specialist):
+    response = api_client.get(reverse("group-visits-list"), **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json().get("results")) == 1
+
+
+def test_holidays_list(api_client, auth_kwargs, specialist):
+    HolidayFactory.create_batch(5)
+    response = api_client.get(reverse("group-visits-holidays"), **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()) == 5
+
+
+def test_group_visits_count(api_client, auth_kwargs, specialist):
+    GroupVisitFactory.create_batch(5)
+    response = api_client.get(reverse("group-visits-count"), **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json().get("total") == 5
+
+
 class TestGroupAttendanceAggregatedByDateViewSet(BaseTestPermissionsMixin):
     @staticmethod
     def get_url(path: str, query_params: MutableMapping):
@@ -188,5 +211,6 @@ class TestGroupVisitPerMonthsView(BaseTestPermissionsMixin):
 
         response = api_client.get(reverse("group_visit_analytics_in_months"), **auth_kwargs(supervisor))
 
+        deducting: int = 1 if today.day == 1 else 2
         assert response.status_code == status.HTTP_200_OK
-        assert response.json()["truancies"][0]["current"] == today.day - 2
+        assert response.json()["truancies"][0]["current"] == today.day - deducting

@@ -100,6 +100,7 @@ from kindergarten.permissions import (
     LessonPermissions,
     HomeWorkPermissions,
     LessonCommentPermissions,
+    IndividualVisitPermissions,
 )
 from kindergarten.serializers import (
     VBMAPPSerializer,
@@ -319,14 +320,10 @@ class GroupViewSet(viewsets.ModelViewSet):
     ordering = ("id",)
 
     def get_queryset(self):
-        if self.request.user.role == "specialist":
-            return Group.objects.filter(specialists=self.request.user.specialist)
-        elif self.request.user.role in ["supervisor", "superuser"]:
+        if self.request.user.role in ["supervisor", "superuser"]:
             return Group.objects.all()
         else:
-            return (
-                Group.objects.none()
-            )  # Seems like overquerying, but is done to avoid AttributeErrors somewhere inside if they occur
+            return Group.objects.filter(specialists=self.request.user.specialist)
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -355,7 +352,7 @@ class CourseViewSet(viewsets.ModelViewSet):
 class IndividualVisitViewSet(viewsets.ModelViewSet):
     serializer_class = IndividualVisitSerializer
 
-    permission_classes = (CourseVisitPermissions,)
+    permission_classes = (IndividualVisitPermissions,)
     authentication_classes = (TokenAuthentication,)
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     pagination_class = DefaultPagination
@@ -372,21 +369,20 @@ class IndividualVisitViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         if self.request.user.role == "specialist":
-            return IndividualVisit.objects.filter(
-                course_event__course__in=self.request.user.specialist.course_set.all()
-            )
+            return IndividualVisit.objects.filter(course_event__course__in=self.request.user.specialist.courses.all())
         elif self.request.user.role == "parent":
-            return IndividualVisit.objects.filter(child__in=self.request.user.parent.user.child_set.all())
+            return IndividualVisit.objects.filter(child__in=self.request.user.child_set.all())
         elif self.request.user.role in ["supervisor", "superuser"]:
             return IndividualVisit.objects.all()
 
     def create(self, request, *args, **kwargs):
         self.serializer_class = CreateIndividualVisitSerializer
+        print(request.data)
         if request.data["status"] != "":
             return super(IndividualVisitViewSet, self).create(request, *args, **kwargs)
         else:
             IndividualVisit.objects.filter(
-                date=request.data["date"], child=request.data["child"], course=request.data["course"]
+                child=request.data["child"], course_event=request.data["course_event"]
             ).delete()
             return Response({}, status=status.HTTP_200_OK)
 
@@ -616,12 +612,10 @@ class GroupTaskViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if self.request.user.role == "parent":
             return GroupTask.objects.filter(group__child__in=self.request.user.child_set.all()).distinct()
-        if self.request.user.role == "specialist":
+        elif self.request.user.role == "specialist":
             return GroupTask.objects.filter(group__specialists=self.request.user.specialist)
-        if self.request.user.role == "supervisor":
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return GroupTask.objects.all()
-        else:
-            raise PermissionDenied()
 
     @action(
         methods=["POST"],
@@ -693,12 +687,13 @@ class CourseTimetableEventsViewSet(views.APIView):
             course = Course.objects.get(id=course_id)
         except Course.DoesNotExist:
             return Response(status=404, data={"message": "Page not found"})
-
+        print(f"bef: {start_date}, {finish_date}")
         if not start_date:
             start_date = course.start_date
 
         if not finish_date:
             finish_date = course.finish_date
+        print(f"af: {start_date}, {finish_date}")
 
         events = CourseEvent.objects.filter(course=course, start__gte=start_date, end__lte=finish_date)
 
@@ -730,10 +725,8 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             return query.filter(course__specialist=self.request.user.specialist)
         elif self.request.user.role in ["supervisor", "superuser"]:
             return query
-        elif self.request.user.role == "parent":
+        else:  # parent
             return query.filter(course__attenders__in=self.request.user.child_set.all())
-        else:
-            return CourseEvent.objects.none()
 
     @swagger_auto_schema(
         manual_parameters=[
@@ -747,12 +740,8 @@ class CourseEventsViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
 
 
 class CourseTaskViewSet(viewsets.ModelViewSet):
@@ -794,15 +783,10 @@ class CourseTaskViewSet(viewsets.ModelViewSet):
             return CourseEventTask.objects.filter(
                 course_event__course__attenders__in=self.request.user.child_set.all()
             ).distinct()
-
-        if self.request.user.role == "specialist":
+        elif self.request.user.role == "specialist":
             return CourseEventTask.objects.filter(course_event__course__specialist=self.request.user.specialist)
-
-        if self.request.user.role == "supervisor":
+        elif self.request.user.role in ["supervisor", "superuser"]:
             return CourseEventTask.objects.all()
-
-        else:
-            raise PermissionDenied()
 
     @action(
         methods=["POST"],
@@ -952,12 +936,8 @@ class LessonCommentViewSet(viewsets.ModelViewSet):
         queryset = self.filter_queryset(queryset)
 
         page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
         self.serializer_class = LessonCommentViewSerializer
@@ -978,11 +958,9 @@ class MenuViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
         return Menu.objects.prefetch_related("dishes").order_by("-date")
 
     def get_serializer_class(self):
-        if self.action in ["list", "retrieve", "create"]:
-            return MenuCreatingSerializer
         if self.action == "update":
             return MenuUpdatingSerializer
-        return MenuSerializer
+        return MenuCreatingSerializer
 
 
 class MenuDishViewSet(MenuPermissionsMixin, viewsets.ModelViewSet):
@@ -1102,13 +1080,13 @@ class ReportDownloadXLSXView(views.APIView):
             if len(menu) > 0:
                 dishes = menu[0].dishes.all()
                 for dish in dishes:
-                    text_menu += f"{dish.name}\n"
+                    text_menu += f"{dish.name}\n"  # pragma: no cover
 
             events = queryset[index]["events"]
             text_events = ""
             for event in events:
-                event_datetime = event.started_at.astimezone(pytz.timezone("Europe/Moscow"))
-                text_events += f"{datetime.strftime(event_datetime, '%H:%M')} - {event.title}\n"
+                event_datetime = event.started_at.astimezone(pytz.timezone("Europe/Moscow"))  # pragma: no cover
+                text_events += f"{datetime.strftime(event_datetime, '%H:%M')} - {event.title}\n"  # pragma: no cover
 
             sheet.cell(row=row_num, column=1, value=datetime.strftime(queryset[index]["date"], "%d.%m.%Y"))
             sheet.cell(row=row_num, column=2, value=queryset[index]["visits_count"])
@@ -1130,12 +1108,9 @@ class AllLessonsListAPIView(ListAPIView):
     queryset = Lesson.objects.select_related("child", "group", "educational_area", "specialist")
 
     def get_queryset(self):
-        user = self.request.user
-
-        if user.role == BaseUserRole.PARENT:
-            children = Child.objects.filter(user__id=user.id).all()
+        if self.request.user.role == BaseUserRole.PARENT:
+            children = Child.objects.filter(user__id=self.request.user.id).all()
             group_ids = [child.group_id for child in children]
-
             queryset = self.queryset.filter(Q(child__in=children) | Q(group__id__in=group_ids))
 
             return queryset

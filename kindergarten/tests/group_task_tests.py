@@ -5,8 +5,9 @@ from django.urls import reverse
 from rest_framework import status
 
 from children.models import Child
-from factories import ChildFactory
+from factories import ChildFactory, ParentFactory
 from kindergarten.models import GroupTask
+from parents.models import Parent
 
 
 def test_create_group_task(api_client, auth_kwargs, specialist, group):
@@ -79,6 +80,18 @@ def test_specialist_access(api_client, auth_kwargs, specialist, group_task):
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
+def test_parent_access(api_client, auth_kwargs, group_task, parent):
+    response = api_client.get(reverse("group-tasks-detail", args=(group_task.id,)), **auth_kwargs(parent.user))
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_superuser_access(api_client, auth_kwargs, group_task, superuser, parent):
+    response = api_client.get(reverse("group-tasks-detail", args=(group_task.id,)), **auth_kwargs(superuser))
+
+    assert response.status_code == status.HTTP_200_OK
+
+
 def test_set_group_task_mark(api_client, auth_kwargs, group_task):
     child: Child = ChildFactory(group=group_task.group)
     data: dict[str, Any] = {"mark": 5, "child": child.id}
@@ -89,6 +102,10 @@ def test_set_group_task_mark(api_client, auth_kwargs, group_task):
 
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json().get("mark") == 5
+
+    response = api_client.post(reverse("group-tasks-set-mark", args=(9999,)), data=data, **auth_kwargs(child.user))
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
 def test_get_group_task_mark(api_client, auth_kwargs, group_task_mark):

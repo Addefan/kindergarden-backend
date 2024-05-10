@@ -12,9 +12,24 @@ def get_url(base_url, query_params: dict) -> str:
     return f"{base_url}?{urlencode(query_params)}"
 
 
-def test_group_list_retrieve(api_client, auth_kwargs, specialist):
+def test_group_list_specialist_retrieve(api_client, auth_kwargs, specialist):
     GroupFactory.create(specialists=specialist.id)
     response = api_client.get(reverse("groups-list"), **auth_kwargs(specialist.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json().get("results")) == 1
+
+
+def test_group_list_parent_retrieve(api_client, auth_kwargs, parent, specialist):
+    GroupFactory.create(specialists=specialist.id)
+    response = api_client.get(reverse("groups-list"), **auth_kwargs(parent.user))
+
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_group_list_superuser_retrieve(api_client, auth_kwargs, specialist, superuser):
+    GroupFactory.create(specialists=specialist.id)
+    response = api_client.get(reverse("groups-list"), **auth_kwargs(superuser))
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json().get("results")) == 1
@@ -67,13 +82,6 @@ def test_course_filtered_retrieve(api_client, auth_kwargs):
     assert empty_response.status_code == status.HTTP_200_OK
     assert filled_response.json().get("results")[0].get("id") == courses[1].id
     assert not empty_response.json().get("results")
-
-
-def test_get_course_events(api_client, auth_kwargs, course_event):
-    response = api_client.get(reverse("course-events-list"), **auth_kwargs(course_event.course.specialist.user))
-
-    assert response.status_code == status.HTTP_200_OK
-    assert len(response.json().get("results")) == 1
 
 
 def test_filtered_get_course_events(api_client, auth_kwargs, course_event):

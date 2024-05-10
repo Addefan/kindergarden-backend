@@ -16,6 +16,10 @@ from kindergarten.models import (
     HomeWork,
     Menu,
     Dish,
+    CourseTimetableEvent,
+    IndividualVisit,
+    OrganizedEducationalActivity,
+    LessonComment,
 )
 
 
@@ -149,3 +153,37 @@ class DishFactory(factory.django.DjangoModelFactory):
 
     class Meta:
         model = Dish
+
+
+class CourseTimetableEventFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = CourseTimetableEvent
+
+
+class IndividualVisitFactory(factory.django.DjangoModelFactory):
+    child = factory.SubFactory(ChildFactory)
+    course_event = factory.SubFactory(CourseEventFactory)
+    status = faker.Faker("enum", enum_cls=StatusChoices)
+
+    class Meta:
+        model = IndividualVisit
+
+
+class OrganizedEducationalActivityFactory(factory.django.DjangoModelFactory):
+    title = factory.Faker("word")
+    theme = factory.Faker("sentence")
+    purpose = factory.Faker("sentence")
+    lesson = factory.SubFactory(LessonFactory)
+
+    class Meta:
+        model = OrganizedEducationalActivity
+
+
+class LessonCommentFactory(factory.django.DjangoModelFactory):
+    lesson = factory.SubFactory(LessonFactory)
+    creator = factory.SubFactory(SpecialistFactory)
+    text = factory.Faker("sentence")
+    is_internal = True
+
+    class Meta:
+        model = LessonComment

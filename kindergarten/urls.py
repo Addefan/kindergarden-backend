@@ -30,7 +30,9 @@ router.register("attendance", views.GroupAttendanceAggregatedByDateViewSet, base
 urlpatterns = [
     path("", include(router.urls)),
     path("dashboard/", views.DashboardView.as_view(), name="group_visit_analytics_in_months"),
-    path("courses/<int:course_id>/events/", views.CourseTimetableEventsViewSet.as_view()),
+    path(
+        "courses/<int:course_id>/events/", views.CourseTimetableEventsViewSet.as_view(), name="course_timetable_events"
+    ),
     path(
         "lesson/<int:pk>/educational_activities/<int:educational_activity_id>/",
         views.LessonViewSet.as_view({"delete": "delete_educational_activities"}),
@@ -39,6 +41,7 @@ urlpatterns = [
     path(
         "lesson/<int:pk>/educational_activities/",
         views.LessonViewSet.as_view({"get": "get_educational_activities", "post": "post_educational_activities"}),
+        name="organized_educational_activities",
     ),
     path("report/", views.ReportView.as_view(), name="report_by_days"),
     path("report/download/", views.ReportDownloadXLSXView.as_view(), name="download_report"),
