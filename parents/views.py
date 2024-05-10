@@ -29,6 +29,30 @@ class ParentsViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.Dest
 
     def get_queryset(self):
         if self.request.user.role == "parent":
+            parents = Parent.objects.filter(user=self.request.user)
+            if len(parents) >= 2:
+                return parents
+
+            roles = Parent.Role
+            roles = (roles.MOTHER, roles.FATHER)
+            curr_role = abs(roles.index(parents.first().role) - 1)
+
+            new_parent = Parent.objects.create(
+                user=self.request.user,
+                role=roles[curr_role],
+                phone=None,
+                first_name="",
+                last_name="",
+                patronymic="",
+                work_company="",
+                work_position="",
+                address_official="",
+                address_real="",
+                is_confirmed=True,
+            )
+            serializer = self.get_serializer(new_parent, dict())
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
             return Parent.objects.filter(user=self.request.user)
         else:
             return Parent.objects.all()

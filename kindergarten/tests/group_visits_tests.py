@@ -204,12 +204,13 @@ class TestGroupVisitPerMonthsView(BaseTestPermissionsMixin):
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["visits"][0]["current"] == 1
 
-    # def test_group_truancies_forming(self, api_client, auth_kwargs, supervisor):
-    #     today = datetime.datetime.now().date()
-    #     HolidayFactory.create(date=today - relativedelta(days=1))
-    #     GroupVisitFactory.create(date=today, status=StatusChoices.attended)
-    #
-    #     response = api_client.get(reverse("group_visit_analytics_in_months"), **auth_kwargs(supervisor))
-    #
-    #     assert response.status_code == status.HTTP_200_OK
-    #     assert response.json()["truancies"][0]["current"] == today.day - 2
+    def test_group_truancies_forming(self, api_client, auth_kwargs, supervisor):
+        today = datetime.datetime.now().date()
+        HolidayFactory.create(date=today - relativedelta(days=1))
+        GroupVisitFactory.create(date=today, status=StatusChoices.attended)
+
+        response = api_client.get(reverse("group_visit_analytics_in_months"), **auth_kwargs(supervisor))
+
+        deducting: int = 1 if today.day == 1 else 2
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["truancies"][0]["current"] == today.day - deducting

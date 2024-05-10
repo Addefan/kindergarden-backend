@@ -56,7 +56,14 @@ def test_parent_role_update(api_client, auth_kwargs, parent):
 
 def test_non_existing_parent_update(api_client, auth_kwargs, user_parent):
     data: dict[str, Any] = {"is_confired": True}
-
     response = api_client.put(reverse("parents-put", args=(Parent.Role.FATHER,)), data=data, **auth_kwargs(user_parent))
 
     assert response.status_code == status.HTTP_200_OK
+
+
+def test_parent_get_as_parent(api_client, auth_kwargs):
+    parent: Parent = ParentFactory.create()
+    response = api_client.get(reverse("parents-list"), **auth_kwargs(parent.user))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json().get("count") == 2
